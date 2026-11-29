@@ -51,6 +51,10 @@ REFUSAL_UNRECOGNISED = "unrecognised_decision"
 #: The interlock preflight (ledger #62) found an unsatisfied coupling or
 #: realization edge, so the publish never reached a human at all.
 REFUSAL_INTERLOCK = "interlock_incomplete"
+#: Ledger #55: the JevAct decision gate answered a blocking question (privacy
+#: leak / compliance block / unfinished placeholder) before anyone was asked.
+SOURCE_JEV_GATE = "jev_gate"
+REFUSAL_JEV = "jev_gate_blocked"
 
 
 def publish_needs_confirmation(state: XHSGrowthState | dict[str, Any]) -> bool:
@@ -241,6 +245,37 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
             "publish_gate",
         ).to_dict()
 
+    # Ledger #55 (opt-in): answer the fixed publish questions from state before
+    # asking anyone. A privacy leak, a compliance-blocking verdict or an
+    # unfinished placeholder refuses here; the report rides state and the human
+    # payload so the operator sees which questions were answered.
+    from backend.services.jev_gate import evaluate_publish_gate
+
+    jev = evaluate_publish_gate(state)
+    jev_fields: dict[str, Any] = {"publish_jev": jev.as_dict()} if jev.checked else {}
+    if jev.blocked:
+        logger.warning(
+            "publish gate: JevAct gate refused the publish (%s)",
+            "; ".join(jev.reasons),
+        )
+        await _record_refusal(state, PUBLISH_CANCELLED, reason=REFUSAL_JEV)
+        return NodeResult(
+            {
+                "publish_confirmation": {
+                    "decision": PUBLISH_CANCELLED,
+                    "source": SOURCE_JEV_GATE,
+                    **_receipt_fields(state, source=SOURCE_JEV_GATE),
+                    "error_code": REFUSAL_JEV,
+                    "comments": "; ".join(jev.reasons),
+                },
+                **preflight_fields,
+                **jev_fields,
+                "phase": WorkflowPhase.CANCELLED,
+                "is_blocking": True,
+            },
+            "publish_gate",
+        ).to_dict()
+
     if not publish_needs_confirmation(state):
         reason = _skip_reason(state)
         # Commercial / brief runs still need disclosure even on auto_publish.
@@ -284,6 +319,7 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
                     **_receipt_fields(state, source=reason),
                 },
                 **preflight_fields,
+                **jev_fields,
                 "phase": WorkflowPhase.PUBLISHING,
             },
             "publish_gate",
@@ -304,6 +340,8 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
     }
     if preflight.checked:
         publish_summary["interlock"] = preflight.as_dict()
+    if jev.checked:
+        publish_summary["jev"] = jev.as_dict()
     decision = interrupt({"gate": "publish", "publish_summary": publish_summary})
 
     raw: Any = PUBLISH_CANCELLED
@@ -355,6 +393,7 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
                 ),
             },
             **preflight_fields,
+            **jev_fields,
             "phase": WorkflowPhase.PUBLISHING if confirmed else WorkflowPhase.CANCELLED,
         },
         "publish_gate",

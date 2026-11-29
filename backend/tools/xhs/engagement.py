@@ -32,6 +32,8 @@ _SENT = "sent"
 #: Verdict for a reply the outgoing guard refused to send (ledger #59/#94).
 _BLOCKED = "blocked"
 _REPLY_GUARD_ERROR_CODE = "reply_guard"
+#: Verdict for a DM stopped by the JevAct hand-off gate (ledger #55).
+_JEV_GATE_ERROR_CODE = "jev_gate"
 #: Verdicts for a DM the quota allocator refused to send (ledger #44).
 _DM_UPLIFT_ERROR_CODE = "dm_uplift_blocked"
 _DM_QUOTA_ERROR_CODE = "dm_quota_preserved"
@@ -186,6 +188,26 @@ def _dm_uplift_blocked(assessment: DmAssessment, **target: Any) -> dict[str, Any
     )
 
 
+def _jev_blocked(report: Any, **target: Any) -> dict[str, Any]:
+    """Report a DM stopped by the JevAct hand-off gate as a domain verdict.
+
+    与 ``_reply_guard_blocked`` 同一条规则：拒绝是**答案**，不是平台抖动。
+    报告随判决回传，操作员能看到是哪几个是非题未通过（缺槽位/外链/未核实
+    报价/越权承诺），而不是只看到一句"发送失败"。
+    """
+    return _result_or_outcome(
+        {
+            **target,
+            "reply": "",
+            "status": _BLOCKED,
+            "success": False,
+            "error_code": _JEV_GATE_ERROR_CODE,
+            "error": f"JevAct 交接门拦截: {'; '.join(report.reasons) or 'unknown'}",
+            "jev_gate": report.as_dict(),
+        }
+    )
+
+
 @tool
 async def comment_replier(
     comment_id: str,
@@ -275,6 +297,7 @@ async def dm_handler(
     fan_stage: str = "returning",
     fan_topic: str = "",
     inbound_message: str = "",
+    jev_logprobs: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """人工确认后发送一条小红书私信（manual-only）。
 
@@ -298,6 +321,9 @@ async def dm_handler(
         fan_topic: 可选话题，用于生成破冰文案
         inbound_message: 可选入站原文；开启私信配额分配时用于判断意图与敌意
             （不给也能工作，只是证据更薄、不做拦截）
+        jev_logprobs: 可选的单次前向探测结果（``[{"question_id", "yes_logprob",
+            "no_logprob"}]``）；开启 JevAct 门时覆盖本地确定性答案，交给契约按
+            概率阈值判定
 
     Returns:
         仅 ``status == "sent"``：结果字典（``status``、``success``、
@@ -334,6 +360,21 @@ async def dm_handler(
     )
     if assessment is not None and assessment.evidence_sufficient and not assessment.may_send:
         return _dm_uplift_blocked(assessment, message_id=message_id, sender_id=sender_id)
+    # Ledger #55 (opt-in): the deterministic yes/no hand-off gate runs before
+    # the browser opens. A qualification hand-off must have the five slots and
+    # the outbound must not leak contact/link/price/commitment; the report is
+    # returned with the result either way.
+    from backend.services.jev_gate import evaluate_dm_handoff
+
+    jev = evaluate_dm_handoff(
+        reply=outbound,
+        qualification=qualification,
+        known_prices=known_prices,
+        account_id=account_id,
+        logprobs=jev_logprobs,
+    )
+    if jev.blocked:
+        return _jev_blocked(jev, message_id=message_id, sender_id=sender_id)
     engagement = _get_engagement(
         cdp_endpoint=await _resolve_engagement_cdp_endpoint(account_id),
         account_id=account_id,
@@ -360,6 +401,8 @@ async def dm_handler(
         payload["reply_guard"] = guard.as_dict()
     if assessment is not None:
         payload["dm_uplift"] = assessment.as_dict()
+    if jev.checked:
+        payload["jev_gate"] = jev.as_dict()
     result = _result_or_outcome(payload)
     return _remember_fan_for_result(
         result,
