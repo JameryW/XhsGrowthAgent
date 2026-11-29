@@ -556,6 +556,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 全票通过不是证据。开关关闭时 `version_generator` 的返回字典与 `publish_gate` 的返回值/中断载荷都不出现 `claim_audit`/`claims` 键，也不新增任何拒绝路径。审计另修了一处契约匹配缺陷：`"500"` 不再被 `"1500"` 当作证据（按独立数字 token 匹配，而非子串包含）。
 
+### 第 30 期：多账号矩阵防碰撞（跨账号撞题 / 模板复用）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 矩阵台账 | `backend/agents/publisher.py` | 发布成功后写入的 `content_history` 记录新增 `body_excerpt`（≤300 字）与 `visual_template`，作为跨账号比对的唯一台账；不新增表、不新增文件 |
+| 发布前比对（#38） | `backend/services/collision_guard.py`、`backend/agents/nodes/publish_gate.py` | `XHS_MATRIX_COLLISION=1` 时，`publish_gate` 枚举所有账号的 `content_history`（排除本账号），用既有 `detect_cross_account_collisions` 在 72h 窗口、0.55 相似度、4h 最小间隔下比对当前标题+正文与视觉模板 |
+| 阻断与报告 | 同上 | `topic_similarity` / `visual_template_reuse` 直接拒绝（`error_code=matrix_collision`、`phase=CANCELLED`、`is_blocking`），报告落 `matrix_collision` 并写 `publish_refused` 审计事件；仅 `schedule_too_close` 的发现只报告不阻断，避免矩阵无法连续发布。人工确认也不能绕过内容撞题（确认不能把两条笔记变成不同内容） |
+
+存储不可读时按「未检查」处理并记 warning，不会把读失败伪装成干净通过；开关关闭时不枚举跨账号记忆、不新增键、不新增拒绝。
+
 ## 测试与开发
 
 ```bash

@@ -311,7 +311,10 @@ async def test_never_honors_dry_run(_browser_settings, mock_store, monkeypatch):
 @pytest.mark.asyncio
 async def test_records_history_on_success_only(_browser_settings, mock_store, monkeypatch):
     """ContentHistory.record called on success (post_id present), skipped on failure."""
-    state = _state(publish_options={"dry_run": False, "account_id": "acc_1"})
+    state = _state(
+        publish_options={"dry_run": False, "account_id": "acc_1"},
+        visual_plan={"image_paths": ["/tmp/x.png"], "style": "minimal"},
+    )
     client = _mock_client("p_ok")
     _mock_account_active(monkeypatch)
     _mock_cdp_endpoint(monkeypatch, endpoint="http://127.0.0.1:9223")
@@ -323,6 +326,10 @@ async def test_records_history_on_success_only(_browser_settings, mock_store, mo
     hist.return_value.record.assert_awaited_once()
     data = hist.return_value.record.await_args.kwargs["data"]
     assert data["title"] == "t"
+    # Ledger #38: the cross-account collision guard needs a bounded body
+    # excerpt and the visual template in the shared matrix ledger.
+    assert data["body_excerpt"] == "b"
+    assert data["visual_template"] == "minimal"
 
     # Now a failed publish (empty post_id) → record NOT called
     client_fail = MagicMock()

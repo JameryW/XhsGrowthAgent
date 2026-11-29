@@ -59,6 +59,9 @@ REFUSAL_JEV = "jev_gate_blocked"
 #: a price/policy claim that no source material supports.
 SOURCE_CLAIM_AUDIT = "claim_audit"
 REFUSAL_CLAIMS = "claim_challenge_unresolved"
+#: Ledger #38: a note would collide with another matrix account's recent post.
+SOURCE_MATRIX_COLLISION = "matrix_collision_guard"
+REFUSAL_MATRIX = "matrix_collision"
 
 
 def publish_needs_confirmation(state: XHSGrowthState | dict[str, Any]) -> bool:
@@ -315,6 +318,42 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
                 "publish_gate",
             ).to_dict()
 
+    # Ledger #38 (opt-in): a note that matches another matrix account's recent
+    # post looks coordinated to the platform.  Content/template collisions are
+    # refused for every path — confirming cannot make two accounts' notes
+    # different.  Schedule-only findings are reported but not blocking.
+    from backend.services.collision_guard import evaluate_matrix_collisions
+
+    collisions = await evaluate_matrix_collisions(state, store)
+    collision_fields: dict[str, Any] = (
+        {"matrix_collision": collisions.as_dict()} if collisions.checked else {}
+    )
+    if collisions.blocked:
+        detail = "; ".join(
+            f"{finding.other_account_id}:{'+'.join(finding.reasons)}"
+            for finding in collisions.blocking_findings
+        )
+        logger.warning("publish gate: matrix collision refused the publish (%s)", detail)
+        await _record_refusal(state, PUBLISH_CANCELLED, reason=REFUSAL_MATRIX)
+        return NodeResult(
+            {
+                "publish_confirmation": {
+                    "decision": PUBLISH_CANCELLED,
+                    "source": SOURCE_MATRIX_COLLISION,
+                    **_receipt_fields(state, source=SOURCE_MATRIX_COLLISION),
+                    "error_code": REFUSAL_MATRIX,
+                    "comments": f"与其他账号内容撞题: {detail}",
+                },
+                **preflight_fields,
+                **jev_fields,
+                **claim_fields,
+                **collision_fields,
+                "phase": WorkflowPhase.CANCELLED,
+                "is_blocking": True,
+            },
+            "publish_gate",
+        ).to_dict()
+
     if not publish_needs_confirmation(state):
         reason = _skip_reason(state)
         # Commercial / brief runs still need disclosure even on auto_publish.
@@ -360,6 +399,7 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
                 **preflight_fields,
                 **jev_fields,
                 **claim_fields,
+                **collision_fields,
                 "phase": WorkflowPhase.PUBLISHING,
             },
             "publish_gate",
@@ -384,6 +424,8 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
         publish_summary["jev"] = jev.as_dict()
     if claims.checked:
         publish_summary["claims"] = claims.as_dict()
+    if collisions.checked:
+        publish_summary["collisions"] = collisions.as_dict()
     decision = interrupt({"gate": "publish", "publish_summary": publish_summary})
 
     raw: Any = PUBLISH_CANCELLED
@@ -437,6 +479,7 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
             **preflight_fields,
             **jev_fields,
             **claim_fields,
+            **collision_fields,
             "phase": WorkflowPhase.PUBLISHING if confirmed else WorkflowPhase.CANCELLED,
         },
         "publish_gate",

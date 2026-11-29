@@ -1592,6 +1592,7 @@ async def _run_publish_attempt(
             # Include IDs for calibration chain and content_type for recall filtering
             visual_plan = state.get("visual_plan", {})
             turn_id = str(state.get("thread_id") or state.get("session_id") or "")
+            body_text = str(copy.get("body_text") or "")
             await history.record(
                 store,
                 post_id=cast(str, publish_result["post_id"]),
@@ -1604,6 +1605,16 @@ async def _run_publish_attempt(
                     "content_type": plan.get("content_type", ""),
                     "style_id": visual_plan.get("style_id", ""),
                     "play_id": plan.get("play_id", ""),
+                    # Ledger #38: the cross-account collision guard compares the
+                    # matrix's own published notes.  A bounded excerpt is enough
+                    # for token overlap and keeps recall prompts small.
+                    "body_excerpt": body_text[:300],
+                    "visual_template": (
+                        visual_plan.get("style")
+                        or visual_plan.get("style_id")
+                        or visual_plan.get("layout_style")
+                        or ""
+                    ),
                 },
                 source_turn_ids=(turn_id,) if turn_id else (),
             )
