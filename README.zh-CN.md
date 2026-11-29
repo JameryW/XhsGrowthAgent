@@ -536,6 +536,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 单次运行擦除对**没有血缘**的旧记忆采取保留策略：没有任何证据把它与本运行关联，强行删除会误伤其他运行的数据；这类数据由账号级清扫兜底。工作流闭环只删除被闭包命中的记录，因此同一账号其他运行的记忆不受影响。账号清扫遇到该账号仍有 `running` 工作流时直接拒绝（与删除单个工作流同一规则）：否则运行中的任务会在清扫后继续写入，把已删数据重新长出来。`delete_memory_closure` 仍是纯确定性函数：不调模型、不发网络；擦除服务只负责把存储投影成带血缘的记录、执行删除并产出可复核报告。两个删除接口的响应都是**追加** `erasure` 键，旧的 `thread_id`/`message`/`deleted` 字段不变。
 
+### 第 28 期：JevAct 前向决策门（发布 / 私信交接）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 发布前是非题集（#55） | `backend/services/jev_gate.py`、`backend/agents/nodes/publish_gate.py` | `XHS_JEV_GATE=1` 时，`publish_gate` 在 Interlock 之后、询问人工/自动放行之前回答固定问题集：文案是否含电话/邮箱/微信/证件号、合规词表是否已判阻断、标题/正文是否仍有「待补充/TBD」占位符。命中即拒绝（`error_code=jev_gate_blocked`、`phase=CANCELLED`、`is_blocking`），写 `publish_refused` 审计事件；通过时 `publish_jev` 落状态，人工审批载荷 `publish_summary.jev` 可看到逐题答案 |
+| 私信交接门（#55） | `backend/services/jev_gate.py`、`backend/tools/xhs/engagement.py` | 同一开关下，`dm_handler` 在打开浏览器之前回答交接题集：外链、站外联系方式、未核实报价、越权承诺；当调用方给出五槽位资格状态时，还要求日期/租期/车型/预算/取车区域全部就位。不通过抛 `DomainOutcome`（`error_code=jev_gate`、永不自动重试），不发私信、不耗配额；通过时返回字典追加 `jev_gate` 报告 |
+| 单次前向概率路径 | `backend/services/jev_gate.py` | 本地确定性证据编码为有限对数概率（`0` / `-20`）交给既有 `jev_decision_gate` 聚合；调用方可用 `jev_logprobs`（发布从 state、私信从工具入参）覆盖同一问题的答案，让真实的一次前向探测走契约的 softmax/阈值判定。没有证据的问题保持 `known=false`，按契约**不单独阻断** |
+
+本地答案是「确定性证据 → 确定的是/否」，不是伪造的模型概率：只有在文案里真的匹配到隐私模式、合规阻断或占位符时才阻断；没有探测结果的问题明确标为未知。开关关闭时 `publish_gate` 的返回值/中断载荷与 `dm_handler` 的入参、返回值、异常路径逐字节不变，两条路径都不新增键。
+
 ## 测试与开发
 
 ```bash
