@@ -53,6 +53,25 @@ def test_audit_dispute_blocks_when_evidence_supports_both_values() -> None:
     assert report.blocked is True
 
 
+def test_audit_does_not_read_a_substring_as_evidence() -> None:
+    """ "500" must not be supported by "1500" — that is the false pass to catch."""
+    report = audit_variant_claims(
+        ["押金500元", "押金500元"],
+        evidence=["平台规则：押金1500元"],
+    )
+    assert report.consensus_unsupported == ("押金",)
+    assert report.blocked is True
+
+
+def test_audit_accepts_a_standalone_number_claim() -> None:
+    report = audit_variant_claims(
+        ["押金500元", "押金500元"],
+        evidence=["平台规则：押金500元，可退。"],
+    )
+    assert report.blocked is False
+    assert report.consensus_unsupported == ()
+
+
 def test_commercial_keyword_alias_satisfies_disclosure_effect() -> None:
     report = assert_typed_completion(
         title="合作款",

@@ -55,6 +55,10 @@ REFUSAL_INTERLOCK = "interlock_incomplete"
 #: leak / compliance block / unfinished placeholder) before anyone was asked.
 SOURCE_JEV_GATE = "jev_gate"
 REFUSAL_JEV = "jev_gate_blocked"
+#: Ledger #61: an unattended publish was refused because every variant repeated
+#: a price/policy claim that no source material supports.
+SOURCE_CLAIM_AUDIT = "claim_audit"
+REFUSAL_CLAIMS = "claim_challenge_unresolved"
 
 
 def publish_needs_confirmation(state: XHSGrowthState | dict[str, Any]) -> bool:
@@ -276,6 +280,41 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
             "publish_gate",
         ).to_dict()
 
+    # Ledger #61 (opt-in): every variant agreeing on a price/policy claim is not
+    # evidence for it.  A human confirmation resolves the challenge (the report
+    # rides the payload); an unattended real publish has nobody to resolve it,
+    # so it is refused.  A dry run leaves nothing behind and is never refused.
+    from backend.services.claim_audit import evaluate_variant_claims
+
+    claims = evaluate_variant_claims(state)
+    claim_fields: dict[str, Any] = {"claim_audit": claims.as_dict()} if claims.checked else {}
+    if claims.checked and claims.blocked and not publish_needs_confirmation(state):
+        from backend.agents.publisher import publish_is_dry_run
+
+        if not publish_is_dry_run(state):
+            logger.warning(
+                "publish gate: consensus claims have no evidence (%s)",
+                ", ".join(claims.unverified_claims),
+            )
+            await _record_refusal(state, PUBLISH_CANCELLED, reason=REFUSAL_CLAIMS)
+            return NodeResult(
+                {
+                    "publish_confirmation": {
+                        "decision": PUBLISH_CANCELLED,
+                        "source": SOURCE_CLAIM_AUDIT,
+                        **_receipt_fields(state, source=SOURCE_CLAIM_AUDIT),
+                        "error_code": REFUSAL_CLAIMS,
+                        "comments": "未证实的价格/政策断言: " + ", ".join(claims.unverified_claims),
+                    },
+                    **preflight_fields,
+                    **jev_fields,
+                    **claim_fields,
+                    "phase": WorkflowPhase.CANCELLED,
+                    "is_blocking": True,
+                },
+                "publish_gate",
+            ).to_dict()
+
     if not publish_needs_confirmation(state):
         reason = _skip_reason(state)
         # Commercial / brief runs still need disclosure even on auto_publish.
@@ -320,6 +359,7 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
                 },
                 **preflight_fields,
                 **jev_fields,
+                **claim_fields,
                 "phase": WorkflowPhase.PUBLISHING,
             },
             "publish_gate",
@@ -342,6 +382,8 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
         publish_summary["interlock"] = preflight.as_dict()
     if jev.checked:
         publish_summary["jev"] = jev.as_dict()
+    if claims.checked:
+        publish_summary["claims"] = claims.as_dict()
     decision = interrupt({"gate": "publish", "publish_summary": publish_summary})
 
     raw: Any = PUBLISH_CANCELLED
@@ -394,6 +436,7 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
             },
             **preflight_fields,
             **jev_fields,
+            **claim_fields,
             "phase": WorkflowPhase.PUBLISHING if confirmed else WorkflowPhase.CANCELLED,
         },
         "publish_gate",
