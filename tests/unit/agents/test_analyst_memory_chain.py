@@ -17,7 +17,14 @@ class FakeMemory:
     def __init__(self) -> None:
         self.calls: list[tuple[Any, str, dict[str, Any]]] = []
 
-    async def store_insight(self, store: Any, insight: str, metadata: dict[str, Any]) -> None:
+    async def store_insight(
+        self,
+        store: Any,
+        insight: str,
+        metadata: dict[str, Any],
+        *,
+        source_turn_ids: Any = (),
+    ) -> None:
         self.calls.append((store, insight, metadata))
 
 

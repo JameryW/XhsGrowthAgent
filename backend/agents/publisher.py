@@ -1591,6 +1591,7 @@ async def _run_publish_attempt(
             history = ContentHistory(account_id)
             # Include IDs for calibration chain and content_type for recall filtering
             visual_plan = state.get("visual_plan", {})
+            turn_id = str(state.get("thread_id") or state.get("session_id") or "")
             await history.record(
                 store,
                 post_id=cast(str, publish_result["post_id"]),
@@ -1604,6 +1605,7 @@ async def _run_publish_attempt(
                     "style_id": visual_plan.get("style_id", ""),
                     "play_id": plan.get("play_id", ""),
                 },
+                source_turn_ids=(turn_id,) if turn_id else (),
             )
         except Exception as e:
             logger.warning(f"记录发布历史失败: {e}")

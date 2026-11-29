@@ -525,10 +525,12 @@ class TrendScoutAgent(BaseAgent):
                 # 和"元素可能是个字符串"的兜底都是迁移前的事，不再需要。
                 topics = trend_data["hot_topics"]
                 summary = ", ".join(t["topic"][:20] for t in topics[:3]) if topics else niche
+                turn_id = str(state.get("thread_id") or state.get("session_id") or "")
                 await mm.store_insight(
                     store,
                     f"趋势信号: {summary}",
                     {"source": "trend_scout", "niche": niche, "data_source": data_source},
+                    source_turn_ids=(turn_id,) if turn_id else (),
                 )
             except Exception as e:
                 logger.warning(f"Failed to store trend insight: {e}")

@@ -398,6 +398,39 @@ class TestWorkflowRoutes:
         response = client.delete("/api/workflow/nonexistent_thread")
         assert response.status_code == 404
 
+    def test_delete_workflow_erases_memory_closure_and_replay_residue(self, client, mock_graph):
+        """MemCut #53: the delete endpoint is a real erasure call site."""
+        from langgraph.store.memory import InMemoryStore
+
+        store = InMemoryStore()
+        store.put(
+            ("accounts", "test_account", "performance_insights"),
+            "mem-1",
+            {"insight": "derived from this run", "source_turn_ids": ["thread-del"]},
+        )
+        mock_graph.store = store
+        row = WorkflowRow(thread_id="thread-del", account_id="test_account", status="completed")
+        with (
+            patch("backend.api.routes._wf_application.is_pool_ready", return_value=True),
+            patch(
+                "backend.api.routes._wf_application.db_get",
+                AsyncMock(return_value=row),
+            ),
+            patch(
+                "backend.api.routes._wf_application.db_delete",
+                AsyncMock(return_value=True),
+            ),
+        ):
+            response = client.delete("/api/workflow/thread-del")
+
+        assert response.status_code == 200
+        erasure = response.json()["data"]["erasure"]
+        assert erasure["mode"] == "turn_closure"
+        assert erasure["deleted_memory_records"] == ["performance_insights/mem-1"]
+        assert erasure["residual_recovery_rate"] == 0.0
+        assert erasure["complete"] is True
+        assert store.get(("accounts", "test_account", "performance_insights"), "mem-1") is None
+
     def test_delete_running_workflow_blocked(self, client, mock_graph):
         """Delete a running workflow returns validation error."""
         import backend.api.routes._runner as _runner

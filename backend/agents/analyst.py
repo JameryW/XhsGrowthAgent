@@ -100,7 +100,13 @@ async def _safe_evolve(account_id: object) -> None:
 
 
 async def _safe_store_insight(
-    mm: MemoryManager, store: BaseStore, insight: str, post_id: str, account_id: str = ""
+    mm: MemoryManager,
+    store: BaseStore,
+    insight: str,
+    post_id: str,
+    account_id: str = "",
+    *,
+    source_turn_ids: tuple[str, ...] = (),
 ) -> None:
     """Per-row write wrapper: store one insight, swallow errors.
 
@@ -118,7 +124,12 @@ async def _safe_store_insight(
             from backend.services.memory_chain import record_observation
 
             route = await record_observation(
-                store, account_id, observation=insight, kind="insight", source="analyst"
+                store,
+                account_id,
+                observation=insight,
+                kind="insight",
+                source="analyst",
+                source_turn_ids=source_turn_ids,
             )
         except Exception:
             logger.warning("memory chain routing failed; storing insight directly", exc_info=True)
@@ -131,7 +142,12 @@ async def _safe_store_insight(
                 )
                 return
     try:
-        await mm.store_insight(store, insight, {"source": "analyst", "post_id": post_id})
+        await mm.store_insight(
+            store,
+            insight,
+            {"source": "analyst", "post_id": post_id},
+            source_turn_ids=source_turn_ids,
+        )
     except Exception:
         logger.warning("store_insight failed", exc_info=True)
 
@@ -167,13 +183,21 @@ async def _safe_record_visual_feedback(
         logger.warning("visual memory feedback skipped", exc_info=True)
 
 
-async def _safe_store_strategy_note(mm: MemoryManager, store: BaseStore, rec: str) -> None:
+async def _safe_store_strategy_note(
+    mm: MemoryManager,
+    store: BaseStore,
+    rec: str,
+    *,
+    source_turn_ids: tuple[str, ...] = (),
+) -> None:
     """Per-row write wrapper: store one strategy note, swallow errors.
 
     See _safe_store_insight — same rationale (bare aput, best-effort telemetry).
     """
     try:
-        await mm.store_strategy_note(store, rec, {"source": "analyst"})
+        await mm.store_strategy_note(
+            store, rec, {"source": "analyst"}, source_turn_ids=source_turn_ids
+        )
     except Exception:
         logger.warning("store_strategy_note failed", exc_info=True)
 
@@ -201,11 +225,16 @@ async def _safe_remember_hy(account_id: str, text: str, *, metadata: dict[str, A
 
 
 async def _safe_store_pitfall(
-    mm: MemoryManager, store: BaseStore, pitfall: str, data: dict[str, Any]
+    mm: MemoryManager,
+    store: BaseStore,
+    pitfall: str,
+    data: dict[str, Any],
+    *,
+    source_turn_ids: tuple[str, ...] = (),
 ) -> None:
     """Per-row write wrapper for the negative pitfalls pool; swallow errors."""
     try:
-        await mm.store_negative_pitfall(store, pitfall, data)
+        await mm.store_negative_pitfall(store, pitfall, data, source_turn_ids=source_turn_ids)
     except Exception:
         logger.warning("store_negative_pitfall failed", exc_info=True)
 
@@ -244,7 +273,9 @@ class AnalystAgent(BaseAgent):
     async def execute(self, state: XHSGrowthState, store: BaseStore) -> dict[str, Any]:
         self._reset_llm_perf()
         account_id = state.get("account_id", "default")
-        thread_id = str(state.get("session_id") or "")
+        thread_id = str(state.get("session_id") or state.get("thread_id") or "")
+        # MemCut provenance (#53): this run is the turn these writes derive from.
+        turn_lineage = (thread_id,) if thread_id else ()
         publish_result = state.get("publish_result", {})
 
         niche = require_niche(state)
@@ -375,6 +406,7 @@ class AnalystAgent(BaseAgent):
                         store,
                         f"Ripple 校准: {calibration}",
                         {"source": "analyst", "type": "ripple_calibration"},
+                        source_turn_ids=turn_lineage,
                     )
 
         # 将洞察存入原有记忆（保持兼容）— gather 并发写入，per-row 隔离
@@ -387,8 +419,21 @@ class AnalystAgent(BaseAgent):
         insights = analytics.get("insights", [])
         recommendations = analytics.get("recommendations", [])
         await asyncio.gather(
-            *(_safe_store_insight(mm, store, insight, post_id, account_id) for insight in insights),
-            *(_safe_store_strategy_note(mm, store, rec) for rec in recommendations),
+            *(
+                _safe_store_insight(
+                    mm,
+                    store,
+                    insight,
+                    post_id,
+                    account_id,
+                    source_turn_ids=turn_lineage,
+                )
+                for insight in insights
+            ),
+            *(
+                _safe_store_strategy_note(mm, store, rec, source_turn_ids=turn_lineage)
+                for rec in recommendations
+            ),
             # 低表现笔记的复盘不进正向记忆：同一批洞察/建议改存负向避坑池，
             # 避免把一次偶然低表现（或高表现）固化成长期规则。
             *(
@@ -402,6 +447,7 @@ class AnalystAgent(BaseAgent):
                         "niche": niche,
                         "outcome_gate": outcome_gate.as_dict(),
                     },
+                    source_turn_ids=turn_lineage,
                 )
                 for insight in insights
                 if not outcome_gate.allowed
@@ -418,6 +464,7 @@ class AnalystAgent(BaseAgent):
                         "post_id": post_id,
                         "niche": niche,
                         **gate_metadata,
+                        **({"source_turn_ids": list(turn_lineage)} if turn_lineage else {}),
                     },
                 )
                 for insight in insights
@@ -427,7 +474,12 @@ class AnalystAgent(BaseAgent):
                 _safe_remember_hy(
                     account_id,
                     f"[{niche}] 运营策略建议：{rec}",
-                    metadata={"kind": "strategy_note", "niche": niche, **gate_metadata},
+                    metadata={
+                        "kind": "strategy_note",
+                        "niche": niche,
+                        **gate_metadata,
+                        **({"source_turn_ids": list(turn_lineage)} if turn_lineage else {}),
+                    },
                 )
                 for rec in recommendations
                 if _hy_learning_allowed(outcome_gate)

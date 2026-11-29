@@ -105,26 +105,53 @@ function clearReplayCache(threadId: string): void {
   }
 }
 
+/** Read one persisted key; storage may be absent under a node test runner. */
+function readStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+/** Persist one key; a missing/full storage must never break the live store. */
+function writeStorage(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Storage unavailable (SSR / node test runner) or full; keep in-memory state.
+  }
+}
+
+/** Remove one persisted key; same guard as writeStorage. */
+function removeStorage(key: string): void {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    // Storage unavailable; nothing to remove.
+  }
+}
+
 function loadOpenTabs(): string[] {
   try {
-    const raw = localStorage.getItem(LS_OPEN_TABS)
+    const raw = readStorage(LS_OPEN_TABS)
     return raw ? JSON.parse(raw) : []
   } catch { return [] }
 }
 
 function saveOpenTabs(ids: string[]) {
-  localStorage.setItem(LS_OPEN_TABS, JSON.stringify(ids))
+  writeStorage(LS_OPEN_TABS, JSON.stringify(ids))
 }
 
 function loadTabLabels(): Record<string, string> {
   try {
-    const raw = localStorage.getItem(LS_TAB_LABELS)
+    const raw = readStorage(LS_TAB_LABELS)
     return raw ? JSON.parse(raw) : {}
   } catch { return {} }
 }
 
 function saveTabLabels(labels: Record<string, string>) {
-  localStorage.setItem(LS_TAB_LABELS, JSON.stringify(labels))
+  writeStorage(LS_TAB_LABELS, JSON.stringify(labels))
 }
 
 function generateTabLabel(niche?: string, workflowMode?: string, createdAt?: string): string {
@@ -151,7 +178,7 @@ function deduplicateCheckpoints(cps: CheckpointSnapshot[]): CheckpointSnapshot[]
 export const useWorkflowStore = defineStore('workflow', () => {
   // ── Multi-workflow state ──
   const workflowStates = ref<Map<string, WorkflowStateResponse>>(new Map())
-  const activeThreadId = ref<string | null>(localStorage.getItem(LS_ACTIVE_THREAD))
+  const activeThreadId = ref<string | null>(readStorage(LS_ACTIVE_THREAD))
   const openTabIds = ref<string[]>(loadOpenTabs())
   const tabLabels = ref<Record<string, string>>(loadTabLabels())
   const rippleProgressMap = ref<Map<string, Record<string, RippleProgress>>>(new Map())
@@ -425,7 +452,7 @@ export const useWorkflowStore = defineStore('workflow', () => {
   function switchTab(threadId: string) {
     if (!workflowStates.value.has(threadId)) return
     activeThreadId.value = threadId
-    localStorage.setItem(LS_ACTIVE_THREAD, threadId)
+    writeStorage(LS_ACTIVE_THREAD, threadId)
     // Update progress/overlay for the newly active tab
     const state = workflowStates.value.get(threadId)
     if (state) {
@@ -455,14 +482,14 @@ export const useWorkflowStore = defineStore('workflow', () => {
       const newActive = openTabIds.value[Math.min(idx, openTabIds.value.length - 1)] ?? null
       activeThreadId.value = newActive
       if (newActive) {
-        localStorage.setItem(LS_ACTIVE_THREAD, newActive)
+        writeStorage(LS_ACTIVE_THREAD, newActive)
         const state = workflowStates.value.get(newActive)
         if (state) {
           _resetMaxProgressForTab(state.progress_percent, state.phase)
           updateProgressFromPhase(state.phase, state.progress_percent)
         }
       } else {
-        localStorage.removeItem(LS_ACTIVE_THREAD)
+        removeStorage(LS_ACTIVE_THREAD)
         progressPercent.value = 0
         _maxProgress.value = 0
       }
@@ -800,7 +827,7 @@ export const useWorkflowStore = defineStore('workflow', () => {
 
       // Make it the active tab
       activeThreadId.value = threadId
-      localStorage.setItem(LS_ACTIVE_THREAD, threadId)
+      writeStorage(LS_ACTIVE_THREAD, threadId)
       saveOpenTabs(openTabIds.value)
       saveTabLabels(tabLabels.value)
 
@@ -979,7 +1006,7 @@ export const useWorkflowStore = defineStore('workflow', () => {
       saveTabLabels(tabLabels.value)
       if (stash.activeId && stash.tabIds.includes(stash.activeId)) {
         activeThreadId.value = stash.activeId
-        localStorage.setItem(LS_ACTIVE_THREAD, stash.activeId)
+        writeStorage(LS_ACTIVE_THREAD, stash.activeId)
       }
       // Repopulate workflowStates for the restored threads.
       void refreshAllTabs()
@@ -1125,7 +1152,7 @@ export const useWorkflowStore = defineStore('workflow', () => {
 
   function setThreadId(threadId: string) {
     activeThreadId.value = threadId
-    localStorage.setItem(LS_ACTIVE_THREAD, threadId)
+    writeStorage(LS_ACTIVE_THREAD, threadId)
     if (!openTabIds.value.includes(threadId)) {
       openTabIds.value.push(threadId)
       saveOpenTabs(openTabIds.value)
