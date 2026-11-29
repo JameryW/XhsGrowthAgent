@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
+from backend.memory.store import normalize_source_turn_ids
 from backend.services.recovery_contracts import (
     RevisionEntry,
     build_revision_chain,
@@ -168,6 +169,10 @@ class FactRecord:
     supersedes: str = ""
     source: str = ""
     evidence_count: int = 1
+    #: Workflow turns whose observation produced this version. MemCut (#53)
+    #: needs this to delete a turn's transitive memory closure; legacy rows
+    #: without the key stay readable and are covered by a full account sweep.
+    source_turn_ids: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -178,6 +183,7 @@ class FactRecord:
             "supersedes": self.supersedes,
             "source": self.source,
             "evidence_count": self.evidence_count,
+            "source_turn_ids": list(self.source_turn_ids),
         }
 
 
@@ -197,6 +203,7 @@ def _record_from_mapping(value: object) -> FactRecord | None:
         supersedes=_text(value.get("supersedes")),
         source=_text(value.get("source")),
         evidence_count=max(1, _int(value.get("evidence_count"))),
+        source_turn_ids=normalize_source_turn_ids(value.get("source_turn_ids")),
     )
 
 
@@ -248,6 +255,7 @@ class _Parked:
 
     hypothesis: ProfileHypothesis
     last_week: int = 0
+    source_turn_ids: tuple[str, ...] = ()
 
     def as_row(self) -> dict[str, Any]:
         hypothesis = self.hypothesis
@@ -258,6 +266,7 @@ class _Parked:
             "corroborations": hypothesis.corroborations,
             "weeks_observed": hypothesis.weeks_observed,
             "last_week": self.last_week,
+            "source_turn_ids": list(self.source_turn_ids),
         }
 
 
@@ -275,6 +284,7 @@ def _parked_from_row(row: dict[str, Any]) -> _Parked | None:
             weeks_observed=max(1, _int(row.get("weeks_observed"))),
         ),
         last_week=max(0, _int(row.get("last_week"), 0)),
+        source_turn_ids=normalize_source_turn_ids(row.get("source_turn_ids")),
     )
 
 
@@ -384,7 +394,13 @@ def _route_action(
 
 
 def _bootstrap(
-    records: Sequence[FactRecord], *, observation: str, kind: str, source: str, stamp: str
+    records: Sequence[FactRecord],
+    *,
+    observation: str,
+    kind: str,
+    source: str,
+    stamp: str,
+    source_turn_ids: Iterable[object] | object = (),
 ) -> tuple[list[FactRecord], ObservationRoute]:
     fact_id = f"{kind}:{_digest(observation)}"
     record = FactRecord(
@@ -393,6 +409,7 @@ def _bootstrap(
         kind=kind,
         created_at=stamp,
         source=source,
+        source_turn_ids=normalize_source_turn_ids(source_turn_ids),
     )
     return [*records, record], ObservationRoute(
         action=ConsolidationAction.MAINTAIN,
@@ -412,12 +429,14 @@ def _park(
     observation: str,
     belief_id: str,
     week: int,
+    source_turn_ids: Iterable[object] | object = (),
 ) -> tuple[list[_Parked], str]:
     """Park an ambiguous signal, or corroborate the hypothesis already parked.
 
     ``weeks_observed`` counts *distinct ISO weeks*: five same-week notes are one
     week of evidence, which is exactly what the waiting room exists to enforce.
     """
+    turns = normalize_source_turn_ids(source_turn_ids)
     matches = [
         item
         for item in parked
@@ -440,7 +459,14 @@ def _park(
             corroborations=hypothesis.corroborations + 1,
             weeks_observed=hypothesis.weeks_observed + (1 if new_week else 0),
         )
-        return [*kept, _Parked(hypothesis=updated, last_week=week)], updated.hypothesis_id
+        return [
+            *kept,
+            _Parked(
+                hypothesis=updated,
+                last_week=week,
+                source_turn_ids=tuple(sorted(set(existing.source_turn_ids) | set(turns))),
+            ),
+        ], updated.hypothesis_id
     hypothesis_id = f"profile:{belief_id or _digest(observation)}"
     created = ProfileHypothesis(
         hypothesis_id=hypothesis_id,
@@ -449,7 +475,10 @@ def _park(
         corroborations=1,
         weeks_observed=1,
     )
-    return [*kept, _Parked(hypothesis=created, last_week=week)], hypothesis_id
+    return [
+        *kept,
+        _Parked(hypothesis=created, last_week=week, source_turn_ids=turns),
+    ], hypothesis_id
 
 
 async def record_observation(
@@ -462,6 +491,7 @@ async def record_observation(
     source: str = "analyst",
     now: datetime | None = None,
     consolidator: PreCoMemConsolidator | None = None,
+    source_turn_ids: Iterable[object] | object = (),
 ) -> ObservationRoute:
     """Route one observation through MAINTAIN / PROFILE / CORRECT.
 
@@ -469,18 +499,28 @@ async def record_observation(
     a durable rule, otherwise the next workflow treats a hypothesis as a
     conclusion. ``CORRECT`` requires explicit contradiction evidence — an
     unrelated text is a *new* fact, not a correction.
+
+    ``source_turn_ids`` is MemCut provenance (#53): the workflow turn(s) whose
+    observation produced this write. It is merged, never replaced, on every
+    branch so a later corroboration cannot erase an earlier turn's attribution.
     """
     text = _text(observation)
     if not text:
         raise ValueError("observation must be a non-empty string")
     clock = now if now is not None else datetime.now(UTC)
     stamp = clock.isoformat(timespec="seconds")
+    turns = normalize_source_turn_ids(source_turn_ids)
     records = await load_fact_records(store, account_id)
 
     belief = _best_belief(records, observation=text, kind=kind)
     if belief is None:
         updated, route = _bootstrap(
-            records, observation=text, kind=kind, source=source, stamp=stamp
+            records,
+            observation=text,
+            kind=kind,
+            source=source,
+            stamp=stamp,
+            source_turn_ids=turns,
         )
         await save_fact_records(store, account_id, updated)
         return route
@@ -512,6 +552,11 @@ async def record_observation(
                     if record.fact_id == belief.fact_id
                     else record.evidence_count
                 ),
+                source_turn_ids=(
+                    tuple(sorted(set(record.source_turn_ids) | set(turns)))
+                    if record.fact_id == belief.fact_id
+                    else record.source_turn_ids
+                ),
             )
             for record in records
         ]
@@ -533,6 +578,9 @@ async def record_observation(
             observation=text,
             belief_id=belief.fact_id,
             week=_iso_week(clock),
+            # A hypothesis is a maybe-revision of this belief, so it rests on
+            # the belief's evidence as well as the new observation.
+            source_turn_ids=tuple(sorted(set(belief.source_turn_ids) | set(turns))),
         )
         await _save_parked(store, account_id, updated_parked)
         return ObservationRoute(
@@ -554,6 +602,10 @@ async def record_observation(
         created_at=stamp,
         supersedes=belief.fact_id,
         source=source,
+        # A replacement still rests on the belief's evidence, so it stays in
+        # the closure of either turn: deleting one contributing run must not
+        # leave its successor readable.
+        source_turn_ids=tuple(sorted(set(belief.source_turn_ids) | set(turns))),
     )
     remaining = [
         item
@@ -631,6 +683,9 @@ async def promote_hypotheses(
             continue
         belief = _best_belief(records, observation=hypothesis.statement, kind="insight")
         fact_id = f"promoted:{hypothesis.hypothesis_id}"
+        inherited_turns = set(item.source_turn_ids)
+        if belief is not None:
+            inherited_turns |= set(belief.source_turn_ids)
         appended.append(
             FactRecord(
                 fact_id=fact_id,
@@ -640,6 +695,7 @@ async def promote_hypotheses(
                 supersedes=belief.fact_id if belief is not None else "",
                 source="promotion",
                 evidence_count=max(1, hypothesis.corroborations),
+                source_turn_ids=tuple(sorted(inherited_turns)),
             )
         )
         promotions.append(

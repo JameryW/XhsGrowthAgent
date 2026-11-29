@@ -856,6 +856,7 @@ async def _store_free_performance_insight(
         store,
         insight,
         {"source": "free_analytics", "post_id": snapshot.get("post_id", ""), "draft_id": draft_id},
+        source_turn_ids=(f"free:{draft_id}",) if draft_id else (),
     )
 
 

@@ -107,3 +107,78 @@ def test_delete_account(client):
 
     assert resp.status_code == 200
     assert resp.json()["data"]["deleted"] is True
+
+
+def test_delete_account_blocks_while_a_workflow_is_running(client):
+    """A live run writes new data after the sweep, so erasure must wait."""
+    from backend.api.errors import ValidationError
+    from backend.db.accounts import AccountRow
+
+    owned = AccountRow(id="acc-1", name="Test", owner_user_id="user-test")
+    with (
+        patch(
+            "backend.api.account_scope.get_account",
+            new_callable=AsyncMock,
+            return_value=owned,
+        ),
+        patch("backend.db.pool.is_pool_ready", return_value=True),
+        patch(
+            "backend.db.workflows.list_workflows",
+            new_callable=AsyncMock,
+            return_value=([], 1),
+        ),
+        pytest.raises(ValidationError, match="Cancel it first"),
+    ):
+        client.delete("/api/accounts/acc-1")
+
+
+def test_delete_account_runs_account_wide_memory_sweep(client):
+    """MemCut #53: an account erasure removes legacy rows too, not just the row."""
+    from types import SimpleNamespace
+
+    from langgraph.store.memory import InMemoryStore
+
+    from backend.db.accounts import AccountRow
+
+    store = InMemoryStore()
+    store.put(
+        ("accounts", "acc-1", "performance_insights"),
+        "k1",
+        {"insight": "from a run", "source_turn_ids": ["t1"]},
+    )
+    store.put(
+        ("accounts", "acc-1", "strategy_notes"),
+        "legacy",
+        {"note": "predates the lineage contract"},
+    )
+    store.put(("accounts", "acc-2", "strategy_notes"), "keep", {"note": "other"})
+    client.app.state.graph = SimpleNamespace(store=store)
+
+    owned = AccountRow(
+        id="acc-1",
+        name="Test",
+        is_active=False,
+        owner_user_id="user-test",
+    )
+    with (
+        patch(
+            "backend.api.account_scope.get_account",
+            new_callable=AsyncMock,
+            return_value=owned,
+        ),
+        patch("backend.db.accounts.delete_account", new_callable=AsyncMock, return_value=True),
+        patch(
+            "backend.db.erasure.list_thread_ids_for_account",
+            new_callable=AsyncMock,
+            return_value=["t1"],
+        ),
+    ):
+        resp = client.delete("/api/accounts/acc-1")
+
+    assert resp.status_code == 200
+    erasure = resp.json()["data"]["erasure"]
+    assert erasure["mode"] == "account_sweep"
+    assert erasure["deleted_memory_count"] == 2
+    assert store.get(("accounts", "acc-1", "performance_insights"), "k1") is None
+    assert store.get(("accounts", "acc-1", "strategy_notes"), "legacy") is None
+    assert store.get(("accounts", "acc-2", "strategy_notes"), "keep") is not None

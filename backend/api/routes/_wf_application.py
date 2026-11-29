@@ -1567,6 +1567,24 @@ async def delete_workflow(
             "Cannot delete a running workflow. Cancel it first.",
         )
 
+    # MemCut (#53): removing the workflow row alone leaves the turn's derived
+    # memory, artifact bodies, telemetry and checkpoint behind — and the public
+    # /replay export is compiled from exactly that residue. Erase the closure
+    # first; a failure leaves the workflow row in place so the request is
+    # retryable instead of half-done.
+    from backend.services.memory_erasure import erase_workflow_turn, memory_store_of
+
+    erasure = await erase_workflow_turn(
+        account_id=(row.account_id if row else "") or _account_id_from_thread(thread_id),
+        thread_id=thread_id,
+        store=memory_store_of(getattr(request.app.state, "graph", None)),
+        checkpointer=getattr(request.app.state, "checkpointer", None),
+        history_dir=_HISTORY_DIR,
+    )
+    from backend.api.routes.public_showcase import clear_checkpoint_cache
+
+    clear_checkpoint_cache(thread_id)
+
     # Delete from DB
     if row:
         await db_delete(thread_id)
@@ -1586,6 +1604,7 @@ async def delete_workflow(
         data={
             "thread_id": thread_id,
             "message": "Workflow deleted from history",
+            "erasure": erasure.as_dict(),
         }
     )
 

@@ -26,6 +26,7 @@ import asyncio
 import itertools
 import json
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -241,10 +242,37 @@ async def list_events(thread_id: str, *, kind: str | None = None) -> list[dict[s
     return [_normalize_payload(row.get("payload")) for row in fetched]
 
 
+async def delete_events(thread_ids: Sequence[str]) -> int:
+    """Delete all telemetry for erased turns and return the row count.
+
+    Unlike :func:`append_events` this is **not** best-effort: MemCut erasure is
+    only complete when the replayable telemetry is gone, so a storage failure
+    propagates and the caller can keep the workflow row for a retry.
+    """
+    ids = [thread_id for thread_id in thread_ids if thread_id]
+    if not ids:
+        return 0
+    if not is_pool_ready():
+        async with _mem_lock:
+            removed = 0
+            for thread_id in ids:
+                removed += len(_mem_events.pop(thread_id, []))
+        return removed
+
+    pool = get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            "DELETE FROM workflow_events WHERE thread_id = ANY(%s)",
+            (ids,),
+        )
+        return int(cur.rowcount or 0)
+
+
 __all__ = [
     "EVENT_KINDS",
     "WorkflowEvent",
     "append_events",
+    "delete_events",
     "ensure_tables",
     "list_events",
 ]

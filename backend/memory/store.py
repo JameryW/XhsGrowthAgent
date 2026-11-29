@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -10,6 +11,31 @@ if TYPE_CHECKING:
     # module load pulls langchain_core.runnables (~0.4s) on every import of
     # backend.memory.store (pulled by agents.base → MemoryManager). Deferred.
     from langgraph.store.base import BaseStore
+
+# Value key carrying the workflow-turn lineage of one derived memory row.
+# MemCut (ledger #53) deletes a turn's transitive closure by this key, so every
+# writer that can be traced to a run must stamp it. Rows written before this
+# contract have no key and are only removed by a full account sweep.
+SOURCE_TURNS_KEY = "source_turn_ids"
+
+
+def normalize_source_turn_ids(values: Iterable[object] | object) -> tuple[str, ...]:
+    """Return stable, de-duplicated turn ids from a loose caller value."""
+    if isinstance(values, str):
+        candidates: Iterable[object] = (values,)
+    elif isinstance(values, Iterable):
+        candidates = values
+    else:
+        return ()
+    turns = {value.strip() for value in candidates if isinstance(value, str) and value.strip()}
+    return tuple(sorted(turns))
+
+
+def source_turn_ids_of(value: Mapping[str, Any] | None) -> tuple[str, ...]:
+    """Read lineage from a stored row; missing/invalid lineage is empty."""
+    if not isinstance(value, Mapping):
+        return ()
+    return normalize_source_turn_ids(value.get(SOURCE_TURNS_KEY))
 
 
 def memory_record_key(kind: str, text: str) -> str:
@@ -81,42 +107,116 @@ class MemoryManager:
 
     # ── Write ──
 
-    async def store_content_record(
-        self, store: BaseStore, post_id: str, record: dict[str, Any]
+    async def _store_with_lineage(
+        self,
+        store: BaseStore,
+        namespace: tuple[str, ...],
+        key: str,
+        value: dict[str, Any],
+        source_turn_ids: Iterable[object] | object,
     ) -> None:
-        await store.aput(self.content_history_ns, key=post_id, value=record)
+        """Write one row, merging MemCut turn lineage into the stored value.
 
-    async def store_insight(self, store: BaseStore, insight: str, metadata: dict[str, Any]) -> None:
+        No lineage keeps the legacy exact write (same arguments, same value).
+        With lineage the row keeps the union of every turn that ever produced
+        it: an upsert of identical text from a second run must not erase the
+        first run's provenance, otherwise deleting that run would silently
+        retain derived memory. Reads are best-effort — a store that cannot
+        serve ``aget`` still gets the new lineage written.
+        """
+        turns = normalize_source_turn_ids(source_turn_ids)
+        if not turns:
+            await store.aput(namespace, key=key, value=value)
+            return
+        existing: tuple[str, ...] = ()
+        try:
+            item = await store.aget(namespace, key)
+        except Exception:  # pragma: no cover - defensive store boundary
+            item = None
+        if item is not None:
+            existing = source_turn_ids_of(getattr(item, "value", None))
+        merged = tuple(sorted(set(existing) | set(turns)))
         await store.aput(
+            namespace,
+            key=key,
+            value={**value, SOURCE_TURNS_KEY: list(merged)},
+        )
+
+    async def store_content_record(
+        self,
+        store: BaseStore,
+        post_id: str,
+        record: dict[str, Any],
+        *,
+        source_turn_ids: Iterable[object] | object = (),
+    ) -> None:
+        await self._store_with_lineage(
+            store, self.content_history_ns, post_id, record, source_turn_ids
+        )
+
+    async def store_insight(
+        self,
+        store: BaseStore,
+        insight: str,
+        metadata: dict[str, Any],
+        *,
+        source_turn_ids: Iterable[object] | object = (),
+    ) -> None:
+        await self._store_with_lineage(
+            store,
             self.insights_ns,
-            key=memory_record_key("insight", insight),
-            value={"insight": insight, **metadata},
+            memory_record_key("insight", insight),
+            {"insight": insight, **metadata},
+            source_turn_ids,
         )
 
     async def store_audience_preference(
-        self, store: BaseStore, preference: str, data: dict[str, Any]
+        self,
+        store: BaseStore,
+        preference: str,
+        data: dict[str, Any],
+        *,
+        source_turn_ids: Iterable[object] | object = (),
     ) -> None:
-        await store.aput(
+        await self._store_with_lineage(
+            store,
             self.audience_ns,
-            key=memory_record_key("preference", preference),
-            value={"preference": preference, **data},
+            memory_record_key("preference", preference),
+            {"preference": preference, **data},
+            source_turn_ids,
         )
 
-    async def store_strategy_note(self, store: BaseStore, note: str, data: dict[str, Any]) -> None:
-        await store.aput(
+    async def store_strategy_note(
+        self,
+        store: BaseStore,
+        note: str,
+        data: dict[str, Any],
+        *,
+        source_turn_ids: Iterable[object] | object = (),
+    ) -> None:
+        await self._store_with_lineage(
+            store,
             self.strategy_ns,
-            key=memory_record_key("strategy_note", note),
-            value={"note": note, **data},
+            memory_record_key("strategy_note", note),
+            {"note": note, **data},
+            source_turn_ids,
         )
 
     async def store_negative_pitfall(
-        self, store: BaseStore, pitfall: str, data: dict[str, Any]
+        self,
+        store: BaseStore,
+        pitfall: str,
+        data: dict[str, Any],
+        *,
+        source_turn_ids: Iterable[object] | object = (),
     ) -> None:
         """Record a low-outcome lesson in the negative pitfalls pool."""
-        await store.aput(
+        await self._store_with_lineage(
+            store,
             self.negative_pitfalls_ns,
-            key=memory_record_key("negative_pitfall", pitfall),
-            value={"pitfall": pitfall, **data},
+            memory_record_key("negative_pitfall", pitfall),
+            {"pitfall": pitfall, **data},
+            source_turn_ids,
         )
 
     # ── Read (semantic search + keyword filter) ──

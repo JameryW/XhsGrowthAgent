@@ -383,13 +383,13 @@ class TestAnalystWriteGather:
         """
         windows: dict[str, list[float]] = {}
 
-        async def _tracked_store_insight(self_mm, store, insight, metadata):
+        async def _tracked_store_insight(self_mm, store, insight, metadata, **kwargs):
             start = asyncio.get_event_loop().time()
             windows.setdefault("insight", [start, start])
             await asyncio.sleep(0)  # yield so the sibling gather task can start
             windows["insight"][1] = asyncio.get_event_loop().time()
 
-        async def _tracked_store_strategy_note(self_mm, store, note, data):
+        async def _tracked_store_strategy_note(self_mm, store, note, data, **kwargs):
             start = asyncio.get_event_loop().time()
             windows.setdefault("note", [start, start])
             await asyncio.sleep(0)  # yield so the sibling gather task can start
@@ -441,14 +441,14 @@ class TestAnalystWriteGather:
         stored_notes: list[str] = []
         insight_call_count = 0
 
-        async def _flaky_store_insight(self_mm, store, insight, metadata):
+        async def _flaky_store_insight(self_mm, store, insight, metadata, **kwargs):
             nonlocal insight_call_count
             insight_call_count += 1
             if insight_call_count == 2:
                 raise RuntimeError("simulated 2nd-write failure")
             stored_insights.append(insight)
 
-        async def _tracking_store_strategy_note(self_mm, store, note, data):
+        async def _tracking_store_strategy_note(self_mm, store, note, data, **kwargs):
             stored_notes.append(note)
 
         mock_response = MagicMock()

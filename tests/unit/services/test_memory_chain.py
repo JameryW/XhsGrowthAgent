@@ -299,3 +299,96 @@ class TestRevisionDecoration:
 
     def test_no_revisions_is_a_passthrough(self) -> None:
         assert attach_revision_notes(["保持不变"], []) == ["保持不变"]
+
+
+class TestLineage:
+    """MemCut (#53): every durable row keeps the turns that produced it."""
+
+    async def test_bootstrap_stamps_the_source_turn(self) -> None:
+        store = FakeStore()
+
+        await record_observation(
+            store, "acc", observation="账号人设：川西自驾老司机", source_turn_ids=["t1"]
+        )
+
+        records = await load_fact_records(store, "acc")
+        assert records[0].source_turn_ids == ("t1",)
+
+    async def test_corroboration_unions_turns_instead_of_replacing(self) -> None:
+        store = FakeStore()
+        await record_observation(
+            store, "acc", observation="账号人设：川西自驾老司机", source_turn_ids=["t1"]
+        )
+
+        await record_observation(
+            store, "acc", observation="账号人设：川西自驾老司机", source_turn_ids=["t2"]
+        )
+
+        records = await load_fact_records(store, "acc")
+        assert records[0].source_turn_ids == ("t1", "t2")
+        assert records[0].evidence_count == 2
+
+    async def test_correction_inherits_the_superseded_turns(self) -> None:
+        store = FakeStore()
+        await record_observation(
+            store, "acc", observation="旺季需提前 7 天订车", source_turn_ids=["t1"]
+        )
+
+        await record_observation(
+            store,
+            "acc",
+            observation="旺季需提前 14 天订车",
+            contradiction=0.9,
+            source_turn_ids=["t2"],
+        )
+
+        records = await load_fact_records(store, "acc")
+        replacement = next(record for record in records if record.supersedes)
+        assert replacement.source_turn_ids == ("t1", "t2")
+
+    async def test_waiting_room_row_keeps_its_turns(self) -> None:
+        store = FakeStore()
+        await record_observation(
+            store, "acc", observation="旺季押金 3000 元可退", source_turn_ids=["t1"]
+        )
+
+        await record_observation(
+            store,
+            "acc",
+            observation="旺季押金 3000 元可退",
+            contradiction=0.55,
+            source_turn_ids=["t2"],
+        )
+
+        rows = store.data[(("accounts", "acc", "fact_hypotheses"), "hypotheses")]["hypotheses"]
+        assert rows[0]["source_turn_ids"] == ["t1", "t2"]
+
+    async def test_promotion_carries_the_hypothesis_lineage(self) -> None:
+        store = FakeStore()
+        start = datetime(2026, 3, 3, 9, 0, tzinfo=UTC)
+        await record_observation(
+            store, "acc", observation="旺季押金 3000 元可退", now=start, source_turn_ids=["t1"]
+        )
+        await record_observation(
+            store,
+            "acc",
+            observation="旺季押金 3000 元可退",
+            contradiction=0.55,
+            now=start,
+            source_turn_ids=["t1"],
+        )
+        await record_observation(
+            store,
+            "acc",
+            observation="旺季押金 3000 元可退",
+            contradiction=0.55,
+            now=start + timedelta(days=7),
+            source_turn_ids=["t2"],
+        )
+
+        promotions = await promote_hypotheses(store, "acc")
+
+        assert promotions and promotions[0].fact_id
+        records = await load_fact_records(store, "acc")
+        promoted = next(record for record in records if record.fact_id.startswith("promoted:"))
+        assert promoted.source_turn_ids == ("t1", "t2")

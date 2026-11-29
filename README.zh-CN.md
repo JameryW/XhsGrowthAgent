@@ -525,6 +525,17 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 前端五个新 i18n 键中英双语同步（`2380 keys` 一致）。本机沙箱内 vitest 起不来（esbuild 需要子进程，`spawn EPERM`，与 `scripts/ci_local.py` 里 vitest 被 SKIP 的既有记录一致），因此前端验证走 `npm run type-check`（vue-tsc）+ `npm run i18n:check`，新增的三个 spec 另用 `tsc --noEmit` 单独类型校验。
 
+### 第 27 期：MemCut 传递闭包擦除（记忆血缘与删除接线）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 记忆血缘（#53 写侧） | `backend/memory/store.py`、`backend/services/memory_chain.py`、`backend/agents/analyst.py`、`backend/agents/trend_scout.py`、`backend/agents/publisher.py` | 每条从一次运行派生出的长期记忆都写入 `source_turn_ids`（工作流 `thread_id`）：洞察、受众偏好、策略笔记、避坑池、内容历史、事实链/候诊室/晋升事实。同一文本被再次写入时取**并集**，后来的运行不会覆盖先前运行的血缘 |
+| 单次运行擦除（#53 生产调用点） | `backend/services/memory_erasure.py`、`backend/api/routes/_wf_application.py` | `DELETE /api/workflow/{thread_id}` 先按血缘算传递闭包：删除与该运行有关、以及被这些记录再次引出的记忆；随后清掉 `("artifacts", thread_id)` 全部正文、`workflow_events`、按线程存的行（质量评测/评测样本/执行租约/互动效果）、LangGraph checkpoint 与历史 JSON 文件。响应新增 `erasure` 报告（`deleted_memory_records` / `expanded_turns` / `residual_recovery_rate` / `complete`）。失败时工作流行不删，请求可重试 |
+| 账号级彻底清库（#53 客户请求） | 同上、`backend/api/routes/accounts.py`、`backend/db/erasure.py` | `DELETE /api/accounts/{account_id}` 先做账号清扫：`("accounts", account_id, ...)` 下**全部**记忆（含没有血缘的旧数据）、该账号所有线程的 artifacts、事件、checkpoint、历史文件，以及按 `account_id`/`thread_id` 存的业务表（创作记忆、创作者模型与决策、统计数据、评测样本、互动效果、工作流行）。启用可选 hy-memory 时也经其 SDK 删除外部记忆；删不掉的记录会让报告 `complete=false`。扫完才删账号行；中途失败保留账号行以便重试 |
+| 历史孤儿回收 | `backend/services/memory_erasure.py` | 账号清扫会枚举 artifacts 命名空间，按 `xhs_{account}_{8hex}` 解析归属：即使某线程的工作流行在本期之前就被删掉，其正文也不会成为永久残留 |
+
+单次运行擦除对**没有血缘**的旧记忆采取保留策略：没有任何证据把它与本运行关联，强行删除会误伤其他运行的数据；这类数据由账号级清扫兜底。工作流闭环只删除被闭包命中的记录，因此同一账号其他运行的记忆不受影响。账号清扫遇到该账号仍有 `running` 工作流时直接拒绝（与删除单个工作流同一规则）：否则运行中的任务会在清扫后继续写入，把已删数据重新长出来。`delete_memory_closure` 仍是纯确定性函数：不调模型、不发网络；擦除服务只负责把存储投影成带血缘的记录、执行删除并产出可复核报告。两个删除接口的响应都是**追加** `erasure` 键，旧的 `thread_id`/`message`/`deleted` 字段不变。
+
 ## 测试与开发
 
 ```bash

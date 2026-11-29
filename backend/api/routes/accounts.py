@@ -8,7 +8,7 @@ import logging
 from typing import Any
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from pydantic import BaseModel
 
 from backend.api.account_scope import account_to_public_dict, require_owned_account
@@ -168,17 +168,54 @@ async def update_account(
 @router.delete("/{account_id}")
 async def delete_account(
     account_id: str,
+    request: Request,
     user: dict[str, Any] = Depends(get_current_user),
 ) -> ApiResponse[Any]:
-    """Delete an owned account."""
+    """Erase an owned account and every piece of data derived from it.
+
+    MemCut (#53): the old row delete left memory rows, artifacts, telemetry,
+    checkpoints and the public replay residue behind, so "delete my info"
+    was not actually achievable. The sweep runs first and the account row is
+    deleted last: a failure keeps the owner row, making the request retryable.
+    """
+    from backend.api.routes._wf_artifacts import _HISTORY_DIR
     from backend.db.accounts import delete_account as db_delete
+    from backend.db.pool import is_pool_ready
+    from backend.services.memory_erasure import erase_account, memory_store_of
 
     await require_owned_account(str(user["id"]), account_id)
+
+    # A running workflow would keep writing after the sweep (new checkpoints,
+    # telemetry, memory), silently resurrecting erased data. Refuse until it is
+    # cancelled — the same rule the single-workflow delete endpoint enforces.
+    if is_pool_ready():
+        from backend.db.workflows import list_workflows
+
+        _running, running_total = await list_workflows(
+            account_id=account_id, status="running", limit=1
+        )
+        if running_total:
+            raise ValidationError(
+                "account_id",
+                "Cannot erase an account while a workflow is running. Cancel it first.",
+            )
+
+    erasure = await erase_account(
+        account_id=account_id,
+        store=memory_store_of(getattr(request.app.state, "graph", None)),
+        checkpointer=getattr(request.app.state, "checkpointer", None),
+        history_dir=_HISTORY_DIR,
+    )
+    from backend.api.routes.public_showcase import clear_checkpoint_cache
+
+    for thread_id in erasure.turn_ids:
+        clear_checkpoint_cache(thread_id)
+
     deleted = await db_delete(account_id)
     if not deleted:
         raise AccountNotFoundError(account_id)
 
-    return success(data={"deleted": True, "account_id": account_id})
+    return success(data={"deleted": True, "account_id": account_id, "erasure": erasure.as_dict()})
 
 
 @router.post("/{account_id}/niche/resolve")
