@@ -206,6 +206,20 @@ def _evidence_texts(evidence: Iterable[str | Mapping[str, Any]]) -> tuple[str, .
     return tuple(result)
 
 
+def _claim_value_supported(value: str, evidence_text: str) -> bool:
+    """Is ``value`` a standalone numeric token in the evidence?
+
+    Plain substring containment would let "500" be "supported" by "1500" — a
+    false pass in exactly the direction the challenge exists to prevent.  The
+    claim extractor only emits numbers (optionally with ``%``), so a digit
+    boundary on both sides is the right identity.
+    """
+    if not value:
+        return False
+    pattern = rf"(?<![\d.]){re.escape(value)}(?![\d.])"
+    return re.search(pattern, evidence_text) is not None
+
+
 def audit_variant_claims(
     variants: Iterable[str | Mapping[str, Any]],
     evidence: Iterable[str | Mapping[str, Any]] = (),
@@ -224,7 +238,7 @@ def audit_variant_claims(
         values = tuple(sorted({claims[key] for claims in claim_sets if key in claims}))
         if len(values) <= 1:
             continue
-        supported = tuple(value for value in values if value in evidence_text)
+        supported = tuple(value for value in values if _claim_value_supported(value, evidence_text))
         if len(supported) == 1:
             resolution = supported[0]
             resolved = True
@@ -245,7 +259,7 @@ def audit_variant_claims(
         common = [claims[key] for claims in claim_sets if key in claims]
         if len(common) == len(claim_sets) and len(set(common)) == 1:
             value = common[0]
-            if value not in evidence_text:
+            if not _claim_value_supported(value, evidence_text):
                 consensus.append(key)
                 if key not in unverified:
                     unverified.append(key)

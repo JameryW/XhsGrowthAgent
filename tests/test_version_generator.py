@@ -338,3 +338,101 @@ async def test_multi_round_choice_gate_selects_current_round(mock_store):
     assert result["selected_version"] == "C"
     assert result["copy_content"]["selected_title"] == "R2-C"
     assert result["copy_content"]["body_text"] == "body-C2"
+
+
+# ── Ledger #61: consensus-claim audit at generation time ──────────────────────
+
+_PRICE_VARIANTS = json.dumps(
+    {
+        "versions": [
+            {
+                "version_id": "A",
+                "title": "川西自驾",
+                "body": "每天 500 元，含基础保险。",
+                "hashtags": ["#川西"],
+                "image_prompts": [],
+                "style_suggestion": "简约",
+                "changes_summary": "保守",
+                "predicted_score": 60,
+            },
+            {
+                "version_id": "B",
+                "title": "川西自驾 7 天",
+                "body": "每天 500 元，含基础保险。",
+                "hashtags": ["#川西"],
+                "image_prompts": [],
+                "style_suggestion": "平衡",
+                "changes_summary": "平衡",
+                "predicted_score": 75,
+            },
+            {
+                "version_id": "C",
+                "title": "川西自驾攻略",
+                "body": "每天 500 元，含基础保险。",
+                "hashtags": ["#川西"],
+                "image_prompts": [],
+                "style_suggestion": "激进",
+                "changes_summary": "激进",
+                "predicted_score": 85,
+            },
+        ]
+    }
+)
+
+
+async def _generate_with_variants(state, mock_store, payload: str):
+    agent = VersionGeneratorAgent()
+    mock_model = MagicMock()
+    mock_model.ainvoke = AsyncMock(return_value=MagicMock(content=payload))
+    with patch.object(agent, "_model", mock_model):
+        return await agent.execute(state, mock_store)
+
+
+@pytest.mark.asyncio
+async def test_claim_audit_is_off_by_default(
+    mock_state_with_draft_and_analysis, mock_store, monkeypatch
+):
+    from backend.services.claim_audit import CLAIM_AUDIT_ENV
+
+    monkeypatch.delenv(CLAIM_AUDIT_ENV, raising=False)
+
+    result = await _generate_with_variants(
+        mock_state_with_draft_and_analysis, mock_store, _PRICE_VARIANTS
+    )
+
+    assert "claim_audit" not in result
+
+
+@pytest.mark.asyncio
+async def test_claim_audit_flags_unsupported_consensus(
+    mock_state_with_draft_and_analysis, mock_store, monkeypatch
+):
+    from backend.services.claim_audit import CLAIM_AUDIT_ENV
+
+    monkeypatch.setenv(CLAIM_AUDIT_ENV, "1")
+
+    result = await _generate_with_variants(
+        mock_state_with_draft_and_analysis, mock_store, _PRICE_VARIANTS
+    )
+
+    audit = result["claim_audit"]
+    assert audit["checked"] is True
+    assert audit["blocked"] is True
+    assert audit["consensus_unsupported"] == ["每天"]
+
+
+@pytest.mark.asyncio
+async def test_claim_audit_accepts_brief_evidence(
+    mock_state_with_draft_and_analysis, mock_store, monkeypatch
+):
+    from backend.services.claim_audit import CLAIM_AUDIT_ENV
+
+    monkeypatch.setenv(CLAIM_AUDIT_ENV, "1")
+    state = {
+        **mock_state_with_draft_and_analysis,
+        "brief_content": {"raw_text": "客户确认：每天 500 元，含基础保险。"},
+    }
+
+    result = await _generate_with_variants(state, mock_store, _PRICE_VARIANTS)
+
+    assert result["claim_audit"]["blocked"] is False

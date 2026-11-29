@@ -546,6 +546,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 本地答案是「确定性证据 → 确定的是/否」，不是伪造的模型概率：只有在文案里真的匹配到隐私模式、合规阻断或占位符时才阻断；没有探测结果的问题明确标为未知。开关关闭时 `publish_gate` 的返回值/中断载荷与 `dm_handler` 的入参、返回值、异常路径逐字节不变，两条路径都不新增键。
 
+### 第 29 期：VeriHarness 共识声明挑战（多变体无证据断言）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 生成期审计（#61） | `backend/services/claim_audit.py`、`backend/agents/version_generator.py` | `XHS_CLAIM_AUDIT=1` 时，A/B/C 生成后把每个变体里**价格/政策句**的标题+正文抽成数字/事实断言（「7 天行程」这类偶然数字不在范围内），与本次运行**真正收到的材料**（brief 原文与结构化卖点、博主笔记、趋势/竞品标题）对账。多变体全票通过、但材料里找不到支撑的价格/政策断言记为 `claim_audit.consensus_unsupported`，报告落 state 供评审与 API 展示 |
+| 发布期挑战（#61） | `backend/services/claim_audit.py`、`backend/agents/nodes/publish_gate.py` | 同一开关下，`publish_gate` 在发布前复核：人工确认路径把报告带进 `publish_summary.claims`，由人工决定；**无人工在场的 `auto_publish` 真发布会直接拒绝**（`error_code=claim_challenge_unresolved`、`phase=CANCELLED`、`is_blocking`），写 `publish_refused` 审计事件。`dry_run` 不受影响（不外发，无不可逆后果） |
+| 证据边界 | 同上 | 生成文案永远不能作为自己的证据；没有 `content_versions` 的旧线程/单版本线程把已选文案当作唯一变体审计，仍然只在断言没有任何材料支撑时阻断 |
+
+全票通过不是证据。开关关闭时 `version_generator` 的返回字典与 `publish_gate` 的返回值/中断载荷都不出现 `claim_audit`/`claims` 键，也不新增任何拒绝路径。审计另修了一处契约匹配缺陷：`"500"` 不再被 `"1500"` 当作证据（按独立数字 token 匹配，而非子串包含）。
+
 ## 测试与开发
 
 ```bash

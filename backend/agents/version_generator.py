@@ -398,6 +398,14 @@ class VersionGeneratorAgent(BaseAgent):
             "version_groupwise": groupwise,
             "phase": WorkflowPhase.CREATING,
         }
+        # Ledger #61 (opt-in): challenge repeated claims that no source material
+        # supports.  The report rides state so review/API surfaces can show it;
+        # the publish gate is what refuses an unattended publish.
+        from backend.services.claim_audit import evaluate_variant_claims
+
+        claims = evaluate_variant_claims(state, variants=versions)
+        if claims.checked:
+            updates["claim_audit"] = claims.as_dict()
         # When only 1 version is generated, auto-apply it
         if len(versions) == 1:
             version = versions[0]
