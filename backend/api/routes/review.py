@@ -232,18 +232,18 @@ async def submit_review(
     )
     from backend.state.artifacts import content_hash
 
-    target_account_id = str(
-        (decision.publish_options.account_id if decision.publish_options else "")
-        or values.get("account_id")
-        or ""
-    )
+    # The binding being asserted is "this review belongs to the account I am
+    # looking at", i.e. the workflow's own account — NOT the publish target.
+    # The publish-account picker deliberately allows publishing to another
+    # account; comparing against it would turn the guard into a false 409.
+    bound_account_id = str(values.get("account_id") or "")
     configurable = (state.config or {}).get("configurable") or {}
     checkpoint_ns = str(configurable.get("checkpoint_ns") or "")
     current_review_etag = compute_review_etag(
         thread_id, checkpoint_ns, content_hash(publish_content_body(values))
     )
     try:
-        assert_account_binding(decision.expected_account_id, target_account_id)
+        assert_account_binding(decision.expected_account_id, bound_account_id)
         assert_review_etag(decision.expected_review_etag, current_review_etag)
     except (AccountBindingError, StaleReviewETagError) as exc:
         raise APIError(

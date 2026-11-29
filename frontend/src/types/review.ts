@@ -35,6 +35,10 @@ export interface PendingReview {
   copy_content?: CopyContent
   visual_plan?: VisualPlan
   version_history?: ContentVersion[]
+  /** Optimistic-lock token over thread + checkpoint ns + content hash (#48). */
+  review_etag?: string
+  /** Account the workflow belongs to — echoed back as the binding assertion (#39). */
+  account_id?: string | null
 }
 
 // Version history response
@@ -65,6 +69,16 @@ export interface ReviewDecisionRequest {
   comments?: string
   revisions?: Revision[]
   publish_options?: PublishOptions
+  /**
+   * Account the operator believes this review belongs to (#39). Empty/omitted
+   * means "do not assert" and keeps old-client behaviour.
+   */
+  expected_account_id?: string
+  /**
+   * ETag from the pending-review payload (#48). A mismatch means another
+   * client already decided or the draft changed underneath this page.
+   */
+  expected_review_etag?: string
 }
 
 // Review submit response

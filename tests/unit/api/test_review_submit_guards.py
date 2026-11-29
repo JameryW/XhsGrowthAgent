@@ -92,3 +92,64 @@ def test_submit_rejects_stale_review_etag() -> None:
         )
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "ERROR_REVIEW_DECISION_INVALID"
+
+
+_RESUME_PATCHES = (
+    patch(
+        "backend.api.routes.review._runner._run_graph_and_persist",
+        AsyncMock(return_value={"phase": "publishing"}),
+    ),
+    patch("backend.agents.nodes._base.record_human_wait", AsyncMock(return_value={})),
+    patch("backend.state.events.emit_events", AsyncMock(return_value=None)),
+)
+
+
+def test_cross_account_publish_is_not_blocked_by_binding() -> None:
+    """The binding guard asserts workflow ownership, not the publish target.
+
+    Approving a review while publishing to another account is a supported flow:
+    the page showed acc1 (the workflow's account) and the operator deliberately
+    picked acc2 for publishing. That must not be a 409.
+    """
+    client, _graph = _client(_values())
+    with (
+        _OWNERSHIP_PATCHES[0],
+        _OWNERSHIP_PATCHES[1],
+        _RESUME_PATCHES[0],
+        _RESUME_PATCHES[1],
+        _RESUME_PATCHES[2],
+    ):
+        response = client.post(
+            "/api/review/submit/t1",
+            json={
+                "decision": "approved",
+                "expected_account_id": "acc1",
+                "publish_options": {"dry_run": True, "account_id": "acc2"},
+            },
+        )
+    assert response.status_code == 200
+    assert response.json()["success"] is True
+    assert response.json()["data"]["status"] == "resumed"
+
+
+def test_submit_accepts_matching_binding_and_etag() -> None:
+    client, _graph = _client(_values())
+    with (
+        _OWNERSHIP_PATCHES[0],
+        _OWNERSHIP_PATCHES[1],
+        _RESUME_PATCHES[0],
+        _RESUME_PATCHES[1],
+        _RESUME_PATCHES[2],
+    ):
+        pending = client.get("/api/review/pending/t1")
+        etag = pending.json()["data"]["review_etag"]
+        response = client.post(
+            "/api/review/submit/t1",
+            json={
+                "decision": "needs_revision",
+                "expected_account_id": "acc1",
+                "expected_review_etag": etag,
+            },
+        )
+    assert response.status_code == 200
+    assert response.json()["success"] is True

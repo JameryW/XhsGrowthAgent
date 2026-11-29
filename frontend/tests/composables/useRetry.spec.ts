@@ -189,6 +189,36 @@ describe('useRetry', () => {
 
       expect(result).toBe('success')
     })
+
+    it('stops immediately when shouldRetry returns false', async () => {
+      const failure = new Error('deterministic 409')
+      const fn = vi.fn().mockImplementation(() => Promise.reject(failure))
+      const shouldRetry = vi.fn().mockReturnValue(false)
+
+      const promise = retryWithBackoff(fn, { maxRetries: 3, baseDelay: 1, maxDelay: 1, shouldRetry })
+        .catch(e => e)
+      const result = await promise
+
+      expect(result).toBe(failure)
+      expect(fn).toHaveBeenCalledTimes(1)
+      expect(shouldRetry).toHaveBeenCalledTimes(1)
+      expect(shouldRetry).toHaveBeenCalledWith(failure)
+    })
+
+    it('keeps retrying while shouldRetry returns true', async () => {
+      const fn = vi.fn()
+        .mockRejectedValueOnce(new Error('transient'))
+        .mockResolvedValueOnce('success')
+      const shouldRetry = vi.fn().mockReturnValue(true)
+
+      const promise = retryWithBackoff(fn, { maxRetries: 3, baseDelay: 1, maxDelay: 1, shouldRetry })
+      await vi.runAllTimersAsync()
+      const result = await promise
+
+      expect(result).toBe('success')
+      expect(fn).toHaveBeenCalledTimes(2)
+      expect(shouldRetry).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe('DEFAULT_CONFIG', () => {

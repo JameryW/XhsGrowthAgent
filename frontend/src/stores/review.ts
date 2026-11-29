@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import * as reviewApi from '@/api/review'
+import { buildReviewGuard, guardFailure, type GuardFailureKind } from '@/api/reviewGuard'
 import type { PendingReview, ContentStatus, ReviewDecision, Revision, PublishOptions } from '@/types'
 import type { ContentPlan, CopyContent, VisualPlan } from '@/types/workflow'
 import type { ContentVersion } from '@/types/optimization'
@@ -26,6 +27,18 @@ export const useReviewStore = defineStore('review', () => {
   const pendingReviews = ref<Map<string, PendingReview>>(new Map())
   const loadingReviewIds = ref<Set<string>>(new Set())
   const submittingThreadId = ref<string | null>(null)
+  /**
+   * Set right after a guard failure (409 account-binding / stale ETag) once the
+   * store has re-read the review: `stillPending=false` means another client
+   * already consumed it, so the row must leave the queue instead of offering a
+   * retry the operator cannot win. `stillPending=null` means the refresh itself
+   * failed, so the page state is unknown and must not be silently rewritten.
+   */
+  const guardRecovery = ref<{
+    threadId: string
+    kind: GuardFailureKind
+    stillPending: boolean | null
+  } | null>(null)
 
   // Computed
   const hasPendingReview = computed(() =>
@@ -166,6 +179,34 @@ export const useReviewStore = defineStore('review', () => {
     }
   }
 
+  /**
+   * Re-read one thread after a guard failure.
+   *
+   * Returns `true` when the review is still awaiting us (row refreshed, new
+   * ETag kept), `false` when another client already decided it (row dropped),
+   * and `null` when the refresh itself failed — in that case we deliberately
+   * keep the row untouched, because guessing "resolved" would delete a review
+   * the operator still has to handle. Never throws.
+   */
+  async function refreshAfterGuardFailure(tid: string): Promise<boolean | null> {
+    try {
+      const review = await reviewApi.getPendingReview(tid)
+      pendingReviews.value.set(tid, review)
+      pendingReviews.value = new Map(pendingReviews.value)
+      if (threadId.value === tid) pendingReview.value = review
+      return true
+    } catch (e: any) {
+      const gone = e?.code === 'ERROR_REVIEW_NOT_PENDING' || e?.code === 'ERROR_WORKFLOW_NOT_FOUND'
+      if (gone) {
+        pendingReviews.value.delete(tid)
+        pendingReviews.value = new Map(pendingReviews.value)
+        if (threadId.value === tid) pendingReview.value = null
+        return false
+      }
+      return null
+    }
+  }
+
   /** Submit decision for a specific thread (queue mode) */
   async function submitQueueDecision(
     tid: string,
@@ -177,12 +218,16 @@ export const useReviewStore = defineStore('review', () => {
     submittingThreadId.value = tid
     isLoading.value = true
     error.value = null
+    guardRecovery.value = null
     try {
+      const pending =
+        pendingReviews.value.get(tid) ?? (threadId.value === tid ? pendingReview.value : null)
       const result = await reviewApi.submitReview(tid, {
         decision: dec as ReviewDecision,
         comments: comment || '',
         revisions: revs || [],
         publish_options: pubOptions,
+        ...buildReviewGuard(pending),
       })
       decision.value = dec
       // Remove from queue on success
@@ -194,6 +239,11 @@ export const useReviewStore = defineStore('review', () => {
       }
       return result
     } catch (e: any) {
+      const failure = guardFailure(e)
+      if (failure) {
+        const stillPending = await refreshAfterGuardFailure(tid)
+        guardRecovery.value = { threadId: tid, kind: failure.kind, stillPending }
+      }
       error.value = e.message
       throw e
     } finally {
@@ -249,6 +299,7 @@ export const useReviewStore = defineStore('review', () => {
     pendingReviews,
     loadingReviewIds,
     submittingThreadId,
+    guardRecovery,
     queueCount,
     getQueueCopyContent,
     getQueueVisualPlan,

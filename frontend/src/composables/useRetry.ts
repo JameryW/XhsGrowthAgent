@@ -40,7 +40,7 @@ export async function retryWithBackoff<T>(
   fn: () => T | Promise<T>,
   config: RetryConfig = DEFAULT_CONFIG
 ): Promise<T> {
-  const { maxRetries, baseDelay, maxDelay } = config
+  const { maxRetries, baseDelay, maxDelay, shouldRetry } = config
 
   let lastError: Error | undefined
 
@@ -49,6 +49,12 @@ export async function retryWithBackoff<T>(
       return await fn()
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error))
+
+      // Deterministic failures (e.g. a 409 stale-page guard) cannot start
+      // succeeding on a retry — stop before burning the remaining attempts.
+      if (shouldRetry && !shouldRetry(error)) {
+        throw lastError
+      }
 
       // Don't wait after the last attempt
       if (attempt < maxRetries) {
