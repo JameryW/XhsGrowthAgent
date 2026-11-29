@@ -513,6 +513,18 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 开关 `XHS_TOOL_BUDGET`：不设或 `off` 为默认（不计算、结果不多字段、trace 事件键集合与今天完全一致）；`report`（`1`/`true`/`yes`/`on` 同义）；`trim`。`degraded` 在裁剪**之前**判定，否则裁掉 `degraded` 键会把"部分数据"伪装成完整结果。全程零模型、零网络、零新依赖，不调用任何工具实现、不改任何 call site。
 
+### 第 26 期：审核页账号绑定与版本 ETag（前端回传）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 回显守卫字段（#39） | `frontend/src/api/reviewGuard.ts`、`frontend/src/stores/review.ts` | 待审详情里的 `review_etag` 与 `account_id` 在提交决定时原样回传为 `expected_review_etag` / `expected_account_id`；缺失就**不发**这两个字段（空串等于"不校验"，绝不等于"校验空值"）。后端 409 断言自第 7 期就存在，但前端此前从不回传，等于线上永不触发 |
+| 守卫失败判定 | 同上 | 只有外层 `ERROR_REVIEW_DECISION_INVALID` 且内层 `details.code` 是 `stale_review_etag` / `account_binding_mismatch` 才算守卫失败；`shouldRetryReview` 让 `retryWithBackoff` 对这类确定性 409 立即停手，不再空转重试 |
+| 失败后刷新 | `frontend/src/stores/review.ts`、`frontend/src/views/Review.vue` | `refreshAfterGuardFailure` 重拉待审详情：仍待审就原地刷新行（带上新 etag，下一次点击即可成功）；已被别处处理（`ERROR_REVIEW_NOT_PENDING` / `ERROR_WORKFLOW_NOT_FOUND`）就从待审队列移除。`guardRecovery = {threadId, kind, stillPending}` 在界面转成三种提示：已刷新待重提 / 已从队列移除 / 账号不一致 |
+
+断言比对的是**工作流所属账号**（`values["account_id"]`），不是发布账号：发布时的账号选择器本来就允许把这条笔记发到另一个账号（见 `frontend` 多账号契约），上一版后端拿 `publish_options.account_id` 去比对，跨账号发布会变成假 409。`test_cross_account_publish_is_not_blocked_by_binding` 钉住这条语义。
+
+前端五个新 i18n 键中英双语同步（`2380 keys` 一致）。本机沙箱内 vitest 起不来（esbuild 需要子进程，`spawn EPERM`，与 `scripts/ci_local.py` 里 vitest 被 SKIP 的既有记录一致），因此前端验证走 `npm run type-check`（vue-tsc）+ `npm run i18n:check`，新增的三个 spec 另用 `tsc --noEmit` 单独类型校验。
+
 ## 测试与开发
 
 ```bash

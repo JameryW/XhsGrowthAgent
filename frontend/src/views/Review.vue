@@ -15,6 +15,7 @@ import { ReviewSkeleton } from '@/components/skeletons'
 import { useReviewStore, useToastStore, useAccountsStore } from '@/stores'
 import { listWorkflows, getWorkflowStatus, uploadImages, resumeWorkflow } from '@/api/workflow'
 import { updateCopy } from '@/api/review'
+import { guardFailure } from '@/api/reviewGuard'
 import { getEvaluationResult } from '@/api/evaluation'
 import type { ContentStatus } from '@/types'
 import type { WorkflowListItem, WorkflowStateResponse } from '@/types/workflow'
@@ -1079,7 +1080,30 @@ const executeDecision = async (tid: string, decision: ContentStatus) => {
 
     if (nextPhase === 'completed') showCelebration.value = true
   } catch (e: any) {
-    toastStore.error(t('review.submitFailedTitle'), e.message)
+    const failure = guardFailure(e)
+    if (!failure) {
+      toastStore.error(t('review.submitFailedTitle'), e.message)
+    } else {
+      const recovery = reviewStore.guardRecovery
+      const mine = recovery?.threadId === tid
+      const gone = failure.kind === 'stale_etag' && mine && recovery?.stillPending === false
+      const unknown = mine && recovery?.stillPending === null
+      if (gone) {
+        // Another client already decided this review — drop the row instead of
+        // offering a retry that cannot succeed.
+        workflows.value = workflows.value.filter(w => w.thread_id !== tid)
+        if (expandedThreadId.value === tid) expandedThreadId.value = null
+        toastStore.warning(t('review.guardStaleTitle'), t('review.guardStaleResolved'))
+      } else if (failure.kind === 'stale_etag' && unknown) {
+        // The refresh failed, so the page still shows stale content: say so
+        // instead of claiming it was reloaded.
+        toastStore.warning(t('review.guardStaleTitle'), t('review.guardStaleUnrefreshed'))
+      } else if (failure.kind === 'stale_etag') {
+        toastStore.warning(t('review.guardStaleTitle'), t('review.guardStaleRefreshed'))
+      } else {
+        toastStore.warning(t('review.guardAccountTitle'), t('review.guardAccountMismatch'))
+      }
+    }
   } finally {
     pendingDecision.value = null
     pendingDecisionThreadId.value = null

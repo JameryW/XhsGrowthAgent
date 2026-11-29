@@ -13,4 +13,10 @@ export interface RetryConfig {
   maxRetries: number
   baseDelay: number
   maxDelay: number
+  /**
+   * Optional predicate consulted before each retry. Returning `false` stops
+   * the loop and rethrows immediately — for deterministic failures (e.g. a
+   * 409 stale-page guard) where the same request cannot start succeeding.
+   */
+  shouldRetry?: (error: unknown) => boolean
 }

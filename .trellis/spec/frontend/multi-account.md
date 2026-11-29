@@ -52,6 +52,36 @@ When navigating between surfaces while browsing a non-workspace account, pass
 
 Publish approve default account = current review view account (not workspace).
 
+## Review submit guard (ledger #39)
+
+Two independent mistakes can be made from a stale review page, so every submit
+carries two assertions:
+
+| Field | Meaning | Backend check |
+|-------|---------|---------------|
+| `expected_review_etag` | the review version the operator is looking at | 409 `stale_review_etag` when the thread moved on |
+| `expected_account_id` | the account **owning the workflow** (thread owner) | 409 `account_binding_mismatch` when the thread belongs elsewhere |
+
+Rules:
+
+1. `buildReviewGuard(pending)` echoes both fields from the pending-review
+   payload and omits them when absent/empty — an empty string means "do not
+   assert", never "assert empty".
+2. `expected_account_id` is the **thread owner**, not the publish target. The
+   publish-account picker deliberately allows publishing to another account
+   (`Publish approve default account` above), so comparing against it would
+   make every cross-account publish a false 409.
+3. A guard 409 is deterministic: `shouldRetryReview` stops `retryWithBackoff`
+   immediately instead of burning the retry budget.
+4. Recovery is a refresh, not a retry: `reviewStore.refreshAfterGuardFailure`
+   re-fetches the row. Still pending → refresh in place (new ETag wins next
+   click); already decided elsewhere (`ERROR_REVIEW_NOT_PENDING` /
+   `ERROR_WORKFLOW_NOT_FOUND`) → drop from the queue. `guardRecovery` carries
+   `{threadId, kind, stillPending}` and Review.vue toasts the three cases.
+5. Guard detection requires **both** the outer code
+   `ERROR_REVIEW_DECISION_INVALID` and a known `details.code`; anything else is
+   an ordinary failure (normal toast, row kept).
+
 ## Performance
 
 - History list cache TTL 30s + hover prefetch (debounced 140ms)

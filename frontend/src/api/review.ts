@@ -1,4 +1,5 @@
 import client from './client'
+import { shouldRetryReview } from './reviewGuard'
 import type { PendingReview, ReviewDecisionRequest, ReviewSubmitResponse, VersionHistoryResponse, CopyUpdateRequest, CopyUpdateResponse } from '@/types/review'
 import { useRetry } from '@/composables/useRetry'
 
@@ -8,19 +9,20 @@ export async function getPendingReview(threadId: string): Promise<PendingReview>
 }
 
 // 提交审核决定
+// 守卫失败（409：账号绑定不符 / ETag 过期）是确定性错误，重试只会把同样的 409
+// 再打三次，因此显式关掉该分支的重试。
 export async function submitReview(
   threadId: string,
   request: ReviewDecisionRequest
 ): Promise<ReviewSubmitResponse> {
-  const { retryWithBackoff } = useRetry()
-  return retryWithBackoff(async () => {
-    try {
+  const { retryWithBackoff, DEFAULT_CONFIG } = useRetry()
+  return retryWithBackoff(
+    async () => {
       const result = await client.post(`/review/submit/${threadId}`, request) as ReviewSubmitResponse
       return result
-    } catch (error) {
-      throw error
-    }
-  })
+    },
+    { ...DEFAULT_CONFIG, shouldRetry: shouldRetryReview }
+  )
 }
 
 // 获取内容版本历史
