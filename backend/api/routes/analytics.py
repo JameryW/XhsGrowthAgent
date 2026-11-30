@@ -1353,6 +1353,7 @@ async def get_creator_stats(
     """读取本地已导入的创作者中心账户/笔记统计。"""
     from backend.db import creator_stats as stats_db
     from backend.services.creator_stats.audience import summarize_audience
+    from backend.services.evergreen import evaluate_evergreen
 
     account_id = (account_id or "").strip()
     await require_owned_account(str(user["id"]), account_id)
@@ -1391,28 +1392,32 @@ async def get_creator_stats(
     data_as_of = snapshot["data_as_of"]
     for row in note_rows:
         row["snapshot_id"] = snapshot["snapshot_id"]
-    return success(
-        data={
-            "account_id": account_id,
-            "account": account.to_dict() if account else None,
-            "notes": note_rows,
-            "audience_analysis": summarize_audience(account, canonical_notes),
-            "total": total,
-            "limit": limit,
-            "data_as_of": data_as_of,
-            "snapshot_id": snapshot["snapshot_id"],
-            "scope": "account_history",
-            "subject_type": "imported_note",
-            "assessment_type": "historical_performance",
-            "algorithm_version": "historical_quality.v1",
-            "status": "ready" if canonical_notes or account else "unavailable",
-            "engagement_rate_unit": "fraction",
-            "contract_version": QUALITY_CONSISTENCY_CONTRACT
-            if quality_consistency_v2_enabled()
-            else "legacy_compatible",
-            "fetched_at": datetime.now(UTC).isoformat(),
-        }
-    )
+    # Ledger #47 (opt-in): read-only revival advisory; the switch off path adds
+    # no key and does no scan, so the response stays byte-identical.
+    evergreen = evaluate_evergreen(canonical_notes)
+    payload: dict[str, Any] = {
+        "account_id": account_id,
+        "account": account.to_dict() if account else None,
+        "notes": note_rows,
+        "audience_analysis": summarize_audience(account, canonical_notes),
+        "total": total,
+        "limit": limit,
+        "data_as_of": data_as_of,
+        "snapshot_id": snapshot["snapshot_id"],
+        "scope": "account_history",
+        "subject_type": "imported_note",
+        "assessment_type": "historical_performance",
+        "algorithm_version": "historical_quality.v1",
+        "status": "ready" if canonical_notes or account else "unavailable",
+        "engagement_rate_unit": "fraction",
+        "contract_version": QUALITY_CONSISTENCY_CONTRACT
+        if quality_consistency_v2_enabled()
+        else "legacy_compatible",
+        "fetched_at": datetime.now(UTC).isoformat(),
+    }
+    if evergreen.checked:
+        payload["evergreen"] = evergreen.as_dict()
+    return success(data=payload)
 
 
 @router.get("/creator-stats/{account_id}/notes")

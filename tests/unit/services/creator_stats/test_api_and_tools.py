@@ -493,6 +493,25 @@ async def test_get_creator_stats_total_ignores_limit():
 
 
 @pytest.mark.asyncio
+async def test_get_creator_stats_evergreen_switch(monkeypatch):
+    """Ledger #47: the revival report is opt-in and adds no key when off."""
+    await sync_from_fixture("api_evergreen")
+    app = _app()
+    client = TestClient(app)
+
+    with grant_test_user(app):
+        off = client.get("/api/analytics/creator-stats/api_evergreen")
+        monkeypatch.setenv("XHS_EVERGREEN_REVIVAL", "1")
+        on = client.get("/api/analytics/creator-stats/api_evergreen")
+
+    assert off.status_code == on.status_code == 200
+    assert "evergreen" not in off.json()["data"]
+    evergreen = on.json()["data"]["evergreen"]
+    assert evergreen["checked"] is True
+    assert evergreen["scanned"] == len(on.json()["data"]["notes"])
+
+
+@pytest.mark.asyncio
 async def test_suggestions_endpoint_each_mode():
     await sync_from_fixture("api_sug")
     app = _app()
