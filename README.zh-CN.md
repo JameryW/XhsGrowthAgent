@@ -576,6 +576,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 压力治理只减少**重试放大**，不改变单次调用的超时预算、不吞掉最后一次失败；达到封顶后仍按原样返回 `ok=false` 与 `error_kind`。
 
+### 第 32 期：常青笔记唤醒（Lindy 式旧帖翻新建议）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 笔记投影（#47） | `backend/services/evergreen.py` | 把已导入的 NoteStats（`published_at` / `views` / `collects`）投影成既有契约需要的 `age_days` / `collect_rate` / `search_traffic_delta`；收藏率按 `collects/views` 计算，搜索流量字段平台未提供时按 0 处理，不虚构下滑 |
+| 唤醒扫描 | 同上 | `XHS_EVERGREEN_REVIVAL=1` 时调用 `scan_evergreen_notes`：发布 120–180 天、收藏率处于前 25% 的笔记，或搜索流量下滑 >25% 的笔记进入候选；对每个候选调用 `build_revival_plan` 生成 20% 成本的姐妹篇翻新方案（年份后缀、置顶评论、需刷新字段） |
+| 只读出口 | `backend/api/routes/analytics.py` | `GET /api/analytics/creator-stats/{account_id}` 在开启时新增 `evergreen` 字段（`checked/scanned/candidates/plans`）；关闭时响应键集合不变，也不做扫描。只读建议，不自动发布、不改笔记、不写库 |
+
+候选只说明「值得翻新」，不构成发布动作；是否执行仍由运营在选题/创作流程里决定。
+
 ## 测试与开发
 
 ```bash
