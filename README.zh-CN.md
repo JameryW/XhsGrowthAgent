@@ -566,6 +566,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 存储不可读时按「未检查」处理并记 warning，不会把读失败伪装成干净通过；开关关闭时不枚举跨账号记忆、不新增键、不新增拒绝。
 
+### 第 31 期：压力窗口重试治理（限流/超时下停止放大负载）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 压力窗口（#81） | `backend/services/stress_policy.py` | `XHS_STRESS_GOVERNOR=1` 时，Tool Gateway 每完成一次调用就记录 `ok / rate_limited / timed_out` 到进程内 5 分钟滑动窗口（最多 200 条）；`rate_limited` 由平台错误文案（429、Too Many Requests、频繁、限流等）确定性识别 |
+| 重试封顶 | `backend/tools/runtime/gateway.py` | 调用开始时用既有 `evaluate_stress_window` 判定：窗口内限流/超时失败占比 >15% → `linear_react`，本次调用最多尝试 1 次（不再按声明 `max_attempts` 重试）；健康窗口保持声明策略。事件追加 `stress_mode` / `stress_lambda` / `retry_cap`，agent 与排障侧能看到这次为什么没重试 |
+| 默认边界 | 同上 | 开关关闭时不记录窗口、不改重试次数、`invoke` 事件键集合与今天逐字节一致；压力窗口是进程内状态，重启即清空，不新增表/文件 |
+
+压力治理只减少**重试放大**，不改变单次调用的超时预算、不吞掉最后一次失败；达到封顶后仍按原样返回 `ok=false` 与 `error_kind`。
+
 ## 测试与开发
 
 ```bash

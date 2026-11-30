@@ -215,6 +215,13 @@ class ToolGateway:
         self._check_scopes(spec, granted_scopes)
         scope_state = _scope_state(spec, granted_scopes)
         max_concurrency, timeout_s = _effective_limits(spec)
+        # Ledger #81 (opt-in): under sustained rate-limit/timeout pressure the
+        # window stops the retry loop from amplifying load.  Unset switch keeps
+        # the declared policy exactly.
+        from backend.services.stress_policy import cap_retry_budget, stress_decision
+
+        stress = stress_decision()
+        attempts_allowed = cap_retry_budget(spec.retry_policy.max_attempts, decision=stress)
 
         started = time.perf_counter()
         attempts = 0
@@ -247,9 +254,10 @@ class ToolGateway:
                     ),
                     thread_id,
                     scope_state,
+                    stress=stress,
                 )
         try:
-            for attempt in range(1, spec.retry_policy.max_attempts + 1):
+            for attempt in range(1, attempts_allowed + 1):
                 attempts = attempt
                 try:
                     value = await asyncio.wait_for(entry.fn(data), timeout=timeout_s)
@@ -271,6 +279,7 @@ class ToolGateway:
                         ),
                         thread_id,
                         scope_state,
+                        stress=stress,
                     )
                 except TimeoutError:
                     last_error = (
@@ -314,9 +323,10 @@ class ToolGateway:
                         ),
                         thread_id,
                         scope_state,
+                        stress=stress,
                     )
 
-                if attempt < spec.retry_policy.max_attempts:
+                if attempt < attempts_allowed:
                     if spec.retry_policy.requires_idempotency_key and not data.get(
                         "idempotency_key"
                     ):
@@ -340,6 +350,7 @@ class ToolGateway:
                 ),
                 thread_id,
                 scope_state,
+                stress=stress,
             )
         finally:
             if slot is not None:
@@ -428,7 +439,13 @@ class ToolGateway:
             logger.debug("gateway trace emission failed: %s", exc)
 
     async def _finish(
-        self, spec: ToolSpec, result: ToolResult, thread_id: str, scope_state: str
+        self,
+        spec: ToolSpec,
+        result: ToolResult,
+        thread_id: str,
+        scope_state: str,
+        *,
+        stress: Any = None,
     ) -> ToolResult:
         """Emit the trace event (best-effort) and hand the result back."""
         event: dict[str, Any] = {
@@ -457,5 +474,19 @@ class ToolGateway:
             event["retention_ratio"] = float(result.projection.get("retention_ratio", 0.0))
             event["projection_applied"] = bool(result.projection.get("trimmed", False))
             event["projection_dropped"] = list(result.projection.get("dropped_keys", []))
+        if stress is not None:
+            # Ledger #81: only present when the governor is on, so the default
+            # trace key set is unchanged.  This is the pressure the *call*
+            # started under, not the state after its own outcome.
+            event["stress_mode"] = str(stress.mode)
+            event["stress_lambda"] = float(stress.lambda_hat)
+            event["retry_cap"] = 1 if stress.disable_reflexion else spec.retry_policy.max_attempts
         await self._emit(event)
+        from backend.services.stress_policy import record_tool_outcome
+
+        record_tool_outcome(
+            ok=result.ok,
+            error=result.error,
+            timed_out=result.error_kind is ErrorKind.TIMEOUT,
+        )
         return result
