@@ -204,6 +204,33 @@ export async function getAcceptanceSignoff(): Promise<AcceptanceSignoffBoard> {
   return client.get('/system/acceptance-signoff') as unknown as Promise<AcceptanceSignoffBoard>
 }
 
+/** Phase 33/34: read-only safety-gate inventory (booleans only, no env values). */
+export interface SafetyGateStatus {
+  key: string
+  env: string
+  category: string
+  description: string
+  enabled: boolean
+}
+
+export interface SafetyGatesResponse {
+  gates: SafetyGateStatus[]
+  total: number
+  enabled: number
+  recent_refusals: {
+    window_hours: number
+    total: number
+    counts: Record<string, number>
+  }
+  generated_at: string
+}
+
+export async function getSafetyGates(windowHours = 24): Promise<SafetyGatesResponse> {
+  return client.get('/system/safety-gates', {
+    params: { window_hours: windowHours },
+  }) as unknown as Promise<SafetyGatesResponse>
+}
+
 export async function clearRiskGates(payload?: {
   account_id?: string
   kinds?: string[]

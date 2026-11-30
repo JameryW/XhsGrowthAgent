@@ -596,6 +596,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 接口只暴露开关是否开启和最近阻断计数，不暴露策略细节；所有门禁默认关闭的默认行为不变。
 
+### 第 34 期：设置页安全门禁面板（只读运维视图）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 前端接口 | `frontend/src/api/system.ts` | 新增 `getSafetyGates(windowHours)` 与 `SafetyGatesResponse` 类型，读取第 33 期的 `/api/system/safety-gates` |
+| 设置页面板 | `frontend/src/components/settings/SafetyGatesPanel.vue`、`frontend/src/views/Settings.vue` | 设置页新增「安全门禁」标签（`/settings?tab=safety-gates`）：按 publish/content/dm/memory/runtime/quality/security/governance 分组展示 17 个守卫的开关状态、env 名与服务端说明；顶部显示「已开启 N / 总数」，底部显示窗口内 `publish_refused` 的 reason 计数；加载失败提供重试 |
+| 只读与可访问性 | 同上 | 无开关、无输入框、无保存动作（不修改任何 env）；状态同时用文字「已开启/已关闭」与 `data-enabled` 表达，不只靠颜色；分组使用 `aria-labelledby` 标题 |
+
+面板只读展示，不提供启停按钮——门禁仍由部署时的环境变量控制，避免运营在页面上误开/误关安全边界。
+
 ## 测试与开发
 
 ```bash

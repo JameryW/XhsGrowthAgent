@@ -2225,7 +2225,9 @@
       "publicUxTelemetry": "Public UX telemetry",
       "publicUxTelemetryDesc": "Anonymous aggregate metrics for Showcase and Replay",
       "acceptance": "Acceptance",
-      "acceptanceDesc": "G1–G8 signoff board (docs mirror, not a human substitute)"
+      "acceptanceDesc": "G1–G8 signoff board (docs mirror, not a human substitute)",
+      "safetyGates": "Safety gates",
+      "safetyGatesDesc": "Which opt-in guards are on and what recently blocked"
     },
     "acceptance": {
       "title": "Acceptance signoff board",
@@ -2374,6 +2376,56 @@
     "systemConfig": {
       "title": "System Config",
       "subtitle": "Global keys & service URLs — shared across XHS accounts"
+    },
+    "safetyGates": {
+      "title": "Safety gates",
+      "subtitle": "Read-only: which opt-in guards are enabled and why publishing was recently blocked. This page changes nothing.",
+      "loading": "Loading gate status…",
+      "loadFailed": "Unable to load safety-gate status.",
+      "retry": "Retry",
+      "enabledSummary": "Enabled {enabled} / {total}",
+      "readOnly": "Read-only",
+      "statusOn": "On",
+      "statusOff": "Off",
+      "recentRefusals": "Publishing blocked in the last {hours}h",
+      "noRefusals": "No publishing refusals in this window",
+      "generatedAt": "Generated {at}",
+      "categories": {
+        "publish": "Publish",
+        "content": "Content",
+        "dm": "DM",
+        "memory": "Memory",
+        "runtime": "Runtime",
+        "quality": "Quality",
+        "security": "Security",
+        "governance": "Governance"
+      },
+      "gates": {
+        "publish_interlock": "Publish interlock",
+        "jev_gate": "JevAct decision gate",
+        "claim_audit": "Claim challenge",
+        "matrix_collision": "Matrix collision guard",
+        "evergreen_revival": "Evergreen revival",
+        "geo_scoring": "GEO scoring",
+        "polish_gate": "Polish gate",
+        "visual_memory": "Visual memory",
+        "reply_guard": "Reply guard",
+        "dm_uplift": "DM uplift",
+        "memory_chain": "Memory chain",
+        "tool_budget": "Tool output budget",
+        "stress_governor": "Stress retry governor",
+        "heterogeneous_judge": "Heterogeneous judge",
+        "saim_enforcement": "SAIM enforcement",
+        "local_guard": "Local access guard",
+        "auto_approve_low_risk": "Auto-approve low risk"
+      },
+      "reasons": {
+        "jev_gate_blocked": "JevAct refusal",
+        "claim_challenge_unresolved": "Unsupported price/policy claim",
+        "matrix_collision": "Matrix collision",
+        "publish_interlock": "Publish interlock",
+        "commercial_disclosure_required": "Missing commercial disclosure"
+      }
     }
   },
   "tui": {
