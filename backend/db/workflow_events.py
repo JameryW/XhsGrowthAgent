@@ -26,9 +26,10 @@ import asyncio
 import itertools
 import json
 import logging
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from backend.db.pool import get_pool, is_pool_ready
@@ -153,6 +154,68 @@ def _normalize_payload(value: Any) -> dict[str, Any]:
             return {}
         return dict(decoded) if isinstance(decoded, dict) else {}
     return {}
+
+
+def _parse_event_ts(value: Any) -> datetime | None:
+    if isinstance(value, datetime):
+        return value if value.tzinfo else value.replace(tzinfo=UTC)
+    text = str(value or "").strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+async def count_recent_publish_refusals(
+    *,
+    window_hours: float = 24.0,
+    limit: int = 2000,
+) -> dict[str, int]:
+    """Count ``publish_refused`` reasons inside the recent window.
+
+    Reads newest-first with a hard row cap (telemetry is an ops view, not a
+    billing ledger), and falls back to the process-memory store when Postgres
+    is unavailable so dev/test shows the same shape.
+    """
+    cutoff = datetime.now(UTC) - timedelta(hours=max(0.0, float(window_hours)))
+    payloads: list[dict[str, Any]] = []
+    if not is_pool_ready():
+        async with _mem_lock:
+            rows = [
+                event
+                for events in _mem_events.values()
+                for event in events
+                if event.kind == "publish_refused"
+            ]
+        rows.sort(key=lambda event: event.seq, reverse=True)
+        for event in rows[:limit]:
+            parsed = _parse_event_ts(event.ts)
+            if parsed is None or parsed >= cutoff:
+                payloads.append(dict(event.payload))
+    else:
+        try:
+            pool = get_pool()
+            async with pool.connection() as conn, conn.cursor() as cur:
+                await cur.execute(
+                    """SELECT payload, ts FROM workflow_events
+                       WHERE kind = 'publish_refused'
+                       ORDER BY seq DESC LIMIT %s""",
+                    (limit,),
+                )
+                fetched = await cur.fetchall()
+        except Exception as exc:
+            logger.warning("workflow_events refusal count failed: %s", exc)
+            return {}
+        for row in fetched:
+            payload = _normalize_payload(row[0])
+            ts = _parse_event_ts(row[1])
+            if ts is None or ts >= cutoff:
+                payloads.append(payload)
+    counts: Counter[str] = Counter(str(payload.get("reason") or "unknown") for payload in payloads)
+    return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
 
 
 async def append_events(thread_id: str, entries: list[dict[str, Any]], /) -> int:

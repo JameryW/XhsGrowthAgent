@@ -543,6 +543,40 @@ async def system_health(
     return success(data=result_data)
 
 
+@router.get("/safety-gates")
+async def get_safety_gates(
+    window_hours: Annotated[
+        float, Query(ge=1, le=168, description="拒审计回看窗口（小时）")
+    ] = 24.0,
+    _: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[Any]:
+    """List every opt-in safety gate and recent publish refusals by reason.
+
+    Status is boolean only — env names and what each guard owns, never values
+    or secrets. ``recent_refusals`` counts ``publish_refused`` audit events in
+    the window so an armed gate that never fires is visibly different from one
+    that keeps blocking.
+    """
+    from backend.db.workflow_events import count_recent_publish_refusals
+    from backend.services.gate_inventory import collect_gate_statuses, enabled_gate_count
+
+    statuses = collect_gate_statuses()
+    counts = await count_recent_publish_refusals(window_hours=float(window_hours))
+    return success(
+        {
+            "gates": statuses,
+            "total": len(statuses),
+            "enabled": enabled_gate_count(statuses),
+            "recent_refusals": {
+                "window_hours": float(window_hours),
+                "total": sum(counts.values()),
+                "counts": counts,
+            },
+            "generated_at": datetime.now(UTC).isoformat(),
+        }
+    )
+
+
 class ClearRiskGatesRequest(BaseModel):
     """Clear cool-downs for one account or the whole process."""
 
