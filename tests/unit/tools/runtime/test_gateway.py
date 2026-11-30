@@ -721,3 +721,105 @@ class TestCatalogueIntegration:
         assert result.value["method"] == "algorithmic"
         assert result.attempts == 1
         assert result.degraded is False
+
+
+class TestStressGovernor:
+    """Ledger #81 (opt-in): sustained pressure caps the retry loop."""
+
+    @pytest.fixture(autouse=True)
+    def _stress_env(self, monkeypatch):
+        from backend.services.stress_policy import STRESS_ENV, reset_stress_window
+
+        monkeypatch.delenv(STRESS_ENV, raising=False)
+        reset_stress_window()
+        yield
+        reset_stress_window()
+
+    @staticmethod
+    def _seed_pressure(failures: int, successes: int) -> None:
+        from backend.services.stress_policy import record_tool_outcome
+
+        for _ in range(failures):
+            record_tool_outcome(ok=False, error="HTTP 429 too many requests")
+        for _ in range(successes):
+            record_tool_outcome(ok=True)
+
+    @pytest.mark.asyncio
+    async def test_switch_off_keeps_the_declared_retries_and_event_keys(self):
+        async def always_down(payload: dict[str, Any]) -> None:
+            raise ConnectionError("nope")
+
+        self._seed_pressure(2, 8)  # no-op: the switch is off
+        gateway, recorder = _gateway(always_down, spec=_spec(max_attempts=3))
+
+        result = await gateway.invoke("demo.echo")
+
+        assert result.attempts == 3
+        (event,) = recorder.events
+        assert "stress_mode" not in event
+        assert "retry_cap" not in event
+
+    @pytest.mark.asyncio
+    async def test_pressure_caps_retries_and_reports_the_mode(self, monkeypatch):
+        from backend.services.stress_policy import STRESS_ENV
+
+        monkeypatch.setenv(STRESS_ENV, "1")
+        calls = 0
+
+        async def always_down(payload: dict[str, Any]) -> None:
+            nonlocal calls
+            calls += 1
+            raise ConnectionError("nope")
+
+        self._seed_pressure(2, 8)  # 20% > 15% threshold
+        gateway, recorder = _gateway(always_down, spec=_spec(max_attempts=3))
+
+        result = await gateway.invoke("demo.echo")
+
+        assert result.attempts == 1
+        assert calls == 1
+        (event,) = recorder.events
+        assert event["stress_mode"] == "linear_react"
+        assert event["retry_cap"] == 1
+
+    @pytest.mark.asyncio
+    async def test_healthy_window_keeps_the_declared_retries(self, monkeypatch):
+        from backend.services.stress_policy import STRESS_ENV
+
+        monkeypatch.setenv(STRESS_ENV, "1")
+        calls = 0
+
+        async def always_down(payload: dict[str, Any]) -> None:
+            nonlocal calls
+            calls += 1
+            raise ConnectionError("nope")
+
+        self._seed_pressure(0, 10)
+        gateway, recorder = _gateway(always_down, spec=_spec(max_attempts=3))
+
+        result = await gateway.invoke("demo.echo")
+
+        assert result.attempts == 3
+        assert calls == 3
+        (event,) = recorder.events
+        assert event["stress_mode"] == "reflexion"
+        assert event["retry_cap"] == 3
+
+    @pytest.mark.asyncio
+    async def test_success_outcomes_feed_the_next_window(self, monkeypatch):
+        from backend.services import stress_policy
+
+        monkeypatch.setenv(stress_policy.STRESS_ENV, "1")
+
+        async def ok_tool(payload: dict[str, Any]) -> str:
+            return "ok"
+
+        gateway, _ = _gateway(ok_tool)
+        await gateway.invoke("demo.echo")
+        await gateway.invoke("demo.echo")
+
+        decision = stress_policy.stress_decision()
+
+        assert decision is not None
+        assert decision.degraded is False
+        assert decision.reasons == ("pressure:0.0", "events:2")
