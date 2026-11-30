@@ -586,6 +586,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 候选只说明「值得翻新」，不构成发布动作；是否执行仍由运营在选题/创作流程里决定。
 
+### 第 33 期：安全门禁可视化（哪些守卫真的开着）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 门禁清单 | `backend/services/gate_inventory.py` | 维护全部 opt-in 安全开关的单一清单：`key / env / category / description / enabled`。只读布尔值，不读取/返回任何环境变量值、token 或密钥，也不导入门禁模块（避免清单本身产生副作用） |
+| 状态接口 | `backend/api/routes/system.py` | 新增 `GET /api/system/safety-gates`（需登录）：返回 17 个门禁的启用状态、启用数量、分类（publish/content/dm/memory/runtime/quality/security/governance） |
+| 最近阻断 | `backend/db/workflow_events.py` | 同一接口按 `window_hours`（默认 24h，1–168）统计 `publish_refused` 审计事件的 reason 分布，让「开了但从未触发」与「一直在拦」在运维视图上可区分；Postgres 不可用时回落到进程内事件，读取失败返回空计数并记 warning，不影响接口 |
+
+接口只暴露开关是否开启和最近阻断计数，不暴露策略细节；所有门禁默认关闭的默认行为不变。
+
 ## 测试与开发
 
 ```bash
