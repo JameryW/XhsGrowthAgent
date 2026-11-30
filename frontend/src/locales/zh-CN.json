@@ -2225,7 +2225,9 @@
       "publicUxTelemetry": "公开页体验监控",
       "publicUxTelemetryDesc": "Showcase 与 Replay 的匿名聚合指标",
       "acceptance": "Acceptance 签字看板",
-      "acceptanceDesc": "G1–G8 文档状态镜像（不能代替真人签字）"
+      "acceptanceDesc": "G1–G8 文档状态镜像（不能代替真人签字）",
+      "safetyGates": "安全门禁",
+      "safetyGatesDesc": "查看各 opt-in 守卫是否开启与最近阻断"
     },
     "acceptance": {
       "title": "Acceptance 签字看板",
@@ -2374,6 +2376,56 @@
     "systemConfig": {
       "title": "系统配置",
       "subtitle": "全局共享的密钥与服务地址，与小红书账号无关"
+    },
+    "safetyGates": {
+      "title": "安全门禁",
+      "subtitle": "只读视图：显示每个 opt-in 守卫是否开启，以及最近发布阻断的原因。本页不修改任何开关。",
+      "loading": "正在加载门禁状态…",
+      "loadFailed": "无法加载安全门禁状态。",
+      "retry": "重试",
+      "enabledSummary": "已开启 {enabled} / {total}",
+      "readOnly": "只读",
+      "statusOn": "已开启",
+      "statusOff": "已关闭",
+      "recentRefusals": "最近 {hours}h 发布阻断",
+      "noRefusals": "窗口内没有发布阻断记录",
+      "generatedAt": "生成于 {at}",
+      "categories": {
+        "publish": "发布",
+        "content": "内容",
+        "dm": "私信",
+        "memory": "记忆",
+        "runtime": "运行时",
+        "quality": "质量",
+        "security": "安全",
+        "governance": "治理"
+      },
+      "gates": {
+        "publish_interlock": "发布前联锁",
+        "jev_gate": "JevAct 决策门",
+        "claim_audit": "共识声明挑战",
+        "matrix_collision": "矩阵防碰撞",
+        "evergreen_revival": "常青笔记唤醒",
+        "geo_scoring": "GEO 引用评分",
+        "polish_gate": "润色闸门",
+        "visual_memory": "视觉记忆",
+        "reply_guard": "私信回复护栏",
+        "dm_uplift": "DM Uplift",
+        "memory_chain": "记忆链与擦除",
+        "tool_budget": "工具输出预算",
+        "stress_governor": "压力窗口重试治理",
+        "heterogeneous_judge": "异构评审团",
+        "saim_enforcement": "SAIM 强制执行",
+        "local_guard": "本机访问守卫",
+        "auto_approve_low_risk": "低风险自动通过"
+      },
+      "reasons": {
+        "jev_gate_blocked": "JevAct 拒绝",
+        "claim_challenge_unresolved": "未证实的价格/政策断言",
+        "matrix_collision": "矩阵撞题",
+        "publish_interlock": "发布联锁拦截",
+        "commercial_disclosure_required": "缺少商单披露"
+      }
     }
   },
   "tui": {
