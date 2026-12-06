@@ -577,6 +577,56 @@ async def get_safety_gates(
     )
 
 
+@router.get("/state-compaction-plan")
+async def get_state_compaction_plan(
+    account_id: Annotated[str, Query(description="可选，仅统计该账号")] = "",
+    limit: Annotated[int, Query(ge=1, le=2000, description="最多扫描多少条工作流")] = 500,
+    _: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[Any]:
+    """Read-only hot/warm/cold retention plan for the workflow registry."""
+    from backend.services.state_compaction import build_compaction_report
+
+    generated_at = datetime.now(UTC).isoformat()
+    from backend.db.pool import is_pool_ready
+
+    if not is_pool_ready():
+        return success(
+            {
+                "available": False,
+                "reason": "db_unavailable",
+                "generated_at": generated_at,
+            }
+        )
+    try:
+        from backend.db.workflows import list_workflows
+
+        rows, total = await list_workflows(
+            account_id=(account_id or "").strip() or None,
+            order_by="updated_at",
+            limit=limit,
+        )
+        report = build_compaction_report(rows)
+    except Exception as exc:
+        logger.warning("state compaction plan failed: %s", exc)
+        return success(
+            {
+                "available": False,
+                "reason": "db_error",
+                "generated_at": generated_at,
+            }
+        )
+    return success(
+        {
+            **report,
+            "scanned": len(rows),
+            "registry_total": total,
+            "limit": limit,
+            "account_id": (account_id or "").strip() or None,
+            "generated_at": generated_at,
+        }
+    )
+
+
 class ClearRiskGatesRequest(BaseModel):
     """Clear cool-downs for one account or the whole process."""
 
