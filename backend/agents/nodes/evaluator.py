@@ -84,8 +84,15 @@ async def evaluator_node(state: XHSGrowthState, *, store: BaseStore) -> dict[str
         }
 
     evaluation = result.get("evaluation_result") or {}
-    thread_id = state.get("session_id")
     if evaluation:
+        # Ledger #70 (opt-in): attach the cost-aware routing decision so the
+        # pause payload/UI shows why an approved result still asked for a human.
+        from backend.services.abstention_gate import evaluate_abstention
+
+        abstention = evaluate_abstention(evaluation)
+        if abstention.checked and abstention.score is not None:
+            evaluation["abstention"] = abstention.as_dict()
+        thread_id = state.get("session_id")
         EventBusService.get_instance().emit(
             EventType.WORKFLOW_DATA_UPDATED,
             thread_id=thread_id,

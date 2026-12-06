@@ -34,11 +34,12 @@ from backend.graph.routers import (
 from backend.state.enums import ContentStatus, WorkflowPhase
 
 
-def _panel_json(decision: str, hints: list[str] | None = None) -> str:
+def _panel_json(decision: str, hints: list[str] | None = None, score: int = 80) -> str:
     import json
 
     dims = ",".join(
-        '{"dimension": "%s", "score": 80, "rationale": "r", "issues": [], "is_blocking": false}' % n
+        '{"dimension": "%s", "score": %s, "rationale": "r", "issues": [], "is_blocking": false}'
+        % (n, score)
         for n in (
             "copywriting",
             "visual",
@@ -51,10 +52,12 @@ def _panel_json(decision: str, hints: list[str] | None = None) -> str:
             "bias_check",
         )
     )
-    return (
-        '{"overall_score": 80, "dimensions": [%s], "decision": "%s", '
-        '"revision_hints": %s, "bias_warning": "", "summary": "ok"}'
-        % (dims, decision, json.dumps(hints or [], ensure_ascii=False))
+    return '{"overall_score": %s, "dimensions": [%s], "decision": "%s", ' % (
+        score,
+        dims,
+        decision,
+    ) + '"revision_hints": %s, "bias_warning": "", "summary": "ok"}' % json.dumps(
+        hints or [], ensure_ascii=False
     )
 
 
@@ -184,6 +187,43 @@ class TestEvaluatorNodeIntegration:
         assert result["evaluation_result"]["decision"] == ContentStatus.APPROVED
         assert result.get("phase") != WorkflowPhase.PAUSED
         assert result.get("pause_reason") is None, "a passed gate must not stay marked"
+
+    @pytest.mark.asyncio
+    async def test_abstention_gate_pauses_low_score_approved(self, state, store, monkeypatch):
+        """Ledger #70: an approved but low-score result pays for human review."""
+        monkeypatch.setenv("XHS_ABSTENTION_GATE", "1")
+        mock_response = MagicMock()
+        mock_response.content = _panel_json("approved", score=75)
+        with patch.object(EvaluatorAgent, "model", new_callable=PropertyMock) as m:
+            model = MagicMock()
+            model.ainvoke = AsyncMock(return_value=mock_response)
+            m.return_value = model
+            result = await evaluator_node(state, store=store)
+
+        evaluation = result["evaluation_result"]
+        assert evaluation["decision"] == ContentStatus.APPROVED
+        assert evaluation["abstention"]["action"] == "abstain"
+        assert result["phase"] == WorkflowPhase.PAUSED
+        assert result["pause_reason"] == PAUSE_REASON_EVALUATOR_FAIL_CLOSED
+        merged = {**state, **result}
+        assert evaluator_requires_human(merged) is True
+        assert evaluator_outcome(merged) == "__end__"
+
+    @pytest.mark.asyncio
+    async def test_abstention_gate_lets_high_score_publish(self, state, store, monkeypatch):
+        monkeypatch.setenv("XHS_ABSTENTION_GATE", "1")
+        mock_response = MagicMock()
+        mock_response.content = _panel_json("approved", score=90)
+        with patch.object(EvaluatorAgent, "model", new_callable=PropertyMock) as m:
+            model = MagicMock()
+            model.ainvoke = AsyncMock(return_value=mock_response)
+            m.return_value = model
+            result = await evaluator_node(state, store=store)
+
+        evaluation = result["evaluation_result"]
+        assert evaluation["abstention"]["action"] == "auto_pass"
+        assert result.get("phase") != WorkflowPhase.PAUSED
+        assert evaluator_requires_human({**state, **result}) is False
 
     @pytest.mark.asyncio
     async def test_quality_needs_revision_pauses_for_human(self, state, store):
