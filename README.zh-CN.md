@@ -657,6 +657,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 真正执行压缩仍需单独的人工维护操作；接口只把「哪些 run 该热/温/冷、预计能省多少」变成可见视图。
 
+### 第 40 期：预测惊喜度校准（Ripple 预测 vs 实际表现）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 惊喜度（#71） | `backend/agents/analyst.py` | `ripple_comparison` 在原有偏差率之外，用既有 `forecast_surprise` 计算 reach / engagement 的 log1p 空间绝对惊喜度；它是尺度无关的，小账号 10 倍偏差与大账号 10 倍偏差同样处理 |
+| 协同演化分桶（#72） | 同上 | 用 `co_evolve_forecasts` 把 reach/engagement 分到 `reinforce` / `calibrate` / `blind_spots`，随 `analytics["ripple_comparison"]["co_evolution"]` 下发，供后续选题/预测校准使用 |
+| 边界 | 同上 | 只新增分析字段，不改变发布/审核/预测路由；没有 `ripple_prediction` 时行为与今天一致（返回空 comparison） |
+
+校准只描述「这次预测偏了多少、属于哪类偏差」，不自动改写 Ripple 预测模型；真正的模型更新仍需人工决定。
+
 ## 测试与开发
 
 ```bash
