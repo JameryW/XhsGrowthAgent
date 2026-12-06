@@ -677,6 +677,25 @@ class AnalystAgent(BaseAgent):
         elif predicted_viral_prob < 0.3 and actual_engagement_rate > 0.05:
             calibration_parts.append("低爆发概率但实际互动率出色，该内容模式值得复用")
 
+        # Ledger #71/#72: log-space surprise + a deterministic co-evolution
+        # bucket.  The comparison already reports % deviation; surprise is
+        # scale-free, so a 10x miss on a small account ranks like a 10x miss on
+        # a large one.
+        from backend.services.optimization_contracts import (
+            ForecastRecord,
+            co_evolve_forecasts,
+            forecast_surprise,
+        )
+
+        reach_surprise = forecast_surprise(predicted_reach, actual_views)
+        engagement_surprise = forecast_surprise(predicted_engagement, actual_engagement_total)
+        co_evolution = co_evolve_forecasts(
+            [
+                ForecastRecord("reach", predicted_reach, actual_views),
+                ForecastRecord("engagement", predicted_engagement, actual_engagement_total),
+            ]
+        )
+
         return {
             "predicted_reach": predicted_reach,
             "predicted_engagement": predicted_engagement,
@@ -687,5 +706,8 @@ class AnalystAgent(BaseAgent):
             "reach_deviation": round(reach_deviation, 3),
             "engagement_deviation": round(engagement_deviation, 3),
             "accuracy_rating": accuracy_rating,
+            "reach_surprise": round(reach_surprise, 4),
+            "engagement_surprise": round(engagement_surprise, 4),
+            "co_evolution": co_evolution.as_dict(),
             "calibration_insight": "；".join(calibration_parts),
         }

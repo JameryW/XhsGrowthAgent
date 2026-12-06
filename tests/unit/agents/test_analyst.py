@@ -218,6 +218,28 @@ class TestAnalystAgent:
         result = agent._compare_prediction_vs_actual(None, {"rate": 0.05})
         assert result == {}
 
+    def test_compare_adds_log_space_surprise_and_co_evolution(self, agent):
+        """Ledger #71/#72: surprise is scale-free and drives a co-evolution bucket."""
+        prediction = {"estimated_reach": 1000, "estimated_engagement": 100}
+        actual = {"views": 1000, "likes": 50, "collects": 50}
+
+        result = agent._compare_prediction_vs_actual(prediction, actual)
+
+        assert result["reach_surprise"] == 0.0
+        assert result["engagement_surprise"] == 0.0
+        assert set(result["co_evolution"]["reinforce"]) == {"reach", "engagement"}
+        assert result["co_evolution"]["blind_spots"] == []
+
+    def test_compare_flags_large_misses_as_blind_spots(self, agent):
+        prediction = {"estimated_reach": 100, "estimated_engagement": 10}
+        actual = {"views": 10000, "likes": 0, "collects": 0}
+
+        result = agent._compare_prediction_vs_actual(prediction, actual)
+
+        assert result["reach_surprise"] > 3.0
+        assert "reach" in result["co_evolution"]["blind_spots"]
+        assert "engagement" in result["co_evolution"]["blind_spots"]
+
     @pytest.mark.asyncio
     async def test_execute_with_ripple_report(self, agent, mock_state, mock_store):
         """Execute includes ripple comparison when report exists."""
