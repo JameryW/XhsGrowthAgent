@@ -298,6 +298,7 @@ async def dm_handler(
     fan_topic: str = "",
     inbound_message: str = "",
     jev_logprobs: list[dict[str, Any]] | None = None,
+    two_hop_keyword: str = "档期",
 ) -> dict[str, Any]:
     """人工确认后发送一条小红书私信（manual-only）。
 
@@ -324,6 +325,7 @@ async def dm_handler(
         jev_logprobs: 可选的单次前向探测结果（``[{"question_id", "yes_logprob",
             "no_logprob"}]``）；开启 JevAct 门时覆盖本地确定性答案，交给契约按
             概率阈值判定
+        two_hop_keyword: 开启两跳私信漏斗时使用的引导关键词（默认「档期」）
 
     Returns:
         仅 ``status == "sent"``：结果字典（``status``、``success``、
@@ -351,6 +353,12 @@ async def dm_handler(
     if guard.blocked:
         return _reply_guard_blocked(guard, message_id=message_id, sender_id=sender_id)
     outbound = guard.text if guard.checked else reply_content
+    # Ledger #43-48 (opt-in): strip off-platform contacts and route the answer
+    # into the in-app two-hop funnel (pinned image + keyword DM).
+    from backend.services.dm_two_hop import apply_dm_two_hop
+
+    two_hop = apply_dm_two_hop(outbound, keyword=two_hop_keyword)
+    outbound = two_hop.reply
     assessment = assess_dm_if_enabled(
         inbound_message=inbound_message,
         qualification=qualification,
@@ -403,6 +411,8 @@ async def dm_handler(
         payload["dm_uplift"] = assessment.as_dict()
     if jev.checked:
         payload["jev_gate"] = jev.as_dict()
+    if two_hop.checked:
+        payload["two_hop"] = two_hop.as_dict()
     result = _result_or_outcome(payload)
     return _remember_fan_for_result(
         result,
