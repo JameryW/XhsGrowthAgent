@@ -647,6 +647,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 审计只覆盖「文案承诺 vs 视觉计划」的客观耦合，不评价文案好坏；关闭时响应不新增 `completion_audit` 键、不新增拒绝。
 
+### 第 39 期：状态压缩规划（热/温/冷保留视图）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 分层契约（#41） | `backend/services/state_compaction.py` | 把工作流注册表行投影成 `plan_storage_tier` 需要的 `age_hours/status/snapshots_collected/snapshot_target`，再调用既有 `build_state_compaction_plan` 汇总 hot/warm/cold 与预计行缩减 |
+| 只读接口 | `backend/api/routes/system.py` | 新增 `GET /api/system/state-compaction-plan`（需登录，支持 `account_id` / `limit`）：返回每线程的 tier/checkpoint_folding/retain_full_events/archive_format 与汇总；数据库不可用或读取失败返回 `available=false` + reason，不报 500 |
+| 边界 | 同上 | **只规划不执行**：不删除、不折叠、不迁移任何行。注册表没有 Ripple 快照计数时按 0 处理（意味着暂不折叠），不虚构完成度 |
+
+真正执行压缩仍需单独的人工维护操作；接口只把「哪些 run 该热/温/冷、预计能省多少」变成可见视图。
+
 ## 测试与开发
 
 ```bash
