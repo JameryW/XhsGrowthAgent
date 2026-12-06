@@ -617,6 +617,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 提示只帮助人工发现问题，不阻断审核、不改文案；是否修改仍由运营决定。`metric_tokens` 同时成为 `detect_knowledge_gaps` 的公开数字提取入口，避免生产和服务各写一套正则。
 
+### 第 36 期：代价感知弃权（低分 approved 转人工）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 弃权决策（#70） | `backend/services/abstention_gate.py` | `XHS_ABSTENTION_GATE=1` 时，对 `evaluation_result` 的 `overall_score` 计算 `p_error=(100-score)/100`，用既有 `route_with_abstention` 与固定成本矩阵（`abstain_cost=1`、`compliance_error_cost=5`，阈值 16.7%）判断 `auto_pass`/`abstain` |
+| 路由一致性 | `backend/graph/routers.py` | `evaluator_requires_human` 在质量 approved、资格通过后增加弃权判断：`abstain` → 复用现有 `__end__` + `PAUSED` + `pause_reason=evaluator_fail_closed` 人工通道；`auto_pass` 保持原路由。节点与路由共用同一谓词 |
+| 可见性 | `backend/agents/nodes/evaluator.py` | 开启时把 `evaluation_result.abstention`（score/p_error/threshold/期望成本/action/reason）写入状态并随评估事件下发，人工能看到为什么被转人工 |
+
+只对「已 approved 但分数低于 83.3」这一窄带生效：显式 rejected/needs_revision/degraded 仍走原有 fail-closed；开关关闭时不新增报告、不改变路由。
+
 ## 测试与开发
 
 ```bash

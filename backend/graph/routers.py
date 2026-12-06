@@ -246,6 +246,14 @@ def _eligibility_blocks(state: XHSGrowthState) -> bool:
     return bool(failures)
 
 
+def _abstention_requires_human(evaluation: Any) -> bool:
+    """Ledger #70: low-score approved content may still deserve one human look."""
+    from backend.services.abstention_gate import evaluate_abstention
+
+    report = evaluate_abstention(evaluation)
+    return report.checked and report.action == "abstain"
+
+
 def evaluator_requires_human(state: XHSGrowthState) -> bool:
     """Single source of truth: does this run forbid auto-continuing?
 
@@ -294,6 +302,11 @@ def evaluator_requires_human(state: XHSGrowthState) -> bool:
         "rejected",
         "needs_revision",
     ):
+        return True
+
+    # Opt-in cost-aware abstention: an approved result below the confidence
+    # band pays for one human review instead of auto-publishing.
+    if _abstention_requires_human(evaluation):
         return True
 
     # Approved / legacy: LLM self-score must not grant publish when judgers block.
