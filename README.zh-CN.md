@@ -627,6 +627,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 只对「已 approved 但分数低于 83.3」这一窄带生效：显式 rejected/needs_revision/degraded 仍走原有 fail-closed；开关关闭时不新增报告、不改变路由。
 
+### 第 37 期：两跳私信漏斗（防站外引流）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 两跳改写（#43–#48） | `backend/services/dm_two_hop.py` | `XHS_DM_TWO_HOP=1` 时，`dm_handler` 在回复护栏之后、JevAct 门之前重写 outbound：用既有 `build_two_hop_reply` 剥掉电话/邮箱/URL/微信等站外联系方式，追加「更多细节在置顶第2张图，戳头像发【关键词】领档期表」的站内引导 |
+| 关键词 | `backend/tools/xhs/engagement.py` | `two_hop_keyword` 参数控制引导关键词（默认「档期」）；结果返回 `two_hop` 报告（`applied` / `had_external_contact` / `keyword`） |
+| 边界 | 同上 | 空回复不替换成纯引导；关闭时回复原样发送、不新增 `two_hop` 键。改写后的最终 outbound 才交给 JevAct 门与平台，避免「检查的是旧文本、发的是新文本」 |
+
+两跳只把对话留在站内，不放宽任何发送权限：审批三件套、JevAct、DM Uplift、回复护栏仍按原顺序运行。
+
 ## 测试与开发
 
 ```bash
