@@ -842,6 +842,19 @@
         "rejected": "建议不发",
         "unknown": "未知"
       }
+    },
+    "gapHints": {
+      "title": "知识缺口提示",
+      "hint": "只读提示：以下信息在文案里缺失或没有来源支撑，请人工确认后再通过。本提示不会自动改写文案。",
+      "reasons": {
+        "missing_required_topic": "缺少 brief 必填关键词",
+        "unsupported_metric": "数字缺少来源支撑"
+      },
+      "severity": {
+        "high": "高",
+        "medium": "中",
+        "low": "低"
+      }
     }
   },
   "analytics": {

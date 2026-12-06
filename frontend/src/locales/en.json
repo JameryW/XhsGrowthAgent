@@ -842,6 +842,19 @@
         "rejected": "Suggest do not publish",
         "unknown": "Unknown"
       }
+    },
+    "gapHints": {
+      "title": "Knowledge-gap hints",
+      "hint": "Read-only: the copy is missing the items below or they have no source support. Confirm them manually before approving; nothing is rewritten automatically.",
+      "reasons": {
+        "missing_required_topic": "Missing required brief keyword",
+        "unsupported_metric": "Number has no source support"
+      },
+      "severity": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      }
     }
   },
   "analytics": {

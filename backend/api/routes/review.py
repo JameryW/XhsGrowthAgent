@@ -174,17 +174,23 @@ async def get_pending_review(
             str(configurable.get("checkpoint_ns") or ""),
             content_hash(publish_content_body(values)),
         )
-        return success(
-            data={
-                "status": "awaiting_review",
-                "content_plan": values.get("content_plan", {}),
-                "copy_content": values.get("copy_content", {}),
-                "visual_plan": values.get("visual_plan", {}),
-                "version_history": values.get("content_versions", []),
-                "review_etag": review_etag,
-                "account_id": str(values.get("account_id") or ""),
-            }
-        )
+        # Ledger #101 (opt-in): advisory only — missing brief keywords and
+        # numbers no source supports; the human still decides, copy is untouched.
+        from backend.services.gap_hints import evaluate_gap_hints
+
+        gap_hints = evaluate_gap_hints(values)
+        payload: dict[str, Any] = {
+            "status": "awaiting_review",
+            "content_plan": values.get("content_plan", {}),
+            "copy_content": values.get("copy_content", {}),
+            "visual_plan": values.get("visual_plan", {}),
+            "version_history": values.get("content_versions", []),
+            "review_etag": review_etag,
+            "account_id": str(values.get("account_id") or ""),
+        }
+        if gap_hints.checked:
+            payload["gap_hints"] = gap_hints.as_dict()
+        return success(data=payload)
 
     # No pending review - raise exception
     current_phase = values.get("phase", "unknown")
