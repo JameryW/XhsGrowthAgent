@@ -8,6 +8,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
 import CelebrationEffect from '@/components/CelebrationEffect.vue'
 import WorkflowCardBody from '@/components/WorkflowCardBody.vue'
+import ReviewGapHints from '@/components/ReviewGapHints.vue'
 import AccountScopeBar from '@/components/AccountScopeBar.vue'
 import AccountViewNotice from '@/components/AccountViewNotice.vue'
 import EvaluationRadar from '@/components/charts/EvaluationRadar.vue'
@@ -1505,6 +1506,9 @@ const handleCancelConfirm = () => {
                   </label>
                 </div>
               </div>
+
+              <!-- Ledger #101: read-only gap hints next to the copy preview -->
+              <ReviewGapHints :hints="reviewStore.pendingReviews.get(wf.thread_id)?.gap_hints" />
 
               <!-- Evaluation result (embedded from EvaluationView components) -->
               <div class="rounded-lg p-3 md:p-4 liquid-glass-inset">

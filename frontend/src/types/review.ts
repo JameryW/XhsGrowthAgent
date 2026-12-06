@@ -29,6 +29,32 @@ import type { EvaluationResult } from './evaluation'
 export type { ContentVersion }
 
 // Pending review content
+export interface KnowledgeGap {
+  span: string
+  reason: string
+  severity: string
+}
+
+export interface GapSourceCard {
+  card_id: string
+  title: string
+  snippet: string
+  source_url?: string
+}
+
+export interface GapHighlight {
+  gap: KnowledgeGap
+  cards: GapSourceCard[]
+}
+
+export interface GapHints {
+  checked: boolean
+  gaps: KnowledgeGap[]
+  highlights: GapHighlight[]
+  required_topics: string[]
+  supported_metrics: string[]
+}
+
 export interface PendingReview {
   status: ReviewStatus
   content_plan?: ContentPlan
@@ -39,6 +65,8 @@ export interface PendingReview {
   review_etag?: string
   /** Account the workflow belongs to — echoed back as the binding assertion (#39). */
   account_id?: string | null
+  /** Ledger #101: read-only missing-keyword/unsupported-number hints. */
+  gap_hints?: GapHints
 }
 
 // Version history response

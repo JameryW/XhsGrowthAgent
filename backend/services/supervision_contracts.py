@@ -46,6 +46,7 @@ __all__ = [
     "effective_surprisal",
     "evaluate_maturity",
     "insert_source_card",
+    "metric_tokens",
     "promote_hypothesis",
     "rehearsal_gate",
     "select_questions",
@@ -530,6 +531,11 @@ class GapHighlight:
         }
 
 
+def metric_tokens(text: str) -> tuple[str, ...]:
+    """Numeric-with-unit tokens the gap detector treats as claims."""
+    return tuple(match.strip() for match in _METRIC_RE.findall(text or ""))
+
+
 def detect_knowledge_gaps(
     draft: str,
     *,
@@ -550,8 +556,7 @@ def detect_knowledge_gaps(
             continue
         seen.add(key)
         gaps.append(KnowledgeGap(span=name, reason="missing_required_topic", severity="high"))
-    for match in _METRIC_RE.findall(draft):
-        metric = match.strip()
+    for metric in metric_tokens(draft):
         if metric in supported:
             continue
         key = (metric, "unsupported_metric")

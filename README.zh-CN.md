@@ -606,6 +606,17 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 面板只读展示，不提供启停按钮——门禁仍由部署时的环境变量控制，避免运营在页面上误开/误关安全边界。
 
+### 第 35 期：评审知识缺口提示（缺关键词 / 数字无来源）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 缺口检测（#101） | `backend/services/gap_hints.py` | `XHS_GAP_HINTS=1` 时，把标题+正文投影给既有 `detect_knowledge_gaps`：brief `required_keywords` 里未出现在文案中的关键词记为 `missing_required_topic`（high）；文案里出现但 brief/笔记/趋势材料中没有同 token 来源的「数字+单位」记为 `unsupported_metric`（medium） |
+| 来源卡片 | 同上 | 用 `build_gap_highlights` 把相关 brief 片段作为 source card 附在每个缺口下；证据复用 `collect_claim_evidence`，生成文案与 content_plan 不作为来源 |
+| 评审出口 | `backend/api/routes/review.py` | `GET /api/review/pending/{thread_id}` 在开启时新增 `gap_hints`（`checked/gaps/highlights/required_topics/supported_metrics`）；关闭时响应键集合不变 |
+| 评审 UI | `frontend/src/components/ReviewGapHints.vue`、`frontend/src/views/Review.vue` | 评审展开页在文案预览下显示只读提示条：缺口 token、严重度、原因与来源卡片；无输入/保存控件，不自动改写文案 |
+
+提示只帮助人工发现问题，不阻断审核、不改文案；是否修改仍由运营决定。`metric_tokens` 同时成为 `detect_knowledge_gaps` 的公开数字提取入口，避免生产和服务各写一套正则。
+
 ## 测试与开发
 
 ```bash
