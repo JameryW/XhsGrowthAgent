@@ -637,6 +637,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 两跳只把对话留在站内，不放宽任何发送权限：审批三件套、JevAct、DM Uplift、回复护栏仍按原顺序运行。
 
+### 第 38 期：类型化完成图审计（文案引用与视觉计划对不上）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 完成图审计（#62） | `backend/services/completion_audit.py` | `XHS_COMPLETION_AUDIT=1` 时对标题+正文运行既有 `assert_typed_completion`：正文引用「图 N / 第 N 张图」但 `image_prompts` 没有该图，或说「左滑」但轮播不足 2 张 → coupling 缺陷 |
+| 发布阻断 | `backend/agents/nodes/publish_gate.py` | 仅 `referenced_card_missing` / `left_swipe_without_carousel` 为阻断项：无人值守真发布拒绝（`error_code=completion_incomplete`、`phase=CANCELLED`、`is_blocking`），报告落 `completion_audit` 并写 `publish_refused` 审计事件；`dry_run` 只报告不拒绝，人工确认也不能绕过（确认不能把缺失的图变出来） |
+| 提示项 | 同上 | 「置顶评论」「蒲公英/合作披露」等 realization 提示只报告不阻断——视觉计划尚未建模全部调度面，避免把可手工完成的动作误判为发布缺陷 |
+
+审计只覆盖「文案承诺 vs 视觉计划」的客观耦合，不评价文案好坏；关闭时响应不新增 `completion_audit` 键、不新增拒绝。
+
 ## 测试与开发
 
 ```bash

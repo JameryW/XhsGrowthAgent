@@ -293,6 +293,7 @@ LLMEOF
         -e XHS_GAP_HINTS="${XHS_GAP_HINTS:-}" \
         -e XHS_ABSTENTION_GATE="${XHS_ABSTENTION_GATE:-}" \
         -e XHS_DM_TWO_HOP="${XHS_DM_TWO_HOP:-}" \
+        -e XHS_COMPLETION_AUDIT="${XHS_COMPLETION_AUDIT:-}" \
         -e XHS_REPLY_GUARD="${XHS_REPLY_GUARD:-}" \
         -e XHS_GEO_SCORING="${XHS_GEO_SCORING:-}" \
         -e XHS_DM_UPLIFT="${XHS_DM_UPLIFT:-}" \

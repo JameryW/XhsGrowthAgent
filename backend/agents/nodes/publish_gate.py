@@ -62,6 +62,9 @@ REFUSAL_CLAIMS = "claim_challenge_unresolved"
 #: Ledger #38: a note would collide with another matrix account's recent post.
 SOURCE_MATRIX_COLLISION = "matrix_collision_guard"
 REFUSAL_MATRIX = "matrix_collision"
+#: Ledger #62: the note references carousel images that do not exist.
+SOURCE_COMPLETION = "completion_audit"
+REFUSAL_COMPLETION = "completion_incomplete"
 
 
 def publish_needs_confirmation(state: XHSGrowthState | dict[str, Any]) -> bool:
@@ -354,6 +357,44 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
             "publish_gate",
         ).to_dict()
 
+    # Ledger #62 (opt-in): copy that references image N or "swipe left" needs a
+    # carousel that can realise it.  Coupling defects are objective, so an
+    # unattended real publish is refused; a dry run only reports.
+    from backend.services.completion_audit import evaluate_completion
+
+    completion = evaluate_completion(state)
+    completion_fields: dict[str, Any] = (
+        {"completion_audit": completion.as_dict()} if completion.checked else {}
+    )
+    if completion.blocked:
+        from backend.agents.publisher import publish_is_dry_run
+
+        if not publish_is_dry_run(state):
+            detail = "; ".join(
+                f"{issue.source}->{issue.target}:{issue.reason}"
+                for issue in completion.blocking_issues
+            )
+            logger.warning("publish gate: completion audit refused the publish (%s)", detail)
+            await _record_refusal(state, PUBLISH_CANCELLED, reason=REFUSAL_COMPLETION)
+            return NodeResult(
+                {
+                    "publish_confirmation": {
+                        "decision": PUBLISH_CANCELLED,
+                        "source": SOURCE_COMPLETION,
+                        **_receipt_fields(state, source=SOURCE_COMPLETION),
+                        "error_code": REFUSAL_COMPLETION,
+                        "comments": f"文案与视觉计划不完整: {detail}",
+                    },
+                    **preflight_fields,
+                    **jev_fields,
+                    **claim_fields,
+                    **completion_fields,
+                    "phase": WorkflowPhase.CANCELLED,
+                    "is_blocking": True,
+                },
+                "publish_gate",
+            ).to_dict()
+
     if not publish_needs_confirmation(state):
         reason = _skip_reason(state)
         # Commercial / brief runs still need disclosure even on auto_publish.
@@ -400,6 +441,7 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
                 **jev_fields,
                 **claim_fields,
                 **collision_fields,
+                **completion_fields,
                 "phase": WorkflowPhase.PUBLISHING,
             },
             "publish_gate",
@@ -426,6 +468,8 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
         publish_summary["claims"] = claims.as_dict()
     if collisions.checked:
         publish_summary["collisions"] = collisions.as_dict()
+    if completion.checked:
+        publish_summary["completion"] = completion.as_dict()
     decision = interrupt({"gate": "publish", "publish_summary": publish_summary})
 
     raw: Any = PUBLISH_CANCELLED
@@ -480,6 +524,7 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
             **jev_fields,
             **claim_fields,
             **collision_fields,
+            **completion_fields,
             "phase": WorkflowPhase.PUBLISHING if confirmed else WorkflowPhase.CANCELLED,
         },
         "publish_gate",
