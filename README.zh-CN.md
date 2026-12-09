@@ -698,6 +698,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 运营或后续流水线可据 `suspicious_cards` 决定重生成哪一张；真正的重生成仍需显式动作，不会被审计自动触发。
 
+### 第 44 期：工具失败恢复计划（失败后下一步做什么）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 能力映射 | `backend/services/tool_recovery.py` | 把运行时点号 capability 映射到 `REPLAN_ROUTES` 的 tool 名（`xhs.publish → xhs_publisher`、`xhs.dm_send → dm_handler`、`ripple.* → ripple_predict` 等），再调用既有 `plan_tool_recovery` |
+| Gateway 接线 | `backend/tools/runtime/gateway.py` | `XHS_TOOL_RECOVERY=1` 时，最终失败（exception/timeout）把计划写入 `ToolResult.recovery`，trace 事件追加 `recovery_action` / `recovery_fallbacks`；有固定 fallback 的标 `replan`，无路由的标 `manual_review`，成功与 domain outcome 不携带计划 |
+| 边界 | 同上 | 只给建议，不自动切换工具或重放副作用；关闭时 `ToolResult.recovery` 为空、事件键集合不变 |
+
+失败结果从「只说明怎么坏」变成「说明下一步能做什么」；真正执行 fallback 仍由调用方决定。
+
 ## 测试与开发
 
 ```bash

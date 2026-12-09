@@ -823,3 +823,72 @@ class TestStressGovernor:
         assert decision is not None
         assert decision.degraded is False
         assert decision.reasons == ("pressure:0.0", "events:2")
+
+
+class TestToolRecovery:
+    """Ledger #81 companion: failed calls carry a deterministic next action."""
+
+    @pytest.fixture(autouse=True)
+    def _recovery_env(self, monkeypatch):
+        from backend.services.tool_recovery import TOOL_RECOVERY_ENV
+
+        monkeypatch.delenv(TOOL_RECOVERY_ENV, raising=False)
+        yield
+
+    async def _failing(self):
+        async def down(payload: dict[str, Any]) -> None:
+            raise ConnectionError("nope")
+
+        return down
+
+    @pytest.mark.asyncio
+    async def test_switch_off_keeps_result_and_event_clean(self):
+        gateway, recorder = _gateway(
+            await self._failing(),
+            spec=_spec(capability="xhs.publish", side_effect=SideEffect.SIDE_EFFECTING),
+        )
+
+        result = await gateway.invoke("xhs.publish")
+
+        assert result.ok is False
+        assert result.recovery == {}
+        (event,) = recorder.events
+        assert "recovery_action" not in event
+
+    @pytest.mark.asyncio
+    async def test_known_failure_replans_and_reports(self, monkeypatch):
+        from backend.services.tool_recovery import TOOL_RECOVERY_ENV
+
+        monkeypatch.setenv(TOOL_RECOVERY_ENV, "1")
+        gateway, recorder = _gateway(
+            await self._failing(),
+            spec=_spec(capability="xhs.publish", side_effect=SideEffect.SIDE_EFFECTING),
+        )
+
+        result = await gateway.invoke("xhs.publish")
+
+        assert result.ok is False
+        assert result.recovery["action"] == "replan"
+        (event,) = recorder.events
+        assert event["recovery_action"] == "replan"
+        assert event["recovery_fallbacks"] == [
+            "offline_markdown_bundle",
+            "human_review_copy",
+        ]
+
+    @pytest.mark.asyncio
+    async def test_success_never_carries_recovery(self, monkeypatch):
+        from backend.services.tool_recovery import TOOL_RECOVERY_ENV
+
+        monkeypatch.setenv(TOOL_RECOVERY_ENV, "1")
+
+        async def ok(payload: dict[str, Any]) -> str:
+            return "ok"
+
+        gateway, recorder = _gateway(ok, spec=_spec(capability="xhs.publish"))
+
+        result = await gateway.invoke("xhs.publish")
+
+        assert result.recovery == {}
+        (event,) = recorder.events
+        assert "recovery_action" not in event
