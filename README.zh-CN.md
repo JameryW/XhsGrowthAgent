@@ -678,6 +678,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 排练视图把「够不够格提升自动化」变成可见证据；在样本不足或一致率不达标时，它明确返回 `insufficient_samples` / `agreement_below_threshold`，而不是给出乐观结论。
 
+### 第 42 期：自动通过排练门控（证据不足就退回人工）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 强制门控（#97） | `backend/services/rehearsal.py`、`backend/agents/nodes/review_gate.py` | `XHS_AUTO_APPROVE_REHEARSAL=1` 且 `AUTO_APPROVE_LOW_RISK` 开启时，`review_gate` 在自动放行前读取同一套排练证据；只有 `rehearsal_gate` 返回 `promote`（≥20 样本、≥95% 一致）才自动通过，否则退回人工 `interrupt` |
+| Fail-safe | 同上 | DB 不可用/读取异常 → 不自动放行；不放行时 interrupt payload 带 `auto_approve_rehearsal`（含 `available/reason/paired/rehearsal`），人工能看到为什么被退回 |
+| 默认边界 | 同上 | 两个开关未同时开启时行为与今天完全一致；门控只影响 `review_gate` 的自动通过分支，不改变风险分类、人工审核或发布门禁 |
+
+门控不放宽任何安全边界：它只会把「原本会自动通过」的低风险草稿退回人工，不会把人工审核改成自动通过。
+
 ## 测试与开发
 
 ```bash

@@ -2,7 +2,17 @@
 
 from __future__ import annotations
 
-from backend.services.rehearsal import build_rehearsal_report, decision_is_approval
+from unittest.mock import AsyncMock, patch
+
+import pytest
+
+from backend.services import rehearsal
+from backend.services.rehearsal import (
+    build_rehearsal_report,
+    decision_is_approval,
+    rehearsal_allows_auto_approve,
+    rehearsal_enforcement_enabled,
+)
 
 
 def _event(thread_id: str, decision: str) -> dict:
@@ -75,3 +85,75 @@ class TestPairing:
 
         assert set(payload) == {"paired", "review_events", "evaluator_samples", "rehearsal"}
         assert payload["rehearsal"]["samples"] == 1
+
+
+class TestEnforcement:
+    def test_defaults_off(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv(rehearsal.REHEARSAL_ENFORCE_ENV, raising=False)
+
+        assert rehearsal_enforcement_enabled() is False
+
+    @pytest.mark.asyncio
+    async def test_off_allows_without_touching_storage(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv(rehearsal.REHEARSAL_ENFORCE_ENV, raising=False)
+
+        allowed, report = await rehearsal_allows_auto_approve()
+
+        assert allowed is True
+        assert report is None
+
+    @pytest.mark.asyncio
+    async def test_store_unavailable_fails_closed(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv(rehearsal.REHEARSAL_ENFORCE_ENV, "1")
+        monkeypatch.setattr("backend.db.pool.is_pool_ready", lambda: False)
+
+        allowed, report = await rehearsal_allows_auto_approve()
+
+        assert allowed is False
+        assert report is not None
+        assert report["reason"] == "db_unavailable"
+        assert report["enforced"] is True
+
+    @pytest.mark.asyncio
+    async def test_promoted_rehearsal_allows(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv(rehearsal.REHEARSAL_ENFORCE_ENV, "1")
+        monkeypatch.setattr("backend.db.pool.is_pool_ready", lambda: True)
+        events = [{"thread_id": f"t{i}", "decision": "approved"} for i in range(20)]
+        decisions = {f"t{i}": "approved" for i in range(20)}
+        with (
+            patch(
+                "backend.db.workflow_events.recent_events",
+                AsyncMock(return_value=events),
+            ),
+            patch(
+                "backend.db.evaluator_config.fetch_latest_evaluator_decisions",
+                AsyncMock(return_value=decisions),
+            ),
+        ):
+            allowed, report = await rehearsal_allows_auto_approve()
+
+        assert allowed is True
+        assert report is not None
+        assert report["rehearsal"]["promote"] is True
+
+    @pytest.mark.asyncio
+    async def test_insufficient_evidence_blocks(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv(rehearsal.REHEARSAL_ENFORCE_ENV, "1")
+        monkeypatch.setattr("backend.db.pool.is_pool_ready", lambda: True)
+        with (
+            patch(
+                "backend.db.workflow_events.recent_events",
+                AsyncMock(return_value=[{"thread_id": "t1", "decision": "approved"}]),
+            ),
+            patch(
+                "backend.db.evaluator_config.fetch_latest_evaluator_decisions",
+                AsyncMock(return_value={"t1": "approved"}),
+            ),
+        ):
+            allowed, report = await rehearsal_allows_auto_approve()
+
+        assert allowed is False
+        assert report is not None
+        assert "insufficient_samples" in report["rehearsal"]["reasons"]
