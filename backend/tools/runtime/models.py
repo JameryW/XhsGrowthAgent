@@ -330,6 +330,12 @@ class ToolResult(BaseModel):
     original travels alongside instead of being lost — recovery is a field
     read, not a re-invocation with its side effects.
     """
+    recovery: Mapping[str, Any] = Field(default_factory=dict)
+    """Deterministic fallback plan for a failed call (ledger #81 companion).
+
+    Empty unless the opt-in recovery wiring ran; it tells the caller whether to
+    retry, replan onto a named fallback, or hand off to a human.
+    """
 
     def __init__(self, **data: Any) -> None:
         super().__init__(**data)

@@ -448,6 +448,17 @@ class ToolGateway:
         stress: Any = None,
     ) -> ToolResult:
         """Emit the trace event (best-effort) and hand the result back."""
+        recovery: dict[str, Any] = {}
+        if not result.ok and result.error_kind in (ErrorKind.EXCEPTION, ErrorKind.TIMEOUT):
+            from backend.services.tool_recovery import plan_capability_recovery
+
+            plan = plan_capability_recovery(
+                spec.capability,
+                result.error_kind.value,
+            )
+            if plan is not None:
+                recovery = dict(plan)
+                result = result.model_copy(update={"recovery": recovery})
         event: dict[str, Any] = {
             "kind": "tool",
             "event": "invoke",
@@ -481,6 +492,9 @@ class ToolGateway:
             event["stress_mode"] = str(stress.mode)
             event["stress_lambda"] = float(stress.lambda_hat)
             event["retry_cap"] = 1 if stress.disable_reflexion else spec.retry_policy.max_attempts
+        if recovery:
+            event["recovery_action"] = str(recovery.get("action", ""))
+            event["recovery_fallbacks"] = list(recovery.get("fallbacks", []))
         await self._emit(event)
         from backend.services.stress_policy import record_tool_outcome
 
