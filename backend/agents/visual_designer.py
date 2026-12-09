@@ -255,6 +255,13 @@ class VisualDesignerAgent(BaseAgent):
             if style_id:
                 visual_plan["style_id"] = style_id
 
+        # ── Ledger #65 (opt-in): annotate suspicious carousel cards ──
+        from backend.services.card_rewind import annotate_card_rewind
+
+        card_rewind = annotate_card_rewind(visual_plan, niche=str(state.get("niche") or ""))
+        if card_rewind.checked:
+            visual_plan["card_rewind"] = card_rewind.as_dict()
+
         return {
             "visual_plan": visual_plan,
             "phase": WorkflowPhase.CREATING,
