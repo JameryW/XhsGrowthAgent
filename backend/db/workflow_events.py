@@ -62,6 +62,7 @@ EVENT_KINDS: frozenset[str] = frozenset(
         "progress",
         "attempt",
         "run",
+        "review_submitted",
     }
 )
 
@@ -167,6 +168,36 @@ def _parse_event_ts(value: Any) -> datetime | None:
     except ValueError:
         return None
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+async def recent_events(kind: str, *, limit: int = 500) -> list[dict[str, Any]]:
+    """Return the newest payloads of one kind across all threads.
+
+    Read-only ops view (e.g. rehearsal pairing).  Best-effort like every read
+    here: storage failure returns an empty list instead of breaking the caller.
+    """
+    if not kind or limit <= 0:
+        return []
+    if not is_pool_ready():
+        async with _mem_lock:
+            rows = [
+                event for events in _mem_events.values() for event in events if event.kind == kind
+            ]
+        rows.sort(key=lambda event: event.seq, reverse=True)
+        return [dict(row.payload) for row in rows[:limit]]
+    try:
+        pool = get_pool()
+        async with pool.connection() as conn, conn.cursor() as cur:
+            await cur.execute(
+                """SELECT payload FROM workflow_events
+                   WHERE kind = %s ORDER BY seq DESC LIMIT %s""",
+                (kind, limit),
+            )
+            fetched = await cur.fetchall()
+    except Exception as exc:
+        logger.warning("workflow_events recent read failed: %s", exc)
+        return []
+    return [_normalize_payload(row[0]) for row in fetched]
 
 
 async def count_recent_publish_refusals(

@@ -577,6 +577,44 @@ async def get_safety_gates(
     )
 
 
+@router.get("/auto-approve-rehearsal")
+async def get_auto_approve_rehearsal(
+    limit: Annotated[int, Query(ge=1, le=5000, description="最多回看多少条评审事件")] = 2000,
+    _: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[Any]:
+    """Read-only shadow-rehearsal evidence for auto-approve delegation (#97)."""
+    from backend.db.pool import is_pool_ready
+
+    generated_at = datetime.now(UTC).isoformat()
+    if not is_pool_ready():
+        return success(
+            {
+                "available": False,
+                "reason": "db_unavailable",
+                "generated_at": generated_at,
+            }
+        )
+    from backend.db.evaluator_config import fetch_latest_evaluator_decisions
+    from backend.db.workflow_events import recent_events
+    from backend.services.compliance_policy import auto_approve_low_risk_enabled
+    from backend.services.rehearsal import MIN_SAMPLES, THRESHOLD, build_rehearsal_report
+
+    events = await recent_events("review_submitted", limit=limit)
+    thread_ids = [str(event.get("thread_id") or "") for event in events]
+    evaluator_decisions = await fetch_latest_evaluator_decisions(thread_ids)
+    report = build_rehearsal_report(events, evaluator_decisions)
+    return success(
+        {
+            "available": True,
+            **report.as_dict(),
+            "auto_approve_low_risk_enabled": auto_approve_low_risk_enabled(),
+            "min_samples": MIN_SAMPLES,
+            "threshold": THRESHOLD,
+            "generated_at": generated_at,
+        }
+    )
+
+
 @router.get("/state-compaction-plan")
 async def get_state_compaction_plan(
     account_id: Annotated[str, Query(description="可选，仅统计该账号")] = "",

@@ -153,3 +153,35 @@ def test_submit_accepts_matching_binding_and_etag() -> None:
         )
     assert response.status_code == 200
     assert response.json()["success"] is True
+
+
+def test_submit_emits_review_submitted_event() -> None:
+    """Ledger #97 data half: every human decision is durable for rehearsal."""
+    import asyncio
+
+    from backend.db.workflow_events import _reset_memory_store, recent_events
+
+    _reset_memory_store()
+    client, _graph = _client(_values())
+    with (
+        _OWNERSHIP_PATCHES[0],
+        _OWNERSHIP_PATCHES[1],
+        _RESUME_PATCHES[0],
+        _RESUME_PATCHES[1],
+    ):
+        response = client.post(
+            "/api/review/submit/t1",
+            json={
+                "decision": "approved",
+                "expected_account_id": "acc1",
+                "publish_options": {"dry_run": True},
+            },
+        )
+    assert response.status_code == 200
+
+    events = asyncio.run(recent_events("review_submitted"))
+    assert len(events) == 1
+    assert events[0]["thread_id"] == "t1"
+    assert events[0]["decision"] == "approved"
+    assert events[0]["account_id"] == "acc1"
+    assert events[0]["dry_run"] is True

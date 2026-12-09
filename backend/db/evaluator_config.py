@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Final
 
-from backend.db.pool import get_pool
+from backend.db.pool import get_pool, is_pool_ready
 
 logger = logging.getLogger("xhs_growth.db.evaluator_config")
 
@@ -393,6 +393,38 @@ async def insert_sample(sample: EvaluatorSample) -> int:
         )
         row = await cur.fetchone()
         return int(row["id"]) if row else -1
+
+
+async def fetch_latest_evaluator_decisions(thread_ids: list[str]) -> dict[str, str]:
+    """Latest evaluator decision per thread (rehearsal pairing input).
+
+    Returns an empty mapping when Postgres is unavailable; the caller reports
+    "insufficient evidence" rather than inventing decisions.
+    """
+    ids = [str(thread_id) for thread_id in thread_ids if str(thread_id)]
+    if not ids or not is_pool_ready():
+        return {}
+    from psycopg.rows import dict_row
+
+    try:
+        pool = get_pool()
+        async with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+            await cur.execute(
+                """SELECT DISTINCT ON (thread_id) thread_id, decision
+                   FROM evaluator_samples
+                   WHERE thread_id = ANY(%s) AND label_source = 'evaluator'
+                   ORDER BY thread_id, created_at DESC""",
+                (ids,),
+            )
+            rows = await cur.fetchall()
+    except Exception as exc:
+        logger.warning("evaluator decisions read failed: %s", exc)
+        return {}
+    return {
+        str(row.get("thread_id")): str(row.get("decision") or "")
+        for row in rows
+        if row.get("thread_id")
+    }
 
 
 async def export_samples(account_id: str | None = None, limit: int = 1000) -> list[dict[str, Any]]:
