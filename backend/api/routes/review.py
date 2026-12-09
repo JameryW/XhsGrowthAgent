@@ -290,7 +290,27 @@ async def submit_review(
     from backend.agents.nodes._base import record_human_wait
     from backend.state.events import emit_events
 
-    await emit_events(thread_id, [await record_human_wait(values, "review_gate")])
+    await emit_events(
+        thread_id,
+        [
+            await record_human_wait(values, "review_gate"),
+            # Ledger #97 data half: one durable human decision per submit, so a
+            # later rehearsal gate can pair it with the evaluator's decision.
+            {
+                "kind": "review_submitted",
+                "timestamp": datetime.now(UTC).isoformat(),
+                "thread_id": thread_id,
+                "decision": decision.decision.value,
+                "account_id": bound_account_id,
+                "user_id": str(user.get("id") or ""),
+                "dry_run": bool(
+                    decision.publish_options.dry_run
+                    if decision.decision == "approved" and decision.publish_options
+                    else False
+                ),
+            },
+        ],
+    )
 
     # Side updates (versions / publish_options) must ride the SAME Command as the
     # resume.  Writing them with aupdate_state(as_node=<pending gate>) first marks

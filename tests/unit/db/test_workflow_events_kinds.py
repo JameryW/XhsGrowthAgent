@@ -33,6 +33,7 @@ DECLARED_KINDS = frozenset(
         "llm",
         "node",
         "progress",
+        "review_submitted",
         "ripple",
         "run",
         "tool",

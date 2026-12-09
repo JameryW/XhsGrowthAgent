@@ -667,6 +667,17 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 校准只描述「这次预测偏了多少、属于哪类偏差」，不自动改写 Ripple 预测模型；真正的模型更新仍需人工决定。
 
+### 第 41 期：自动通过排练证据（shadow 决策 vs 人工决策）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 人工决策落事件 | `backend/api/routes/review.py`、`backend/db/workflow_events.py` | `POST /api/review/submit` 在恢复图之前写一条 `review_submitted` 事件（thread_id / decision / account_id / dry_run / user_id）；新增同名 kind 到 `EVENT_KINDS`，事件写入仍是 best-effort |
+| 配对与排练（#97） | `backend/services/rehearsal.py` | 按 thread_id 把 `review_submitted`（人工）与 `evaluator_samples`（shadow）配对，映射 approved/revision 为布尔，调用既有 `rehearsal_gate`（≥20 样本、≥95% 一致才 `promote`） |
+| 只读视图 | `backend/api/routes/system.py` | 新增 `GET /api/system/auto-approve-rehearsal`（需登录，`limit` 控制回看事件数）：返回 `paired / review_events / evaluator_samples / rehearsal`、当前 `AUTO_APPROVE_LOW_RISK` 开关状态、最小样本与阈值；DB 不可用返回 `available=false` |
+| 边界 | 同上 | **只报告不执行**：不自动打开/关闭 auto-approve，不改写任何评审决定。`XHS_AUTO_APPROVE_REHEARSAL` 强制门控等到样本足够后再单独引入 |
+
+排练视图把「够不够格提升自动化」变成可见证据；在样本不足或一致率不达标时，它明确返回 `insufficient_samples` / `agreement_below_threshold`，而不是给出乐观结论。
+
 ## 测试与开发
 
 ```bash
