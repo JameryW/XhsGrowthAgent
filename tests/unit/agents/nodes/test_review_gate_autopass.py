@@ -331,3 +331,57 @@ class TestReviewGateNodeAutoPass:
             await rg.review_gate_node(_low_risk_state(), store=None)  # type: ignore[arg-type]
         assert captured["gate"] == "review"
         assert "review_summary" in captured
+
+
+class TestRehearsalEnforcement:
+    @pytest.mark.asyncio
+    async def test_blocked_rehearsal_falls_back_to_human(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from unittest.mock import AsyncMock
+
+        from backend.agents.nodes import review_gate as rg
+
+        monkeypatch.setenv("XHS_AUTO_APPROVE_REHEARSAL", "1")
+        report = {"available": True, "enforced": True, "rehearsal": {"promote": False}}
+        captured: dict = {}
+
+        def _fake_interrupt(payload: dict) -> dict:
+            captured.update(payload)
+            return {"decision": "approved"}
+
+        with (
+            patch.object(rg, "_should_auto_approve", lambda _state: True),
+            patch(
+                "backend.services.rehearsal.rehearsal_allows_auto_approve",
+                AsyncMock(return_value=(False, report)),
+            ),
+            patch.object(rg, "interrupt", _fake_interrupt),
+        ):
+            result = await rg.review_gate_node(_low_risk_state(), store=None)  # type: ignore[arg-type]
+
+        assert captured["auto_approve_rehearsal"] == report
+        assert result["human_feedback"]["decision"] == "approved"
+        assert result["human_feedback"].get("source") != "auto_low_risk"
+
+    @pytest.mark.asyncio
+    async def test_promoted_rehearsal_keeps_auto_pass(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from unittest.mock import AsyncMock
+
+        from backend.agents.nodes import review_gate as rg
+
+        monkeypatch.setenv("XHS_AUTO_APPROVE_REHEARSAL", "1")
+        with (
+            patch.object(rg, "_should_auto_approve", lambda _state: True),
+            patch(
+                "backend.services.rehearsal.rehearsal_allows_auto_approve",
+                AsyncMock(return_value=(True, {"available": True, "enforced": True})),
+            ),
+            patch.object(rg, "interrupt", _interruption_raised),
+        ):
+            result = await rg.review_gate_node(_low_risk_state(), store=None)  # type: ignore[arg-type]
+
+        assert result["human_feedback"]["source"] == "auto_low_risk"
+        assert result["phase"] == WorkflowPhase.PUBLISHING

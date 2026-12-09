@@ -160,21 +160,27 @@ async def review_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[s
     """
     _check_cancelled(state)
 
+    rehearsal_report: dict[str, Any] | None = None
     if _should_auto_approve(state):
-        logger.info("Low-risk draft + auto_approve_low_risk enabled, auto-approving")
-        return NodeResult(
-            {
-                "human_feedback": {
-                    "decision": ContentStatus.APPROVED,
-                    "source": "auto_low_risk",
+        from backend.services.rehearsal import rehearsal_allows_auto_approve
+
+        allowed, rehearsal_report = await rehearsal_allows_auto_approve()
+        if allowed:
+            logger.info("Low-risk draft + auto_approve_low_risk enabled, auto-approving")
+            return NodeResult(
+                {
+                    "human_feedback": {
+                        "decision": ContentStatus.APPROVED,
+                        "source": "auto_low_risk",
+                    },
+                    "phase": WorkflowPhase.PUBLISHING,
                 },
-                "phase": WorkflowPhase.PUBLISHING,
-            },
-            "review_gate",
-        ).to_dict()
+                "review_gate",
+            ).to_dict()
+        logger.warning("auto-approve blocked by rehearsal evidence — falling back to human review")
 
     # 非自动放行 — 暂停等人工审核。gate 字段供 derive_status 识别 awaiting_review。
-    interrupt_payload = {
+    interrupt_payload: dict[str, Any] = {
         "gate": "review",
         "review_summary": {
             "title": (state.get("copy_content") or {}).get("selected_title", ""),
@@ -183,6 +189,8 @@ async def review_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[s
             "multimodal_synergy": (state.get("visual_plan") or {}).get("multimodal_synergy"),
         },
     }
+    if rehearsal_report is not None:
+        interrupt_payload["auto_approve_rehearsal"] = rehearsal_report
 
     decision = interrupt(interrupt_payload)
 
