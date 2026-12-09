@@ -115,6 +115,7 @@ class TestVisualDesignerMemory:
             result = await agent.execute(state, store=store)
 
         assert "visual_memory" not in result["visual_plan"]
+        assert "card_rewind" not in result["visual_plan"]
         assert "账号视觉记忆" not in _prompt_text(prop)
         assert not any(key == "visual_memory" for _ns, key in store.data)
 
@@ -144,6 +145,28 @@ class TestVisualDesignerMemory:
         assert dna is not None
         assert dna.primary_color == "#F5E6D3"
         assert dna.secondary_color == "#2B2B2B"
+
+    async def test_card_rewind_is_annotated_when_enabled(
+        self,
+        agent: VisualDesignerAgent,
+        store: FakeStore,
+        state: dict[str, Any],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setenv("XHS_CARD_REWIND", "1")
+        prop = _model_with(_PLAN_JSON)
+        with (
+            patch.object(type(agent), "model", new=prop),
+            patch(
+                "backend.services.content_launch.evaluate_multimodal_synergy",
+                return_value=_passing_synergy(),
+            ),
+        ):
+            result = await agent.execute(state, store=store)
+
+        report = result["visual_plan"]["card_rewind"]
+        assert report["checked"] is True
+        assert "action" in report
 
     async def test_anchor_conflict_is_drift_not_rewrite(
         self,

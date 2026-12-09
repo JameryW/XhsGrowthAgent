@@ -688,6 +688,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 门控不放宽任何安全边界：它只会把「原本会自动通过」的低风险草稿退回人工，不会把人工审核改成自动通过。
 
+### 第 43 期：轮播卡片回退审计（可疑卡标记）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 卡片审计（#65） | `backend/services/card_rewind.py` | `XHS_CARD_REWIND=1` 时，对 `carousel_prompts`/`image_prompts` 每张卡跑合规词扫描，构造既有 `CardSample` 并调用 `detect_card_rewind`：命中违禁词或卡片文本为空 → 可疑卡，返回首个可疑位置与 `suspicious_cards` |
+| 视觉方案标注 | `backend/agents/visual_designer.py` | 开启时写 `visual_plan.card_rewind`（`checked/cards/action/rewind_to/reason/suspicious_cards`）；只标记不删卡、不自动重生成、不阻断发布 |
+| 边界 | 同上 | 关闭时 `visual_plan` 不新增 `card_rewind` 键；审计不发明每卡不确定性分数，entropy 固定 0，只让合规/空卡证据触发回退 |
+
+运营或后续流水线可据 `suspicious_cards` 决定重生成哪一张；真正的重生成仍需显式动作，不会被审计自动触发。
+
 ## 测试与开发
 
 ```bash
