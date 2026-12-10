@@ -728,6 +728,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 面板把「还差什么」变成设置页里的只读路线图；是否继续接线仍由人工决定。
 
+### 第 47 期：Golden Suite 清单门（CI 防漂移）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 清单门 | `scripts/gates/golden_suite_manifest.py` | 调用既有 `build_golden_suite_manifest`，校验 50 个默认 case、唯一 id、8 个类别且每类 ≥6 条、必需 gate 键集合；结构漂移时退出码 1 |
+| CI 接线 | `scripts/ci_local.py` | `gates` 作业新增 `golden-suite-manifest`，每次本地 CI parity 都跑；输出 `50 cases / 8 categories / 4 gates` |
+| 边界 | 同上 | 只校验清单结构，不执行 50 个 case、不评价模型；它防的是「类别/门禁被静默删掉」，不是内容质量 |
+
+Golden Suite 从「只有单测引用」变成每次 CI 都检查的资产；新增/删除 case 或 gate 会立刻暴露。
+
 ## 测试与开发
 
 ```bash
