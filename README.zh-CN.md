@@ -718,6 +718,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 该看板回答「102 项里哪些已经有生产接缝、哪些还只是契约」，同时明确标注未测量项，避免把「有契约」误读成「已成熟」。
 
+### 第 46 期：设置页台账成熟度面板（只读路线图）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 前端接口 | `frontend/src/api/system.ts` | 新增 `getMaturity()` 与 `MaturityReport` 类型，读取第 45 期的 `/api/system/maturity` |
+| 设置页面板 | `frontend/src/components/settings/MaturityPanel.vue`、`frontend/src/views/Settings.vue` | 设置页新增「台账成熟度」标签（`/settings?tab=maturity`）：显示「已接线 11 / 计划 33」、整体比例、五层进度条、已接线 scheme（含 owner 模块）、未接线缺口（最多 12 个 + 余量），并固定标注「质量指标未测量」 |
+| 只读边界 | 同上 | 无开关/输入/保存动作；不修改任何 scheme 或 env。缺口只展示，不自动创建实现任务 |
+
+面板把「还差什么」变成设置页里的只读路线图；是否继续接线仍由人工决定。
+
 ## 测试与开发
 
 ```bash

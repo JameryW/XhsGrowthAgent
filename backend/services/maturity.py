@@ -78,10 +78,12 @@ def build_maturity_report() -> dict[str, Any]:
     scorecard = evaluate_maturity(landed)
     planned = sum(len(schemes) for schemes in LAYER_SCHEMES.values())
     landed_count = sum(len(schemes) for schemes in landed.values())
+    scheme_gaps = [gap for gap in scorecard.gaps if ":metric:" not in gap]
     return {
         "landed": [seam.as_dict() for seam in LANDED_SEAMS],
         "landed_count": landed_count,
         "planned_count": planned,
+        "scheme_gaps": scheme_gaps,
         "scorecard": scorecard.as_dict(),
         "gates_measured": False,
         "note": (

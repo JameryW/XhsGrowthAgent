@@ -2240,7 +2240,9 @@
       "acceptance": "Acceptance",
       "acceptanceDesc": "G1–G8 signoff board (docs mirror, not a human substitute)",
       "safetyGates": "Safety gates",
-      "safetyGatesDesc": "Which opt-in guards are on and what recently blocked"
+      "safetyGatesDesc": "Which opt-in guards are on and what recently blocked",
+      "maturity": "Ledger maturity",
+      "maturityDesc": "Wired schemes and remaining gaps"
     },
     "acceptance": {
       "title": "Acceptance signoff board",
@@ -2439,6 +2441,28 @@
         "publish_interlock": "Publish interlock",
         "commercial_disclosure_required": "Missing commercial disclosure"
       }
+    },
+    "maturity": {
+      "title": "Ledger maturity",
+      "subtitle": "Read-only: which of the 102 ledger items have a production seam, which are still contract-only, and whether runtime quality gates are measured.",
+      "loading": "Loading maturity…",
+      "loadFailed": "Unable to load ledger maturity.",
+      "retry": "Retry",
+      "readOnly": "Read-only",
+      "landedSummary": "Wired {landed} / planned {planned}",
+      "overallRatio": "Overall {ratio}%",
+      "layers": {
+        "layer1": "L1 Data & memory",
+        "layer2": "L2 Context",
+        "layer3": "L3 Tools & execution",
+        "layer4": "L4 Alignment",
+        "layer5": "L5 Supervision & verification"
+      },
+      "gatesUnmeasured": "Runtime quality metrics are not wired yet: scorecard gates are unmeasured, not passed.",
+      "landedSeams": "Wired schemes",
+      "gaps": "Remaining gaps",
+      "noGaps": "No gaps in the current layers.",
+      "moreGaps": "+{count} more"
     }
   },
   "tui": {

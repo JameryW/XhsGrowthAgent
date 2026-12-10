@@ -2240,7 +2240,9 @@
       "acceptance": "Acceptance 签字看板",
       "acceptanceDesc": "G1–G8 文档状态镜像（不能代替真人签字）",
       "safetyGates": "安全门禁",
-      "safetyGatesDesc": "查看各 opt-in 守卫是否开启与最近阻断"
+      "safetyGatesDesc": "查看各 opt-in 守卫是否开启与最近阻断",
+      "maturity": "台账成熟度",
+      "maturityDesc": "已接线 scheme 与缺口一览"
     },
     "acceptance": {
       "title": "Acceptance 签字看板",
@@ -2439,6 +2441,28 @@
         "publish_interlock": "发布联锁拦截",
         "commercial_disclosure_required": "缺少商单披露"
       }
+    },
+    "maturity": {
+      "title": "台账成熟度",
+      "subtitle": "只读视图：显示 102 项台账中哪些已有生产接缝、哪些仍是纯契约，以及运行期质量指标是否已测量。",
+      "loading": "正在加载成熟度…",
+      "loadFailed": "无法加载台账成熟度。",
+      "retry": "重试",
+      "readOnly": "只读",
+      "landedSummary": "已接线 {landed} / 计划 {planned}",
+      "overallRatio": "整体 {ratio}%",
+      "layers": {
+        "layer1": "L1 数据与记忆",
+        "layer2": "L2 上下文",
+        "layer3": "L3 工具与执行",
+        "layer4": "L4 对齐",
+        "layer5": "L5 监督与验证"
+      },
+      "gatesUnmeasured": "运行期质量指标尚未接入：scorecard 的 gate 结果为未测量，不代表通过。",
+      "landedSeams": "已接线 scheme",
+      "gaps": "未接线缺口",
+      "noGaps": "当前分层内没有缺口。",
+      "moreGaps": "另有 {count} 项"
     }
   },
   "tui": {
