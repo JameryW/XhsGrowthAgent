@@ -57,6 +57,7 @@ _GATES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("harness-benchmarks", ("scripts/benchmarks/harness_benchmarks.py",)),
     ("tool-runtime-gate", ("scripts/gates/tool_runtime_gate.py",)),
     ("compliance-gate", ("scripts/gates/stealth_default_off.py",)),
+    ("golden-suite-manifest", ("scripts/gates/golden_suite_manifest.py",)),
 )
 
 
@@ -269,7 +270,9 @@ def _jobs(skip_tests: bool) -> tuple[_Job, ...]:
         _Job("format", "ruff format --check over LF-normalised tracked files", job_format),
         _Job("mypy", "mypy backend (retries with target 3.12 on local numpy stubs)", job_mypy),
         _Job(
-            "gates", "context compiler / harness benchmarks / tool runtime / compliance", job_gates
+            "gates",
+            "context compiler / harness benchmarks / tool runtime / compliance / golden suite",
+            job_gates,
         ),
         _Job(
             "eval-gate",
