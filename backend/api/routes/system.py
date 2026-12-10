@@ -577,6 +577,21 @@ async def get_safety_gates(
     )
 
 
+@router.get("/maturity")
+async def get_maturity(
+    _: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[Any]:
+    """Read-only ledger-rollout scorecard (contract-only schemes stay absent)."""
+    from backend.services.maturity import build_maturity_report
+
+    return success(
+        {
+            **build_maturity_report(),
+            "generated_at": datetime.now(UTC).isoformat(),
+        }
+    )
+
+
 @router.get("/auto-approve-rehearsal")
 async def get_auto_approve_rehearsal(
     limit: Annotated[int, Query(ge=1, le=5000, description="最多回看多少条评审事件")] = 2000,

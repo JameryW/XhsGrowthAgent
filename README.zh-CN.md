@@ -708,6 +708,16 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 失败结果从「只说明怎么坏」变成「说明下一步能做什么」；真正执行 fallback 仍由调用方决定。
 
+### 第 45 期：台账成熟度看板（还差哪些 scheme）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 已接线清单 | `backend/services/maturity.py` | 维护 `LANDED_SEAMS`：只列「在 `LAYER_SCHEMES` 中且已有生产模块」的 scheme（#41/#53/#46/#81/#39/#43/#55/#56/#62/#97/#98），每条带所属 layer 与 owner 模块；未列出的仍视为纯契约 |
+| 成熟度接口 | `backend/api/routes/system.py` | 新增 `GET /api/system/maturity`（需登录）：返回 landed/planned 数量、五层 scorecard、缺口、缺失模块检查与说明；只读，不改变任何工作流 |
+| 诚实边界 | 同上 | 运行期质量指标（db reduction、cache hit、human minutes 等）尚未接入，`gates_measured=false`，scorecard 的 gate 结果为未测量而不是通过；不会把未接线的 scheme 算作已落地 |
+
+该看板回答「102 项里哪些已经有生产接缝、哪些还只是契约」，同时明确标注未测量项，避免把「有契约」误读成「已成熟」。
+
 ## 测试与开发
 
 ```bash
