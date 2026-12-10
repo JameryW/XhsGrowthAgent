@@ -738,6 +738,17 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 Golden Suite 从「只有单测引用」变成每次 CI 都检查的资产；新增/删除 case 或 gate 会立刻暴露。
 
+### 第 48 期：长文排版规划（标准模式 vs 长文分页）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 排版规划 | `backend/services/long_article.py` | `XHS_LONG_ARTICLE=1` 时，对最终正文调用既有 `plan_long_article`：≥800 字记 `long_article`，按 400 字分页并带 brief POI；短正文保持 standard |
+| 评审出口 | `backend/api/routes/review.py` | `GET /api/review/pending/{thread_id}` 开启时新增 `long_article_plan`（mode/total_chars/sections/render_pages/poi） |
+| 发布出口 | `backend/agents/nodes/publish_gate.py` | 开启时把同一计划放进 `publish_summary.long_article` 与状态 `long_article_plan`，人工确认时可见 |
+| 边界 | 同上 | **只读规划**：发布仍使用全文，不改变实际发布路径；关闭时响应不新增键 |
+
+规划只把「这篇会按几段渲染」提前告诉评审/发布，不自动拆分或改写正文。
+
 ## 测试与开发
 
 ```bash

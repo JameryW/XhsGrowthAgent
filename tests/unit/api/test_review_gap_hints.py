@@ -84,3 +84,16 @@ def test_gap_hints_report_missing_keyword_and_supported_metric(monkeypatch) -> N
     assert hints["checked"] is True
     assert [gap["span"] for gap in hints["gaps"]] == ["轻量"]
     assert "500 元" in hints["supported_metrics"]
+
+
+def test_long_article_plan_is_attached_when_enabled(monkeypatch) -> None:
+    monkeypatch.setenv("XHS_LONG_ARTICLE", "1")
+    client = _client(_values(body="x" * 900))
+
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.get("/api/review/pending/t1")
+
+    plan = response.json()["data"]["long_article_plan"]
+    assert plan["checked"] is True
+    assert plan["mode"] == "long_article"
+    assert plan["render_pages"] == 3
