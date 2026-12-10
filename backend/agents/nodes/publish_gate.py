@@ -395,6 +395,14 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
                 "publish_gate",
             ).to_dict()
 
+    # Ledger upper-layer read-only plan: standard vs long-article pagination.
+    from backend.services.long_article import evaluate_long_article
+
+    long_article = evaluate_long_article(state)
+    long_article_fields: dict[str, Any] = (
+        {"long_article_plan": long_article.as_dict()} if long_article.checked else {}
+    )
+
     if not publish_needs_confirmation(state):
         reason = _skip_reason(state)
         # Commercial / brief runs still need disclosure even on auto_publish.
@@ -442,6 +450,7 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
                 **claim_fields,
                 **collision_fields,
                 **completion_fields,
+                **long_article_fields,
                 "phase": WorkflowPhase.PUBLISHING,
             },
             "publish_gate",
@@ -470,6 +479,8 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
         publish_summary["collisions"] = collisions.as_dict()
     if completion.checked:
         publish_summary["completion"] = completion.as_dict()
+    if long_article.checked:
+        publish_summary["long_article"] = long_article.as_dict()
     decision = interrupt({"gate": "publish", "publish_summary": publish_summary})
 
     raw: Any = PUBLISH_CANCELLED
@@ -525,6 +536,7 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
             **claim_fields,
             **collision_fields,
             **completion_fields,
+            **long_article_fields,
             "phase": WorkflowPhase.PUBLISHING if confirmed else WorkflowPhase.CANCELLED,
         },
         "publish_gate",

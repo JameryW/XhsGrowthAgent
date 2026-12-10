@@ -177,8 +177,10 @@ async def get_pending_review(
         # Ledger #101 (opt-in): advisory only — missing brief keywords and
         # numbers no source supports; the human still decides, copy is untouched.
         from backend.services.gap_hints import evaluate_gap_hints
+        from backend.services.long_article import evaluate_long_article
 
         gap_hints = evaluate_gap_hints(values)
+        long_article = evaluate_long_article(values)
         payload: dict[str, Any] = {
             "status": "awaiting_review",
             "content_plan": values.get("content_plan", {}),
@@ -190,6 +192,8 @@ async def get_pending_review(
         }
         if gap_hints.checked:
             payload["gap_hints"] = gap_hints.as_dict()
+        if long_article.checked:
+            payload["long_article_plan"] = long_article.as_dict()
         return success(data=payload)
 
     # No pending review - raise exception
