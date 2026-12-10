@@ -231,6 +231,51 @@ export async function getSafetyGates(windowHours = 24): Promise<SafetyGatesRespo
   }) as unknown as Promise<SafetyGatesResponse>
 }
 
+/** Phase 45/46: read-only ledger-rollout maturity scorecard. */
+export interface MaturitySeam {
+  layer: string
+  scheme: string
+  module: string
+}
+
+export interface MaturityLayerGate {
+  metric: string
+  value: number
+  passed: boolean
+}
+
+export interface MaturityLayer {
+  layer: string
+  landed: string[]
+  total: number
+  ratio: number
+  gates: MaturityLayerGate[]
+}
+
+export interface MaturityScorecard {
+  layers: MaturityLayer[]
+  overall_ratio: number
+  gaps: string[]
+  gates_passed: boolean
+  next_actions: string[]
+}
+
+export interface MaturityReport {
+  landed: MaturitySeam[]
+  landed_count: number
+  planned_count: number
+  scheme_gaps: string[]
+  scorecard: MaturityScorecard
+  gates_measured: boolean
+  note: string
+  missing_modules: string[]
+  generated_at: string
+}
+
+export async function getMaturity(): Promise<MaturityReport> {
+  return client.get('/system/maturity') as unknown as Promise<MaturityReport>
+}
+
 export async function clearRiskGates(payload?: {
   account_id?: string
   kinds?: string[]

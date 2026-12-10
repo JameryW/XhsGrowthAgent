@@ -54,6 +54,8 @@ class TestReport:
         assert report["gates_measured"] is False
         assert "未测量" in report["note"]
         assert report["scorecard"]["gates_passed"] is False
+        assert all(":metric:" not in gap for gap in report["scheme_gaps"])
+        assert "layer2:#10" in report["scheme_gaps"]
 
     def test_landed_rows_are_serializable(self) -> None:
         report = build_maturity_report()
