@@ -1,0 +1,92 @@
+"""Ledger maturity scorecard — read-only production seam (ledger #102).
+
+``supervision_contracts.evaluate_maturity`` scores the five-layer rollout from
+a ``landed`` map.  This module supplies the honest landed map: only scheme IDs
+whose production seam exists in this repo are listed, each with the module that
+owns it.  A scheme that is still contract-only is deliberately absent — the
+scorecard is a roadmap, not a marketing number.
+
+Runtime quality gates (db reduction, cache hit ratio, …) are not measured yet;
+the report says so instead of pretending they passed.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from backend.services.supervision_contracts import LAYER_SCHEMES, evaluate_maturity
+
+__all__ = [
+    "LANDED_SEAMS",
+    "SchemeSeam",
+    "build_maturity_report",
+    "landed_by_layer",
+]
+
+
+@dataclass(frozen=True)
+class SchemeSeam:
+    """One scheme ID that has a production seam, and where it lives."""
+
+    layer: str
+    scheme: str
+    module: str
+
+    def as_dict(self) -> dict[str, str]:
+        return {"layer": self.layer, "scheme": self.scheme, "module": self.module}
+
+
+#: Only IDs present in ``LAYER_SCHEMES`` and backed by a real production module.
+#: Keep this list literal: adding a row is a claim that the seam exists.
+LANDED_SEAMS: tuple[SchemeSeam, ...] = (
+    SchemeSeam("layer1", "#41", "backend.services.state_compaction"),
+    SchemeSeam("layer1", "#53", "backend.services.memory_erasure"),
+    SchemeSeam("layer3", "#46", "backend.services.tool_budget"),
+    SchemeSeam("layer3", "#81", "backend.services.stress_policy"),
+    SchemeSeam("layer5", "#39", "backend.services.visibility_contracts"),
+    SchemeSeam("layer5", "#43", "backend.services.dm_two_hop"),
+    SchemeSeam("layer5", "#55", "backend.services.jev_gate"),
+    SchemeSeam("layer5", "#56", "backend.services.polish_gate"),
+    SchemeSeam("layer5", "#62", "backend.services.completion_audit"),
+    SchemeSeam("layer5", "#97", "backend.services.rehearsal"),
+    SchemeSeam("layer5", "#98", "backend.services.gap_hints"),
+)
+
+
+def landed_by_layer() -> dict[str, tuple[str, ...]]:
+    """Group the landed scheme IDs by layer, in declaration order."""
+    grouped: dict[str, list[str]] = {}
+    for seam in LANDED_SEAMS:
+        grouped.setdefault(seam.layer, []).append(seam.scheme)
+    return {layer: tuple(schemes) for layer, schemes in grouped.items()}
+
+
+def _missing_modules() -> tuple[str, ...]:
+    missing: list[str] = []
+    for seam in LANDED_SEAMS:
+        if importlib.util.find_spec(seam.module) is None:
+            missing.append(seam.module)
+    return tuple(sorted(set(missing)))
+
+
+def build_maturity_report() -> dict[str, Any]:
+    """Score the ledger rollout without pretending unmeasured gates passed."""
+    landed: Mapping[str, tuple[str, ...]] = landed_by_layer()
+    scorecard = evaluate_maturity(landed)
+    planned = sum(len(schemes) for schemes in LAYER_SCHEMES.values())
+    landed_count = sum(len(schemes) for schemes in landed.values())
+    return {
+        "landed": [seam.as_dict() for seam in LANDED_SEAMS],
+        "landed_count": landed_count,
+        "planned_count": planned,
+        "scorecard": scorecard.as_dict(),
+        "gates_measured": False,
+        "note": (
+            "只统计已有生产接缝的 scheme；未列出的仍为纯契约。"
+            "运行期质量指标尚未接入，scorecard 中的 gate 结果为未测量，不代表通过。"
+        ),
+        "missing_modules": list(_missing_modules()),
+    }
