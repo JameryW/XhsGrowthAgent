@@ -6,6 +6,8 @@ import hashlib
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING, Any
 
+from backend.services.memory_scan import MAX_SCAN_ITEMS, memory_scan_enabled, rank_scan_items
+
 if TYPE_CHECKING:
     # BaseStore only appears in annotations. Importing langgraph.store.base at
     # module load pulls langchain_core.runnables (~0.4s) on every import of
@@ -227,6 +229,63 @@ class MemoryManager:
     # 决定降级（上层 ``context.retrieval`` 的 ``RetrievalResult`` 就是这样做的，
     # 它会给出 DEGRADED 而不是 EMPTY）。
 
+    async def _scan_recall(
+        self,
+        store: BaseStore,
+        namespace: tuple[str, ...],
+        query: str,
+        limit: int,
+        *,
+        keywords: list[str] | None = None,
+        filter: dict[str, Any] | None = None,
+    ) -> list[dict[str, Any]] | None:
+        """Scan a small namespace and rank lexically; ``None`` means "use the index".
+
+        ``[]`` is a real answer (the namespace is empty).  ``None`` is the
+        fallback signal — too many rows, or no lexical overlap with the query,
+        in which case semantic search is still the better reader.
+        """
+        if not memory_scan_enabled():
+            return None
+        scanned = await store.asearch(namespace, filter=filter, limit=MAX_SCAN_ITEMS + 1)
+        if not scanned:
+            return []
+        if len(scanned) > MAX_SCAN_ITEMS:
+            return None
+        ranked = rank_scan_items(query, list(scanned), limit * 2 if keywords else limit)
+        if ranked is None:
+            return None
+        if keywords:
+            ranked = _keyword_filter(ranked, keywords)
+        return [item.value for item in ranked[:limit]]
+
+    async def _recall(
+        self,
+        store: BaseStore,
+        namespace: tuple[str, ...],
+        query: str,
+        limit: int,
+        *,
+        keywords: list[str] | None = None,
+        filter: dict[str, Any] | None = None,
+    ) -> list[dict[str, Any]]:
+        scanned = await self._scan_recall(
+            store, namespace, query, limit, keywords=keywords, filter=filter
+        )
+        if scanned is not None:
+            return scanned
+        # Over-fetch to compensate for keyword filtering
+        fetch_limit = limit * 2 if keywords else limit
+        items = await store.asearch(
+            namespace,
+            query=query,
+            limit=fetch_limit,
+            filter=filter,
+        )
+        if keywords:
+            items = _keyword_filter(items, keywords)
+        return [item.value for item in items[:limit]]
+
     async def recall_similar_content(
         self,
         store: BaseStore,
@@ -236,17 +295,14 @@ class MemoryManager:
         keywords: list[str] | None = None,
         filter: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
-        # Over-fetch to compensate for keyword filtering
-        fetch_limit = limit * 2 if keywords else limit
-        items = await store.asearch(
+        return await self._recall(
+            store,
             self.content_history_ns,
-            query=query,
-            limit=fetch_limit,
+            query,
+            limit,
+            keywords=keywords,
             filter=filter,
         )
-        if keywords:
-            items = _keyword_filter(items, keywords)
-        return [item.value for item in items[:limit]]
 
     async def recall_audience_preferences(
         self,
@@ -257,16 +313,14 @@ class MemoryManager:
         keywords: list[str] | None = None,
         filter: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
-        fetch_limit = limit * 2 if keywords else limit
-        items = await store.asearch(
+        return await self._recall(
+            store,
             self.audience_ns,
-            query=query,
-            limit=fetch_limit,
+            query,
+            limit,
+            keywords=keywords,
             filter=filter,
         )
-        if keywords:
-            items = _keyword_filter(items, keywords)
-        return [item.value for item in items[:limit]]
 
     async def recall_insights(
         self,
@@ -277,16 +331,14 @@ class MemoryManager:
         keywords: list[str] | None = None,
         filter: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
-        fetch_limit = limit * 2 if keywords else limit
-        items = await store.asearch(
+        return await self._recall(
+            store,
             self.insights_ns,
-            query=query,
-            limit=fetch_limit,
+            query,
+            limit,
+            keywords=keywords,
             filter=filter,
         )
-        if keywords:
-            items = _keyword_filter(items, keywords)
-        return [item.value for item in items[:limit]]
 
     async def recall_strategy_notes(
         self,
@@ -297,13 +349,11 @@ class MemoryManager:
         keywords: list[str] | None = None,
         filter: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
-        fetch_limit = limit * 2 if keywords else limit
-        items = await store.asearch(
+        return await self._recall(
+            store,
             self.strategy_ns,
-            query=query,
-            limit=fetch_limit,
+            query,
+            limit,
+            keywords=keywords,
             filter=filter,
         )
-        if keywords:
-            items = _keyword_filter(items, keywords)
-        return [item.value for item in items[:limit]]

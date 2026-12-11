@@ -314,6 +314,7 @@ LLMEOF
         -e XHS_EMBED_MODEL="${XHS_EMBED_MODEL:-}" \
         -e XHS_EMBED_DIMS="${XHS_EMBED_DIMS:-}" \
         -e XHS_EMBED_BASE_URL="${XHS_EMBED_BASE_URL:-}" \
+        -e XHS_MEMORY_SCAN="${XHS_MEMORY_SCAN:-}" \
         -e HF_HOME=/opt/hf-cache \
         -e HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}" \
         -e XHS_USE_BROWSER="${XHS_USE_BROWSER:-false}" \
