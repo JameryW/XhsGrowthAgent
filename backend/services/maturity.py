@@ -17,7 +17,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from backend.services.supervision_contracts import LAYER_SCHEMES, evaluate_maturity
+from backend.services.supervision_contracts import LAYER_GATES, LAYER_SCHEMES, evaluate_maturity
 
 __all__ = [
     "LANDED_SEAMS",
@@ -92,23 +92,40 @@ def _missing_modules() -> tuple[str, ...]:
     return tuple(sorted(set(missing)))
 
 
-def build_maturity_report() -> dict[str, Any]:
-    """Score the ledger rollout without pretending unmeasured gates passed."""
+def build_maturity_report(
+    *, metrics: Mapping[str, Mapping[str, float]] | None = None
+) -> dict[str, Any]:
+    """Score the ledger rollout without pretending unmeasured gates passed.
+
+    ``metrics`` carries whatever the caller could actually measure (see
+    ``maturity_metrics.load_gate_metrics``).  Missing gates keep ``measured=False``
+    instead of masquerading as ``value=0.0, passed=False``.
+    """
     landed: Mapping[str, tuple[str, ...]] = landed_by_layer()
-    scorecard = evaluate_maturity(landed)
+    scorecard = evaluate_maturity(landed, metrics=metrics)
     planned = sum(len(schemes) for schemes in LAYER_SCHEMES.values())
     landed_count = sum(len(schemes) for schemes in landed.values())
     scheme_gaps = [gap for gap in scorecard.gaps if ":metric:" not in gap]
+    measured = [
+        {"layer": layer.layer, "metric": gate.metric, "value": gate.value, "passed": gate.passed}
+        for layer in scorecard.layers
+        for gate in layer.gates
+        if gate.measured
+    ]
+    gate_total = sum(len(gates) for gates in LAYER_GATES.values())
     return {
         "landed": [seam.as_dict() for seam in LANDED_SEAMS],
         "landed_count": landed_count,
         "planned_count": planned,
         "scheme_gaps": scheme_gaps,
         "scorecard": scorecard.as_dict(),
-        "gates_measured": False,
+        "gates_measured": len(measured) == gate_total,
+        "gates_total": gate_total,
+        "measured_gates": measured,
         "note": (
             "只统计已有生产接缝的 scheme；未列出的仍为纯契约。"
-            "运行期质量指标尚未接入，scorecard 中的 gate 结果为未测量，不代表通过。"
+            "质量门禁目前只测得 human_minutes（来自评审 gate 的 human_wait 事件），"
+            "其余 gate 为未测量，不代表通过。"
         ),
         "missing_modules": list(_missing_modules()),
     }

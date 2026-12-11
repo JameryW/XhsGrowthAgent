@@ -105,7 +105,31 @@ const hiddenGapCount = computed(() =>
           role="note"
           data-test="maturity-gates-note"
         >
-          {{ t('settings.maturity.gatesUnmeasured') }}
+          <template v-if="report.measured_gates?.length">
+            <p>
+              {{ t('settings.maturity.gatesMeasuredSummary', {
+                measured: report.measured_gates.length,
+                total: report.gates_total,
+              }) }}
+            </p>
+            <ul class="mt-1 space-y-0.5" data-test="maturity-measured-gates">
+              <li
+                v-for="gate in report.measured_gates"
+                :key="`${gate.layer}:${gate.metric}`"
+                :data-metric="gate.metric"
+                :data-passed="gate.passed"
+              >
+                {{ gate.metric }} · {{ gate.value }}
+                <span class="font-semibold">
+                  {{ gate.passed ? t('settings.maturity.gatePassed') : t('settings.maturity.gateFailed') }}
+                </span>
+              </li>
+            </ul>
+            <p class="mt-1">{{ t('settings.maturity.gatesRemainingUnmeasured') }}</p>
+          </template>
+          <template v-else>
+            {{ t('settings.maturity.gatesUnmeasured') }}
+          </template>
         </div>
 
         <div data-test="maturity-landed">

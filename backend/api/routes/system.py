@@ -581,12 +581,17 @@ async def get_safety_gates(
 async def get_maturity(
     _: dict[str, Any] = Depends(get_current_user),
 ) -> ApiResponse[Any]:
-    """Read-only ledger-rollout scorecard (contract-only schemes stay absent)."""
+    """Read-only ledger-rollout scorecard (contract-only schemes stay absent).
+
+    Gates are scored from whatever telemetry can actually answer them today
+    (``human_minutes`` from ``human_wait`` events); the rest stay ``measured=False``.
+    """
     from backend.services.maturity import build_maturity_report
+    from backend.services.maturity_metrics import load_gate_metrics
 
     return success(
         {
-            **build_maturity_report(),
+            **build_maturity_report(metrics=await load_gate_metrics()),
             "generated_at": datetime.now(UTC).isoformat(),
         }
     )
