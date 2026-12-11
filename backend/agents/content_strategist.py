@@ -42,6 +42,7 @@ from backend.context.models import (
 from backend.context.retrieval import RecallRequest, recall_namespaces
 from backend.memory.hy.recall import decorate_hy_recall, format_hy_section, recall_hy_memory
 from backend.models.outputs import ContentPlanOutput, normalize_content_plan
+from backend.services.evidence_descriptor import format_evidence_block
 from backend.state.enums import WorkflowPhase
 from backend.state.schema import XHSGrowthState
 from backend.tools.runtime.models import ErrorKind, ToolResult
@@ -268,6 +269,12 @@ class ContentStrategistAgent(BaseAgent):
 垂类赛道：{niche}
 用户指定主题：{user_topic or "（未指定，从趋势候选中选取）"}
 历史表现洞察：{memory_context}"""
+        raw_evidence = trend_data.get("tool_evidence")
+        evidence_block = (
+            format_evidence_block(raw_evidence) if isinstance(raw_evidence, Mapping) else ""
+        )
+        if evidence_block:
+            user_msg = f"{user_msg}\n\n{evidence_block}"
 
         # 主题漂移防护（P1d）：从手写的"重生成分支"改为 semantic validator。
         # 候选为空时不判（prompt 已指示输出空）；用户指定主题时不判——用户主题是
