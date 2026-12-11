@@ -557,6 +557,52 @@ def _personal_info_fans_count(
     return 0
 
 
+def _extract_boost_metrics(
+    data: dict[str, Any],
+    metrics: dict[str, Any],
+    existing: Any,
+) -> dict[str, Any]:
+    """Fold common CTR/DM aliases into ``detail_metrics`` for the boost advisor.
+
+    Creator Center surfaces these under different names depending on the import
+    path.  Rates are stored as fractions; a value in ``(1, 100]`` is read as a
+    percentage and divided by 100 (the import source's unit is otherwise
+    ambiguous).  Explicit ``detail_metrics`` values always win.
+    """
+    out: dict[str, Any] = dict(existing) if isinstance(existing, dict) else {}
+    aliases = {
+        "ctr": ("ctr", "click_rate", "click_through_rate", "cover_click_rate", "click_ratio"),
+        "dm_rate": ("dm_rate", "message_rate", "private_message_rate"),
+        "dm_count": ("dm_count", "message_count", "private_message_count", "dm_cnt"),
+    }
+    for canonical, keys in aliases.items():
+        if canonical in out:
+            continue
+        for source in (data, metrics):
+            if not isinstance(source, dict):
+                continue
+            for key in keys:
+                raw = source.get(key)
+                if raw is None or isinstance(raw, bool):
+                    continue
+                try:
+                    value = float(raw)
+                except (TypeError, ValueError):
+                    continue
+                if value < 0:
+                    continue
+                if canonical in ("ctr", "dm_rate"):
+                    if value > 100:
+                        continue
+                    if value > 1:
+                        value = value / 100
+                out[canonical] = value
+                break
+            if canonical in out:
+                break
+    return out
+
+
 def normalize_note(
     raw: dict[str, Any],
     account_id: str,
@@ -674,6 +720,7 @@ def normalize_note(
         or {}
     )
     detail_metrics = _safe_aggregate(detail_value)
+    detail_metrics = _extract_boost_metrics(data, metrics, detail_metrics)
 
     note = NoteStats(
         note_id=note_id,

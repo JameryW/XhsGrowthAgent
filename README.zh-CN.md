@@ -760,6 +760,16 @@ Golden Suite 从「只有单测引用」变成每次 CI 都检查的资产；新
 
 投流建议先要求「账号自己的数据够用」，再谈投哪篇；数据不足时明确不可用，而不是给一个看似确定的答案。
 
+### 第 50 期：导入字段补齐（CTR / DM）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 字段归一 | `backend/services/creator_stats/normalize.py` | `normalize_note` 把常见的 `click_rate` / `click_through_rate` / `cover_click_rate` 归一为 `detail_metrics.ctr`，`message_count` / `private_message_count` / `dm_cnt` 归一为 `detail_metrics.dm_count`，`dm_rate` 保留；显式 `detail_metrics` 值优先 |
+| 单位约定 | 同上 | 比率按 fraction 存储；导入值在 `(1, 100]` 视为百分比并除以 100，>100 或负数忽略，避免把 8% 当成 800% |
+| 下游 | `backend/services/boost_advisor.py` | 第 49 期投流建议因此能直接读到归一后的 CTR/DM；没有字段的笔记仍被跳过 |
+
+这一步只补数据入口，不改变任何发布/投流路径；它让「有数据才建议」从口号变成可用的导入链路。
+
 ## 测试与开发
 
 ```bash
