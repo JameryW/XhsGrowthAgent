@@ -37,12 +37,25 @@ from backend.context.models import (
 from backend.context.retrieval import RecallRequest, recall_namespaces
 from backend.models.outputs import TrendScoutOutput, normalize_trend_data
 from backend.models.structured import StructuredOutputError
+from backend.services.evidence_descriptor import describe_evidence
 from backend.state.enums import WorkflowPhase
 from backend.state.schema import XHSGrowthState
 
 logger = logging.getLogger("xhs_growth.agents.trend_scout")
 
 _compiler = ContextCompiler()
+
+
+def _attach_tool_evidence(trend_data: dict[str, Any], real_data: Any) -> None:
+    """Copy runtime tool evidence into the state-shaped trend data.
+
+    ``normalize_trend_data`` only keeps fields the model declared, and this
+    evidence is a runtime observation — so it is attached here, not added to
+    the output schema (where the model could claim it).
+    """
+    evidence = real_data.get("tool_evidence") if isinstance(real_data, dict) else None
+    if isinstance(evidence, dict) and evidence:
+        trend_data["tool_evidence"] = evidence
 
 
 async def _recall_insights(
@@ -93,7 +106,13 @@ class TrendScoutAgent(BaseAgent):
     )
 
     async def _safe_xhs_trending(
-        self, niche: str, account_id: str, thread_id: str = "", *, granted: tuple[str, ...]
+        self,
+        niche: str,
+        account_id: str,
+        thread_id: str = "",
+        *,
+        granted: tuple[str, ...],
+        evidence: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         """Trending topics through the Gateway; degrade to ``[]`` on failure.
 
@@ -118,12 +137,28 @@ class TrendScoutAgent(BaseAgent):
         )
         if not result.ok:
             logger.warning("xhs_trending failed: %s", result.error)
+            if evidence is not None:
+                descriptor = describe_evidence(
+                    "xhs.trending", [], status="failed", reason=result.error
+                )
+                if descriptor is not None:
+                    evidence["xhs.trending"] = descriptor.as_dict()
             return []
         rows = result.value
+        if evidence is not None and isinstance(rows, list):
+            descriptor = describe_evidence("xhs.trending", rows)
+            if descriptor is not None:
+                evidence["xhs.trending"] = descriptor.as_dict()
         return cast(list[dict[str, Any]], rows) if isinstance(rows, list) else []
 
     async def _safe_competitor_analyzer(
-        self, niche: str, account_id: str, thread_id: str = "", *, granted: tuple[str, ...]
+        self,
+        niche: str,
+        account_id: str,
+        thread_id: str = "",
+        *,
+        granted: tuple[str, ...],
+        evidence: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         """Competitor notes through the Gateway; degrade to ``[]`` on failure.
 
@@ -151,8 +186,18 @@ class TrendScoutAgent(BaseAgent):
         )
         if not result.ok:
             logger.warning("competitor_analyzer failed: %s", result.error)
+            if evidence is not None:
+                descriptor = describe_evidence(
+                    "xhs.competitor_analyzer", [], status="failed", reason=result.error
+                )
+                if descriptor is not None:
+                    evidence["xhs.competitor_analyzer"] = descriptor.as_dict()
             return []
         rows = result.value
+        if evidence is not None and isinstance(rows, list):
+            descriptor = describe_evidence("xhs.competitor_analyzer", rows)
+            if descriptor is not None:
+                evidence["xhs.competitor_analyzer"] = descriptor.as_dict()
         return cast(list[dict[str, Any]], rows) if isinstance(rows, list) else []
 
     async def _fetch_real_data(
@@ -174,6 +219,7 @@ class TrendScoutAgent(BaseAgent):
 
         granted = await granted_scopes(account_id)
         data: dict[str, Any] = {}
+        evidence: dict[str, Any] = {}
         trending: list[dict[str, Any]] = []
         competitor_data: list[dict[str, Any]] = []
 
@@ -201,6 +247,14 @@ class TrendScoutAgent(BaseAgent):
                     account_id=account_id,
                     thread_id=thread_id,
                 )
+                descriptor = describe_evidence(
+                    capability,
+                    [],
+                    status="skipped",
+                    reason=f"missing_scope:{XHS_READ_SCOPE}",
+                )
+                if descriptor is not None:
+                    evidence[capability] = descriptor.as_dict()
         else:
             # xhs_trending + competitor_analyzer are independent (no data
             # dependency, disjoint data keys, each degrades on its own) → run
@@ -208,10 +262,22 @@ class TrendScoutAgent(BaseAgent):
             # seed from trending[:3] topic titles) so it stays serial after the
             # gather. Return-value pattern: assign to `data` after gather (no
             # concurrent dict mutation). Precedent: copywriter.py:53, #502/#503.
+            trending_evidence: dict[str, Any] = {}
+            competitor_evidence: dict[str, Any] = {}
             trending, competitor_data = await asyncio.gather(
-                self._safe_xhs_trending(niche, account_id, thread_id, granted=granted),
-                self._safe_competitor_analyzer(niche, account_id, thread_id, granted=granted),
+                self._safe_xhs_trending(
+                    niche, account_id, thread_id, granted=granted, evidence=trending_evidence
+                ),
+                self._safe_competitor_analyzer(
+                    niche,
+                    account_id,
+                    thread_id,
+                    granted=granted,
+                    evidence=competitor_evidence,
+                ),
             )
+            evidence.update(trending_evidence)
+            evidence.update(competitor_evidence)
             if trending:
                 data["hot_topics"] = trending
             if competitor_data:
@@ -242,8 +308,16 @@ class TrendScoutAgent(BaseAgent):
             )
             if not monitor.ok:
                 logger.warning("keyword_monitor failed: %s", monitor.error)
+                monitor_descriptor = describe_evidence(
+                    "xhs.keyword_monitor", [], status="failed", reason=monitor.error
+                )
             elif monitor.value:
                 data["keyword_monitor"] = monitor.value
+                monitor_descriptor = describe_evidence("xhs.keyword_monitor", monitor.value)
+            else:
+                monitor_descriptor = describe_evidence("xhs.keyword_monitor", [])
+            if monitor_descriptor is not None:
+                evidence["xhs.keyword_monitor"] = monitor_descriptor.as_dict()
 
         # Open-web enrich when XHS realtime is thin or the operator supplied a
         # topic that benefits from off-platform context. Skip entirely when no
@@ -258,6 +332,9 @@ class TrendScoutAgent(BaseAgent):
             )
             if web:
                 data["web_search"] = web
+
+        if evidence:
+            data["tool_evidence"] = evidence
 
         return data
 
@@ -514,6 +591,10 @@ class TrendScoutAgent(BaseAgent):
         # data_source 是运行时事实，刻意不放进输出模型：模型能声明它就等于能谎报
         # 数据来源——S3d 那个假 data_source="real" 正是这么来的。
         trend_data["data_source"] = data_source
+
+        # 证据完备性同样来自运行时工具观察，不属于模型输出：normalize_trend_data
+        # 只保留模型声明的字段，所以这里单独挂回 state 形状。
+        _attach_tool_evidence(trend_data, real_data)
 
         # 沉淀趋势洞察到长期记忆
         if store is not None:

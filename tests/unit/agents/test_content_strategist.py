@@ -522,6 +522,49 @@ class TestContentStrategistContextPipeline:
         assert "{memory_context}" not in system
         assert "{ripple_context}" not in system
 
+    @pytest.mark.asyncio
+    async def test_tool_evidence_block_is_injected_into_user_prompt(
+        self, agent, mock_store, mock_state
+    ):
+        """Incomplete tool pages are stated to the planner, not silently implied."""
+        mock_state["trend_data"]["tool_evidence"] = {
+            "xhs.trending": {
+                "status": "failed",
+                "delivered_count": 0,
+                "total_exact_or_lower_bound": 0,
+                "is_complete": False,
+                "snapshot_ts_utc": "2026-12-11T00:00:00Z",
+                "reason": "timeout",
+            }
+        }
+        captured: dict = {}
+        response = MagicMock()
+        response.content = '{"selected_topic": "美食探店"}'
+
+        async def _ainvoke(messages, **kwargs):
+            captured["messages"] = messages
+            return response
+
+        mock_model = MagicMock()
+        mock_model.ainvoke = _ainvoke
+        agent._model = mock_model
+
+        pred, pmf = self._ripple_patches()
+        with (
+            pred as mock_pred,
+            pmf as mock_pmf,
+            patch("backend.tools.analysis.topic_scorer.topic_scorer", self._mock_scorer()),
+        ):
+            mock_pred.return_value = {"ripple_prediction": None}
+            mock_pmf.return_value = {"ripple_pmf": None}
+            await agent.execute(mock_state, store=mock_store)
+
+        user = captured["messages"][1].content
+        assert "工具证据完备性" in user
+        assert "xhs.trending: delivered=0" in user
+        assert "is_complete=false" in user
+        assert "timeout" in user
+
     def test_yaml_segment_schema(self, agent):
         """YAML 分段 schema：恰好一个 L4 标记，{memory_context} 占位符移除。"""
         system = agent.prompt_template["system"]

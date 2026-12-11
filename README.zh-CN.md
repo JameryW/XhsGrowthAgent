@@ -782,6 +782,17 @@ Golden Suite 从「只有单测引用」变成每次 CI 都检查的资产；新
 
 排版指纹是「零 API 成本」的一层：它拦不住编造的事实，但能先洗掉模型最统一的表面方言，再交给 PLAD 与人工审核。
 
+### 第 52 期：工具证据完备性（空列表不再等于「没有」）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 证据描述（#111） | `backend/services/evidence_descriptor.py` | `XHS_EVIDENCE_DESCRIPTOR=1` 时生成 `delivered_count` / `total_exact_or_lower_bound` / `is_complete` / `snapshot_ts_utc`；列表默认 `is_complete=false`（工具页无法证明全量），单条 mapping 为完整 |
+| 趋势采集 | `backend/agents/trend_scout.py` | `xhs.trending`、`competitor_analyzer`、`keyword_monitor` 的成功/失败/缺 scope 都写入 `trend_data.tool_evidence`；失败不再只剩一个被省略的 `hot_topics` |
+| 策略提示 | `backend/agents/content_strategist.py` | 把这组证据追加到 user prompt，明确提示 `is_complete=false` 时禁止「全网只有这些」「仅此 N 条」一类绝对化结论 |
+| 边界 | 同上 | 只记录与提示，不阻断工具调用；关闭时 `trend_data` 与 prompt 保持原样 |
+
+证据描述不改变工具返回的数据，只把「这次拿到了几行、是不是全部」说清楚；空列表从此有失败、缺授权、真的为空三种可区分的说法。
+
 ## 测试与开发
 
 ```bash
