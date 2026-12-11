@@ -1,0 +1,5 @@
+{"file": ".trellis/tasks/11-25-phase18-tier1-wiring-2026-11/prd.md", "reason": "验收项对照"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "质量门禁复核"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "落位复核"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "错误码与响应复核"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "合规边界复核"}

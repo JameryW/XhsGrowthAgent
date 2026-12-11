@@ -1,0 +1,5 @@
+{"file": ".trellis/tasks/11-26-phase19-interlock-preflight-2026-11/prd.md", "reason": "验收项对照"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "质量门禁复核"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "落位复核"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "拒绝路径与审计复核"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "合规边界复核"}

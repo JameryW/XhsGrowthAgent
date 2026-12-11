@@ -1,0 +1,7 @@
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "公开类型、格式与测试门禁"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "服务模块目录与命名约定"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "显式异常与稳定空输入行为"}
+{"file": ".trellis/spec/backend/workflow-state.md", "reason": "不改变工作流状态的边界"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "合规红线与外部内容审计约束"}
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "审计字段与敏感信息脱敏约定"}
+{"file": ".trellis/tasks/11-25-phase16-17-architecture-2026-11/prd.md", "reason": "本期方案 #91-#102 的模块、接口与验收范围"}

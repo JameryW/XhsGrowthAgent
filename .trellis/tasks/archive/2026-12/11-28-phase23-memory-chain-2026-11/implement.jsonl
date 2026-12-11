@@ -1,0 +1,7 @@
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "public typing + no silent Exception swallowing"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "services tree placement"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "best-effort memory store boundary"}
+{"file": ".trellis/spec/backend/workflow-state.md", "reason": "state/agent boundary for analyst wiring"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "no external egress, deterministic only"}
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "warning/debug boundaries"}
+{"file": ".trellis/tasks/11-28-phase23-memory-chain-2026-11/prd.md", "reason": "task requirements"}

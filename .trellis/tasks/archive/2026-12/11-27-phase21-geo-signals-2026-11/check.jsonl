@@ -1,0 +1,5 @@
+{"file": ".trellis/tasks/11-27-phase21-geo-signals-2026-11/prd.md", "reason": "验收项对照"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "质量门禁复核"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "落位复核"}
+{"file": ".trellis/spec/backend/workflow-state.md", "reason": "prompt 注入边界复核"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "合规基线复核"}

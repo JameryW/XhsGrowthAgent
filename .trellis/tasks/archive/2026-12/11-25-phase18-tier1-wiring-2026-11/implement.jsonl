@@ -1,0 +1,7 @@
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "类型标注、异常与 lint/format/mypy 门禁"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "api/ 与 services/ 层目录约定与新增文件落位"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "APIError/ErrorCode 与统一响应封装的错误处理规范"}
+{"file": ".trellis/spec/backend/workflow-state.md", "reason": "copywriter 节点返回值与状态字段约定"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "润色与本地护栏不得削弱合规基线"}
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "新增护栏与门控的日志级别与内容规范"}
+{"file": ".trellis/tasks/11-25-phase18-tier1-wiring-2026-11/prd.md", "reason": "本期需求与验收标准"}

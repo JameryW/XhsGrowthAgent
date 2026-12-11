@@ -1,0 +1,5 @@
+{"file": ".trellis/tasks/11-28-phase25-tool-budget/prd.md", "reason": "acceptance checklist"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "definition of done"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "placement diff check"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "no silent swallow check"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "untrusted markers preserved"}

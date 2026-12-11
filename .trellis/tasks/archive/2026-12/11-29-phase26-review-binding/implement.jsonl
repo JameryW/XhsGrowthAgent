@@ -1,0 +1,6 @@
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "typing / lint / test bars for the backend guard change"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "where frontend guard helpers and review wiring live"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "409 guard failure must not be swallowed or blind-retried"}
+{"file": ".trellis/spec/backend/workflow-state.md", "reason": "review_gate interrupt + resume contract the UI acts on"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "cross-account mis-publish is a compliance boundary"}
+{"file": ".trellis/tasks/11-29-phase26-review-binding/prd.md", "reason": "scope and acceptance checklist"}

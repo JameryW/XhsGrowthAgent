@@ -1,0 +1,5 @@
+{"file": ".trellis/tasks/11-23-phase7-9-architecture-2026-11/prd.md", "reason": "逐项核对三个模块覆盖 #37–#54、测试数量与 README/默认行为验收项。"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "复核 ruff check、ruff format --check、mypy backend 与公共类型标注。"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "复核 services 模块放置与导入方式未破坏既有分层。"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "复核 review 路由 409 的分支与错误码。"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "复核私信反导流与发布合规契约未放宽。"}

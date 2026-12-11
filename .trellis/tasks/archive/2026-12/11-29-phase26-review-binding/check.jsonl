@@ -1,0 +1,4 @@
+{"file": ".trellis/tasks/11-29-phase26-review-binding/prd.md", "reason": "acceptance checklist"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "definition of done"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "error surfaces"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "no silent cross-account action"}

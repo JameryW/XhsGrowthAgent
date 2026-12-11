@@ -1,0 +1,7 @@
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "公共函数类型、异常与质量门禁规范"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "backend/services 契约模块的目录与命名约定"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "契约函数的稳定错误语义与边界处理"}
+{"file": ".trellis/spec/backend/workflow-state.md", "reason": "契约结果写入 workflow_events 的字段与可序列化要求"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "审核、商单披露与发布边界约束"}
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "审计字段与敏感信息脱敏约定"}
+{"file": ".trellis/tasks/11-23-phase10-12-architecture-2026-11/prd.md", "reason": "本期方案 #55-#72 的模块/接口/验收范围"}
