@@ -749,6 +749,17 @@ Golden Suite 从「只有单测引用」变成每次 CI 都检查的资产；新
 
 规划只把「这篇会按几段渲染」提前告诉评审/发布，不自动拆分或改写正文。
 
+### 第 49 期：oCPX 投流建议（数据不足就不建议）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 投流建议（#72） | `backend/services/boost_advisor.py` | `XHS_BOOST_ADVISOR=1` 时，只挑同时有 `ctr` 与 `dm_rate`（或 `dm_count/views`）的笔记；用账号自身 p80 CTR / p85（收藏+私信率）做基线，调用既有 `recommend_boost` 给出 target / max_bid_cap / reason |
+| 数据门槛 | 同上 | 合格笔记 <5 时返回 `available=false`、`reason=insufficient_metrics`，不伪造基线或建议；没有 CTR/DM 指标的笔记直接跳过 |
+| 出口 | `backend/api/routes/analytics.py` | `GET /api/analytics/creator-stats/{account_id}` 开启时新增 `boost_advisor`；关闭时响应不新增键 |
+| 边界 | 同上 | 只读建议，不自动投流、不写预算；`max_bid_cap` 依赖 `lead_value/close_rate`，未提供时为 0，不猜测客单价 |
+
+投流建议先要求「账号自己的数据够用」，再谈投哪篇；数据不足时明确不可用，而不是给一个看似确定的答案。
+
 ## 测试与开发
 
 ```bash
