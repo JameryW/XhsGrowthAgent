@@ -2430,6 +2430,7 @@
         "surface_print": "排版指纹体检",
         "visual_memory": "视觉记忆",
         "gap_hints": "知识缺口提示",
+        "allow_outbound_dm": "主动私信总开关",
         "reply_guard": "私信回复护栏",
         "dm_two_hop": "两跳反导流桥",
         "dm_uplift": "DM Uplift",

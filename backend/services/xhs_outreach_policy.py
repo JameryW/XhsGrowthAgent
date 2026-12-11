@@ -69,6 +69,7 @@ logger = logging.getLogger("xhs_growth.services.xhs_outreach_policy")
 __all__ = [
     "DAILY_PROACTIVE_CAP_KEY",
     "MODE_KEY",
+    "OUTBOUND_DM_ENV",
     "OUTREACH_CONFIRMED",
     "OUTREACH_INBOUND",
     "OUTREACH_MODES",
@@ -107,6 +108,12 @@ OUTREACH_MODES: tuple[str, ...] = (OUTREACH_NOBODY, OUTREACH_INBOUND, OUTREACH_C
 MODE_KEY = "XHS_OUTREACH_MODE"
 DAILY_PROACTIVE_CAP_KEY = "XHS_OUTREACH_DAILY_PROACTIVE_CAP"
 OUTREACH_POLICY_KEYS: tuple[str, ...] = (MODE_KEY, DAILY_PROACTIVE_CAP_KEY)
+
+#: The deployment-wide opt-in that predates the per-account mode.  Declared as a
+#: module-level constant so the safety-gate inventory's drift guard (AST scan of
+#: ``*_ENV``) sees it: a permission switch that no operator can observe on
+#: ``/api/system/safety-gates`` is exactly the failure that guard exists to stop.
+OUTBOUND_DM_ENV = "XHS_ALLOW_OUTBOUND_DM"
 
 #: Deployment default for ``daily_proactive_cap`` when the legacy
 #: ``XHS_ALLOW_OUTBOUND_DM`` switch (or the mode env) opens cold outreach and
@@ -238,7 +245,7 @@ def _deployment_values() -> Mapping[str, str]:
     mode_env = _parse_mode(os.environ.get(MODE_KEY, ""))
     if mode_env:
         values[MODE_KEY] = mode_env
-    elif os.environ.get("XHS_ALLOW_OUTBOUND_DM", "").strip().lower() in ("1", "true", "yes"):
+    elif os.environ.get(OUTBOUND_DM_ENV, "").strip().lower() in ("1", "true", "yes"):
         values[MODE_KEY] = OUTREACH_CONFIRMED
 
     cap_env = os.environ.get(DAILY_PROACTIVE_CAP_KEY, "").strip()

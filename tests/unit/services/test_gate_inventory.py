@@ -16,8 +16,14 @@ from backend.services.gate_inventory import (
 
 _ROOT = Path(__file__).resolve().parents[3]
 
-#: Constants that end in ``_ENV`` but are not safety gates: an API auth token,
-#: the sub-switch and config paths of an already-inventoried gate.
+#: Constants that end in ``_ENV`` but are not safety gates: an API auth token and
+#: the sub-switch/config paths of an already-inventoried gate.
+#:
+#: The scan below reads declared ``*_ENV`` constants only, on purpose.  Inline
+#: ``os.getenv("XHS_...")`` calls are out of scope: most of them are paths, limits
+#: and timeouts (~30 names) that must not fail this test, and a permission switch
+#: read inline is invisible to an operator anyway — the fix is to declare it as a
+#: constant (as ``XHS_ALLOW_OUTBOUND_DM`` now is), not to widen the whitelist.
 _NON_GATE_ENVS = frozenset(
     {
         "XHS_SERVICE_TOKEN",
@@ -25,6 +31,13 @@ _NON_GATE_ENVS = frozenset(
         "XHS_LOCAL_BOOT_TOKEN_PATH",
         "XHS_LOCAL_ALLOWED_ORIGINS",
     }
+)
+
+#: Mirrors ``CATEGORY_ORDER`` in ``frontend/src/components/settings/SafetyGatesPanel.vue``.
+#: The panel filters by this list, so a gate filed under any other category is
+#: registered but invisible — the same defect as an unregistered gate.
+_PANEL_CATEGORIES = frozenset(
+    {"publish", "content", "dm", "memory", "runtime", "quality", "security", "governance"}
 )
 
 
@@ -68,6 +81,14 @@ class TestRegistry:
             assert spec.env
             assert spec.category
             assert spec.description
+
+    def test_categories_match_the_settings_panel(self) -> None:
+        """A gate outside the panel's category order is registered but unseen."""
+        misplaced = {
+            spec.key: spec.category for spec in GATE_SPECS if spec.category not in _PANEL_CATEGORIES
+        }
+
+        assert not misplaced, f"gate categories not rendered by SafetyGatesPanel: {misplaced}"
 
     def test_status_exposes_no_values(self) -> None:
         status = collect_gate_statuses()[0]
@@ -153,4 +174,11 @@ class TestStatus:
             "XHS_EVIDENCE_DESCRIPTOR",
             "XHS_AUTO_APPROVE_REHEARSAL",
             "XHS_OBLIGATION_LEDGER",
+            "XHS_ALLOW_OUTBOUND_DM",
         } <= envs
+
+    def test_abstention_gate_is_filed_under_quality(self) -> None:
+        """It reroutes the evaluator's approved-but-low-score band, not DMs."""
+        spec = next(spec for spec in GATE_SPECS if spec.key == "abstention_gate")
+
+        assert spec.category == "quality"
