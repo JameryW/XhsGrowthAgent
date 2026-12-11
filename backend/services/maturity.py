@@ -44,6 +44,8 @@ class SchemeSeam:
 LANDED_SEAMS: tuple[SchemeSeam, ...] = (
     SchemeSeam("layer1", "#41", "backend.services.state_compaction"),
     SchemeSeam("layer1", "#53", "backend.services.memory_erasure"),
+    SchemeSeam("layer2", "#49", "backend.services.memory_chain"),
+    SchemeSeam("layer2", "#99", "backend.services.memory_chain"),
     SchemeSeam("layer3", "#46", "backend.services.tool_budget"),
     SchemeSeam("layer3", "#81", "backend.services.stress_policy"),
     SchemeSeam("layer5", "#39", "backend.services.visibility_contracts"),

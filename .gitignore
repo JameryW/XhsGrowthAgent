@@ -57,6 +57,8 @@ docs/superpowers/
 .codegraph/
 .vite/
 frontend/package-lock.json
+torchinductor_*/
+.uv-cache-task/
 
 # Local embedding model cache (bind-mounted into container; baked into image via Dockerfile COPY)
 .hf-cache/
@@ -73,6 +75,13 @@ oom
 probe_*.py
 verify_*.py
 .ci-local-*/
+# Throwaway temp dirs these sessions leave behind (ACL probes, ad-hoc --basetemp).
+# Unignored, git cannot even enumerate them and prints "could not open directory"
+# on every command until someone cleans them up by hand.
+.tmp-*/
+tmpprobe-*/
+.pytest-tmp*/
+.pytest-basetemp-*/
 .dsh-pytest-temproot/
 .dsh-tmp/
 .eval-fixtures/

@@ -712,7 +712,7 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 | 接线项 | 位置 | 行为 |
 | --- | --- | --- |
-| 已接线清单 | `backend/services/maturity.py` | 维护 `LANDED_SEAMS`：只列「在 `LAYER_SCHEMES` 中且已有生产模块」的 scheme（#41/#53/#46/#81/#39/#43/#55/#56/#62/#97/#98），每条带所属 layer 与 owner 模块；未列出的仍视为纯契约 |
+| 已接线清单 | `backend/services/maturity.py` | 维护 `LANDED_SEAMS`：只列「在 `LAYER_SCHEMES` 中且已有生产模块」的 scheme（#41/#53/#49/#99/#46/#81/#39/#43/#55/#56/#62/#97/#98），每条带所属 layer 与 owner 模块；未列出的仍视为纯契约 |
 | 成熟度接口 | `backend/api/routes/system.py` | 新增 `GET /api/system/maturity`（需登录）：返回 landed/planned 数量、五层 scorecard、缺口、缺失模块检查与说明；只读，不改变任何工作流 |
 | 诚实边界 | 同上 | 运行期质量指标（db reduction、cache hit、human minutes 等）尚未接入，`gates_measured=false`，scorecard 的 gate 结果为未测量而不是通过；不会把未接线的 scheme 算作已落地 |
 
@@ -723,7 +723,7 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 | 接线项 | 位置 | 行为 |
 | --- | --- | --- |
 | 前端接口 | `frontend/src/api/system.ts` | 新增 `getMaturity()` 与 `MaturityReport` 类型，读取第 45 期的 `/api/system/maturity` |
-| 设置页面板 | `frontend/src/components/settings/MaturityPanel.vue`、`frontend/src/views/Settings.vue` | 设置页新增「台账成熟度」标签（`/settings?tab=maturity`）：显示「已接线 11 / 计划 33」、整体比例、五层进度条、已接线 scheme（含 owner 模块）、未接线缺口（最多 12 个 + 余量），并固定标注「质量指标未测量」 |
+| 设置页面板 | `frontend/src/components/settings/MaturityPanel.vue`、`frontend/src/views/Settings.vue` | 设置页新增「台账成熟度」标签（`/settings?tab=maturity`）：显示「已接线 13 / 计划 33」、整体比例、五层进度条、已接线 scheme（含 owner 模块）、未接线缺口（最多 12 个 + 余量），并固定标注「质量指标未测量」 |
 | 只读边界 | 同上 | 无开关/输入/保存动作；不修改任何 scheme 或 env。缺口只展示，不自动创建实现任务 |
 
 面板把「还差什么」变成设置页里的只读路线图；是否继续接线仍由人工决定。
@@ -819,11 +819,21 @@ Golden Suite 从「只有单测引用」变成每次 CI 都检查的资产；新
 
 | 接线项 | 位置 | 行为 |
 | --- | --- | --- |
-| 门禁清单扩容 | `backend/services/gate_inventory.py` | 补入完成图校验、长文规划、投流建议、卡片回退、排版体检、知识缺口、两跳反导流、代价弃权、工具恢复、证据完备、自动通过排练、发布后义务账本 12 个已接线的 opt-in 开关；清单从 17 项增至 30 项，`/api/system/safety-gates` 与设置页面板自动展示 |
-| 防漂移测试 | `tests/unit/services/test_gate_inventory.py` | AST 扫描 backend 所有模块级 `*_ENV = "XHS_*"` 常量，断言每个开关要么在 `GATE_SPECS` 中，要么在显式白名单里（API token、本机守卫的子开关/配置路径）；以后新增门禁忘记登记会直接失败 |
+| 门禁清单扩容 | `backend/services/gate_inventory.py` | 补入完成图校验、长文规划、投流建议、卡片回退、排版体检、知识缺口、两跳反导流、代价弃权、工具恢复、证据完备、自动通过排练、发布后义务账本、主动私信总开关 13 个已接线的 opt-in 开关；清单从 17 项增至 30 项，`/api/system/safety-gates` 与设置页面板自动展示。`XHS_ABSTENTION_GATE` 归入 quality 分组（它重路由的是评估器「已 approved 但分数偏低」的窄带，不是私信） |
+| 防漂移测试 | `tests/unit/services/test_gate_inventory.py` | AST 扫描 backend 所有模块级 `*_ENV = "XHS_*"` 常量，断言每个开关要么在 `GATE_SPECS` 中，要么在显式白名单里（API token、本机守卫的子开关/配置路径）；内联 `os.getenv` 读取不在扫描范围内——那批名字多是路径/上限/超时，让它们参与会变成噪音。安全开关约定写成 `*_ENV` 常量。另断言每个 `category` 都在设置页面板的 `CATEGORY_ORDER` 内——分组写错和漏登记一样会让门禁在界面上消失。以后新增门禁忘记登记会直接失败 |
 | 分组不变 | 同上 | 仍按 publish / content / dm / memory / runtime / quality / security / governance 分组，只读布尔值，不返回任何开关值 |
 
 安全边界最怕的不是「关着」，而是「写了但没人看得见」。这一期把最近 30 期的守卫全部纳入同一张清单，并用测试把「忘记登记」变成红灯。
+
+### 第 55 期补记：成熟度台账与仓库卫生
+
+| 收尾项 | 位置 | 行为 |
+| --- | --- | --- |
+| 成熟度补记（#49/#99） | `backend/services/maturity.py` | `#49`（事实链与改稿差异）与 `#99`（候诊室晋升）自第 23 期起就由 `backend/services/memory_chain.py` 提供生产接缝，却从未记入 `LANDED_SEAMS`；补记后「已接线」从 11 项变为 13 项，layer2 首次有落地项 |
+| 清单再校准 | `backend/services/gate_inventory.py` | 主动私信总开关 `XHS_ALLOW_OUTBOUND_DM` 此前只在 `xhs_outreach_policy` 里内联读取，界面上不可见；改为模块级 `OUTBOUND_DM_ENV` 常量后，防漂移扫描自动覆盖。`XHS_ABSTENTION_GATE` 从 dm 改归 quality |
+| 仓库卫生 | `.gitignore` | 删掉 11 个 2026-10-31 遗留的 ACL 损坏临时目录（`tmpprobe-*`、`.pytest-tmp*`、`.tmp-*`）——它们让每条 git 命令都打印 `could not open directory`；并加忽略规则防止复现 |
+
+这两处都属于「有契约、有代码，但报表没跟上」：门禁看不见和没接线一样危险，成熟度少记和没落地一样误导。默认行为、发布路径与模型路由均未改动。
 
 ## 测试与开发
 
