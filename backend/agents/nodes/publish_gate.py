@@ -20,6 +20,11 @@ from langgraph.store.base import BaseStore
 from langgraph.types import interrupt
 
 from backend.agents.nodes._base import NodeResult, _check_cancelled
+from backend.services.obligations import (
+    build_publish_ledger,
+    obligation_ledger_enabled,
+    obligation_preview,
+)
 from backend.state.enums import WorkflowPhase
 from backend.state.events import ACTION_PUBLISH_REFUSED
 from backend.state.schema import XHSGrowthState
@@ -154,6 +159,34 @@ def _commercial_requires_disclosure(state: XHSGrowthState | dict[str, Any]) -> b
     from backend.services.compliance_policy import state_is_commercial
 
     return state_is_commercial(dict(state))
+
+
+def _obligation_fields(
+    state: XHSGrowthState | dict[str, Any],
+    *,
+    commercial: bool,
+    receipt: dict[str, Any],
+) -> dict[str, Any]:
+    """Write down what this approved publish still owes (ledger #116).
+
+    Created at approval time, not later: once the note is out, "remember to pin
+    a comment" is exactly the kind of task an agent talks itself out of.  A dry
+    run owes nothing, and the opt-in switch keeps the confirmation shape
+    untouched on every other deployment.
+    """
+    if not obligation_ledger_enabled():
+        return {}
+    from backend.agents.publisher import publish_is_dry_run
+
+    if publish_is_dry_run(state):
+        return {}
+    ledger = build_publish_ledger(
+        thread_id=str(state.get("thread_id") or state.get("session_id") or ""),
+        account_id=_account_id(state),
+        commercial=commercial,
+        created_at=receipt.get("confirmed_at"),
+    )
+    return {"pending_obligations": ledger} if ledger.get("items") else {}
 
 
 async def _record_refusal(
@@ -403,10 +436,16 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
         {"long_article_plan": long_article.as_dict()} if long_article.checked else {}
     )
 
+    # Both the auto path and the human path need these two facts; resolving
+    # them once keeps the disclosure decision and the obligation ledger from
+    # disagreeing about whether this is a commercial note.
+    copy = state.get("copy_content") or {}
+    needs_disclosure = _commercial_requires_disclosure(state)
+
     if not publish_needs_confirmation(state):
         reason = _skip_reason(state)
         # Commercial / brief runs still need disclosure even on auto_publish.
-        if _commercial_requires_disclosure(state):
+        if needs_disclosure:
             from backend.services.compliance_policy import commercial_disclosure_ok
 
             # Standing auto_publish cannot bypass disclosure for 商单.
@@ -439,11 +478,14 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
                     "publish_gate",
                 ).to_dict()
         logger.info("publish gate: standing authorisation present (%s), not interrupting", reason)
+        receipt = _receipt_fields(state, source=reason)
+        obligations = _obligation_fields(state, commercial=needs_disclosure, receipt=receipt)
         return NodeResult(
             {
                 "publish_confirmation": {
                     "decision": PUBLISH_CONFIRMED,
-                    **_receipt_fields(state, source=reason),
+                    **receipt,
+                    **obligations,
                 },
                 **preflight_fields,
                 **jev_fields,
@@ -455,9 +497,6 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
             },
             "publish_gate",
         ).to_dict()
-
-    copy = state.get("copy_content") or {}
-    needs_disclosure = _commercial_requires_disclosure(state)
 
     # ``gate="publish"`` is the contract with derive_status: an interrupt whose
     # payload carries it derives AWAITING_PUBLISH rather than falling through to
@@ -481,6 +520,8 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
         publish_summary["completion"] = completion.as_dict()
     if long_article.checked:
         publish_summary["long_article"] = long_article.as_dict()
+    if obligation_ledger_enabled():
+        publish_summary["obligations_preview"] = obligation_preview(commercial=needs_disclosure)
     decision = interrupt({"gate": "publish", "publish_summary": publish_summary})
 
     raw: Any = PUBLISH_CANCELLED
@@ -519,12 +560,16 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
         await _record_refusal(state, raw)
 
     receipt = _receipt_fields(state, source=SOURCE_HUMAN, decision=decision_dict)
+    obligations = (
+        _obligation_fields(state, commercial=needs_disclosure, receipt=receipt) if confirmed else {}
+    )
     return NodeResult(
         {
             "publish_confirmation": {
                 "decision": PUBLISH_CONFIRMED if confirmed else PUBLISH_CANCELLED,
                 "comments": comments,
                 **receipt,
+                **obligations,
                 **(
                     {"error_code": decision_dict["error_code"]}
                     if decision_dict.get("error_code")

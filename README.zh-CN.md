@@ -793,6 +793,18 @@ Golden Suite 从「只有单测引用」变成每次 CI 都检查的资产；新
 
 证据描述不改变工具返回的数据，只把「这次拿到了几行、是不是全部」说清楚；空列表从此有失败、缺授权、真的为空三种可区分的说法。
 
+### 第 53 期：发布后义务账本（把「记得去补」写下来）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 义务账本（#116） | `backend/services/obligations.py` | `XHS_OBLIGATION_LEDGER=1` 时，审批通过即生成 `pending_obligations`：置顶种子评论 T+1h、10 次互动快照 T+14d；商单额外加蒲公英报备回执 T+24h；每项带 `status` / `due_at` / `receipt` |
+| 审批出口 | `backend/agents/nodes/publish_gate.py` | 评审中断 payload 新增 `obligations_preview`；确认后账本写入 `publish_confirmation.pending_obligations`；dry-run 与拒绝不记义务 |
+| 发布出口 | `backend/agents/publisher.py` | 发布成功或结果未知时，把账本复制到 `publish_result.pending_obligations`，`/status` 可见；失败不复制 |
+| 核销 | `settle_obligation` / `evaluate_ledger` | 只由显式回执核销（`fulfilled`）或人工豁免（`waived`）；到期未核销标记 `overdue` |
+| 边界 | 同上 | 只记录，不自动发评论、不自动采快照、不自动投流；关闭时确认记录与发布结果不新增键 |
+
+义务不是提醒，而是一张有到期时间、只能凭回执关闭的账：审批那一刻写下来，之后谁也不能假装它不存在。
+
 ## 测试与开发
 
 ```bash
