@@ -757,6 +757,29 @@ def evaluate_unknown_publish_retry(
     }
 
 
+def _with_pending_obligations(
+    publish_result: dict[str, Any], state: XHSGrowthState | dict[str, Any]
+) -> dict[str, Any]:
+    """Carry the approval-time obligation ledger onto a published result.
+
+    The gate already wrote the ledger into ``publish_confirmation``; copying it
+    onto ``publish_result`` (a /status key) is what makes the debt visible after
+    the run ends.  Nothing is added for a failed publish — no note, no debt —
+    or for a deployment whose opt-in switch never produced a ledger.
+    """
+    if publish_result.get("status") not in ("published", "unknown"):
+        return publish_result
+    confirmation = state.get("publish_confirmation")
+    if not isinstance(confirmation, Mapping):
+        return publish_result
+    ledger = confirmation.get("pending_obligations")
+    if not isinstance(ledger, Mapping) or not ledger.get("items"):
+        return publish_result
+    result = dict(publish_result)
+    result["pending_obligations"] = dict(ledger)
+    return result
+
+
 def _with_publish_link_metadata(
     publish_result: dict[str, Any], state: XHSGrowthState | dict[str, Any]
 ) -> dict[str, Any]:
@@ -1622,7 +1645,9 @@ async def _run_publish_attempt(
             logger.warning(f"记录发布历史失败: {e}")
 
     return {
-        "publish_result": _with_publish_link_metadata(publish_result, state),
+        "publish_result": _with_pending_obligations(
+            _with_publish_link_metadata(publish_result, state), state
+        ),
         "phase": WorkflowPhase.PUBLISHING,
         # Only present when this execution consumed an explicit force (F3):
         # the caller writes it back to state so the bypass never sticks.
