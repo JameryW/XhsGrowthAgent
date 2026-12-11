@@ -607,9 +607,18 @@ class LayerGateResult:
     metric: str
     value: float
     passed: bool
+    #: False when no value was supplied for this gate.  ``value`` stays 0.0 for
+    #: shape compatibility, but an unmeasured gate must never read as "measured
+    #: and failing": this flag is what tells the two apart.
+    measured: bool = True
 
     def as_dict(self) -> dict[str, Any]:
-        return {"metric": self.metric, "value": _round(self.value), "passed": self.passed}
+        return {
+            "metric": self.metric,
+            "value": _round(self.value),
+            "passed": self.passed,
+            "measured": self.measured,
+        }
 
 
 @dataclass(frozen=True)
@@ -710,7 +719,9 @@ def evaluate_maturity(
         for gate in LAYER_GATES.get(layer, ()):
             raw = measured.get(layer, {}).get(gate.metric)
             if raw is None:
-                gate_results.append(LayerGateResult(metric=gate.metric, value=0.0, passed=False))
+                gate_results.append(
+                    LayerGateResult(metric=gate.metric, value=0.0, passed=False, measured=False)
+                )
                 gaps.append(f"{layer}:metric:{gate.metric}")
                 all_gates_passed = False
                 continue

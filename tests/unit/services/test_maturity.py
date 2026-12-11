@@ -93,6 +93,29 @@ class TestReport:
         assert report["scorecard"]["gates_passed"] is False
         assert all(":metric:" not in gap for gap in report["scheme_gaps"])
         assert "layer2:#85" in report["scheme_gaps"]
+        gates = [gate for layer in report["scorecard"]["layers"] for gate in layer["gates"]]
+        assert gates and all(gate["measured"] is False for gate in gates)
+        assert report["measured_gates"] == []
+        assert report["gates_total"] == 9
+
+    def test_supplied_metrics_mark_a_gate_measured(self) -> None:
+        """Only supplied numbers count; the other gate stays unmeasured."""
+        report = build_maturity_report(metrics={"layer5": {"human_minutes": 12.0}})
+
+        assert report["gates_measured"] is False  # aoi_trend is still unmeasured
+        assert report["measured_gates"] == [
+            {"layer": "layer5", "metric": "human_minutes", "value": 12.0, "passed": True}
+        ]
+        gates = {gate["metric"]: gate for gate in report["scorecard"]["layers"][4]["gates"]}
+        assert gates["human_minutes"]["measured"] is True
+        assert gates["human_minutes"]["value"] == 12.0
+        assert gates["aoi_trend"]["measured"] is False
+
+    def test_failing_measured_gate_is_distinguishable(self) -> None:
+        report = build_maturity_report(metrics={"layer5": {"human_minutes": 90.0}})
+
+        assert report["measured_gates"][0]["passed"] is False
+        assert report["scorecard"]["gates_passed"] is False
 
     def test_landed_rows_are_serializable(self) -> None:
         report = build_maturity_report()
