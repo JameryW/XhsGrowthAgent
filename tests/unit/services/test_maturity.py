@@ -2,8 +2,32 @@
 
 from __future__ import annotations
 
+import ast
+from pathlib import Path
+
 from backend.services.maturity import LANDED_SEAMS, build_maturity_report, landed_by_layer
 from backend.services.supervision_contracts import LAYER_SCHEMES
+
+_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _production_refs() -> set[str]:
+    """Modules referenced by any production import (``tests`` excluded by root)."""
+    refs: set[str] = set()
+    for path in (_ROOT / "backend").rglob("*.py"):
+        if "__pycache__" in path.parts:
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                refs.add(node.module)
+                refs.update(f"{node.module}.{alias.name}" for alias in node.names)
+            elif isinstance(node, ast.Import):
+                refs.update(alias.name for alias in node.names)
+    return refs
 
 
 class TestRegistry:
@@ -15,11 +39,23 @@ class TestRegistry:
         report = build_maturity_report()
         assert report["missing_modules"] == []
 
+    def test_every_seam_module_is_imported_by_production_code(self) -> None:
+        """A row is a claim about production, so point at a module production uses."""
+        refs = _production_refs()
+        unreferenced = [
+            seam.module
+            for seam in LANDED_SEAMS
+            if not any(ref == seam.module or ref.startswith(seam.module + ".") for ref in refs)
+        ]
+
+        assert not unreferenced, f"landed seams point at unused modules: {unreferenced}"
+
     def test_landed_by_layer_groups_in_order(self) -> None:
         grouped = landed_by_layer()
-        assert grouped["layer1"] == ("#41", "#53")
-        assert grouped["layer2"] == ("#49", "#99")
-        assert grouped["layer3"] == ("#46", "#81")
+        assert grouped["layer1"] == ("#41", "#53", "#19")
+        assert grouped["layer2"] == ("#10", "#49", "#99")
+        assert grouped["layer3"] == ("#46", "#81", "#30", "#82")
+        assert grouped["layer4"] == ("#32",)
         assert grouped["layer5"] == (
             "#39",
             "#43",
@@ -35,9 +71,9 @@ class TestReport:
     def test_counts_and_scorecard(self) -> None:
         report = build_maturity_report()
 
-        assert report["landed_count"] == 13
+        assert report["landed_count"] == 18
         assert report["planned_count"] == 33
-        assert report["scorecard"]["overall_ratio"] == round(13 / 33, 4)
+        assert report["scorecard"]["overall_ratio"] == round(18 / 33, 4)
         assert len(report["scorecard"]["layers"]) == 5
         assert report["scorecard"]["layers"][4]["landed"] == [
             "#39",
@@ -56,7 +92,7 @@ class TestReport:
         assert "未测量" in report["note"]
         assert report["scorecard"]["gates_passed"] is False
         assert all(":metric:" not in gap for gap in report["scheme_gaps"])
-        assert "layer2:#10" in report["scheme_gaps"]
+        assert "layer2:#85" in report["scheme_gaps"]
 
     def test_landed_rows_are_serializable(self) -> None:
         report = build_maturity_report()

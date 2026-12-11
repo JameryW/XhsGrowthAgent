@@ -41,13 +41,31 @@ class SchemeSeam:
 
 #: Only IDs present in ``LAYER_SCHEMES`` and backed by a real production module.
 #: Keep this list literal: adding a row is a claim that the seam exists.
+#:
+#: The claim is checkable, so check it: each row below was re-verified against a
+#: production import (not a docstring promise).  Rows that only *looked* wired —
+#: a contract function that exists but no node/tool/route calls it — stay absent.
 LANDED_SEAMS: tuple[SchemeSeam, ...] = (
     SchemeSeam("layer1", "#41", "backend.services.state_compaction"),
     SchemeSeam("layer1", "#53", "backend.services.memory_erasure"),
+    # #19 draft CAS revision + DraftAnalyticsSnapshot: routes/free.py appends one
+    # per publish (`build_analytics_snapshot`); db/draft_analytics.py persists it.
+    SchemeSeam("layer1", "#19", "backend.api.routes.free"),
+    # #10 stable context prefix: copywriter renders through
+    # `CompiledPrompt.render_with_cache_breakpoint` when XHS_CONTEXT_CACHE_BREAKPOINT=1.
+    SchemeSeam("layer2", "#10", "backend.agents.copywriter"),
     SchemeSeam("layer2", "#49", "backend.services.memory_chain"),
     SchemeSeam("layer2", "#99", "backend.services.memory_chain"),
     SchemeSeam("layer3", "#46", "backend.services.tool_budget"),
     SchemeSeam("layer3", "#81", "backend.services.stress_policy"),
+    # #30 frozen prefix + bounded tail anchor: copywriter calls `build_swa_sandwich`.
+    SchemeSeam("layer3", "#30", "backend.agents.copywriter"),
+    # #82 tool-failure replanning: services/tool_recovery.py calls `plan_tool_recovery`
+    # from the Tool Gateway (XHS_TOOL_RECOVERY).
+    SchemeSeam("layer3", "#82", "backend.services.tool_recovery"),
+    # #32 SAIM scenario weights: evaluator imports `score_scenario` and reports
+    # `scenario_scores` (enforcement still behind XHS_SAIM_ENFORCEMENT).
+    SchemeSeam("layer4", "#32", "backend.agents.evaluator"),
     SchemeSeam("layer5", "#39", "backend.services.visibility_contracts"),
     SchemeSeam("layer5", "#43", "backend.services.dm_two_hop"),
     SchemeSeam("layer5", "#55", "backend.services.jev_gate"),
