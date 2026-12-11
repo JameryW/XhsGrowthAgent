@@ -770,6 +770,18 @@ Golden Suite 从「只有单测引用」变成每次 CI 都检查的资产；新
 
 这一步只补数据入口，不改变任何发布/投流路径；它让「有数据才建议」从口号变成可用的导入链路。
 
+### 第 51 期：排版指纹体检（去 AI 腔的确定性一层）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 排版体检（#109/#115） | `backend/services/surface_print.py` | `XHS_SURFACE_PRINT=1` 时统计 Markdown 残留（加粗/标题/代码围栏/引用/分隔线）、Unicode 长破折号密度、不可见空白，以及装饰性表情与小红书原生方括号表情（如 `[笑哭R]`）的占比 |
+| 节奏体检 | 同上 | 段落数与空行间隔完全一致、且段长差 ≤10 字时标记 `uniform_rhythm`；只提示，不改写 |
+| 评审出口 | `backend/api/routes/review.py` | `GET /api/review/pending/{thread_id}` 开启时新增 `surface_print`（markdown / punctuation / whitespace / emoji / issues / fingerprint） |
+| 润色出口 | `backend/tools/content/de_ai_taste.py` | 开启时给 POLISH 追加排版约束，并对最终标题/正文/CTA 做确定性清洗：去 `**加粗**`、去 Markdown 结构、CJK 破折号改逗号、`...`/`…` 改中文省略号、清不可见空白；附 `surface_before` / `surface_after` / `surface_fingerprint_delta` |
+| 边界 | 同上 | 只做排版层清洗，不改句子结构与事实；关闭时评审响应与润色输出不新增键 |
+
+排版指纹是「零 API 成本」的一层：它拦不住编造的事实，但能先洗掉模型最统一的表面方言，再交给 PLAD 与人工审核。
+
 ## 测试与开发
 
 ```bash

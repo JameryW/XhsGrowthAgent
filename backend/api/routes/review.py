@@ -178,9 +178,11 @@ async def get_pending_review(
         # numbers no source supports; the human still decides, copy is untouched.
         from backend.services.gap_hints import evaluate_gap_hints
         from backend.services.long_article import evaluate_long_article
+        from backend.services.surface_print import evaluate_surface_print
 
         gap_hints = evaluate_gap_hints(values)
         long_article = evaluate_long_article(values)
+        surface_print = evaluate_surface_print(values)
         payload: dict[str, Any] = {
             "status": "awaiting_review",
             "content_plan": values.get("content_plan", {}),
@@ -194,6 +196,8 @@ async def get_pending_review(
             payload["gap_hints"] = gap_hints.as_dict()
         if long_article.checked:
             payload["long_article_plan"] = long_article.as_dict()
+        if surface_print.checked:
+            payload["surface_print"] = surface_print.as_dict()
         return success(data=payload)
 
     # No pending review - raise exception
