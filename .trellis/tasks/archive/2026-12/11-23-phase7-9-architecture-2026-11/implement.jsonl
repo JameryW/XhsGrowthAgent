@@ -1,0 +1,7 @@
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "公共函数类型标注、StrEnum、禁止静默吞异常，以及 ruff/format/mypy 验收口径。"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "backend/services 下服务模块的命名、docstring、导入与 __init__ 约定。"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "审核路由 409 错误与 ApiError/ErrorCode 的统一返回方式。"}
+{"file": ".trellis/spec/backend/workflow-state.md", "reason": "审核门状态、account_id/publish_options 字段与 resume 语义。"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "私信外链拦截、商单披露与发布合规的确定性约束。"}
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "新增模块不引入日志副作用，事件字段命名与可审计输出约定。"}
+{"file": ".trellis/tasks/11-23-phase7-9-architecture-2026-11/prd.md", "reason": "本期方案 #37–#54 的契约清单、接线边界与验收标准。"}

@@ -1,0 +1,5 @@
+{"file": ".trellis/tasks/11-28-phase24-visual-memory/prd.md", "reason": "acceptance criteria"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "lint/type gates"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "module placement check"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "failure semantics check"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "deterministic-only check"}

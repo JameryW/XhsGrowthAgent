@@ -1,0 +1,5 @@
+{"file": ".trellis/tasks/11-23-phase10-12-architecture-2026-11/prd.md", "reason": "验收标准与方案映射"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "类型、格式与测试门禁"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "新增模块与测试文件位置"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "边界与异常路径检查"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "合规/发布/私信默认行为不变的检查"}

@@ -1,0 +1,5 @@
+{"file": ".trellis/tasks/11-25-phase16-17-architecture-2026-11/prd.md", "reason": "逐项核对交付模块与验收标准"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "类型、格式、测试与静态检查门禁"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "服务模块与测试目录落位"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "边界输入与拒绝路径"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "合规前缀与发布边界不变"}

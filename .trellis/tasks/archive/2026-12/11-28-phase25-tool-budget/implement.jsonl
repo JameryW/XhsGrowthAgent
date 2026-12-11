@@ -1,0 +1,7 @@
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "public function typing, StrEnum, lint/format/mypy bars"}
+{"file": ".trellis/spec/backend/directory-structure.md", "reason": "services tree entry for the new module"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "best-effort read vs re-raising write; never swallow"}
+{"file": ".trellis/spec/backend/workflow-state.md", "reason": "ToolResult/trace event shape reaching state"}
+{"file": ".trellis/spec/backend/compliance-baseline.md", "reason": "untrusted payload handling must survive projection"}
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "warning on unknown switch value"}
+{"file": ".trellis/tasks/11-28-phase25-tool-budget/prd.md", "reason": "scope and acceptance for this slice"}
