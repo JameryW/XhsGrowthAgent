@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from backend.services.tool_budget import TOOL_BUDGET_ENV
+from backend.services.tool_budget import TOOL_BUDGET_ENV, WITHHELD_KEY
 from backend.tools.runtime import (
     LatencyClass,
     RetryPolicy,
@@ -90,6 +90,10 @@ async def _plain(payload: Mapping[str, Any]) -> dict[str, Any]:
     return {"echo": dict(payload), "debug": "x" * 400}
 
 
+async def _ripple_minimal(payload: Mapping[str, Any]) -> dict[str, Any]:
+    return {"prediction": {"reach": 1}, "job_id": "job-min"}
+
+
 class TestSwitchOff:
     @pytest.mark.asyncio
     async def test_value_and_fields_unchanged(self, monkeypatch):
@@ -142,7 +146,15 @@ class TestTrimMode:
         monkeypatch.setenv(TOOL_BUDGET_ENV, "trim")
         gateway, recorder = _gateway(_ripple, "ripple.predict_spread")
         result = await gateway.invoke("ripple.predict_spread", {})
-        assert result.value == {"prediction": {"reach": 1200}, "job_id": "job-1"}
+        assert result.value == {
+            "prediction": {"reach": 1200},
+            "job_id": "job-1",
+            WITHHELD_KEY: {
+                "keys": ["debug"],
+                "reason": "retention_contract",
+                "recoverable": True,
+            },
+        }
         assert result.full_value == {
             "prediction": {"reach": 1200},
             "job_id": "job-1",
@@ -150,6 +162,16 @@ class TestTrimMode:
         }
         assert result.projection["trimmed"] is True
         assert recorder.events[0]["projection_applied"] is True
+
+    @pytest.mark.asyncio
+    async def test_no_placeholder_when_nothing_was_withheld(self, monkeypatch):
+        monkeypatch.setenv(TOOL_BUDGET_ENV, "trim")
+        gateway, _ = _gateway(_ripple_minimal, "ripple.predict_spread")
+        result = await gateway.invoke("ripple.predict_spread", {})
+
+        assert result.value == {"prediction": {"reach": 1}, "job_id": "job-min"}
+        assert WITHHELD_KEY not in result.value
+        assert result.projection["dropped_keys"] == []
 
     @pytest.mark.asyncio
     async def test_degraded_is_decided_before_the_trim(self, monkeypatch):

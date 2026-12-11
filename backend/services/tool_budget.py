@@ -60,6 +60,7 @@ __all__ = [
     "PayloadShape",
     "ProjectionReport",
     "UNMATCHED_CONTRACTS",
+    "WITHHELD_KEY",
     "budget_enabled",
     "budget_mode",
     "contract_for",
@@ -68,6 +69,11 @@ __all__ = [
 ]
 
 TOOL_BUDGET_ENV = "XHS_TOOL_BUDGET"
+
+#: Key the trim mode adds when the retention contract dropped fields
+#: (ledger #114).  Public so callers/tests can name it without copying the
+#: literal, and deliberately unlikely to collide with a tool's own payload.
+WITHHELD_KEY = "_withheld"
 
 _TRUTHY = frozenset({"1", "true", "yes", "on"})
 _warned_unknown = False
@@ -210,6 +216,18 @@ def _measure_mapping(
     projection = project_tool_output(contract.tool, payload, max_chars=contract.max_chars)
     dropped = tuple(key for key in payload if key not in projection.payload)
     trimmed = mode is BudgetMode.TRIM
+    projected = projection.payload
+    if trimmed and dropped:
+        # Ledger #114 (OverReach): a trimmed mapping must not read as the whole
+        # record.  Keep the projection's shape, but say which keys the
+        # contract withheld and that the full payload is recoverable — a
+        # silent drop is what makes a model assert "the tool returned no X".
+        projected = dict(projected)
+        projected[WITHHELD_KEY] = {
+            "keys": list(dropped),
+            "reason": "retention_contract",
+            "recoverable": True,
+        }
     return (
         ProjectionReport(
             capability=capability,
@@ -223,7 +241,7 @@ def _measure_mapping(
             trimmed=trimmed,
             note="trimmed" if trimmed else "measured_only",
         ),
-        projection.payload if trimmed else payload,
+        projected if trimmed else payload,
     )
 
 
