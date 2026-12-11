@@ -610,3 +610,22 @@ async def test_free_suggestions_after_import_not_cold_start():
     assert data["count"] > 0
     assert data.get("cold_start") is False
     assert data["mode"] == "free"
+
+
+@pytest.mark.asyncio
+async def test_get_creator_stats_boost_advisor_switch(monkeypatch):
+    """Ledger #72: the boost advisor is opt-in and data-gated."""
+    await sync_from_fixture("api_boost")
+    app = _app()
+    client = TestClient(app)
+
+    with grant_test_user(app):
+        off = client.get("/api/analytics/creator-stats/api_boost")
+        monkeypatch.setenv("XHS_BOOST_ADVISOR", "1")
+        on = client.get("/api/analytics/creator-stats/api_boost")
+
+    assert off.status_code == on.status_code == 200
+    assert "boost_advisor" not in off.json()["data"]
+    advisor = on.json()["data"]["boost_advisor"]
+    assert advisor["checked"] is True
+    assert "available" in advisor

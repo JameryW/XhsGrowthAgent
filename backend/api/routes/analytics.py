@@ -1352,6 +1352,7 @@ async def get_creator_stats(
 ) -> ApiResponse[Any]:
     """读取本地已导入的创作者中心账户/笔记统计。"""
     from backend.db import creator_stats as stats_db
+    from backend.services.boost_advisor import evaluate_boost_advisor
     from backend.services.creator_stats.audience import summarize_audience
     from backend.services.evergreen import evaluate_evergreen
 
@@ -1395,6 +1396,7 @@ async def get_creator_stats(
     # Ledger #47 (opt-in): read-only revival advisory; the switch off path adds
     # no key and does no scan, so the response stays byte-identical.
     evergreen = evaluate_evergreen(canonical_notes)
+    boost_advisor = evaluate_boost_advisor(canonical_notes)
     payload: dict[str, Any] = {
         "account_id": account_id,
         "account": account.to_dict() if account else None,
@@ -1417,6 +1419,8 @@ async def get_creator_stats(
     }
     if evergreen.checked:
         payload["evergreen"] = evergreen.as_dict()
+    if boost_advisor.checked:
+        payload["boost_advisor"] = boost_advisor.as_dict()
     return success(data=payload)
 
 
