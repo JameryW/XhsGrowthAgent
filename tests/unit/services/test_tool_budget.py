@@ -7,6 +7,7 @@ from backend.services.tool_budget import (
     CAPABILITY_CONTRACTS,
     TOOL_BUDGET_ENV,
     UNMATCHED_CONTRACTS,
+    WITHHELD_KEY,
     BudgetMode,
     PayloadShape,
     budget_enabled,
@@ -111,7 +112,15 @@ class TestMappingProjection:
         report, value = project_capability("ripple.predict_spread", payload)
         assert report.trimmed is True
         assert report.note == "trimmed"
-        assert value == {"prediction": {"reach": 1200}, "job_id": "job-1"}
+        assert value == {
+            "prediction": {"reach": 1200},
+            "job_id": "job-1",
+            WITHHELD_KEY: {
+                "keys": ["debug"],
+                "reason": "retention_contract",
+                "recoverable": True,
+            },
+        }
 
     def test_mapping_without_a_contract_is_never_trimmed(self, monkeypatch):
         monkeypatch.setenv(TOOL_BUDGET_ENV, "trim")
@@ -174,4 +183,12 @@ class TestExplicitMode:
             mode=BudgetMode.TRIM,
         )
         assert report.trimmed is True
-        assert value == {"prediction": 1, "job_id": "j"}
+        assert value == {
+            "prediction": 1,
+            "job_id": "j",
+            WITHHELD_KEY: {
+                "keys": ["debug"],
+                "reason": "retention_contract",
+                "recoverable": True,
+            },
+        }
