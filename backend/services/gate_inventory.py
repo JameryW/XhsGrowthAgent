@@ -153,7 +153,19 @@ GATE_SPECS: tuple[GateSpec, ...] = (
         "quality",
         "SAIM 执行模式：评审结论可阻断发布而不是仅记录",
     ),
+    GateSpec(
+        "abstention_gate",
+        "XHS_ABSTENTION_GATE",
+        "quality",
+        "代价感知弃权：评估已 approved 但分数低于 83.3 时按代价矩阵转人工复核",
+    ),
     # ── dm ──
+    GateSpec(
+        "allow_outbound_dm",
+        "XHS_ALLOW_OUTBOUND_DM",
+        "dm",
+        "主动私信总开关：默认关闭；开启后部署默认 confirmed_anyone，账号策略行仍可收窄",
+    ),
     GateSpec(
         "reply_guard",
         "XHS_REPLY_GUARD",
@@ -171,12 +183,6 @@ GATE_SPECS: tuple[GateSpec, ...] = (
         "XHS_DM_UPLIFT",
         "dm",
         "DM Uplift：按客户阶段分配四象限私信额度并评估回复质量",
-    ),
-    GateSpec(
-        "abstention_gate",
-        "XHS_ABSTENTION_GATE",
-        "dm",
-        "代价感知弃权：错判代价不对称时把高风险发布/私信转人工确认",
     ),
     # ── memory ──
     GateSpec(

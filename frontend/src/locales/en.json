@@ -2430,6 +2430,7 @@
         "surface_print": "Surface fingerprint",
         "visual_memory": "Visual memory",
         "gap_hints": "Knowledge gap hints",
+        "allow_outbound_dm": "Outbound DM permission",
         "reply_guard": "Reply guard",
         "dm_two_hop": "Two-hop DM bridge",
         "dm_uplift": "DM uplift",
