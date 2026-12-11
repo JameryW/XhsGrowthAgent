@@ -17,6 +17,12 @@ from langchain_core.tools import tool
 
 from backend.config.models import TaskType
 from backend.services.llm_enrichment import get_llm_service
+from backend.services.surface_print import (
+    inspect_surface,
+    scrub_surface,
+    surface_constraints,
+    surface_print_enabled,
+)
 from backend.tools.content.plad import inspect_text, plad_constraints
 
 logger = logging.getLogger("xhs_growth.tools.de_ai_taste")
@@ -192,6 +198,53 @@ def _with_plad(payload: dict[str, Any], source_text: str) -> dict[str, Any]:
     }
 
 
+def _dedupe(items: list[str]) -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for item in items:
+        if item and item not in seen:
+            seen.add(item)
+            out.append(item)
+    return out
+
+
+def _scrub_field(value: Any) -> tuple[str, list[str]]:
+    result = scrub_surface(str(value or ""))
+    return result.text, list(result.changes)
+
+
+def _with_surface(payload: dict[str, Any], source_text: str) -> dict[str, Any]:
+    """Apply the opt-in typographic scrubber and attach before/after evidence."""
+    if not surface_print_enabled() or not source_text.strip():
+        return payload
+    before = inspect_surface(source_text)
+    title, title_changes = _scrub_field(payload.get("selected_title"))
+    body, body_changes = _scrub_field(payload.get("body_text"))
+    cta, cta_changes = _scrub_field(payload.get("cta"))
+    surface_changes = _dedupe([*title_changes, *body_changes, *cta_changes])
+    after = inspect_surface("\n".join(part for part in (title, body, cta) if part.strip()))
+    changes = _dedupe([*payload.get("changes", []), *surface_changes])
+    out: dict[str, Any] = {
+        **payload,
+        "selected_title": title or payload.get("selected_title", ""),
+        "body_text": body or payload.get("body_text", ""),
+        "cta": cta or payload.get("cta", ""),
+        "surface_before": before.as_dict(),
+        "surface_after": after.as_dict(),
+        "surface_fingerprint_delta": round(before.fingerprint - after.fingerprint, 4),
+        "surface_changes": surface_changes,
+    }
+    if changes or payload.get("changes"):
+        out["changes"] = changes
+    if surface_changes:
+        out["polished"] = True
+    return out
+
+
+def _finalize(payload: dict[str, Any], source_text: str) -> dict[str, Any]:
+    return _with_plad(_with_surface(payload, source_text), source_text)
+
+
 async def polish_copy(
     *,
     selected_title: str = "",
@@ -212,6 +265,8 @@ async def polish_copy(
     hints = [str(h) for h in (revision_hints or []) if h]
     if plad_hint:
         hints.append(plad_hint)
+    if surface_print_enabled() and source_text:
+        hints.append(surface_constraints(inspect_surface(source_text)))
     input_data = {
         "selected_title": selected_title or "",
         "body_text": body_text or "",
@@ -225,7 +280,7 @@ async def polish_copy(
         return {**fallback, "polished": False, "changes": [], "method": "skip"}
 
     if not use_llm:
-        return _with_plad(fallback, source_text)
+        return _finalize(fallback, source_text)
 
     try:
         prompt_template = _load_prompt()
@@ -237,11 +292,11 @@ async def polish_copy(
             fallback_fn=algorithmic_de_ai,
         )
         if isinstance(result, dict) and result.get("method") == "algorithmic":
-            return _with_plad(result, source_text)
-        return _with_plad(_normalize_result(result, fallback), source_text)
+            return _finalize(result, source_text)
+        return _finalize(_normalize_result(result, fallback), source_text)
     except Exception as e:
         logger.warning("polish_copy LLM path failed, using algorithmic fallback: %s", e)
-        return _with_plad(fallback, source_text)
+        return _finalize(fallback, source_text)
 
 
 @tool

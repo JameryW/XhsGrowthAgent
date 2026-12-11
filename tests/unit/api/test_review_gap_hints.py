@@ -97,3 +97,27 @@ def test_long_article_plan_is_attached_when_enabled(monkeypatch) -> None:
     assert plan["checked"] is True
     assert plan["mode"] == "long_article"
     assert plan["render_pages"] == 3
+
+
+def test_surface_print_is_absent_when_switch_is_off(monkeypatch) -> None:
+    monkeypatch.delenv("XHS_SURFACE_PRINT", raising=False)
+    client = _client(_values(body="**重点**——装备清单"))
+
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.get("/api/review/pending/t1")
+
+    assert response.status_code == 200
+    assert "surface_print" not in response.json()["data"]
+
+
+def test_surface_print_is_attached_when_enabled(monkeypatch) -> None:
+    monkeypatch.setenv("XHS_SURFACE_PRINT", "1")
+    client = _client(_values(body="**重点**——装备清单"))
+
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.get("/api/review/pending/t1")
+
+    report = response.json()["data"]["surface_print"]
+    assert report["checked"] is True
+    assert report["markdown"]["bold"] == 1
+    assert report["punctuation"]["em_dash_runs"] == 1
