@@ -591,7 +591,7 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 | 接线项 | 位置 | 行为 |
 | --- | --- | --- |
 | 门禁清单 | `backend/services/gate_inventory.py` | 维护全部 opt-in 安全开关的单一清单：`key / env / category / description / enabled`。只读布尔值，不读取/返回任何环境变量值、token 或密钥，也不导入门禁模块（避免清单本身产生副作用） |
-| 状态接口 | `backend/api/routes/system.py` | 新增 `GET /api/system/safety-gates`（需登录）：返回 17 个门禁的启用状态、启用数量、分类（publish/content/dm/memory/runtime/quality/security/governance） |
+| 状态接口 | `backend/api/routes/system.py` | 新增 `GET /api/system/safety-gates`（需登录）：返回门禁清单的启用状态、启用数量、分类（publish/content/dm/memory/runtime/quality/security/governance）；清单当前 30 项，随门禁增加自动扩展 |
 | 最近阻断 | `backend/db/workflow_events.py` | 同一接口按 `window_hours`（默认 24h，1–168）统计 `publish_refused` 审计事件的 reason 分布，让「开了但从未触发」与「一直在拦」在运维视图上可区分；Postgres 不可用时回落到进程内事件，读取失败返回空计数并记 warning，不影响接口 |
 
 接口只暴露开关是否开启和最近阻断计数，不暴露策略细节；所有门禁默认关闭的默认行为不变。
@@ -601,7 +601,7 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 | 接线项 | 位置 | 行为 |
 | --- | --- | --- |
 | 前端接口 | `frontend/src/api/system.ts` | 新增 `getSafetyGates(windowHours)` 与 `SafetyGatesResponse` 类型，读取第 33 期的 `/api/system/safety-gates` |
-| 设置页面板 | `frontend/src/components/settings/SafetyGatesPanel.vue`、`frontend/src/views/Settings.vue` | 设置页新增「安全门禁」标签（`/settings?tab=safety-gates`）：按 publish/content/dm/memory/runtime/quality/security/governance 分组展示 17 个守卫的开关状态、env 名与服务端说明；顶部显示「已开启 N / 总数」，底部显示窗口内 `publish_refused` 的 reason 计数；加载失败提供重试 |
+| 设置页面板 | `frontend/src/components/settings/SafetyGatesPanel.vue`、`frontend/src/views/Settings.vue` | 设置页新增「安全门禁」标签（`/settings?tab=safety-gates`）：按 publish/content/dm/memory/runtime/quality/security/governance 分组展示当前 30 个守卫的开关状态、env 名与服务端说明；顶部显示「已开启 N / 总数」，底部显示窗口内 `publish_refused` 的 reason 计数；加载失败提供重试 |
 | 只读与可访问性 | 同上 | 无开关、无输入框、无保存动作（不修改任何 env）；状态同时用文字「已开启/已关闭」与 `data-enabled` 表达，不只靠颜色；分组使用 `aria-labelledby` 标题 |
 
 面板只读展示，不提供启停按钮——门禁仍由部署时的环境变量控制，避免运营在页面上误开/误关安全边界。
@@ -814,6 +814,16 @@ Golden Suite 从「只有单测引用」变成每次 CI 都检查的资产；新
 | 边界 | 同上 | 只在 `trim` 模式生效；`off` / `report` 的 value 与默认部署逐字节不变；list / 标量仍只测不裁 |
 
 裁剪本来是「少给模型看一点」，不是「告诉模型没有」。占位符让「被藏起来的字段」和「字段真的为空」在模型眼里第一次有了区别。
+
+### 第 55 期：安全门清单补齐（守着的开关都要被看见）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 门禁清单扩容 | `backend/services/gate_inventory.py` | 补入完成图校验、长文规划、投流建议、卡片回退、排版体检、知识缺口、两跳反导流、代价弃权、工具恢复、证据完备、自动通过排练、发布后义务账本 12 个已接线的 opt-in 开关；清单从 17 项增至 30 项，`/api/system/safety-gates` 与设置页面板自动展示 |
+| 防漂移测试 | `tests/unit/services/test_gate_inventory.py` | AST 扫描 backend 所有模块级 `*_ENV = "XHS_*"` 常量，断言每个开关要么在 `GATE_SPECS` 中，要么在显式白名单里（API token、本机守卫的子开关/配置路径）；以后新增门禁忘记登记会直接失败 |
+| 分组不变 | 同上 | 仍按 publish / content / dm / memory / runtime / quality / security / governance 分组，只读布尔值，不返回任何开关值 |
+
+安全边界最怕的不是「关着」，而是「写了但没人看得见」。这一期把最近 30 期的守卫全部纳入同一张清单，并用测试把「忘记登记」变成红灯。
 
 ## 测试与开发
 
