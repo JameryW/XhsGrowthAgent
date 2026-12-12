@@ -31,6 +31,10 @@ from backend.models.outputs import (
     normalize_brief_clarification,
 )
 from backend.models.structured import StructuredOutputError
+from backend.services.amortized_questions import (
+    amortized_questions_enabled,
+    prioritize_questions,
+)
 from backend.state.enums import WorkflowPhase
 from backend.state.schema import XHSGrowthState
 
@@ -226,10 +230,14 @@ class BriefAnalyzerAgent(BaseAgent):
             )
             output = BriefClarificationOutput()
 
-        return {
-            "questions": normalize_brief_clarification(output),
-            "resolved": False,
-        }
+        questions = normalize_brief_clarification(output)
+        deferred: list[dict[str, Any]] = []
+        if amortized_questions_enabled():
+            questions, deferred = prioritize_questions(questions)
+        result: dict[str, Any] = {"questions": questions, "resolved": False}
+        if deferred:
+            result["deferred_question_count"] = len(deferred)
+        return result
 
 
 __all__ = ["BriefAnalyzerAgent"]

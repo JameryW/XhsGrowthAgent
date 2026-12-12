@@ -316,6 +316,7 @@ LLMEOF
         -e XHS_EMBED_BASE_URL="${XHS_EMBED_BASE_URL:-}" \
         -e XHS_MEMORY_SCAN="${XHS_MEMORY_SCAN:-}" \
         -e XHS_AUDIENCE_CALIBRATION="${XHS_AUDIENCE_CALIBRATION:-}" \
+        -e XHS_AMORTIZED_QUESTIONS="${XHS_AMORTIZED_QUESTIONS:-}" \
         -e HF_HOME=/opt/hf-cache \
         -e HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}" \
         -e XHS_USE_BROWSER="${XHS_USE_BROWSER:-false}" \
