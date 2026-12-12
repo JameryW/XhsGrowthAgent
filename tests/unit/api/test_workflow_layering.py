@@ -69,6 +69,7 @@ PUBLISHED_ROUTES = frozenset(
         ("start_workflow", "POST", "/start"),
         ("get_workflow_status", "GET", "/status/{thread_id}"),
         ("get_checkpoint_history", "GET", "/history/{thread_id}"),
+        ("get_workspace_snapshot", "GET", "/workspace/{thread_id}"),
         ("pause_workflow", "POST", "/pause/{thread_id}"),
         ("resume_workflow", "POST", "/resume/{thread_id}"),
         ("recover_workflow", "POST", "/recover/{thread_id}"),

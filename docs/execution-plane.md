@@ -357,7 +357,7 @@ S1–S3 的全部承诺都落在这 12 条路径上。仓里另有两个**修复
 | `backend/api/routes/_runner.py:51` | `process_has_active_task` | 串行化谓词（与状态谓词是两个问题） |
 | `backend/api/routes/_wf_actions.py:359` | `process_has_active_task` | 消费者 1：publish-retry 守卫 |
 | `backend/api/routes/_wf_actions.py:106` | `process_has_active_task` | ripple-retry 的守卫：与上一行同一个谓词 |
-| `backend/api/routes/_wf_application.py:1741` | `process_has_active_task` | 消费者 2：brief 上传自动 resume |
+| `backend/api/routes/_wf_application.py:1778` | `process_has_active_task` | 消费者 2：brief 上传自动 resume |
 | `backend/api/routes/_runner.py:195` | `process_has_active_task` | OR 进 `has_active_execution` 的那一处 |
 | `backend/api/routes/_runner.py:114` | `_retry_tasks` | 重试闸门：每 thread 至多一个「在起 / 在跑」的重试；**不**进两个通用 busy 谓词 |
 | `backend/api/routes/_runner.py:125` | `claim_retry` | 同步占位（`None`）发生在 `create_task` 之前 —— 并发请求只起一个任务的那一处 |

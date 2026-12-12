@@ -37,7 +37,7 @@ def _memory_events(monkeypatch: pytest.MonkeyPatch):
 def test_reports_landed_and_planned_counts() -> None:
     data = _client().get("/api/system/maturity").json()["data"]
 
-    assert data["landed_count"] == 18
+    assert data["landed_count"] == 19
     assert data["planned_count"] == 33
     assert data["gates_measured"] is False
     assert data["measured_gates"] == []

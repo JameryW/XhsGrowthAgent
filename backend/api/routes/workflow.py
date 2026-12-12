@@ -54,6 +54,24 @@ async def get_workflow_status(
     return await _wf_application.get_workflow_status(thread_id, request, user)
 
 
+@router.get("/workspace/{thread_id}")
+async def get_workspace_snapshot(
+    thread_id: str,
+    request: Request,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[Any]:
+    """Bounded workspace view of one thread (ledger #83, read-only).
+
+    Assembles the contract's ``WorkspaceState`` from the workflow's own values:
+    draft id, evaluator revision hints, open post-publish obligations, competitor
+    titles and the last few turns, capped by a character budget.  Nothing is
+    written back and no node reads it — this is the seam that makes the contract
+    observable, so a long-running thread can be inspected without dumping the
+    whole checkpoint.
+    """
+    return await _wf_application.get_workspace_snapshot(thread_id, request, user)
+
+
 @router.get("/history/{thread_id}")
 async def get_checkpoint_history(
     thread_id: str,

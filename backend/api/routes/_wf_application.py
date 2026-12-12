@@ -582,6 +582,43 @@ async def get_workflow_status(
     raise WorkflowNotFoundError(thread_id)
 
 
+async def get_workspace_snapshot(
+    thread_id: str,
+    request: Request,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[Any]:
+    """Bounded workspace view of one thread (ledger #83, read-only).
+
+    Assembles the contract's ``WorkspaceState`` from the workflow's own values:
+    draft id, evaluator revision hints, open post-publish obligations, competitor
+    titles and the last few turns, capped by a character budget.  Nothing is
+    written back and no node reads it — this is the seam that makes the contract
+    observable, so a long-running thread can be inspected without dumping the
+    whole checkpoint.
+    """
+    if not thread_id or thread_id.strip() == "":
+        raise ValidationError("thread_id", "thread_id cannot be empty")
+
+    await assert_thread_owned(str(user["id"]), thread_id)
+
+    from backend.services.workspace_snapshot import snapshot_from_values
+    from backend.state.artifacts import resolve_state
+
+    graph = request.app.state.graph
+    state = await graph.aget_state({"configurable": {"thread_id": thread_id}})
+    if not getattr(state, "values", None):
+        raise WorkflowNotFoundError(thread_id)
+
+    values = await resolve_state(getattr(graph, "store", None), thread_id, state.values)
+    return success(
+        {
+            "thread_id": thread_id,
+            **snapshot_from_values(values),
+            "generated_at": datetime.now(UTC).isoformat(),
+        }
+    )
+
+
 async def get_checkpoint_history(
     thread_id: str,
     request: Request,
