@@ -149,6 +149,9 @@ class XHSGrowthState(TypedDict, total=False):
     # 候选博主列表 (供用户选择) — replace: each blogger_scout run replaces the full list
     blogger_candidates: Annotated[list[BloggerProfile], _replace]
 
+    # 候选博主的真实受众校准 — 仅 XHS_AUDIENCE_CALIBRATION 开启时写入
+    blogger_calibration: Annotated[dict[str, Any], _replace]
+
     # 用户选中的博主 — replace: returning {} clears old selection (vs merge_dict which preserves)
     selected_blogger: Annotated[dict[str, Any], _replace]
 

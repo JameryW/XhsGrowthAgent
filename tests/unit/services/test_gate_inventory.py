@@ -30,9 +30,10 @@ _NON_GATE_ENVS = frozenset(
         "XHS_LOCAL_GUARD_TOKEN_REQUIRED",
         "XHS_LOCAL_BOOT_TOKEN_PATH",
         "XHS_LOCAL_ALLOWED_ORIGINS",
-        # Retrieval strategy, not a guard: scan-vs-index changes how memory is
-        # read, not what is allowed to happen.
+        # Retrieval/calibration strategy, not guards: they change how data is
+        # read or labelled, not what is allowed to happen.
         "XHS_MEMORY_SCAN",
+        "XHS_AUDIENCE_CALIBRATION",
     }
 )
 

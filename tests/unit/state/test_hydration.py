@@ -119,6 +119,7 @@ def _full_blob() -> dict[str, Any]:
         "brief_clarification": {"questions": ["q"]},
         "shooting_plan": {"sections": ["s"]},
         "blogger_candidates": [{"user_id": "u1"}],
+        "blogger_calibration": {"calibrated": True, "sample_count": 14},
         "selected_blogger": {"user_id": "u1"},
         "blogger_notes": [{"title": "n"}],
         "blogger_candidate_limit": 7,

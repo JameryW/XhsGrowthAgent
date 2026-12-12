@@ -857,6 +857,17 @@ RedMem-Store 的生产教训是「单账号小数据集扫描胜过图索引」�
 
 Airlock 的教训是「回滚跨过外部写会把副作用重放一遍」；这里没有通用 time-travel，但 `publish-retry` 是唯一的重放面，守卫就装在那里。
 
+### 第 58 期：合成博主的真实受众校准（先有 14 篇真数据，再谈淘汰）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 校准（#118） | `backend/services/audience_calibration.py` | `XHS_AUDIENCE_CALIBRATION=1` 时读取账号已导入的真实笔记；≥14 篇有浏览量的样本才 `calibrated=true`，并给出真实互动率 p25/p50/p75；不足则 `calibrated=false` + `insufficient_history` |
+| 候选标注 | `backend/agents/blogger_scout.py` | 每个 mock 候选始终 `synthetic=true`；有足够历史标 `mock_calibrated`，否则 `mock_uncalibrated`；结果附 `blogger_calibration` |
+| 读面 | `backend/state/schema.py`、`backend/api/routes/blogger.py` | `blogger_calibration` 进入 RuntimeState，`GET /blogger-pending/{thread_id}` 返回只读报告 |
+| 边界 | 同上 | 只读标注，不排序、不删除候选；关闭时 `blogger_candidates` 形状不变，也不读数据库 |
+
+MarketingSynth 的结论是合成受众必须先被真实人群校准才能用于创意预筛；这一期把「够不够 14 篇」写成确定性门禁，而不是让模型自己感觉。
+
 ## 测试与开发
 
 ```bash

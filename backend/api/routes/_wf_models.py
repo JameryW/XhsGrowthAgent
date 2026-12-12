@@ -116,6 +116,9 @@ class WorkflowStatusResponse(BaseModel):
     blogger_candidates: list[dict[str, Any]] = Field(
         default_factory=list, description="候选博主列表"
     )
+    blogger_calibration: dict[str, Any] = Field(
+        default_factory=dict, description="候选博主的真实受众校准（只读）"
+    )
     selected_blogger: dict[str, Any] = Field(default_factory=dict, description="选中的博主")
     blogger_notes: list[dict[str, Any]] = Field(default_factory=list, description="博主笔记")
     blogger_candidate_limit: int = Field(default=5, description="候选博主上限")
