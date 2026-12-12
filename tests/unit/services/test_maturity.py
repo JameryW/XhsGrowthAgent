@@ -121,3 +121,11 @@ class TestReport:
         report = build_maturity_report()
 
         assert all(set(row) == {"layer", "scheme", "module"} for row in report["landed"])
+
+
+def test_seam_modules_match_their_ledger_item() -> None:
+    """A scheme registered against the wrong module is a false landed claim."""
+    modules = {seam.scheme: seam.module for seam in LANDED_SEAMS}
+
+    assert modules["#43"] == "backend.api.local_guard"
+    assert modules["#98"] == "backend.services.amortized_questions"

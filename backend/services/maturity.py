@@ -70,12 +70,12 @@ LANDED_SEAMS: tuple[SchemeSeam, ...] = (
     # `scenario_scores` (enforcement still behind XHS_SAIM_ENFORCEMENT).
     SchemeSeam("layer4", "#32", "backend.agents.evaluator"),
     SchemeSeam("layer5", "#39", "backend.services.visibility_contracts"),
-    SchemeSeam("layer5", "#43", "backend.services.dm_two_hop"),
+    SchemeSeam("layer5", "#43", "backend.api.local_guard"),
     SchemeSeam("layer5", "#55", "backend.services.jev_gate"),
     SchemeSeam("layer5", "#56", "backend.services.polish_gate"),
     SchemeSeam("layer5", "#62", "backend.services.completion_audit"),
     SchemeSeam("layer5", "#97", "backend.services.rehearsal"),
-    SchemeSeam("layer5", "#98", "backend.services.gap_hints"),
+    SchemeSeam("layer5", "#98", "backend.services.amortized_questions"),
 )
 
 

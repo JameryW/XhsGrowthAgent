@@ -6,7 +6,7 @@
 
 验证基线（2026-12-12）：
 
-- 后端：`pytest -q` → **6213 passed, 14 skipped**
+- 后端：`pytest -q` → **6219 passed, 14 skipped**
 - 前端：`npm run test:run` → **823 passed**
 - 门禁：`python scripts/ci_local.py --only lint,format,mypy,gates` → 全部 PASS
 - 门禁清单：`GATE_SPECS` 30 项，默认全部关闭；`/api/system/safety-gates` 与设置页面板可见
@@ -41,7 +41,7 @@
 
 > 其余相邻可靠性项也已接线并纳入门禁清单：#46 工具预算（`tool_budget`）、#47 常青唤醒（`evergreen`）、#61 共识声明挑战（`claim_audit`）、#97 排练工程（`rehearsal`）、#98 跨期摊销追问（`amortized_questions`）。
 >
-> 第 62–64 期集成后，成熟度看板为 **19 / 33**；新增 #83 工作区快照（`backend/services/workspace_snapshot.py`），`human_minutes` 也已有 `human_wait` 事件数据源。
+> 第 62–64 期集成后，成熟度看板为 **19 / 33**；新增 #83 工作区快照（`backend/services/workspace_snapshot.py`），`human_minutes` 也已有 `human_wait` 事件数据源。第 67 期校正了 #43 / #98 的模块映射（`local_guard` 与 `amortized_questions`），并加了回归测试。
 
 ## 二、后续 Tier 1 增量（第 18–20 期，#109–#118）
 
