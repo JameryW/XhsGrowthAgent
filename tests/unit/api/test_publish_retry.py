@@ -16,6 +16,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.api.routes.workflow import router
+from backend.services.rewind_guard import RewindVerdict
 from backend.state.enums import WorkflowPhase
 
 _RUN_PUBLISH = "backend.api.routes._wf_actions.execute_mainline_publish"
@@ -147,6 +148,32 @@ def test_returns_retrying_and_schedules_task(app_and_client):
     graph.aupdate_state.assert_awaited()
     # aupdate_state(config, {updates...}, as_node=...) — updates is positional arg[1]
     assert graph.aupdate_state.call_args.args[1]["publish_result"] == pr
+
+
+def test_confirmed_effect_record_blocks_replay_before_scheduling(app_and_client):
+    """A stale state.publish_result cannot override a confirmed effect ledger."""
+    app, client, graph = app_and_client
+    verdict = RewindVerdict(
+        blocked=True,
+        reason="prior_publish_confirmed",
+        message="幂等账本显示已发布",
+        evidence={"publish_id": "p1", "status": "confirmed"},
+    )
+
+    with (
+        patch(
+            "backend.api.routes._wf_actions.evaluate_publish_rewind",
+            AsyncMock(return_value=verdict),
+        ),
+        patch("backend.api.routes._wf_actions.asyncio.create_task") as create,
+    ):
+        resp = client.post("/api/workflow/publish-retry/thr1")
+
+    data = resp.json()["data"]
+    assert data["status"] == "skipped"
+    assert data["reason"] == "prior_publish_confirmed"
+    assert data["evidence"]["publish_id"] == "p1"
+    create.assert_not_called()
 
 
 def test_publish_success_without_post_id_marks_completed(app_and_client):
