@@ -86,9 +86,7 @@ def test_imported_engagement_rate_is_used_when_views_are_missing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv(AUDIENCE_CALIBRATION_ENV, "1")
-    notes = [
-        SimpleNamespace(views=0, likes=0, collects=0, comments=0, engagement_rate=0.2)
-    ] * 14
+    notes = [SimpleNamespace(views=0, likes=0, collects=0, comments=0, engagement_rate=0.2)] * 14
 
     report = evaluate_calibration(notes)
 
