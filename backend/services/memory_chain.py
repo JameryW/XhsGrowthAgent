@@ -49,24 +49,31 @@ from backend.services.recovery_contracts import (
 from backend.services.supervision_contracts import (
     Belief,
     ConsolidationAction,
+    PersistentFact,
     PreCoMemConsolidator,
     ProfileHypothesis,
+    ReasoningState,
+    RelationalState,
+    compile_reasoning_state,
     promote_hypothesis,
 )
 
 logger = logging.getLogger("xhs_growth.services.memory_chain")
 
 __all__ = [
+    "EVO_MEMORY_ENV",
     "MEMORY_CHAIN_ENV",
     "FactRecord",
     "HypothesisPromotion",
     "ObservationRoute",
     "attach_revision_notes",
     "current_facts",
+    "evo_memory_enabled",
     "load_fact_records",
     "load_hypotheses",
     "memory_chain_enabled",
     "promote_hypotheses",
+    "reasoning_state_for_records",
     "record_observation",
     "revision_pairs_from_port_spans",
     "save_fact_records",
@@ -74,6 +81,7 @@ __all__ = [
 ]
 
 MEMORY_CHAIN_ENV = "XHS_MEMORY_CHAIN"
+EVO_MEMORY_ENV = "XHS_EVO_MEMORY"
 
 _TRUTHY = frozenset({"1", "true", "yes", "on"})
 _CHAIN_SUFFIX = "fact_chain"
@@ -95,6 +103,11 @@ _TOKEN_RE = re.compile(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]+")
 def memory_chain_enabled() -> bool:
     """Whether the opt-in memory write-path wiring is active."""
     return os.environ.get(MEMORY_CHAIN_ENV, "").strip().lower() in _TRUTHY
+
+
+def evo_memory_enabled() -> bool:
+    """Whether recalled facts get the #100 reasoning-state block."""
+    return os.environ.get(EVO_MEMORY_ENV, "").strip().lower() in _TRUTHY
 
 
 def _grams(text: str) -> set[str]:
@@ -185,6 +198,43 @@ class FactRecord:
             "evidence_count": self.evidence_count,
             "source_turn_ids": list(self.source_turn_ids),
         }
+
+
+def reasoning_state_for_records(
+    records: Sequence[FactRecord],
+    *,
+    request_context: Iterable[str] = (),
+) -> ReasoningState:
+    """Compile the fact chain into the #100 activation/masking/relation block.
+
+    A record appears in ``superseded_by`` when a later record names it in
+    ``supersedes``; the replacement is linked with a ``supersedes`` relation.
+    Facts whose scope does not intersect ``request_context`` are masked by the
+    contract, so callers can pass the current niche/scene.
+    """
+    superseded_by = {record.supersedes: record.fact_id for record in records if record.supersedes}
+    facts = tuple(
+        PersistentFact(
+            fact_id=record.fact_id,
+            text=record.text,
+            superseded_by=superseded_by.get(record.fact_id, ""),
+        )
+        for record in records
+    )
+    relations = tuple(
+        RelationalState(
+            fact_id=record.fact_id,
+            relation="supersedes",
+            target_id=record.supersedes,
+        )
+        for record in records
+        if record.supersedes
+    )
+    return compile_reasoning_state(
+        facts,
+        relations,
+        request_context=request_context,
+    )
 
 
 def _record_from_mapping(value: object) -> FactRecord | None:

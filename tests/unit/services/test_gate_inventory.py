@@ -36,6 +36,7 @@ _NON_GATE_ENVS = frozenset(
         "XHS_AUDIENCE_CALIBRATION",
         "XHS_AMORTIZED_QUESTIONS",
         "XHS_REMIND",
+        "XHS_EVO_MEMORY",
     }
 )
 

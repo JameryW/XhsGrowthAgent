@@ -109,6 +109,43 @@ def _to_context_item(item: dict[str, Any]) -> ContextItem:
     )
 
 
+async def _with_evo_state(
+    result: RetrievalResult,
+    *,
+    account_id: str,
+    store: Any,
+) -> RetrievalResult:
+    """Attach the #100 fact-chain reasoning block to the first recalled item.
+
+    Opt-in ``XHS_EVO_MEMORY``.  It states which learned facts are activated,
+    which were superseded, and the supersedes relation between them, so the
+    model does not apply a replaced rule from the fact chain.
+    """
+    from backend.services.memory_chain import (
+        evo_memory_enabled,
+        load_fact_records,
+        reasoning_state_for_records,
+    )
+
+    if not evo_memory_enabled() or store is None or not result.items:
+        return result
+    try:
+        records = await load_fact_records(store, account_id)
+    except Exception as exc:  # pragma: no cover - store boundary is best-effort
+        logger.debug("evo-memory reasoning state skipped: %s", exc)
+        return result
+    if not records:
+        return result
+    state = reasoning_state_for_records(records, request_context=(result.namespace,))
+    if not state.activated and not state.masked:
+        return result
+    items = list(result.items)
+    items[0] = items[0].model_copy(
+        update={"body": f"{items[0].body}\n\n事实链推理态：\n{state.render()}"}
+    )
+    return result.model_copy(update={"items": tuple(items)})
+
+
 async def decorate_hy_recall(
     result: RetrievalResult,
     *,
@@ -134,23 +171,27 @@ async def decorate_hy_recall(
     from backend.services.port import load_port_memory
 
     if not memory_chain_enabled() or store is None or not result.items:
-        return result
+        return await _with_evo_state(result, account_id=account_id, store=store)
     try:
         spans = await load_port_memory(store, account_id)
     except Exception as exc:  # pragma: no cover - store boundary is best-effort
         logger.debug("hy recall decoration skipped: %s", exc)
-        return result
+        return await _with_evo_state(result, account_id=account_id, store=store)
     revisions = revision_pairs_from_port_spans(spans)
     if not revisions:
-        return result
+        return await _with_evo_state(result, account_id=account_id, store=store)
     bodies = attach_revision_notes([item.body for item in result.items], revisions, limit=limit)
     if bodies == [item.body for item in result.items]:
-        return result
+        return await _with_evo_state(result, account_id=account_id, store=store)
     items = tuple(
         item.model_copy(update={"body": body})
         for item, body in zip(result.items, bodies, strict=True)
     )
-    return result.model_copy(update={"items": items})
+    return await _with_evo_state(
+        result.model_copy(update={"items": items}),
+        account_id=account_id,
+        store=store,
+    )
 
 
 def format_hy_section(results: list[RetrievalResult]) -> str:
