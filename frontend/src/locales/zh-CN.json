@@ -2472,6 +2472,10 @@
         "layer5": "L5 监督与验证"
       },
       "gatesUnmeasured": "运行期质量指标尚未接入：scorecard 的 gate 结果为未测量，不代表通过。",
+      "gatesMeasuredSummary": "已测量 {measured} / {total} 门禁（其余未测量，不代表通过）",
+      "gatePassed": "达标",
+      "gateFailed": "未达标",
+      "gatesRemainingUnmeasured": "未列出的 gate 仍然没有运行期数据；请勿把未测量当作通过。",
       "landedSeams": "已接线 scheme",
       "gaps": "未接线缺口",
       "noGaps": "当前分层内没有缺口。",

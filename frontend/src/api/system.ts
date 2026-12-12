@@ -260,6 +260,13 @@ export interface MaturityScorecard {
   next_actions: string[]
 }
 
+export interface MeasuredGate {
+  layer: string
+  metric: string
+  value: number
+  passed: boolean
+}
+
 export interface MaturityReport {
   landed: MaturitySeam[]
   landed_count: number
@@ -267,6 +274,8 @@ export interface MaturityReport {
   scheme_gaps: string[]
   scorecard: MaturityScorecard
   gates_measured: boolean
+  gates_total: number
+  measured_gates: MeasuredGate[]
   note: string
   missing_modules: string[]
   generated_at: string

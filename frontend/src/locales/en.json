@@ -2472,6 +2472,10 @@
         "layer5": "L5 Supervision & verification"
       },
       "gatesUnmeasured": "Runtime quality metrics are not wired yet: scorecard gates are unmeasured, not passed.",
+      "gatesMeasuredSummary": "Measured {measured} / {total} gates (the rest are unmeasured, not passed)",
+      "gatePassed": "met",
+      "gateFailed": "missed",
+      "gatesRemainingUnmeasured": "Gates not listed here still have no runtime data; unmeasured is not passed.",
       "landedSeams": "Wired schemes",
       "gaps": "Remaining gaps",
       "noGaps": "No gaps in the current layers.",

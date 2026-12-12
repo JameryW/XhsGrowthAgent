@@ -712,9 +712,9 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 
 | 接线项 | 位置 | 行为 |
 | --- | --- | --- |
-| 已接线清单 | `backend/services/maturity.py` | 维护 `LANDED_SEAMS`：只列「在 `LAYER_SCHEMES` 中且已有生产模块」的 scheme（#41/#53/#49/#99/#46/#81/#39/#43/#55/#56/#62/#97/#98），每条带所属 layer 与 owner 模块；未列出的仍视为纯契约 |
+| 已接线清单 | `backend/services/maturity.py` | 维护 `LANDED_SEAMS`：只列「在 `LAYER_SCHEMES` 中且已有生产模块」的 scheme（#41/#53/#19/#83/#10/#49/#99/#46/#81/#30/#82/#32/#39/#43/#55/#56/#62/#97/#98），每条带所属 layer 与 owner 模块；未列出的仍视为纯契约 |
 | 成熟度接口 | `backend/api/routes/system.py` | 新增 `GET /api/system/maturity`（需登录）：返回 landed/planned 数量、五层 scorecard、缺口、缺失模块检查与说明；只读，不改变任何工作流 |
-| 诚实边界 | 同上 | 运行期质量指标（db reduction、cache hit、human minutes 等）尚未接入，`gates_measured=false`，scorecard 的 gate 结果为未测量而不是通过；不会把未接线的 scheme 算作已落地 |
+| 诚实边界 | 同上 | 运行期质量指标中只有 `human_minutes` 已有数据源（第 63 期接入 `human_wait` 事件），其余（db reduction、cache hit、gui token saving 等）仍未接入；未测到的 gate 标 `measured=false` 而不是通过，也不会把未接线的 scheme 算作已落地 |
 
 该看板回答「102 项里哪些已经有生产接缝、哪些还只是契约」，同时明确标注未测量项，避免把「有契约」误读成「已成熟」。
 
@@ -723,7 +723,7 @@ export XHS_AGENT_API_BASE=http://localhost:8000
 | 接线项 | 位置 | 行为 |
 | --- | --- | --- |
 | 前端接口 | `frontend/src/api/system.ts` | 新增 `getMaturity()` 与 `MaturityReport` 类型，读取第 45 期的 `/api/system/maturity` |
-| 设置页面板 | `frontend/src/components/settings/MaturityPanel.vue`、`frontend/src/views/Settings.vue` | 设置页新增「台账成熟度」标签（`/settings?tab=maturity`）：显示「已接线 13 / 计划 33」、整体比例、五层进度条、已接线 scheme（含 owner 模块）、未接线缺口（最多 12 个 + 余量），并固定标注「质量指标未测量」 |
+| 设置页面板 | `frontend/src/components/settings/MaturityPanel.vue`、`frontend/src/views/Settings.vue` | 设置页新增「台账成熟度」标签（`/settings?tab=maturity`）：显示「已接线 19 / 计划 33」、整体比例、五层进度条、已接线 scheme（含 owner 模块）、未接线缺口（最多 12 个 + 余量），并固定标注「质量指标未测量」 |
 | 只读边界 | 同上 | 无开关/输入/保存动作；不修改任何 scheme 或 env。缺口只展示，不自动创建实现任务 |
 
 面板把「还差什么」变成设置页里的只读路线图；是否继续接线仍由人工决定。
@@ -900,6 +900,62 @@ ReMind 的观察是「关键记忆常常只有先召回另一条之后才显出�
 | 验证基线 | 同上 | 后端 6184 passed / 14 skipped，前端 823 passed，`ci_local` 五项 gates 全 PASS |
 
 这份审计把「已经做完」「没有接缝」「按规则留到以后」分开写清楚；它不把契约当实现，也不把默认关闭的开关算作默认行为改变。
+
+### 第 62 期：成熟度台账复核（用生产导入而不是文档承诺作证据）
+
+第 55 期补记只是把「想起来的两项」补上，没有回答「还有多少项其实已经接了」。这一期把判定标准从「文档里写过已接」换成**可检查的证据**：某个契约函数必须被生产代码（`backend/agents`、`backend/tools`、`backend/api`、`backend/db`、`backend/services` 的非契约模块）真实导入并调用，才算一个生产接缝。
+
+| 复核项 | 位置 | 证据 |
+| --- | --- | --- |
+| #19 草稿 CAS 与互动快照 | `backend/api/routes/free.py` | 发布后 `build_analytics_snapshot` 逐次追加 `DraftAnalyticsSnapshot`，`db/draft_analytics.py` 负责持久化 |
+| #10 稳定上下文前缀 | `backend/agents/copywriter.py` | `XHS_CONTEXT_CACHE_BREAKPOINT=1` 时走 `render_with_cache_breakpoint()`，`render()` 本体不变 |
+| #30 SWA 冻结前缀 + 尾部锚点 | `backend/agents/copywriter.py` | 直接调用 `build_swa_sandwich` 生成系统提示 |
+| #32 SAIM 场景权重 | `backend/agents/evaluator.py` | 调用 `score_scenario` 并输出 `scenario_scores`（是否阻断仍由 `XHS_SAIM_ENFORCEMENT` 决定） |
+| #82 工具异常重规划 | `backend/services/tool_recovery.py` | Tool Gateway 失败路径调用 `plan_tool_recovery`（开关 `XHS_TOOL_RECOVERY`） |
+
+清单因此从 13 项增至 **18 / 33**：layer1 3 项、layer2 3 项、layer3 4 项、layer4 1 项、layer5 7 项。新增两条守卫：
+
+- `test_every_seam_module_is_imported_by_production_code`：登记的模块必须真的被生产代码导入——把「写进清单」和「真接线」绑在同一个断言上
+- `test_landed_by_layer_groups_in_order`：分层与顺序钉住，避免整行被误删
+
+仍未接线的 15 项按**卡点**分四类（均**未**改动默认行为）：
+
+| 卡点 | scheme | 判断依据 |
+| --- | --- | --- |
+| 策略禁止 | #25 能力路由 | 仓库策略是所有 LLM 出网统一经 magpie、不按任务切厂商；接线会与 `CLAUDE.md` 的模型路由约束直接冲突，属于「故意不接」而不是「待办」 |
+| 缺输入面 | #57 UI 轨迹回放、#95 失败上下文隔离 | 契约要求 UI 轨迹或 fork 上下文，仓库今天没有对应采集点；先接线等于先造数据源 |
+| 需新存储或改装配顺序 | #51 异构 Harness、#85 压缩后重锚、#93 复合线索召回、#100 EvoMemState | 需要新增持久化字段或调整上下文装配顺序，影响面大于一个布尔判定 |
+| 需线上分布或拟合样本 | #1、#3、#5、#75 跨度信用分配、#76 pCVR、#79 因果估计、#91 PEARL | 依赖账号历史分布、线上指标或训练样本，冷启动期给不出可信结果；#91 在台账里本身就有「≥150 篇笔记或 ≥500 组入站私信」的规模门槛 |
+
+其中 #1/#3/#5 的台账编号在仓库内没有可核对的名称（只出现在 `LAYER_SCHEMES` 的分层里），接线前需要先从台账原文补回定义，而不是按编号猜。
+
+### 第 63 期：门禁开始有数字（先只测能测的那一个）
+
+台账成熟度此前一直停在「全部未测量」——诚实，但永远不动。这一期找出唯一一个今天就有数据源的门禁，把它变成真实数字，其余继续留空。
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 测量函数 | `backend/services/maturity_metrics.py` | 取最近 `human_wait` 事件的 `wait_seconds` 中位数，换算成分钟；**丢弃 0 秒样本**——`record_human_wait` 找不到 `entered_at` 时会写 0，把它当成「人类秒批」会把中位数拽向 0。无样本返回 `None`，不返回 0 |
+| 未测量可区分 | `backend/services/supervision_contracts.py` | `LayerGateResult` 新增 `measured`：缺指标时不再伪装成 `value=0.0, passed=False`，而是 `measured=false`。`value` 仍保留 0.0 只为形状兼容 |
+| 报告 | `backend/services/maturity.py` | `build_maturity_report(metrics=...)` 新增 `gates_total` 与 `measured_gates`（layer/metric/value/passed）；`gates_measured` 仅在全部门禁都有数时为 true |
+| 接口 | `backend/api/routes/system.py` | `GET /api/system/maturity` 异步读取可测指标后传入报告；读失败降级为空（gate 保持未测量），不把页面打成 500 |
+| 前端 | `frontend/src/components/settings/MaturityPanel.vue` | 有测量值时显示「已测量 N / M 门禁」与逐项达标状态（文字 + `data-passed`，不只靠颜色）；无测量值时保留原提示 |
+| 边界 | 同上 | 只接 `human_minutes`。`db_size_reduction` 需要存储快照、`cache_hit_ratio` 需要 provider 用量、`gui_token_saving` 需要 GUI 流量、`detection_delay`/`pass_power_k` 需要带标注的事件数据——这些一律不做近似，宁可标「未测量」 |
+
+人工等待分钟是这个仓库第一个**有数的**质量门禁；它的用途不是证明「通过」，而是把「人工审核到底贵不贵」从形容词变成一个可观测的数字。
+
+### 第 64 期：工作区快照（把「当前在做什么」变成有边界的读面）
+
+台账第 14 期的 #83 契约（`WorkspaceState` + `build_bounded_context`）一直没接线，原因很实在：没人负责「把工作流状态投影成这个形状」。这一期补上投影本身，并用只读接口作为生产接缝——不写回、不进 prompt、不改变任何节点行为。
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 投影 | `backend/services/workspace_snapshot.py` | `snapshot_from_values(values)` 填充契约五个字段：草稿 id（`draft_id` → `content_plan.version_id` → `content_hash` 逐级回退）、约束（`evaluation_result.revision_hints`，去重后最多 5 条）、待办（`pending_obligations.items` 的 label 与截止时间，最多 5 条）、竞品摘要（`trend_data.competitors` 标题最多 3 条，缺失时回退 `competitor_analysis` 前 300 字）、最近 6 轮对话（每条截断 200 字） |
+| 预算 | `resilience_contracts.build_bounded_context` | 复用契约自带的字符预算（默认 4000）：超预算时从最旧的轮次开始丢弃，报告里返回 `counts.truncated`，不静默截断内容 |
+| 接口 | `backend/api/routes/workflow.py`、`_wf_application.py` | `GET /api/workflow/workspace/{thread_id}`（需登录 + 归属校验）：返回渲染后的 Markdown、保留的对话轮次和计数；checkpoint 为空返回 404，线程 id 为空返回校验错误 |
+| 边界 | 同上 | 只读：不写 checkpoint、不改状态、不注入任何 prompt。字段缺失一律留空（失败的线程也要能看），不抛异常 |
+
+这个读面的价值在长线程：以前要看「这篇草稿被什么东西约束着、还欠哪些发布后动作」，只能把整个 checkpoint 倒出来；现在是一个有字符上限、字段来源明确的快照。清单随之从 18 项增至 **19 / 33**。
 
 ## 测试与开发
 
