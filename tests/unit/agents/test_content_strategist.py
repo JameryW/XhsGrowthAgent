@@ -565,6 +565,39 @@ class TestContentStrategistContextPipeline:
         assert "is_complete=false" in user
         assert "timeout" in user
 
+    @pytest.mark.asyncio
+    async def test_intent_branch_is_classified_and_annotated(
+        self, agent, mock_store, mock_state, monkeypatch
+    ):
+        """The deterministic intent branch reaches the planner and the plan."""
+        monkeypatch.setenv("XHS_INTENT_FLOW", "1")
+        mock_state["topic"] = "川西自驾怎么选车型"
+        captured: dict = {}
+        response = MagicMock()
+        response.content = '{"selected_topic": "川西自驾怎么选车型"}'
+
+        async def _ainvoke(messages, **kwargs):
+            captured["messages"] = messages
+            return response
+
+        mock_model = MagicMock()
+        mock_model.ainvoke = _ainvoke
+        agent._model = mock_model
+
+        pred, pmf = self._ripple_patches()
+        with (
+            pred as mock_pred,
+            pmf as mock_pmf,
+            patch("backend.tools.analysis.topic_scorer.topic_scorer", self._mock_scorer()),
+        ):
+            mock_pred.return_value = {"ripple_prediction": None}
+            mock_pmf.return_value = {"ripple_pmf": None}
+            result = await agent.execute(mock_state, store=mock_store)
+
+        user = captured["messages"][1].content
+        assert "搜索意图" in user
+        assert result["content_plan"]["intent_branch"] == "decision_compare"
+
     def test_yaml_segment_schema(self, agent):
         """YAML 分段 schema：恰好一个 L4 标记，{memory_context} 占位符移除。"""
         system = agent.prompt_template["system"]
