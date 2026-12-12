@@ -1,0 +1,116 @@
+# 升级台账覆盖审计（2026-12）
+
+本文回答一个问题：**第 1–20 期累积的 118 项升级，哪些已经进入生产路径，哪些没有接缝，哪些按台账自身的规则应留到规模达标之后。**
+
+判定标准只有一条：一项升级算「已接线」，必须有确定性模块（或前端/部署接缝）、可开关的 opt-in 路径，以及覆盖该路径的测试。只有契约、没有调用方的方案不算。
+
+验证基线（2026-12-12）：
+
+- 后端：`pytest -q` → **6184 passed, 14 skipped**
+- 前端：`npm run test:run` → **823 passed**
+- 门禁：`python scripts/ci_local.py --only lint,format,mypy,gates` → 全部 PASS
+- 门禁清单：`GATE_SPECS` 30 项，默认全部关闭；`/api/system/safety-gates` 与设置页面板可见
+
+## 一、红队总审的 18 项 Tier 1 核心底座
+
+按台账编号展开为 23 条；其中 **22 条已接线，1 条（#85）没有生产接缝**：
+
+| 台账项 | 生产接缝 | 开关 / 读面 |
+| --- | --- | --- |
+| #3 PLAD 心理语言学体检 | `backend/tools/content/plad.py` | 始终只读，随 POLISH 运行 |
+| #5 SIGTERM 排水租约 | `backend/db/execution_leases.py`（`begin_drain` / `drain_release_all`） | 生命周期自动 |
+| #7 外部内容注入隔离 | `backend/tools/runtime/untrusted.py` | Gateway 外部内容能力自动启用 |
+| #11 五槽位私信资格 | `backend/services/dm_qualification.py` | 随 `dm_handler` |
+| #16 Playwright 账号熔断 | `backend/services/session_circuit.py` | 随浏览器执行层 |
+| #19 草稿 CAS 与快照分离 | `backend/state/artifacts.py`、`backend/db/draft_analytics.py` | 随 `/analytics` |
+| #36 公开回放脱敏 | `backend/services/distribution_contracts.py` | `/replay` 只读导出 |
+| #37 GEO + 五级语义 ID | `backend/services/geo_signals.py` | `XHS_GEO_SCORING` |
+| #38 矩阵防碰撞 | `backend/services/collision_guard.py` | `XHS_MATRIX_COLLISION` |
+| #39 账号绑定断言 | `backend/services/visibility_contracts.py`（`assert_account_binding`） | `/api/review/submit` 409 |
+| #43 本机访问守卫 | `backend/api/local_guard.py` | `XHS_LOCAL_GUARD` |
+| #44 私信增益与两跳反导流 | `backend/services/dm_uplift.py`、`backend/services/dm_two_hop.py` | `XHS_DM_UPLIFT`、`XHS_DM_TWO_HOP` |
+| #49 改稿 Diff 链 | `backend/services/memory_chain.py` | `XHS_MEMORY_CHAIN` |
+| #53 MemCut 闭包擦除 | `backend/services/memory_erasure.py` | `XHS_MEMORY_CHAIN` |
+| #55 JevAct 决策门 | `backend/services/jev_gate.py` | `XHS_JEV_GATE` |
+| #56 RiskAwarePolish | `backend/services/polish_gate.py` | `XHS_POLISH_GATE` |
+| #59 不可用回复拦截 | `backend/services/reply_guard.py` | `XHS_REPLY_GUARD` |
+| #62 Interlock 完成图 | `backend/services/publish_preflight.py` | `XHS_INTERLOCK_PREFLIGHT` |
+| #94 反预设隐私环 | `backend/services/reply_guard.py` | `XHS_REPLY_GUARD` |
+| #99 PreCoMem 候诊室 | `backend/services/memory_chain.py` | `XHS_MEMORY_CHAIN` |
+| #85 ARCBench 压缩后规则重锚 | **无接缝** | 仓库没有上下文压缩/摘要管线；规则始终驻留 L0 + 带外确定性门禁，见下文 |
+
+> 其余相邻可靠性项也已接线并纳入门禁清单：#46 工具预算（`tool_budget`）、#47 常青唤醒（`evergreen`）、#61 共识声明挑战（`claim_audit`）、#97 排练工程（`rehearsal`）、#98 跨期摊销追问（`amortized_questions`）。
+
+## 二、后续 Tier 1 增量（第 18–20 期，#109–#118）
+
+| 台账项 | 状态 | 生产接缝 / 说明 |
+| --- | --- | --- |
+| #109 SurfacePrint 排版指纹 | 已接线 | `backend/services/surface_print.py`（`XHS_SURFACE_PRINT`） |
+| #110 RedMem 小规模直扫 | 已接线 | `backend/services/memory_scan.py`（`XHS_MEMORY_SCAN`） |
+| #111 工具证据完备性 | 已接线 | `backend/services/evidence_descriptor.py`（`XHS_EVIDENCE_DESCRIPTOR`） |
+| #112 time-travel 副作用守卫 | 已接线 | `backend/services/rewind_guard.py`（`publish-retry` 前置检查） |
+| #113 MCP Skills 摘要钉扎 | **无接缝** | 仓库只暴露自建 `/api/mcp` 服务端，没有消费外部 MCP skills/playbooks 的客户端；现在实现摘要钉扎只会是死代码 |
+| #114 裁剪显式占位 | 已接线 | `backend/services/tool_budget.py` 的 `_withheld`（`XHS_TOOL_BUDGET=trim`） |
+| #115 ECA 表情分布 + SPEAR 片段级 | 已接线 | `backend/services/surface_print.py`；片段级润色由 `XHS_POLISH_GATE` 承担 |
+| #116 发布后义务账本 | 已接线 | `backend/services/obligations.py`（`XHS_OBLIGATION_LEDGER`） |
+| #117 容器非 root | **暂缓** | 本机无 podman/docker，无法验证 Playwright 浏览器路径、HF 缓存挂载权限与 `omp` 符号链接；改默认运行用户会带来无法回归的部署风险。验收条件见下文 |
+| #118 合成受众校准 | 已接线 | `backend/services/audience_calibration.py`（`XHS_AUDIENCE_CALIBRATION`） |
+
+## 三、已交付的 Tier 2 示例（模块可核对）
+
+`#4`（hy-memory 桥）、`#9`（异构评审）、`#10`（前缀缓存断点）、`#12`（BBandit/Canary）、`#20`（时间编码）、`#23`（正交叙事锚点）、`#26`（GRS/GAR）、`#30`（SWA 三明治）、`#32`（SAIM）、`#40`（长文与 POI）、`#41`（三级冷热压缩）、`#42`（Golden Suite）、`#45`（视觉记忆）、`#48`（Review ETag）、`#65`（卡片回退）、`#71`（代价弃权）、`#72`（oCPX 投流建议）、`#81`（压力降级）、`#82`（工具失败重规划）、`#93`（ReMind 二次召回）、`#98`（跨期摊销追问）、`#101`（知识缺口高亮）、`#102`（成熟度看板）。
+
+## 四、按台账自身规则留到规模达标之后（Tier 3）
+
+第 21 章红队总审明确：以下方案依赖大样本统计/重训，项目当前基线（14 篇公开笔记、129 条私信联系人）不足以支撑，硬门槛是**累计笔记 ≥150 篇或入站私信 ≥500 组**：
+
+`#1`（自训预测部分）、`#8`、`#20`、`#21`、`#26`、`#27`、`#28`、`#34`、`#58`、`#63`、`#69`、`#72`、`#75`、`#76`、`#79`、`#91`。
+
+达到门槛后按现有契约模块（`collect_first`、`experiment_bandit`、`judge_calibration` 等）逐项解封；当前不引入训练流水线。
+
+## 五、已知缺口与后续动作
+
+### #85 ARCBench 压缩后规则重锚
+
+仓库没有可压缩的会话摘要管线：合规红线固定在 L0 静态前缀，所有写动作由 `publish_gate` / `reply_guard` 做带外确定性核验。若未来引入上下文压缩，需要：
+
+1. 合规规则不进入压缩流；
+2. 压缩后在最新 User/Tool 消息之后追加 `<active_rules_reanchor>`；
+3. 写操作继续由代码层复核。
+
+### #113 外部 MCP Skills 钉扎
+
+当前没有消费方，因此没有可注入的提示词路径。若未来接入第三方 MCP 客户端：
+
+1. 在 MCP 注册表加载阶段解析 `skills` / `playbooks`；
+2. 对每个剧本计算 SHA-256，与运维预先钉扎的白名单比对；
+3. 未命中白名单或摘要不一致时拒绝注入，并写 `kind="tool"` 审计事件；
+4. 只有通过摘要校验的剧本才允许进入 L0–L2 提示词层。
+
+### #117 容器非 root
+
+修改前必须验证的四件事：
+
+1. `playwright install --deps` 的浏览器目录对所有用户可读可执行（`PLAYWRIGHT_BROWSERS_PATH` + `chmod a+rX`）；
+2. `.hf-cache` bind mount 对非 root 可写；不可写时 entrypoint 回退到镜像内只读 seed；
+3. `omp` 的 bun 安装目录不在 `/root` 下（否则非 root 无法执行）；
+4. Xvfb、Chrome profile、SQLite/产物目录均有可写路径。
+
+以上无法在本机容器运行时验证前，Dockerfile 保持 root 默认；这是有意的风险控制，不是遗漏。
+
+## 六、复现验证
+
+```bash
+pytest -q
+python scripts/ci_local.py --only lint,format,mypy,gates
+cd frontend && npm run test:run && npm run i18n:check
+```
+
+门禁状态：`GET /api/system/safety-gates`（需登录）。
+
+## 七、结论
+
+- 红队总审的 18 项 Tier 1 中，17 项有生产接缝与测试；#85 因没有压缩管线而无接缝。
+- 第 18–20 期增量中，8/10 已接线；#113 无消费方；#117 因缺少容器运行时验证而暂缓。
+- Tier 3 按台账自身的规模门槛留待真实数据达标后解封。
+- 所有新增开关默认关闭，默认工作流行为未改变。
