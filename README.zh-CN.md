@@ -976,6 +976,17 @@ ReMind 的观察是「关键记忆常常只有先召回另一条之后才显出�
 
 成熟度清单里的每一行都是一条「已接线」声明；模块挂错和没接线一样会误导。新增回归测试钉住这两条映射，避免后续重排时再次漂移。
 
+### 第 68 期：分层搜索意图（先判意图，再定结构）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 意图分类（#103） | `backend/services/intent_flow.py` | `XHS_INTENT_FLOW=1` 时，用确定性关键词把选题判成决策对比 / 路线清单 / 避坑排雷 / 价格透明 / 体验故事五类之一；无命中归 `general`，不硬套结构 |
+| 策略出口 | `backend/agents/content_strategist.py` | planner 的 user prompt 追加对应结构指令；`content_plan` 新增 `intent_branch`，供下游读取 |
+| 文案出口 | `backend/agents/copywriter.py` | trend 模式的 user prompt 追加同一意图指令；brief 模式不读该字段 |
+| 边界 | 同上 | 关闭时 prompt 与 plan 形状不变；不调用模型、不改选题与文案内容 |
+
+IntentFlow 的结论是「单一相关性分数不如按意图重排」；这一期先把意图分支显式写进 planner 与 copywriter，而不是让模型自己猜读者想要对比、清单还是避坑。
+
 ## 测试与开发
 
 ```bash

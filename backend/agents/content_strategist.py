@@ -43,6 +43,12 @@ from backend.context.retrieval import RecallRequest, recall_namespaces
 from backend.memory.hy.recall import decorate_hy_recall, format_hy_section, recall_hy_memory
 from backend.models.outputs import ContentPlanOutput, normalize_content_plan
 from backend.services.evidence_descriptor import format_evidence_block
+from backend.services.intent_flow import (
+    IntentBranch,
+    classify_intent,
+    intent_directive,
+    intent_flow_enabled,
+)
 from backend.state.enums import WorkflowPhase
 from backend.state.schema import XHSGrowthState
 from backend.tools.runtime.models import ErrorKind, ToolResult
@@ -285,6 +291,9 @@ class ContentStrategistAgent(BaseAgent):
         # 取默认的 fail-fast，等于把"候选集是偏好"悄悄改成"候选集是硬约束"——一个
         # 固执的模型就能让整个节点失败，而这是本片不做的事。
         candidates = self._extract_candidate_topics(trend_data)
+        intent = classify_intent(" ".join([user_topic or "", niche, *candidates[:3]]))
+        if intent_flow_enabled() and intent.branch is not IntentBranch.GENERAL:
+            user_msg = f"{user_msg}\n\n{intent_directive(intent)}"
         if user_topic:
             logger.info(
                 f"user topic override active: '{user_topic}' — skipping candidate-set drift guard"
@@ -319,6 +328,8 @@ class ContentStrategistAgent(BaseAgent):
             accept_last_valid=True,
         )
         content_plan = normalize_content_plan(output)
+        if intent_flow_enabled():
+            content_plan["intent_branch"] = intent.branch.value
         if topic_revised:
             content_plan["topic_revised"] = True
         selected_slots = self._topic_time_slots.get(str(content_plan.get("selected_topic") or ""))

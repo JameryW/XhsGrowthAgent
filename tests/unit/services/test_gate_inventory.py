@@ -37,6 +37,7 @@ _NON_GATE_ENVS = frozenset(
         "XHS_AMORTIZED_QUESTIONS",
         "XHS_REMIND",
         "XHS_EVO_MEMORY",
+        "XHS_INTENT_FLOW",
     }
 )
 

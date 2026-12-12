@@ -45,6 +45,7 @@ from backend.models.outputs import (
 )
 from backend.models.structured import StructuredOutputError
 from backend.services.evaluation_contracts import build_swa_sandwich
+from backend.services.intent_flow import intent_directive_for_branch
 from backend.services.port import apply_port_memory, load_port_memory
 from backend.state.modes import mode_spec
 from backend.state.schema import WorkflowPhase, XHSGrowthState
@@ -338,11 +339,13 @@ class CopywriterAgent(BaseAgent):
 {notes_context}"""
         else:
             # Trend mode: build from content_plan
+            intent_line = intent_directive_for_branch(str(plan.get("intent_branch") or ""))
+            intent_suffix = f"\n{intent_line}" if intent_line else ""
             user_msg = f"""选题：{plan.get("selected_topic", "")}
 角度：{plan.get("content_angle", "")}
 目标受众：{plan.get("target_audience", "")}
 内容类型：{plan.get("content_type", "note")}
-垂类赛道：{niche}"""
+垂类赛道：{niche}{intent_suffix}"""
 
         copy_content = normalize_copy_content(
             await self._llm_structured(
