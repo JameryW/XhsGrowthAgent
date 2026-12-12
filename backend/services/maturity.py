@@ -51,6 +51,9 @@ LANDED_SEAMS: tuple[SchemeSeam, ...] = (
     # #19 draft CAS revision + DraftAnalyticsSnapshot: routes/free.py appends one
     # per publish (`build_analytics_snapshot`); db/draft_analytics.py persists it.
     SchemeSeam("layer1", "#19", "backend.api.routes.free"),
+    # #83 bounded workspace snapshot: services/workspace_snapshot.py projects the
+    # thread into the contract form; GET /api/workflow/workspace/{thread_id} serves it.
+    SchemeSeam("layer1", "#83", "backend.services.workspace_snapshot"),
     # #10 stable context prefix: copywriter renders through
     # `CompiledPrompt.render_with_cache_breakpoint` when XHS_CONTEXT_CACHE_BREAKPOINT=1.
     SchemeSeam("layer2", "#10", "backend.agents.copywriter"),

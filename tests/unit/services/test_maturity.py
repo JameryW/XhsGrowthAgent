@@ -52,7 +52,7 @@ class TestRegistry:
 
     def test_landed_by_layer_groups_in_order(self) -> None:
         grouped = landed_by_layer()
-        assert grouped["layer1"] == ("#41", "#53", "#19")
+        assert grouped["layer1"] == ("#41", "#53", "#19", "#83")
         assert grouped["layer2"] == ("#10", "#49", "#99")
         assert grouped["layer3"] == ("#46", "#81", "#30", "#82")
         assert grouped["layer4"] == ("#32",)
@@ -71,9 +71,9 @@ class TestReport:
     def test_counts_and_scorecard(self) -> None:
         report = build_maturity_report()
 
-        assert report["landed_count"] == 18
+        assert report["landed_count"] == 19
         assert report["planned_count"] == 33
-        assert report["scorecard"]["overall_ratio"] == round(18 / 33, 4)
+        assert report["scorecard"]["overall_ratio"] == round(19 / 33, 4)
         assert len(report["scorecard"]["layers"]) == 5
         assert report["scorecard"]["layers"][4]["landed"] == [
             "#39",
