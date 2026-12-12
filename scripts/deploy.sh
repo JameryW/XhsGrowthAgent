@@ -318,6 +318,7 @@ LLMEOF
         -e XHS_AUDIENCE_CALIBRATION="${XHS_AUDIENCE_CALIBRATION:-}" \
         -e XHS_AMORTIZED_QUESTIONS="${XHS_AMORTIZED_QUESTIONS:-}" \
         -e XHS_REMIND="${XHS_REMIND:-}" \
+        -e XHS_EVO_MEMORY="${XHS_EVO_MEMORY:-}" \
         -e HF_HOME=/opt/hf-cache \
         -e HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}" \
         -e XHS_USE_BROWSER="${XHS_USE_BROWSER:-false}" \
