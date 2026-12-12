@@ -120,6 +120,7 @@ class StateView(TypedDict, total=False):
     brief_clarification: dict[str, Any]
     shooting_plan: dict[str, Any]
     blogger_candidates: list[dict[str, Any]]
+    blogger_calibration: dict[str, Any]
     selected_blogger: dict[str, Any]
     blogger_notes: list[dict[str, Any]]
     blogger_candidate_limit: int
@@ -280,6 +281,7 @@ def hydrate_state_view(values: dict[str, Any]) -> StateView:
         "brief_clarification": pick(values, "brief_clarification") or {},
         "shooting_plan": pick(values, "shooting_plan") or {},
         "blogger_candidates": pick(values, "blogger_candidates") or [],
+        "blogger_calibration": pick(values, "blogger_calibration") or {},
         "selected_blogger": pick(values, "selected_blogger") or {},
         "blogger_notes": pick(values, "blogger_notes") or [],
         "blogger_candidate_limit": pick(values, "blogger_candidate_limit", 5),

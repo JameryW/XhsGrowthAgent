@@ -13,6 +13,11 @@ from backend.agents.base import BaseAgent
 from backend.config.models import TaskType
 from backend.context.models import require_niche
 from backend.models.outputs import BloggerScoutOutput, normalize_blogger_candidates
+from backend.services.audience_calibration import (
+    apply_calibration,
+    audience_calibration_enabled,
+    evaluate_calibration,
+)
 from backend.state.enums import WorkflowPhase
 from backend.state.schema import XHSGrowthState
 
@@ -34,10 +39,39 @@ class BloggerScoutAgent(BaseAgent):
         if not keywords:
             niche = require_niche(state)
             logger.info(f"No keywords found, using fallback candidates for niche: {niche}")
-            return self._hardcoded_fallback_candidates(niche, [], limit)
+            result = self._hardcoded_fallback_candidates(niche, [], limit)
+        else:
+            logger.info("Using LLM-generated blogger candidates")
+            result = await self._generate_mock_candidates(state, keywords, limit)
+        return await self._with_calibration(state, result)
 
-        logger.info("Using LLM-generated blogger candidates")
-        return await self._generate_mock_candidates(state, keywords, limit)
+    async def _load_real_notes(self, account_id: str) -> list[Any]:
+        """Persisted creator-center notes used as the calibration baseline."""
+        if not account_id.strip():
+            return []
+        try:
+            from backend.db import creator_stats as stats_db
+
+            return list(await stats_db.list_note_stats(account_id.strip(), limit=50))
+        except Exception as exc:
+            logger.warning("audience calibration read failed (uncalibrated): %s", exc)
+            return []
+
+    async def _with_calibration(
+        self, state: XHSGrowthState, result: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Attach the real-note baseline and per-candidate synthetic labels."""
+        if not audience_calibration_enabled():
+            return result
+        report = evaluate_calibration(
+            await self._load_real_notes(str(state.get("account_id") or ""))
+        )
+        out = dict(result)
+        candidates = out.get("blogger_candidates")
+        if isinstance(candidates, list):
+            out["blogger_candidates"] = apply_calibration(candidates, report)
+        out["blogger_calibration"] = report.as_dict()
+        return out
 
     def _extract_keywords(self, state: XHSGrowthState) -> list[str]:
         """Extract search keywords from state based on workflow mode."""
