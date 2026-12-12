@@ -34,6 +34,7 @@ _NON_GATE_ENVS = frozenset(
         # read or labelled, not what is allowed to happen.
         "XHS_MEMORY_SCAN",
         "XHS_AUDIENCE_CALIBRATION",
+        "XHS_AMORTIZED_QUESTIONS",
     }
 )
 
