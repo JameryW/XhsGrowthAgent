@@ -42,6 +42,7 @@ from backend.creator_agent.mainline_publish import execute_mainline_publish
 from backend.db.execution_leases import AcquireOutcome
 from backend.realtime import EventBusService
 from backend.realtime.events import EventType
+from backend.services.rewind_guard import evaluate_publish_rewind
 from backend.state.enums import WorkflowPhase
 
 logger = logging.getLogger(__name__)
@@ -400,6 +401,23 @@ async def retry_publish(
     # 不确定时要求请求体显式 force=true 才继续——盲目重发可能产生重复笔记。
     body: dict[str, Any] = await json_object_body(request)
     force_retry = bool(body.get("force"))
+    if pr_status != "unknown":
+        # Ledger #112: a retry is a deliberate replay.  Before starting a task,
+        # ask the durable effect ledger whether the previous attempt may have
+        # reached the platform — state.publish_result can be stale, the record
+        # cannot claim less than it wrote.  ``unknown`` keeps its richer
+        # reconcile path below.
+        rewind = await evaluate_publish_rewind(values, store, force=force_retry)
+        if rewind.blocked:
+            return success(
+                data={
+                    "thread_id": thread_id,
+                    "status": "skipped",
+                    "message": rewind.message,
+                    "reason": rewind.reason,
+                    "evidence": dict(rewind.evidence),
+                }
+            )
     if pr_status == "unknown":
         reconciled = await reconcile_unknown_publish(values, request.app.state.graph.store)
         gate = evaluate_unknown_publish_retry(pr_status, force_retry, reconciled)

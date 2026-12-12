@@ -846,6 +846,17 @@ Golden Suite 从「只有单测引用」变成每次 CI 都检查的资产；新
 
 RedMem-Store 的生产教训是「单账号小数据集扫描胜过图索引」；这一期先把它做成可开关的读路径，而不是再引入一个向量库。
 
+### 第 57 期：发布重试的外部写入守卫（回放前先问幂等账本）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 重试守卫（#112） | `backend/services/rewind_guard.py` | `POST /publish-retry` 在起任务前读取持久幂等账本：`confirmed` / `published` / `success` 一律拒绝回放；`unknown` 未带 `force` 也拒绝，`force=true` 才放行；`prepared` / `failed` 不声称外部效果，正常重试 |
+| 状态来源 | 同上 | 判断依据是 EffectLedger 记录（durable），不是可能过期的 `state.publish_result`；dry-run 直接跳过 |
+| 出口 | `backend/api/routes/_wf_actions.py` | 被拒时返回 `status=skipped` + `reason` + `evidence(publish_id/status/post_id)`，不创建后台任务 |
+| 边界 | 同上 | 只拦截「可能已发生外部写入」的重试；首次发布、失败重试、`unknown` 的 reconcile 路径不变 |
+
+Airlock 的教训是「回滚跨过外部写会把副作用重放一遍」；这里没有通用 time-travel，但 `publish-retry` 是唯一的重放面，守卫就装在那里。
+
 ## 测试与开发
 
 ```bash
