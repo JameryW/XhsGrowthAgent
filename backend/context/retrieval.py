@@ -30,6 +30,7 @@ from pydantic import BaseModel, ConfigDict
 from backend.context.models import ContextItem, RetrievalMode, RetrievalResult, TrustClass
 from backend.memory.exceptions import UnknownMemoryNamespaceError
 from backend.memory.store import MemoryManager
+from backend.services.re_mind import expand_query, merge_unique, remind_enabled
 
 if TYPE_CHECKING:
     # BaseStore only appears in annotations — same deferred-import convention
@@ -168,9 +169,10 @@ async def _recall_one(
             error="store_unavailable",
         )
     mm = MemoryManager(account_id)
+    namespace = _ns_of(mm, request.namespace)
     try:
         items = await store.asearch(
-            _ns_of(mm, request.namespace),
+            namespace,
             query=request.query,
             limit=request.limit,
         )
@@ -181,6 +183,20 @@ async def _recall_one(
             mode=RetrievalMode.DEGRADED,
             error=f"{type(exc).__name__}: {exc}",
         )
+    if remind_enabled() and items and len(items) < request.limit:
+        # Ledger #93: the first page's own tokens are the compound cue.  One
+        # extra hop only; a second-hop failure keeps the first page and never
+        # turns a partial recall into a degraded one.
+        expanded = expand_query(request.query, list(items))
+        if expanded != request.query:
+            try:
+                extra = await store.asearch(namespace, query=expanded, limit=request.limit)
+            except Exception as exc:
+                logger.warning(
+                    "compound-cue recall hop degraded (ns=%s): %s", request.namespace, exc
+                )
+                extra = []
+            items = merge_unique(list(items), list(extra), limit=request.limit)
     mapped = tuple(item_to_context_item(item.value, request.namespace) for item in items)
     raw = tuple(dict(item.value) for item in items)
     mode = RetrievalMode.HIT if mapped else RetrievalMode.EMPTY
