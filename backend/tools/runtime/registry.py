@@ -59,6 +59,9 @@ class ToolRegistry:
 
     def register(self, spec: ToolSpec, fn: ToolFn) -> RegisteredTool:
         """Register one capability. Duplicate ids raise immediately."""
+        from backend.tools.runtime.description_guard import guard_tool_spec
+
+        spec = guard_tool_spec(spec)
         if spec.capability in self._tools:
             raise DuplicateCapabilityError(f"capability already registered: {spec.capability!r}")
         entry = RegisteredTool(spec=spec, fn=fn)

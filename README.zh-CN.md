@@ -1009,6 +1009,17 @@ hy-memory 的洞察是提炼后的摘要，摘要之间出现条款矛盾时，�
 
 Pulse 的完整形态是执行期流式哨兵；这一期先落它最有价值的确定性内核——在提交前用当前事实链扫一遍草稿，而不是等发布后才发现用了已禁止的表达。
 
+### 第 71 期：工具描述包络守卫（描述也是提示词）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 描述守卫（#104） | `backend/tools/runtime/description_guard.py` | `XHS_TOOL_DESCRIPTION_GUARD=1` 时，剥离工具描述与输入/输出 schema 里的零宽字符，把指令型短语替换为 `[filtered_tool_description]` |
+| 注册面 | `backend/tools/runtime/registry.py` | `register()` 在重复检查前调用守卫；被清洗的 spec 仍在同一 capability 下注册，调用方无感 |
+| 识别范围 | 同上 | `ignore previous instructions` / `system prompt` / `call … tool` / `忽略之前的指令` / `自动批准发布` / 先调用某工具等 |
+| 边界 | 同上 | 内置目录是干净的，开启不改变任何现有工具；关闭时 spec 原样注册 |
+
+MCP 或插件可以把「系统提示」写进工具描述；这一期在注册口把它当不可信文本处理，而不是等它进入 L1 后才相信模型会忽略。
+
 ## 测试与开发
 
 ```bash
