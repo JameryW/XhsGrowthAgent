@@ -998,6 +998,17 @@ IntentFlow 的结论是「单一相关性分数不如按意图重排」；这一
 
 hy-memory 的洞察是提炼后的摘要，摘要之间出现条款矛盾时，运营者现在可以沿 `raw_artifact_ref` 回看当时产出的原文，而不是只能相信两段摘要。
 
+### 第 70 期：发布前记忆冲突扫描（Pulse 的确定性内核）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 冲突扫描（#92） | `backend/services/streaming_memory.py` | `XHS_PULSE_MEMORY=1` 时读取事实链的当前叶节点，抽取「禁止 / 不要 / 避免 / 禁用…」后的短语，扫描标题、正文与 CTA |
+| 评审出口 | `backend/agents/nodes/review_gate.py` | 命中时把 `memory_interventions`（事实 id、命中词、severity、说明）放进中断 payload |
+| 发布出口 | `backend/agents/nodes/publish_gate.py` | 自动发布确认与人工 `publish_summary` 同样携带；无命中不新增键 |
+| 边界 | 同上 | 只读建议：不自动改稿、不单独阻断发布；读库失败返回空干预并记录 error，不抛异常 |
+
+Pulse 的完整形态是执行期流式哨兵；这一期先落它最有价值的确定性内核——在提交前用当前事实链扫一遍草稿，而不是等发布后才发现用了已禁止的表达。
+
 ## 测试与开发
 
 ```bash

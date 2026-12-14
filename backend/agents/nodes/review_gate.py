@@ -9,6 +9,7 @@ from langgraph.store.base import BaseStore
 from langgraph.types import interrupt
 
 from backend.agents.nodes._base import NodeResult, _check_cancelled
+from backend.services.streaming_memory import scan_pulse_memory
 from backend.state.enums import ContentStatus, WorkflowPhase
 from backend.state.schema import XHSGrowthState
 
@@ -189,6 +190,9 @@ async def review_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[s
             "multimodal_synergy": (state.get("visual_plan") or {}).get("multimodal_synergy"),
         },
     }
+    pulse = await scan_pulse_memory(state, store)
+    if pulse.get("interventions"):
+        interrupt_payload["memory_interventions"] = pulse
     if rehearsal_report is not None:
         interrupt_payload["auto_approve_rehearsal"] = rehearsal_report
 

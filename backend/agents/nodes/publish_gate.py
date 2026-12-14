@@ -25,6 +25,7 @@ from backend.services.obligations import (
     obligation_ledger_enabled,
     obligation_preview,
 )
+from backend.services.streaming_memory import scan_pulse_memory
 from backend.state.enums import WorkflowPhase
 from backend.state.events import ACTION_PUBLISH_REFUSED
 from backend.state.schema import XHSGrowthState
@@ -480,12 +481,15 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
         logger.info("publish gate: standing authorisation present (%s), not interrupting", reason)
         receipt = _receipt_fields(state, source=reason)
         obligations = _obligation_fields(state, commercial=needs_disclosure, receipt=receipt)
+        pulse = await scan_pulse_memory(state, store)
+        pulse_fields = {"memory_interventions": pulse} if pulse.get("interventions") else {}
         return NodeResult(
             {
                 "publish_confirmation": {
                     "decision": PUBLISH_CONFIRMED,
                     **receipt,
                     **obligations,
+                    **pulse_fields,
                 },
                 **preflight_fields,
                 **jev_fields,
@@ -522,6 +526,9 @@ async def publish_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[
         publish_summary["long_article"] = long_article.as_dict()
     if obligation_ledger_enabled():
         publish_summary["obligations_preview"] = obligation_preview(commercial=needs_disclosure)
+    pulse = await scan_pulse_memory(state, store)
+    if pulse.get("interventions"):
+        publish_summary["memory_interventions"] = pulse
     decision = interrupt({"gate": "publish", "publish_summary": publish_summary})
 
     raw: Any = PUBLISH_CANCELLED
