@@ -85,6 +85,7 @@ PUBLISHED_ROUTES = frozenset(
         ("upload_images", "POST", "/images/upload/{thread_id}"),
         ("trigger_analytics", "POST", "/trigger-analytics/{thread_id}"),
         ("retry_publish", "POST", "/publish-retry/{thread_id}"),
+        ("get_workflow_artifact", "GET", "/artifacts/{thread_id}"),
     }
 )
 

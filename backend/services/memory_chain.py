@@ -186,6 +186,10 @@ class FactRecord:
     #: needs this to delete a turn's transitive memory closure; legacy rows
     #: without the key stay readable and are covered by a full account sweep.
     source_turn_ids: tuple[str, ...] = ()
+    #: The raw artifact this fact was distilled from (ledger #107). Empty when
+    #: the producer ran without a ref'd artifact; a read-only drill-down can
+    #: resolve it without re-running the workflow.
+    raw_artifact_ref: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -197,6 +201,7 @@ class FactRecord:
             "source": self.source,
             "evidence_count": self.evidence_count,
             "source_turn_ids": list(self.source_turn_ids),
+            "raw_artifact_ref": self.raw_artifact_ref,
         }
 
 
@@ -254,6 +259,7 @@ def _record_from_mapping(value: object) -> FactRecord | None:
         source=_text(value.get("source")),
         evidence_count=max(1, _int(value.get("evidence_count"))),
         source_turn_ids=normalize_source_turn_ids(value.get("source_turn_ids")),
+        raw_artifact_ref=_text(value.get("raw_artifact_ref")),
     )
 
 
@@ -451,6 +457,7 @@ def _bootstrap(
     source: str,
     stamp: str,
     source_turn_ids: Iterable[object] | object = (),
+    raw_artifact_ref: str = "",
 ) -> tuple[list[FactRecord], ObservationRoute]:
     fact_id = f"{kind}:{_digest(observation)}"
     record = FactRecord(
@@ -460,6 +467,7 @@ def _bootstrap(
         created_at=stamp,
         source=source,
         source_turn_ids=normalize_source_turn_ids(source_turn_ids),
+        raw_artifact_ref=_text(raw_artifact_ref),
     )
     return [*records, record], ObservationRoute(
         action=ConsolidationAction.MAINTAIN,
@@ -542,6 +550,7 @@ async def record_observation(
     now: datetime | None = None,
     consolidator: PreCoMemConsolidator | None = None,
     source_turn_ids: Iterable[object] | object = (),
+    raw_artifact_ref: str = "",
 ) -> ObservationRoute:
     """Route one observation through MAINTAIN / PROFILE / CORRECT.
 
@@ -571,6 +580,7 @@ async def record_observation(
             source=source,
             stamp=stamp,
             source_turn_ids=turns,
+            raw_artifact_ref=raw_artifact_ref,
         )
         await save_fact_records(store, account_id, updated)
         return route
@@ -606,6 +616,11 @@ async def record_observation(
                     tuple(sorted(set(record.source_turn_ids) | set(turns)))
                     if record.fact_id == belief.fact_id
                     else record.source_turn_ids
+                ),
+                raw_artifact_ref=(
+                    _text(raw_artifact_ref) or record.raw_artifact_ref
+                    if record.fact_id == belief.fact_id
+                    else record.raw_artifact_ref
                 ),
             )
             for record in records
@@ -656,6 +671,7 @@ async def record_observation(
         # the closure of either turn: deleting one contributing run must not
         # leave its successor readable.
         source_turn_ids=tuple(sorted(set(belief.source_turn_ids) | set(turns))),
+        raw_artifact_ref=_text(raw_artifact_ref),
     )
     remaining = [
         item

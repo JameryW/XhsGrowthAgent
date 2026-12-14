@@ -107,6 +107,7 @@ async def _safe_store_insight(
     account_id: str = "",
     *,
     source_turn_ids: tuple[str, ...] = (),
+    raw_artifact_ref: str = "",
 ) -> None:
     """Per-row write wrapper: store one insight, swallow errors.
 
@@ -130,6 +131,7 @@ async def _safe_store_insight(
                 kind="insight",
                 source="analyst",
                 source_turn_ids=source_turn_ids,
+                raw_artifact_ref=raw_artifact_ref,
             )
         except Exception:
             logger.warning("memory chain routing failed; storing insight directly", exc_info=True)
@@ -418,6 +420,9 @@ class AnalystAgent(BaseAgent):
         post_id = publish_result.get("post_id", "")
         insights = analytics.get("insights", [])
         recommendations = analytics.get("recommendations", [])
+        from backend.state.artifacts import refs_of
+
+        raw_artifact_ref = str((refs_of(state).get("copy_content") or {}).get("ref") or "")
         await asyncio.gather(
             *(
                 _safe_store_insight(
@@ -427,6 +432,7 @@ class AnalystAgent(BaseAgent):
                     post_id,
                     account_id,
                     source_turn_ids=turn_lineage,
+                    raw_artifact_ref=raw_artifact_ref,
                 )
                 for insight in insights
             ),
