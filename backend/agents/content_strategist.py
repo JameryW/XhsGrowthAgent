@@ -42,6 +42,7 @@ from backend.context.models import (
 from backend.context.retrieval import RecallRequest, recall_namespaces
 from backend.memory.hy.recall import decorate_hy_recall, format_hy_section, recall_hy_memory
 from backend.models.outputs import ContentPlanOutput, normalize_content_plan
+from backend.services.conflicting_claims import format_conflicts
 from backend.services.evidence_descriptor import format_evidence_block
 from backend.services.intent_flow import (
     IntentBranch,
@@ -281,6 +282,9 @@ class ContentStrategistAgent(BaseAgent):
         )
         if evidence_block:
             user_msg = f"{user_msg}\n\n{evidence_block}"
+        conflicts = trend_data.get("conflicting_claims")
+        if isinstance(conflicts, list) and conflicts:
+            user_msg = f"{user_msg}\n\n{format_conflicts(conflicts)}"
 
         # 主题漂移防护（P1d）：从手写的"重生成分支"改为 semantic validator。
         # 候选为空时不判（prompt 已指示输出空）；用户指定主题时不判——用户主题是

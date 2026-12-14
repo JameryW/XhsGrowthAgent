@@ -37,6 +37,10 @@ from backend.context.models import (
 from backend.context.retrieval import RecallRequest, recall_namespaces
 from backend.models.outputs import TrendScoutOutput, normalize_trend_data
 from backend.models.structured import StructuredOutputError
+from backend.services.conflicting_claims import (
+    conflict_claims_enabled,
+    detect_conflicting_claims,
+)
 from backend.services.evidence_descriptor import describe_evidence
 from backend.state.enums import WorkflowPhase
 from backend.state.schema import XHSGrowthState
@@ -332,6 +336,11 @@ class TrendScoutAgent(BaseAgent):
             )
             if web:
                 data["web_search"] = web
+
+        if conflict_claims_enabled():
+            conflicts = detect_conflicting_claims(data)
+            if conflicts:
+                data["conflicting_claims"] = conflicts
 
         if evidence:
             data["tool_evidence"] = evidence
