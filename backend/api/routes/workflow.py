@@ -270,3 +270,14 @@ async def retry_publish(
     确定性 publish_id 幂等护栏兜底）。
     """
     return await _wf_actions.retry_publish(thread_id, request, user)
+
+
+@router.get("/artifacts/{thread_id}")
+async def get_workflow_artifact(
+    thread_id: str,
+    ref: str,
+    request: Request,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[Any]:
+    """Read one stored artifact body by ref (ledger #107, read-only)."""
+    return await _wf_application.get_workflow_artifact(thread_id, ref, request, user)

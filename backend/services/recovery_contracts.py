@@ -165,6 +165,7 @@ def resolve_current_facts(facts: Iterable[Mapping[str, Any]]) -> list[dict[str, 
                 "text": _text(item.get("text")),
                 "supersedes": _text(item.get("supersedes")),
                 "reason": _text(item.get("reason")),
+                "raw_artifact_ref": _text(item.get("raw_artifact_ref")),
             }
         )
     current.sort(key=lambda item: str(item["fact_id"]))

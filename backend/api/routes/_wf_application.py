@@ -328,6 +328,35 @@ async def start_workflow(
         )
 
 
+async def get_workflow_artifact(
+    thread_id: str,
+    ref: str,
+    request: Request,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[Any]:
+    """Read one stored artifact body by ref (ledger #107, read-only)."""
+    await assert_thread_owned(str(user["id"]), thread_id)
+    from backend.state.artifacts import get_artifact_body, parse_ref
+
+    normalized = str(ref or "").strip()
+    if parse_ref(normalized) is None:
+        raise ValidationError("ref", "artifact ref must look like artifact://<kind>/<id>")
+    body = await get_artifact_body(
+        getattr(request.app.state.graph, "store", None),
+        thread_id,
+        normalized,
+    )
+    if body is None:
+        raise WorkflowNotFoundError(thread_id)
+    return success(
+        data={
+            "thread_id": thread_id,
+            "ref": normalized,
+            "body": body,
+        }
+    )
+
+
 async def get_workflow_status(
     thread_id: str,
     request: Request,

@@ -987,6 +987,17 @@ ReMind 的观察是「关键记忆常常只有先召回另一条之后才显出�
 
 IntentFlow 的结论是「单一相关性分数不如按意图重排」；这一期先把意图分支显式写进 planner 与 copywriter，而不是让模型自己猜读者想要对比、清单还是避坑。
 
+### 第 69 期：记忆原文下钻（条款有矛盾时能回看原文）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 原文引用（#107） | `backend/services/memory_chain.py` | `FactRecord` 新增 `raw_artifact_ref`；`record_observation` 写入时携带，`current_facts` 读面保留 |
+| 生产者 | `backend/agents/analyst.py` | 从 `state` 的 `copy_content` artifact 引用取 `raw_artifact_ref`，随洞察写入事实链 |
+| 读面 | `backend/api/routes/workflow.py`、`_wf_application.py` | `GET /api/workflow/artifacts/{thread_id}?ref=...`：需登录 + 归属校验，只读返回 artifact 正文；ref 格式错误拒绝，正文不存在返回 404 |
+| 边界 | 同上 | 不写 checkpoint、不启动工作流、不改任何事实；没有 artifact 引用的旧线程保持原样 |
+
+hy-memory 的洞察是提炼后的摘要，摘要之间出现条款矛盾时，运营者现在可以沿 `raw_artifact_ref` 回看当时产出的原文，而不是只能相信两段摘要。
+
 ## 测试与开发
 
 ```bash
