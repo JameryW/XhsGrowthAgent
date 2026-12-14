@@ -39,6 +39,7 @@ _NON_GATE_ENVS = frozenset(
         "XHS_EVO_MEMORY",
         "XHS_PULSE_MEMORY",
         "XHS_TOOL_DESCRIPTION_GUARD",
+        "XHS_CONFLICT_CLAIMS",
         "XHS_INTENT_FLOW",
     }
 )

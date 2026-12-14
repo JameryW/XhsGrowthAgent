@@ -598,6 +598,49 @@ class TestContentStrategistContextPipeline:
         assert "搜索意图" in user
         assert result["content_plan"]["intent_branch"] == "decision_compare"
 
+    @pytest.mark.asyncio
+    async def test_conflicting_claims_reach_the_planner(self, agent, mock_store, mock_state):
+        """A preserved conflict is rendered as evidence, not silently dropped."""
+        mock_state["topic"] = "川西包车"
+        mock_state["trend_data"] = {
+            "conflicting_claims": [
+                {
+                    "keyword": "押金",
+                    "claims": [
+                        {"source": "web:a", "value": "300", "unit": "元", "snippet": "押金 300 元"},
+                        {"source": "web:b", "value": "500", "unit": "元", "snippet": "押金 500 元"},
+                    ],
+                }
+            ]
+        }
+        captured: dict = {}
+        response = MagicMock()
+        response.content = '{"selected_topic": "川西包车"}'
+
+        async def _ainvoke(messages, **kwargs):
+            captured["messages"] = messages
+            return response
+
+        mock_model = MagicMock()
+        mock_model.ainvoke = _ainvoke
+        agent._model = mock_model
+
+        pred, pmf = self._ripple_patches()
+        with (
+            pred as mock_pred,
+            pmf as mock_pmf,
+            patch("backend.tools.analysis.topic_scorer.topic_scorer", self._mock_scorer()),
+        ):
+            mock_pred.return_value = {"ripple_prediction": None}
+            mock_pmf.return_value = {"ripple_pmf": None}
+            await agent.execute(mock_state, store=mock_store)
+
+        user = captured["messages"][1].content
+        assert "冲突证据" in user
+        assert "300" in user
+        assert "500" in user
+        assert "不要只写其中一个值" in user
+
     def test_yaml_segment_schema(self, agent):
         """YAML 分段 schema：恰好一个 L4 标记，{memory_context} 占位符移除。"""
         system = agent.prompt_template["system"]
