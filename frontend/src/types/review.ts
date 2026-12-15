@@ -68,6 +68,15 @@ export interface SurfacePrintReport {
   issues?: SurfacePrintIssue[]
 }
 
+export interface LongArticlePlan {
+  checked: boolean
+  mode?: string
+  total_chars?: number
+  sections?: string[]
+  render_pages?: number
+  poi?: string
+}
+
 export interface MemoryIntervention {
   fact_id: string
   fact: string
@@ -114,6 +123,8 @@ export interface PendingReview {
   conflicting_claims?: ConflictingClaim[]
   /** Ledger #109/#115: read-only typography fingerprint report. */
   surface_print?: SurfacePrintReport
+  /** Ledger #40: read-only long-article render plan. */
+  long_article_plan?: LongArticlePlan
 }
 
 // Version history response
