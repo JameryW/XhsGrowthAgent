@@ -55,6 +55,19 @@ export interface GapHints {
   supported_metrics: string[]
 }
 
+export interface SurfacePrintIssue {
+  kind: string
+  message: string
+  severity: number
+}
+
+export interface SurfacePrintReport {
+  checked: boolean
+  text_length?: number
+  fingerprint?: number
+  issues?: SurfacePrintIssue[]
+}
+
 export interface MemoryIntervention {
   fact_id: string
   fact: string
@@ -99,6 +112,8 @@ export interface PendingReview {
   memory_interventions?: MemoryInterventions
   /** Ledger #105: cross-source numeric conflicts preserved by the scout. */
   conflicting_claims?: ConflictingClaim[]
+  /** Ledger #109/#115: read-only typography fingerprint report. */
+  surface_print?: SurfacePrintReport
 }
 
 // Version history response

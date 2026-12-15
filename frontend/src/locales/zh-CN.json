@@ -864,6 +864,11 @@
     "conflictingClaims": {
       "title": "来源冲突证据",
       "hint": "只读提示：不同来源对同一关键词给出了不同值，请确认采用哪一个或保留分歧。"
+    },
+    "surfacePrint": {
+      "title": "排版指纹体检",
+      "fingerprint": "指纹",
+      "hint": "只读提示：以下排版问题可能降低平台原生感，请人工确认。不会自动改写文案。"
     }
   },
   "analytics": {
