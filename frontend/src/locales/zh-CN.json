@@ -855,6 +855,11 @@
         "medium": "中",
         "low": "低"
       }
+    },
+    "memoryInterventions": {
+      "title": "记忆冲突提示",
+      "matched": "命中表达",
+      "hint": "只读提示：草稿命中了事实链里的显式禁令。本提示不会自动改写或阻断发布。"
     }
   },
   "analytics": {

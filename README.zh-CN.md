@@ -897,7 +897,7 @@ ReMind 的观察是「关键记忆常常只有先召回另一条之后才显出�
 | 118 项台账核对 | [`docs/ledger-coverage.md`](./docs/ledger-coverage.md) | 红队总审 18 项 Tier 1：17 项有生产接缝与测试，#85 因没有压缩管线而无接缝 |
 | 后续 Tier 1 增量 | 同上 | #109–#118 中 8/10 已接线；#113 无外部 MCP 消费方；#117 因缺少容器运行时验证而暂缓 |
 | 规模门控 | 同上 | Tier 3 按台账自身的「累计笔记 ≥150 篇或私信 ≥500 组」门槛留待真实数据达标 |
-| 验证基线 | 同上 | 截至第 72 期：后端 6280 passed / 14 skipped，前端 823 passed，`ci_local` 五项 gates 全 PASS |
+| 验证基线 | 同上 | 截至第 72 期：后端 6283 passed / 14 skipped，前端 823 passed，`ci_local` 五项 gates 全 PASS |
 
 这份审计把「已经做完」「没有接缝」「按规则留到以后」分开写清楚；它不把契约当实现，也不把默认关闭的开关算作默认行为改变。
 
@@ -1038,9 +1038,20 @@ MCP 或插件可以把「系统提示」写进工具描述；这一期在注册�
 | 有接缝项 | [`docs/ledger-coverage.md`](./docs/ledger-coverage.md) | 红队 18 项 Tier 1 中 17 项已接线；后续 Tier 1 8/10；Tier 2 有接缝项全部落地 |
 | 无接缝项 | 同上 | #85 压缩重锚、#113 MCP 摘要钉扎、#89 评论区心智、#95 决策分叉隔离、#96 本地指令记忆、#64 视觉记忆、#70 多模态深搜、#108 双 ID 回调：仓库没有对应运行时，现在实现会是死代码 |
 | 暂缓 / 规模门控 | 同上 | #117 缺容器运行时验证；#63 / #106 与 Tier 3 按 150 篇 / 500 组私信门槛保留 |
-| 验证基线 | 同上 | 后端 6280 passed / 14 skipped，前端 823 passed，`ci_local` 五项 gates 全 PASS |
+| 验证基线 | 同上 | 后端 6283 passed / 14 skipped，前端 823 passed，`ci_local` 五项 gates 全 PASS |
 
 这份终局审计把「还没做」和「现在做不了 / 按规则不该做」分开写清楚；此后不再把无接缝项当作待办。
+
+### 第 74 期：评审页显示记忆冲突（把 #92 的建议送到人眼前）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 待审读面 | `backend/api/routes/review.py` | `GET /api/review/pending/{thread_id}` 在开关打开且命中时返回 `memory_interventions`（只读） |
+| 前端 | `frontend/src/views/Review.vue` | 审核卡片在文案预览旁展示命中表达与对应事实，并注明不会自动改写或阻断发布 |
+| 类型与文案 | `frontend/src/types/review.ts`、locales | 中英文案同步，i18n 2472 keys |
+| 边界 | 同上 | 关闭开关时不新增字段；前端无命中不渲染；不改变审核提交逻辑 |
+
+#70 把冲突扫描放进了 gate 的 interrupt payload；这一期把它接到审核页实际读取的 pending 接口，让只读建议真正可见。
 
 ## 测试与开发
 

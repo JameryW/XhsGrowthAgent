@@ -183,6 +183,9 @@ async def get_pending_review(
         gap_hints = evaluate_gap_hints(values)
         long_article = evaluate_long_article(values)
         surface_print = evaluate_surface_print(values)
+        from backend.services.streaming_memory import scan_pulse_memory
+
+        memory_interventions = await scan_pulse_memory(values, getattr(graph, "store", None))
         payload: dict[str, Any] = {
             "status": "awaiting_review",
             "content_plan": values.get("content_plan", {}),
@@ -198,6 +201,8 @@ async def get_pending_review(
             payload["long_article_plan"] = long_article.as_dict()
         if surface_print.checked:
             payload["surface_print"] = surface_print.as_dict()
+        if memory_interventions.get("interventions"):
+            payload["memory_interventions"] = memory_interventions
         return success(data=payload)
 
     # No pending review - raise exception

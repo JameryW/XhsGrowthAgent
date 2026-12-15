@@ -121,3 +121,55 @@ def test_surface_print_is_attached_when_enabled(monkeypatch) -> None:
     assert report["checked"] is True
     assert report["markdown"]["bold"] == 1
     assert report["punctuation"]["em_dash_runs"] == 1
+
+
+def test_memory_interventions_are_absent_when_switch_is_off(monkeypatch) -> None:
+    monkeypatch.delenv("XHS_PULSE_MEMORY", raising=False)
+    client = _client(_values(body="这次用了荧光绿封面"))
+
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.get("/api/review/pending/t1")
+
+    assert response.status_code == 200
+    assert "memory_interventions" not in response.json()["data"]
+
+
+def test_memory_interventions_are_attached_when_enabled(monkeypatch) -> None:
+    from backend.services.memory_chain import FactRecord
+
+    monkeypatch.setenv("XHS_PULSE_MEMORY", "1")
+    client = _client(_values(body="这次用了荧光绿封面"))
+    facts = [FactRecord("rule:1", "禁止使用荧光绿封面")]
+
+    with (
+        _OWNERSHIP_PATCHES[0],
+        _OWNERSHIP_PATCHES[1],
+        patch(
+            "backend.services.memory_chain.load_fact_records",
+            AsyncMock(return_value=facts),
+        ),
+    ):
+        response = client.get("/api/review/pending/t1")
+
+    interventions = response.json()["data"]["memory_interventions"]["interventions"]
+    assert [item["matched"] for item in interventions] == ["荧光绿封面"]
+
+
+def test_memory_interventions_are_omitted_when_no_conflict(monkeypatch) -> None:
+    from backend.services.memory_chain import FactRecord
+
+    monkeypatch.setenv("XHS_PULSE_MEMORY", "1")
+    client = _client(_values(body="这次用了米白封面"))
+    facts = [FactRecord("rule:1", "禁止使用荧光绿封面")]
+
+    with (
+        _OWNERSHIP_PATCHES[0],
+        _OWNERSHIP_PATCHES[1],
+        patch(
+            "backend.services.memory_chain.load_fact_records",
+            AsyncMock(return_value=facts),
+        ),
+    ):
+        response = client.get("/api/review/pending/t1")
+
+    assert "memory_interventions" not in response.json()["data"]

@@ -855,6 +855,11 @@
         "medium": "Medium",
         "low": "Low"
       }
+    },
+    "memoryInterventions": {
+      "title": "Memory conflict warning",
+      "matched": "Matched phrase",
+      "hint": "Read-only hint: the draft contains a phrase prohibited by the live fact chain. It does not rewrite or block publishing."
     }
   },
   "analytics": {

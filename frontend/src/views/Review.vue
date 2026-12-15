@@ -669,6 +669,10 @@ function getEvaluation(tid: string): EvaluationResult | null {
   return cardEvaluation.value.get(tid) ?? null
 }
 
+function getMemoryInterventions(tid: string) {
+  return reviewStore.pendingReviews.get(tid)?.memory_interventions?.interventions || []
+}
+
 function getEvaluationThresholds(tid: string): ScoreThresholds {
   return cardEvaluationThresholds.value.get(tid) ?? SCORE_THRESHOLDS
 }
@@ -1509,6 +1513,25 @@ const handleCancelConfirm = () => {
 
               <!-- Ledger #101: read-only gap hints next to the copy preview -->
               <ReviewGapHints :hints="reviewStore.pendingReviews.get(wf.thread_id)?.gap_hints" />
+
+              <!-- Ledger #92: read-only memory conflict warnings -->
+              <div
+                v-if="getMemoryInterventions(wf.thread_id).length"
+                class="rounded-lg border border-rose-200 bg-rose-50/70 p-3 text-xs dark:border-rose-800 dark:bg-rose-950/30"
+              >
+                <div class="mb-1.5 font-semibold text-rose-700 dark:text-rose-300">
+                  {{ t('review.memoryInterventions.title') }}
+                </div>
+                <ul class="space-y-1 text-rose-700 dark:text-rose-200">
+                  <li v-for="item in getMemoryInterventions(wf.thread_id)" :key="`${item.fact_id}-${item.matched}`">
+                    <span class="font-medium">{{ t('review.memoryInterventions.matched') }}：{{ item.matched }}</span>
+                    <span class="text-rose-600/80 dark:text-rose-300/80"> · {{ item.fact }}</span>
+                  </li>
+                </ul>
+                <p class="mt-1.5 text-[11px] text-rose-600/80 dark:text-rose-300/70">
+                  {{ t('review.memoryInterventions.hint') }}
+                </p>
+              </div>
 
               <!-- Evaluation result (embedded from EvaluationView components) -->
               <div class="rounded-lg p-3 md:p-4 liquid-glass-inset">
