@@ -673,6 +673,10 @@ function getMemoryInterventions(tid: string) {
   return reviewStore.pendingReviews.get(tid)?.memory_interventions?.interventions || []
 }
 
+function getConflictingClaims(tid: string) {
+  return reviewStore.pendingReviews.get(tid)?.conflicting_claims || []
+}
+
 function getEvaluationThresholds(tid: string): ScoreThresholds {
   return cardEvaluationThresholds.value.get(tid) ?? SCORE_THRESHOLDS
 }
@@ -1530,6 +1534,27 @@ const handleCancelConfirm = () => {
                 </ul>
                 <p class="mt-1.5 text-[11px] text-rose-600/80 dark:text-rose-300/70">
                   {{ t('review.memoryInterventions.hint') }}
+                </p>
+              </div>
+
+              <!-- Ledger #105: cross-source conflicts preserved for the human -->
+              <div
+                v-if="getConflictingClaims(wf.thread_id).length"
+                class="rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-xs dark:border-amber-800 dark:bg-amber-950/30"
+              >
+                <div class="mb-1.5 font-semibold text-amber-700 dark:text-amber-300">
+                  {{ t('review.conflictingClaims.title') }}
+                </div>
+                <ul class="space-y-1 text-amber-700 dark:text-amber-200">
+                  <li v-for="conflict in getConflictingClaims(wf.thread_id)" :key="conflict.keyword">
+                    <span class="font-medium">{{ conflict.keyword }}：</span>
+                    <span v-for="claim in conflict.claims" :key="`${claim.source}-${claim.value}`">
+                      {{ claim.source }} = {{ claim.value }}{{ claim.unit }}；
+                    </span>
+                  </li>
+                </ul>
+                <p class="mt-1.5 text-[11px] text-amber-600/80 dark:text-amber-300/70">
+                  {{ t('review.conflictingClaims.hint') }}
                 </p>
               </div>
 

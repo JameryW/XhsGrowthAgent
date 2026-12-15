@@ -173,3 +173,36 @@ def test_memory_interventions_are_omitted_when_no_conflict(monkeypatch) -> None:
         response = client.get("/api/review/pending/t1")
 
     assert "memory_interventions" not in response.json()["data"]
+
+
+def test_conflicting_claims_are_absent_without_trend_data() -> None:
+    client = _client(_values())
+
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.get("/api/review/pending/t1")
+
+    assert "conflicting_claims" not in response.json()["data"]
+
+
+def test_conflicting_claims_are_forwarded_to_the_reviewer() -> None:
+    values = _values()
+    values["trend_data"] = {
+        "conflicting_claims": [
+            {
+                "keyword": "押金",
+                "claims": [
+                    {"source": "web:a", "value": "300", "unit": "元", "snippet": ""},
+                    {"source": "web:b", "value": "500", "unit": "元", "snippet": ""},
+                ],
+                "reason": "押金不同",
+            }
+        ]
+    }
+    client = _client(values)
+
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.get("/api/review/pending/t1")
+
+    conflicts = response.json()["data"]["conflicting_claims"]
+    assert conflicts[0]["keyword"] == "押金"
+    assert {claim["value"] for claim in conflicts[0]["claims"]} == {"300", "500"}
