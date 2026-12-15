@@ -63,6 +63,19 @@ export interface MemoryIntervention {
   message: string
 }
 
+export interface ConflictingClaimEvidence {
+  source: string
+  value: string
+  unit: string
+  snippet: string
+}
+
+export interface ConflictingClaim {
+  keyword: string
+  claims: ConflictingClaimEvidence[]
+  reason: string
+}
+
 export interface MemoryInterventions {
   checked: boolean
   fact_count?: number
@@ -84,6 +97,8 @@ export interface PendingReview {
   gap_hints?: GapHints
   /** Ledger #92: read-only pre-commit memory conflict scan. */
   memory_interventions?: MemoryInterventions
+  /** Ledger #105: cross-source numeric conflicts preserved by the scout. */
+  conflicting_claims?: ConflictingClaim[]
 }
 
 // Version history response

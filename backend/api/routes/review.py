@@ -203,6 +203,11 @@ async def get_pending_review(
             payload["surface_print"] = surface_print.as_dict()
         if memory_interventions.get("interventions"):
             payload["memory_interventions"] = memory_interventions
+        trend_data = values.get("trend_data")
+        if isinstance(trend_data, dict):
+            conflicts = trend_data.get("conflicting_claims")
+            if isinstance(conflicts, list) and conflicts:
+                payload["conflicting_claims"] = conflicts
         return success(data=payload)
 
     # No pending review - raise exception
