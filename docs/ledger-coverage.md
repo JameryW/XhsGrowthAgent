@@ -6,7 +6,7 @@
 
 验证基线（2026-12-14）：
 
-- 后端：`pytest -q` → **6280 passed, 14 skipped**
+- 后端：`pytest -q` → **6283 passed, 14 skipped**
 - 前端：`npm run test:run` → **823 passed**
 - 门禁：`python scripts/ci_local.py --only lint,format,mypy,gates` → 全部 PASS
 - 门禁清单：`GATE_SPECS` 30 项，默认全部关闭；`/api/system/safety-gates` 与设置页面板可见
@@ -69,6 +69,8 @@
 `#1`（自训预测部分）、`#8`、`#21`、`#27`、`#28`、`#34`、`#58`、`#63`、`#69`、`#75`、`#76`、`#79`、`#91`、`#106`。
 
 （原清单里的 #20 / #26 / #72 已在 Tier 2 交付，不再重复列入。）
+
+第 74 期为 #92 补上评审页读面：`GET /api/review/pending` 返回 `memory_interventions`，前端在文案旁展示。
 
 达到门槛后按现有契约模块（`collect_first`、`experiment_bandit`、`judge_calibration` 等）逐项解封；当前不引入训练流水线。
 

@@ -55,6 +55,21 @@ export interface GapHints {
   supported_metrics: string[]
 }
 
+export interface MemoryIntervention {
+  fact_id: string
+  fact: string
+  matched: string
+  severity: string
+  message: string
+}
+
+export interface MemoryInterventions {
+  checked: boolean
+  fact_count?: number
+  interventions: MemoryIntervention[]
+  error?: string
+}
+
 export interface PendingReview {
   status: ReviewStatus
   content_plan?: ContentPlan
@@ -67,6 +82,8 @@ export interface PendingReview {
   account_id?: string | null
   /** Ledger #101: read-only missing-keyword/unsupported-number hints. */
   gap_hints?: GapHints
+  /** Ledger #92: read-only pre-commit memory conflict scan. */
+  memory_interventions?: MemoryInterventions
 }
 
 // Version history response
