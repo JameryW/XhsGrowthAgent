@@ -184,6 +184,7 @@ async def get_pending_review(
         long_article = evaluate_long_article(values)
         surface_print = evaluate_surface_print(values)
         from backend.services.streaming_memory import scan_pulse_memory
+        from backend.services.workspace_snapshot import snapshot_from_values
 
         memory_interventions = await scan_pulse_memory(values, getattr(graph, "store", None))
         payload: dict[str, Any] = {
@@ -194,6 +195,7 @@ async def get_pending_review(
             "version_history": values.get("content_versions", []),
             "review_etag": review_etag,
             "account_id": str(values.get("account_id") or ""),
+            "workspace_snapshot": snapshot_from_values(values),
         }
         if gap_hints.checked:
             payload["gap_hints"] = gap_hints.as_dict()

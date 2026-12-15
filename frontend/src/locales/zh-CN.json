@@ -878,6 +878,14 @@
       "pages": "渲染页数",
       "poi": "地点",
       "sections": "分段"
+    },
+    "workspaceSnapshot": {
+      "title": "工作区快照",
+      "hint": "只读提示：当前线程的约束、待办与最近对话，按字符预算截断。",
+      "constraints": "约束",
+      "todos": "待办",
+      "messages": "最近对话",
+      "truncated": "已截断"
     }
   },
   "analytics": {

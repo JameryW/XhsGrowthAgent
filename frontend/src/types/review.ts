@@ -55,6 +55,18 @@ export interface GapHints {
   supported_metrics: string[]
 }
 
+export interface WorkspaceSnapshot {
+  state: string
+  messages: Array<{ role: string; content: string }>
+  counts: {
+    constraints: number
+    todos: number
+    messages: number
+    candidates: number
+    truncated: boolean
+  }
+}
+
 export interface SurfacePrintIssue {
   kind: string
   message: string
@@ -125,6 +137,8 @@ export interface PendingReview {
   surface_print?: SurfacePrintReport
   /** Ledger #40: read-only long-article render plan. */
   long_article_plan?: LongArticlePlan
+  /** Ledger #83: bounded workspace snapshot (constraints, todos, turns). */
+  workspace_snapshot?: WorkspaceSnapshot
 }
 
 // Version history response
