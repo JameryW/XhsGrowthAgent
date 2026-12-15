@@ -869,6 +869,15 @@
       "title": "Surface fingerprint",
       "fingerprint": "Fingerprint",
       "hint": "Read-only hint: the typography issues below may reduce the native feel. Nothing is rewritten automatically."
+    },
+    "longArticle": {
+      "title": "Long-article layout plan",
+      "hint": "Read-only hint: the standard/long-article rendering plan the publisher will use. It does not change the copy.",
+      "mode": "Mode",
+      "chars": "Chars",
+      "pages": "Render pages",
+      "poi": "POI",
+      "sections": "Sections"
     }
   },
   "analytics": {
