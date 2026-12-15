@@ -9,6 +9,7 @@ import ConfirmModal from '@/components/ConfirmModal.vue'
 import CelebrationEffect from '@/components/CelebrationEffect.vue'
 import WorkflowCardBody from '@/components/WorkflowCardBody.vue'
 import ReviewGapHints from '@/components/ReviewGapHints.vue'
+import ReviewSurfacePrint from '@/components/ReviewSurfacePrint.vue'
 import AccountScopeBar from '@/components/AccountScopeBar.vue'
 import AccountViewNotice from '@/components/AccountViewNotice.vue'
 import EvaluationRadar from '@/components/charts/EvaluationRadar.vue'
@@ -1517,6 +1518,7 @@ const handleCancelConfirm = () => {
 
               <!-- Ledger #101: read-only gap hints next to the copy preview -->
               <ReviewGapHints :hints="reviewStore.pendingReviews.get(wf.thread_id)?.gap_hints" />
+              <ReviewSurfacePrint :report="reviewStore.pendingReviews.get(wf.thread_id)?.surface_print" />
 
               <!-- Ledger #92: read-only memory conflict warnings -->
               <div

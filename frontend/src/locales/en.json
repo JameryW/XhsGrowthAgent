@@ -864,6 +864,11 @@
     "conflictingClaims": {
       "title": "Conflicting source evidence",
       "hint": "Read-only hint: different sources report different values for the same keyword. Decide which value to use, or preserve the disagreement."
+    },
+    "surfacePrint": {
+      "title": "Surface fingerprint",
+      "fingerprint": "Fingerprint",
+      "hint": "Read-only hint: the typography issues below may reduce the native feel. Nothing is rewritten automatically."
     }
   },
   "analytics": {
