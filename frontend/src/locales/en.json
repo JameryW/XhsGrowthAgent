@@ -878,6 +878,14 @@
       "pages": "Render pages",
       "poi": "POI",
       "sections": "Sections"
+    },
+    "workspaceSnapshot": {
+      "title": "Workspace snapshot",
+      "hint": "Read-only hint: this thread's constraints, todos and recent turns, bounded by a character budget.",
+      "constraints": "Constraints",
+      "todos": "Todos",
+      "messages": "Recent turns",
+      "truncated": "truncated"
     }
   },
   "analytics": {

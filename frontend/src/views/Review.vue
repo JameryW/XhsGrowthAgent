@@ -11,6 +11,7 @@ import WorkflowCardBody from '@/components/WorkflowCardBody.vue'
 import ReviewGapHints from '@/components/ReviewGapHints.vue'
 import ReviewLongArticle from '@/components/ReviewLongArticle.vue'
 import ReviewSurfacePrint from '@/components/ReviewSurfacePrint.vue'
+import ReviewWorkspaceSnapshot from '@/components/ReviewWorkspaceSnapshot.vue'
 import AccountScopeBar from '@/components/AccountScopeBar.vue'
 import AccountViewNotice from '@/components/AccountViewNotice.vue'
 import EvaluationRadar from '@/components/charts/EvaluationRadar.vue'
@@ -1521,6 +1522,7 @@ const handleCancelConfirm = () => {
               <ReviewGapHints :hints="reviewStore.pendingReviews.get(wf.thread_id)?.gap_hints" />
               <ReviewSurfacePrint :report="reviewStore.pendingReviews.get(wf.thread_id)?.surface_print" />
               <ReviewLongArticle :plan="reviewStore.pendingReviews.get(wf.thread_id)?.long_article_plan" />
+              <ReviewWorkspaceSnapshot :snapshot="reviewStore.pendingReviews.get(wf.thread_id)?.workspace_snapshot" />
 
               <!-- Ledger #92: read-only memory conflict warnings -->
               <div

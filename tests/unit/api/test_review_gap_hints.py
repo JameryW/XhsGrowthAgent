@@ -206,3 +206,19 @@ def test_conflicting_claims_are_forwarded_to_the_reviewer() -> None:
     conflicts = response.json()["data"]["conflicting_claims"]
     assert conflicts[0]["keyword"] == "押金"
     assert {claim["value"] for claim in conflicts[0]["claims"]} == {"300", "500"}
+
+
+def test_workspace_snapshot_is_attached_to_pending_review() -> None:
+    values = _values()
+    values["evaluation_result"] = {"revision_hints": ["保持一致的语气"]}
+    values["pending_obligations"] = {"items": [{"label": "评论区置顶福利", "due_at": "2026-12-20"}]}
+    client = _client(values)
+
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.get("/api/review/pending/t1")
+
+    snapshot = response.json()["data"]["workspace_snapshot"]
+    assert "保持一致的语气" in snapshot["state"]
+    assert "评论区置顶福利" in snapshot["state"]
+    assert snapshot["counts"]["constraints"] == 1
+    assert snapshot["counts"]["todos"] == 1
