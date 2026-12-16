@@ -8,8 +8,10 @@ import PageHeader from '@/components/PageHeader.vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
 import CelebrationEffect from '@/components/CelebrationEffect.vue'
 import WorkflowCardBody from '@/components/WorkflowCardBody.vue'
+import ReviewConflictingClaims from '@/components/ReviewConflictingClaims.vue'
 import ReviewGapHints from '@/components/ReviewGapHints.vue'
 import ReviewLongArticle from '@/components/ReviewLongArticle.vue'
+import ReviewMemoryInterventions from '@/components/ReviewMemoryInterventions.vue'
 import ReviewSurfacePrint from '@/components/ReviewSurfacePrint.vue'
 import ReviewWorkspaceSnapshot from '@/components/ReviewWorkspaceSnapshot.vue'
 import AccountScopeBar from '@/components/AccountScopeBar.vue'
@@ -672,13 +674,7 @@ function getEvaluation(tid: string): EvaluationResult | null {
   return cardEvaluation.value.get(tid) ?? null
 }
 
-function getMemoryInterventions(tid: string) {
-  return reviewStore.pendingReviews.get(tid)?.memory_interventions?.interventions || []
-}
 
-function getConflictingClaims(tid: string) {
-  return reviewStore.pendingReviews.get(tid)?.conflicting_claims || []
-}
 
 function getEvaluationThresholds(tid: string): ScoreThresholds {
   return cardEvaluationThresholds.value.get(tid) ?? SCORE_THRESHOLDS
@@ -1525,44 +1521,14 @@ const handleCancelConfirm = () => {
               <ReviewWorkspaceSnapshot :snapshot="reviewStore.pendingReviews.get(wf.thread_id)?.workspace_snapshot" />
 
               <!-- Ledger #92: read-only memory conflict warnings -->
-              <div
-                v-if="getMemoryInterventions(wf.thread_id).length"
-                class="rounded-lg border border-rose-200 bg-rose-50/70 p-3 text-xs dark:border-rose-800 dark:bg-rose-950/30"
-              >
-                <div class="mb-1.5 font-semibold text-rose-700 dark:text-rose-300">
-                  {{ t('review.memoryInterventions.title') }}
-                </div>
-                <ul class="space-y-1 text-rose-700 dark:text-rose-200">
-                  <li v-for="item in getMemoryInterventions(wf.thread_id)" :key="`${item.fact_id}-${item.matched}`">
-                    <span class="font-medium">{{ t('review.memoryInterventions.matched') }}：{{ item.matched }}</span>
-                    <span class="text-rose-600/80 dark:text-rose-300/80"> · {{ item.fact }}</span>
-                  </li>
-                </ul>
-                <p class="mt-1.5 text-[11px] text-rose-600/80 dark:text-rose-300/70">
-                  {{ t('review.memoryInterventions.hint') }}
-                </p>
-              </div>
+              <ReviewMemoryInterventions
+                :state="reviewStore.pendingReviews.get(wf.thread_id)?.memory_interventions"
+              />
 
               <!-- Ledger #105: cross-source conflicts preserved for the human -->
-              <div
-                v-if="getConflictingClaims(wf.thread_id).length"
-                class="rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-xs dark:border-amber-800 dark:bg-amber-950/30"
-              >
-                <div class="mb-1.5 font-semibold text-amber-700 dark:text-amber-300">
-                  {{ t('review.conflictingClaims.title') }}
-                </div>
-                <ul class="space-y-1 text-amber-700 dark:text-amber-200">
-                  <li v-for="conflict in getConflictingClaims(wf.thread_id)" :key="conflict.keyword">
-                    <span class="font-medium">{{ conflict.keyword }}：</span>
-                    <span v-for="claim in conflict.claims" :key="`${claim.source}-${claim.value}`">
-                      {{ claim.source }} = {{ claim.value }}{{ claim.unit }}；
-                    </span>
-                  </li>
-                </ul>
-                <p class="mt-1.5 text-[11px] text-amber-600/80 dark:text-amber-300/70">
-                  {{ t('review.conflictingClaims.hint') }}
-                </p>
-              </div>
+              <ReviewConflictingClaims
+                :claims="reviewStore.pendingReviews.get(wf.thread_id)?.conflicting_claims"
+              />
 
               <!-- Evaluation result (embedded from EvaluationView components) -->
               <div class="rounded-lg p-3 md:p-4 liquid-glass-inset">
