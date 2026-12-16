@@ -190,6 +190,9 @@ class FactRecord:
     #: the producer ran without a ref'd artifact; a read-only drill-down can
     #: resolve it without re-running the workflow.
     raw_artifact_ref: str = ""
+    #: Thread that owns the artifact namespace. The ref alone is
+    #: ``artifact://<kind>/<id>``; resolving it needs this thread id too.
+    raw_artifact_thread_id: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -202,6 +205,7 @@ class FactRecord:
             "evidence_count": self.evidence_count,
             "source_turn_ids": list(self.source_turn_ids),
             "raw_artifact_ref": self.raw_artifact_ref,
+            "raw_artifact_thread_id": self.raw_artifact_thread_id,
         }
 
 
@@ -260,6 +264,7 @@ def _record_from_mapping(value: object) -> FactRecord | None:
         evidence_count=max(1, _int(value.get("evidence_count"))),
         source_turn_ids=normalize_source_turn_ids(value.get("source_turn_ids")),
         raw_artifact_ref=_text(value.get("raw_artifact_ref")),
+        raw_artifact_thread_id=_text(value.get("raw_artifact_thread_id")),
     )
 
 
@@ -458,6 +463,7 @@ def _bootstrap(
     stamp: str,
     source_turn_ids: Iterable[object] | object = (),
     raw_artifact_ref: str = "",
+    raw_artifact_thread_id: str = "",
 ) -> tuple[list[FactRecord], ObservationRoute]:
     fact_id = f"{kind}:{_digest(observation)}"
     record = FactRecord(
@@ -468,6 +474,7 @@ def _bootstrap(
         source=source,
         source_turn_ids=normalize_source_turn_ids(source_turn_ids),
         raw_artifact_ref=_text(raw_artifact_ref),
+        raw_artifact_thread_id=_text(raw_artifact_thread_id),
     )
     return [*records, record], ObservationRoute(
         action=ConsolidationAction.MAINTAIN,
@@ -551,6 +558,7 @@ async def record_observation(
     consolidator: PreCoMemConsolidator | None = None,
     source_turn_ids: Iterable[object] | object = (),
     raw_artifact_ref: str = "",
+    raw_artifact_thread_id: str = "",
 ) -> ObservationRoute:
     """Route one observation through MAINTAIN / PROFILE / CORRECT.
 
@@ -581,6 +589,7 @@ async def record_observation(
             stamp=stamp,
             source_turn_ids=turns,
             raw_artifact_ref=raw_artifact_ref,
+            raw_artifact_thread_id=raw_artifact_thread_id,
         )
         await save_fact_records(store, account_id, updated)
         return route
@@ -621,6 +630,11 @@ async def record_observation(
                     _text(raw_artifact_ref) or record.raw_artifact_ref
                     if record.fact_id == belief.fact_id
                     else record.raw_artifact_ref
+                ),
+                raw_artifact_thread_id=(
+                    _text(raw_artifact_thread_id) or record.raw_artifact_thread_id
+                    if record.fact_id == belief.fact_id
+                    else record.raw_artifact_thread_id
                 ),
             )
             for record in records
@@ -672,6 +686,7 @@ async def record_observation(
         # leave its successor readable.
         source_turn_ids=tuple(sorted(set(belief.source_turn_ids) | set(turns))),
         raw_artifact_ref=_text(raw_artifact_ref),
+        raw_artifact_thread_id=_text(raw_artifact_thread_id),
     )
     remaining = [
         item

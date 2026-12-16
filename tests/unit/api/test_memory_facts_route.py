@@ -36,12 +36,18 @@ def _client(store: InMemoryStore) -> TestClient:
 def _seed() -> InMemoryStore:
     store = InMemoryStore()
     facts = [
-        FactRecord("fact:old", "押金 300", raw_artifact_ref="artifact://copy_content/old"),
+        FactRecord(
+            "fact:old",
+            "押金 300",
+            raw_artifact_ref="artifact://copy_content/old",
+            raw_artifact_thread_id="thread-1",
+        ),
         FactRecord(
             "fact:new",
             "押金 500",
             supersedes="fact:old",
             raw_artifact_ref="artifact://copy_content/new",
+            raw_artifact_thread_id="thread-1",
         ),
     ]
     import asyncio
@@ -58,6 +64,7 @@ def test_returns_current_facts_reasoning_and_ownership() -> None:
     data = response.json()["data"]
     assert [fact["fact_id"] for fact in data["facts"]] == ["fact:new"]
     assert data["facts"][0]["raw_artifact_ref"] == "artifact://copy_content/new"
+    assert data["facts"][0]["raw_artifact_thread_id"] == "thread-1"
     assert data["reasoning"]["activated"] == ["fact:new"]
     assert data["reasoning"]["masked"] == ["fact:old"]
     assert "history" not in data
