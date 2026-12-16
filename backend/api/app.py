@@ -1662,6 +1662,7 @@ from backend.api.routes import (  # noqa: E402
     evaluation,
     free,
     inbox,
+    memory,
     optimization,
     public_showcase,
     public_telemetry,
@@ -1692,6 +1693,7 @@ app.include_router(optimization.router, prefix="/api/optimization", tags=["optim
 app.include_router(blogger.router, prefix="/api/optimization", tags=["blogger"])
 app.include_router(free.router, prefix="/api/free", tags=["free"])
 app.include_router(inbox.router, prefix="/api", tags=["inbox"])
+app.include_router(memory.router, prefix="/api/memory", tags=["memory"])
 
 
 @app.get("/health")
