@@ -7,7 +7,7 @@
 验证基线（2026-12-14）：
 
 - 后端：`pytest -q` → **6286 passed, 14 skipped**
-- 前端：`npm run test:run` → **841 passed**
+- 前端：`npm run test:run` → **844 passed**
 - 门禁：`python scripts/ci_local.py --only lint,format,mypy,gates` → 全部 PASS
 - 门禁清单：`GATE_SPECS` 30 项，默认全部关闭；`/api/system/safety-gates` 与设置页面板可见
 
@@ -70,7 +70,7 @@
 
 （原清单里的 #20 / #26 / #72 已在 Tier 2 交付，不再重复列入。）
 
-第 74 期为 #92 补上评审页读面：`GET /api/review/pending` 返回 `memory_interventions`，前端在文案旁展示；第 75 期把 #105 的 `conflicting_claims` 也透传到同一读面；第 76 期在审核页展示 #109/#115 的排版指纹 `surface_print`；第 77 期展示 #40 的长文排版规划 `long_article_plan`；第 78 期把 #83 的工作区快照放进审核页；第 79 期把 #92/#105 的行内提示块拆成独立组件并补组件测试；第 80 期在审核页显示 #103 的搜索意图徽标。
+第 74 期为 #92 补上评审页读面：`GET /api/review/pending` 返回 `memory_interventions`，前端在文案旁展示；第 75 期把 #105 的 `conflicting_claims` 也透传到同一读面；第 76 期在审核页展示 #109/#115 的排版指纹 `surface_print`；第 77 期展示 #40 的长文排版规划 `long_article_plan`；第 78 期把 #83 的工作区快照放进审核页；第 79 期把 #92/#105 的行内提示块拆成独立组件并补组件测试；第 80 期在审核页显示 #103 的搜索意图徽标；第 81 期在审核页展示内容策略（选题/角度/受众/关键点）。
 
 达到门槛后按现有契约模块（`collect_first`、`experiment_bandit`、`judge_calibration` 等）逐项解封；当前不引入训练流水线。
 

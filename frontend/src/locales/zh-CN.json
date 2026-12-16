@@ -897,6 +897,13 @@
         "cost_transparent": "价格透明型",
         "experience_story": "体验故事型"
       }
+    },
+    "contentPlan": {
+      "title": "内容策略",
+      "topic": "选题",
+      "angle": "角度",
+      "audience": "目标受众",
+      "keyPoints": "关键点"
     }
   },
   "analytics": {

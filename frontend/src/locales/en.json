@@ -897,6 +897,13 @@
         "cost_transparent": "Price transparency",
         "experience_story": "Experience story"
       }
+    },
+    "contentPlan": {
+      "title": "Content strategy",
+      "topic": "Topic",
+      "angle": "Angle",
+      "audience": "Audience",
+      "keyPoints": "Key points"
     }
   },
   "analytics": {

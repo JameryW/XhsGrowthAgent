@@ -9,6 +9,7 @@ import ConfirmModal from '@/components/ConfirmModal.vue'
 import CelebrationEffect from '@/components/CelebrationEffect.vue'
 import WorkflowCardBody from '@/components/WorkflowCardBody.vue'
 import ReviewConflictingClaims from '@/components/ReviewConflictingClaims.vue'
+import ReviewContentPlan from '@/components/ReviewContentPlan.vue'
 import ReviewGapHints from '@/components/ReviewGapHints.vue'
 import ReviewIntentBranch from '@/components/ReviewIntentBranch.vue'
 import ReviewLongArticle from '@/components/ReviewLongArticle.vue'
@@ -1521,6 +1522,7 @@ const handleCancelConfirm = () => {
               <ReviewLongArticle :plan="reviewStore.pendingReviews.get(wf.thread_id)?.long_article_plan" />
               <ReviewWorkspaceSnapshot :snapshot="reviewStore.pendingReviews.get(wf.thread_id)?.workspace_snapshot" />
               <ReviewIntentBranch :branch="reviewStore.pendingReviews.get(wf.thread_id)?.content_plan?.intent_branch" />
+              <ReviewContentPlan :plan="reviewStore.pendingReviews.get(wf.thread_id)?.content_plan" />
 
               <!-- Ledger #92: read-only memory conflict warnings -->
               <ReviewMemoryInterventions
