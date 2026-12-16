@@ -1140,6 +1140,17 @@ MCP 或插件可以把「系统提示」写进工具描述；这一期在注册�
 
 #100 的推理态此前只附在 hy-memory 召回里；#107 的原文引用也只藏在 FactRecord 中。这一期让运维可以直接按账号核对「哪些规则仍有效、每条的原文在哪」。
 
+### 第 83 期：原文引用补线程归属（让下钻真正可达）
+
+| 收口项 | 位置 | 行为 |
+| --- | --- | --- |
+| 线程归属 | `backend/services/memory_chain.py` | `FactRecord` 增加 `raw_artifact_thread_id`；随创建/维持/纠错/持久化全程保留 |
+| 生产者 | `backend/agents/analyst.py` | 从 `state.session_id`（回退 `thread_id`）取线程归属，与 `raw_artifact_ref` 一起写入 |
+| 读面 | `GET /api/memory/facts/{account_id}` | 当前事实同时返回 ref 与 thread id；调用方再带 thread 调 `/api/workflow/artifacts/{thread_id}?ref=...` 即可读到原文 |
+| 边界 | 同上 | 只补元数据；旧事实缺该字段时为空字符串，不报错 |
+
+上一期的原文引用只有 `artifact://kind/id`，而 artifact 存储按线程分命名空间——没有 thread id 就读不到原文。这一期把归属补齐，1 跳下钻才真正成立。
+
 ## 测试与开发
 
 ```bash
