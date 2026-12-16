@@ -886,6 +886,17 @@
       "todos": "待办",
       "messages": "最近对话",
       "truncated": "已截断"
+    },
+    "intentBranch": {
+      "title": "搜索意图",
+      "hint": "策略层按该意图选择了内容结构。",
+      "branches": {
+        "decision_compare": "决策对比型",
+        "route_checklist": "路线清单型",
+        "pitfall_avoid": "避坑排雷型",
+        "cost_transparent": "价格透明型",
+        "experience_story": "体验故事型"
+      }
     }
   },
   "analytics": {

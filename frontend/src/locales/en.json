@@ -886,6 +886,17 @@
       "todos": "Todos",
       "messages": "Recent turns",
       "truncated": "truncated"
+    },
+    "intentBranch": {
+      "title": "Search intent",
+      "hint": "The strategy layer selected the content structure for this intent.",
+      "branches": {
+        "decision_compare": "Decision comparison",
+        "route_checklist": "Route checklist",
+        "pitfall_avoid": "Pitfall avoidance",
+        "cost_transparent": "Price transparency",
+        "experience_story": "Experience story"
+      }
     }
   },
   "analytics": {
