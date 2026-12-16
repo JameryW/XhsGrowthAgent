@@ -156,6 +156,10 @@ export interface ContentPlan {
   suggested_timing: string
   hashtags: string[]
   urgency: Urgency
+  /** Ledger #103: opt-in hierarchical search-intent branch. */
+  intent_branch?: string
+  /** Optional confidence from the deterministic classifier. */
+  intent_confidence?: number
 }
 
 // Tone
