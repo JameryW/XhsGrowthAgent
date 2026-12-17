@@ -13,6 +13,7 @@ import ReviewContentPlan from '@/components/ReviewContentPlan.vue'
 import ReviewGapHints from '@/components/ReviewGapHints.vue'
 import ReviewIntentBranch from '@/components/ReviewIntentBranch.vue'
 import ReviewLongArticle from '@/components/ReviewLongArticle.vue'
+import ReviewMemoryFacts from '@/components/ReviewMemoryFacts.vue'
 import ReviewMemoryInterventions from '@/components/ReviewMemoryInterventions.vue'
 import ReviewSurfacePrint from '@/components/ReviewSurfacePrint.vue'
 import ReviewWorkspaceSnapshot from '@/components/ReviewWorkspaceSnapshot.vue'
@@ -1521,6 +1522,7 @@ const handleCancelConfirm = () => {
               <ReviewSurfacePrint :report="reviewStore.pendingReviews.get(wf.thread_id)?.surface_print" />
               <ReviewLongArticle :plan="reviewStore.pendingReviews.get(wf.thread_id)?.long_article_plan" />
               <ReviewWorkspaceSnapshot :snapshot="reviewStore.pendingReviews.get(wf.thread_id)?.workspace_snapshot" />
+              <ReviewMemoryFacts :account-id="reviewStore.pendingReviews.get(wf.thread_id)?.account_id || undefined" />
               <ReviewIntentBranch :branch="reviewStore.pendingReviews.get(wf.thread_id)?.content_plan?.intent_branch" />
               <ReviewContentPlan :plan="reviewStore.pendingReviews.get(wf.thread_id)?.content_plan" />
 

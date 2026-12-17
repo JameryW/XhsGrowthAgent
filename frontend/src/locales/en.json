@@ -904,6 +904,12 @@
       "angle": "Angle",
       "audience": "Audience",
       "keyPoints": "Key points"
+    },
+    "memoryFacts": {
+      "title": "Fact-chain memory",
+      "hint": "Read-only hint: current leaf facts from the account fact chain and the masked old versions.",
+      "facts": "Current facts",
+      "masked": "Masked"
     }
   },
   "analytics": {
