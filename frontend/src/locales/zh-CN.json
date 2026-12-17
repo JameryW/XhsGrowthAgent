@@ -904,6 +904,12 @@
       "angle": "角度",
       "audience": "目标受众",
       "keyPoints": "关键点"
+    },
+    "memoryFacts": {
+      "title": "事实链记忆",
+      "hint": "只读提示：来自账号事实链的当前叶事实与已屏蔽的旧版本。",
+      "facts": "当前事实",
+      "masked": "已屏蔽"
     }
   },
   "analytics": {
