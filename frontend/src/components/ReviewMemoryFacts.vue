@@ -55,7 +55,7 @@ watch(
       return
     }
     try {
-      data.value = await getMemoryFacts(accountId)
+      data.value = await getMemoryFacts(accountId, true)
     } catch {
       data.value = null
     }
@@ -66,6 +66,11 @@ watch(
 const visible = computed(
   () => (data.value?.facts?.length ?? 0) > 0 || (data.value?.reasoning?.masked?.length ?? 0) > 0,
 )
+
+const maskedFacts = computed(() => {
+  const masked = new Set(data.value?.reasoning?.masked || [])
+  return (data.value?.history || []).filter((fact) => masked.has(fact.fact_id))
+})
 </script>
 
 <template>
@@ -110,5 +115,13 @@ const visible = computed(
         </div>
       </li>
     </ul>
+    <div v-if="maskedFacts.length" class="mt-1.5">
+      <div class="text-[11px] font-medium text-emerald-700/80 dark:text-emerald-300/70">
+        {{ t('review.memoryFacts.maskedFacts') }}
+      </div>
+      <ul class="mt-0.5 list-disc space-y-0.5 pl-4 text-[11px] text-emerald-700/70 line-through dark:text-emerald-200/60">
+        <li v-for="fact in maskedFacts" :key="fact.fact_id">{{ fact.text }}</li>
+      </ul>
+    </div>
   </details>
 </template>

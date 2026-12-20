@@ -910,6 +910,7 @@
       "hint": "Read-only hint: current leaf facts from the account fact chain and the masked old versions.",
       "facts": "Current facts",
       "masked": "Masked",
+      "maskedFacts": "Masked old versions",
       "viewArtifact": "View source",
       "artifactLoading": "Loading…",
       "artifactError": "Failed to load source"

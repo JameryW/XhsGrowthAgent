@@ -18,4 +18,5 @@ export interface MemoryFactsResponse {
   facts: MemoryFact[]
   reasoning: MemoryReasoning
   fact_count: number
+  history?: MemoryFact[]
 }
