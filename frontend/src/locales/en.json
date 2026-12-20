@@ -911,6 +911,8 @@
       "facts": "Current facts",
       "masked": "Masked",
       "maskedFacts": "Masked old versions",
+      "source": "Source",
+      "evidence": "Evidence",
       "viewArtifact": "View source",
       "artifactLoading": "Loading…",
       "artifactError": "Failed to load source"

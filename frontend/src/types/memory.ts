@@ -3,6 +3,10 @@ export interface MemoryFact {
   text: string
   supersedes?: string
   reason?: string
+  kind?: string
+  source?: string
+  created_at?: string
+  evidence_count?: number
   raw_artifact_ref?: string
   raw_artifact_thread_id?: string
 }
