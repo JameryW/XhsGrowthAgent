@@ -21,6 +21,10 @@ const RESPONSE = {
       raw_artifact_thread_id: 'thread-1',
     },
   ],
+  history: [
+    { fact_id: 'fact:old', text: '旧规则 300' },
+    { fact_id: 'fact:1', text: '周末发布收藏更高' },
+  ],
   reasoning: { instructions: ['激活：fact:1'], activated: ['fact:1'], masked: ['fact:old'] },
 }
 
@@ -43,10 +47,12 @@ describe('ReviewMemoryFacts', () => {
     const wrapper = mount(ReviewMemoryFacts, { props: { accountId: 'acct' } })
     await flushPromises()
 
-    expect(mocked).toHaveBeenCalledWith('acct')
+    expect(mocked).toHaveBeenCalledWith('acct', true)
     expect(wrapper.text()).toContain('事实链记忆')
     expect(wrapper.text()).toContain('周末发布收藏更高')
     expect(wrapper.text()).toContain('已屏蔽')
+    expect(wrapper.text()).toContain('已屏蔽旧版本')
+    expect(wrapper.text()).toContain('旧规则 300')
   })
 
   it('is hidden when the request fails', async () => {

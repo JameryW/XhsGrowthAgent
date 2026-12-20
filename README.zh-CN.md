@@ -1173,6 +1173,17 @@ MCP 或插件可以把「系统提示」写进工具描述；这一期在注册�
 
 #84 只能看到事实摘要；这一期把 #107 的 1 跳下钻接到界面上，审核者可以按事实里的 thread id 与 ref 回看原始 artifact。
 
+### 第 86 期：显示已屏蔽的旧规则文本
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| API 客户端 | `frontend/src/api/memory.ts` | `getMemoryFacts(accountId, includeHistory)` 透传 `include_history=1` |
+| 前端组件 | `frontend/src/components/ReviewMemoryFacts.vue` | 事实面板按推理态的 `masked` id 从历史里取旧事实文本，以删除线展示；无历史/无命中时不渲染 |
+| 类型与文案 | `frontend/src/types/memory.ts`、locales | 中英文案同步，i18n 2510 keys |
+| 边界 | 同上 | 只读；旧事实只用于展示，不参与激活 |
+
+之前只显示「已屏蔽 N 条」却看不到被屏蔽的旧规则；这一期补上历史查询，审核者能看到具体失效的旧版本。
+
 ## 测试与开发
 
 ```bash
