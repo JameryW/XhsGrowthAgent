@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/AppIcon.vue'
-import type { GapHints } from '@/types'
+import type { GapHints, GapSourceCard, KnowledgeGap } from '@/types'
 
 const props = defineProps<{
   hints?: GapHints
@@ -22,6 +22,24 @@ function reasonLabel(reason: string): string {
 function severityLabel(severity: string): string {
   const key = `review.gapHints.severity.${severity}`
   return te(key) ? t(key) : severity
+}
+
+const cardsByGap = computed(() => {
+  const map = new Map<string, GapSourceCard[]>()
+  for (const highlight of props.hints?.highlights || []) {
+    const key = `${highlight.gap.reason}:${highlight.gap.span}`
+    if (!map.has(key)) map.set(key, highlight.cards || [])
+  }
+  return map
+})
+
+function cardsFor(gap: KnowledgeGap): GapSourceCard[] {
+  return cardsByGap.value.get(`${gap.reason}:${gap.span}`) || []
+}
+
+function safeHref(url?: string): string {
+  if (!url || !/^https?:\/\//i.test(url)) return ''
+  return url
 }
 </script>
 
@@ -59,6 +77,28 @@ function severityLabel(severity: string): string {
             <span class="min-w-0 flex-1 text-slate-700 dark:text-slate-200">
               <span class="font-medium">{{ gap.span }}</span>
               <span class="text-slate-500 dark:text-slate-400"> · {{ reasonLabel(gap.reason) }}</span>
+              <template v-if="cardsFor(gap).length">
+                <div class="mt-1 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                  {{ t('review.gapHints.sources') }}
+                </div>
+                <ul class="mt-0.5 space-y-0.5">
+                  <li
+                    v-for="card in cardsFor(gap)"
+                    :key="card.card_id"
+                    class="text-[10px] leading-4 text-slate-500 dark:text-slate-400"
+                  >
+                    <a
+                      v-if="safeHref(card.source_url)"
+                      :href="safeHref(card.source_url)"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-medium text-amber-700 underline decoration-amber-400/60 underline-offset-2 hover:text-amber-800 dark:text-amber-200"
+                    >{{ card.title }}</a>
+                    <span v-else class="font-medium">{{ card.title }}</span>
+                    <span v-if="card.snippet"> — {{ card.snippet }}</span>
+                  </li>
+                </ul>
+              </template>
             </span>
           </li>
         </ul>
