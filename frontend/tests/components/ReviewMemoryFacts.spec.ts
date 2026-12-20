@@ -17,6 +17,8 @@ const RESPONSE = {
     {
       fact_id: 'fact:1',
       text: '周末发布收藏更高',
+      source: 'analyst',
+      evidence_count: 2,
       raw_artifact_ref: 'artifact://copy_content/latest',
       raw_artifact_thread_id: 'thread-1',
     },
@@ -51,6 +53,8 @@ describe('ReviewMemoryFacts', () => {
     expect(wrapper.text()).toContain('事实链记忆')
     expect(wrapper.text()).toContain('周末发布收藏更高')
     expect(wrapper.text()).toContain('已屏蔽')
+    expect(wrapper.text()).toContain('来源 analyst')
+    expect(wrapper.text()).toContain('证据 2')
     expect(wrapper.text()).toContain('已屏蔽旧版本')
     expect(wrapper.text()).toContain('旧规则 300')
   })

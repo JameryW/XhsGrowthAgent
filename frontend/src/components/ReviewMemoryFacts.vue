@@ -93,7 +93,18 @@ const maskedFacts = computed(() => {
     <ul class="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-emerald-700 dark:text-emerald-200">
       <li v-for="fact in data?.facts || []" :key="fact.fact_id">
         <div class="flex items-start gap-2">
-          <span class="flex-1">{{ fact.text }}</span>
+          <div class="flex-1">
+            <div>{{ fact.text }}</div>
+            <div
+              v-if="fact.source || fact.evidence_count"
+              class="mt-0.5 text-[10px] text-emerald-600/70 dark:text-emerald-300/60"
+            >
+              <span v-if="fact.source">{{ t('review.memoryFacts.source') }} {{ fact.source }}</span>
+              <span v-if="fact.evidence_count">
+                {{ fact.source ? ' · ' : '' }}{{ t('review.memoryFacts.evidence') }} {{ fact.evidence_count }}
+              </span>
+            </div>
+          </div>
           <button
             v-if="fact.raw_artifact_ref && fact.raw_artifact_thread_id"
             type="button"

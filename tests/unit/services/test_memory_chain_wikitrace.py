@@ -80,3 +80,21 @@ async def test_current_facts_exposes_the_ref() -> None:
 
     assert facts[0]["raw_artifact_ref"] == "artifact://copy_content/abc"
     assert facts[0]["raw_artifact_thread_id"] == "thread-123"
+
+
+def test_current_facts_keep_provenance_fields() -> None:
+    facts = current_facts(
+        [
+            FactRecord(
+                "fact:1",
+                "周末发布收藏更高",
+                kind="insight",
+                source="analyst",
+                evidence_count=3,
+            )
+        ]
+    )
+
+    assert facts[0]["kind"] == "insight"
+    assert facts[0]["source"] == "analyst"
+    assert facts[0]["evidence_count"] == 3
