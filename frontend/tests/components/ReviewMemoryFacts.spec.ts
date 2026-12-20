@@ -2,10 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import ReviewMemoryFacts from '@/components/ReviewMemoryFacts.vue'
 import { getMemoryFacts } from '@/api/memory'
+import { getWorkflowArtifact } from '@/api/workflow'
 
 vi.mock('@/api/memory', () => ({ getMemoryFacts: vi.fn() }))
+vi.mock('@/api/workflow', () => ({ getWorkflowArtifact: vi.fn() }))
 
 const mocked = vi.mocked(getMemoryFacts)
+const mockedArtifact = vi.mocked(getWorkflowArtifact)
 
 const RESPONSE = {
   account_id: 'acct',
@@ -23,6 +26,7 @@ const RESPONSE = {
 
 beforeEach(() => {
   mocked.mockReset()
+  mockedArtifact.mockReset()
 })
 
 describe('ReviewMemoryFacts', () => {
@@ -51,5 +55,26 @@ describe('ReviewMemoryFacts', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-test="review-memory-facts"]').exists()).toBe(false)
+  })
+
+
+  it('loads the raw artifact on demand', async () => {
+    mocked.mockResolvedValue(RESPONSE)
+    mockedArtifact.mockResolvedValue({
+      thread_id: 'thread-1',
+      ref: 'artifact://copy_content/latest',
+      body: { title: '原文标题' },
+    })
+    const wrapper = mount(ReviewMemoryFacts, { props: { accountId: 'acct' } })
+    await flushPromises()
+
+    await wrapper.find('[data-test="view-fact-artifact"]').trigger('click')
+    await flushPromises()
+
+    expect(mockedArtifact).toHaveBeenCalledWith('thread-1', 'artifact://copy_content/latest')
+    expect(wrapper.text()).toContain('原文标题')
+
+    await wrapper.find('[data-test="view-fact-artifact"]').trigger('click')
+    expect(wrapper.text()).not.toContain('原文标题')
   })
 })

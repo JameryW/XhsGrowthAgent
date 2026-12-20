@@ -909,7 +909,10 @@
       "title": "事实链记忆",
       "hint": "只读提示：来自账号事实链的当前叶事实与已屏蔽的旧版本。",
       "facts": "当前事实",
-      "masked": "已屏蔽"
+      "masked": "已屏蔽",
+      "viewArtifact": "查看原文",
+      "artifactLoading": "加载中…",
+      "artifactError": "原文读取失败"
     }
   },
   "analytics": {

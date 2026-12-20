@@ -188,6 +188,22 @@ export async function getCheckpointHistory(threadId: string, params?: {
   return client.get(`/workflow/history/${threadId}`, { params, ...options }) as unknown as CheckpointHistoryResponse
 }
 
+// Read one stored artifact body by ref (ledger #107, read-only)
+export interface WorkflowArtifactResponse {
+  thread_id: string
+  ref: string
+  body: unknown
+}
+
+export async function getWorkflowArtifact(
+  threadId: string,
+  ref: string,
+): Promise<WorkflowArtifactResponse> {
+  return client.get(`/workflow/artifacts/${encodeURIComponent(threadId)}`, {
+    params: { ref },
+  }) as unknown as WorkflowArtifactResponse
+}
+
 // Select a blogger from candidates — resume blogger_gate
 export async function selectBlogger(threadId: string, selection: {
   user_id: string
