@@ -48,6 +48,40 @@ describe('ReviewGapHints', () => {
     expect(wrapper.text()).toContain('中')
   })
 
+  it('renders source cards and only links safe URLs', () => {
+    const wrapper = mountHints({
+      ...HINTS,
+      highlights: [
+        {
+          gap: HINTS.gaps[0],
+          cards: [
+            {
+              card_id: 'c1',
+              title: '装备清单来源',
+              snippet: '来自实测记录',
+              source_url: 'https://example.com/a',
+            },
+            {
+              card_id: 'c2',
+              title: '无链接来源',
+              snippet: '',
+              source_url: 'javascript:alert(1)',
+            },
+          ],
+        },
+      ],
+    })
+
+    expect(wrapper.text()).toContain('参考来源')
+    expect(wrapper.text()).toContain('装备清单来源')
+    expect(wrapper.text()).toContain('来自实测记录')
+    const links = wrapper.findAll('a')
+    expect(links).toHaveLength(1)
+    expect(links[0].attributes('href')).toBe('https://example.com/a')
+    expect(links[0].attributes('rel')).toBe('noopener noreferrer')
+    expect(wrapper.text()).toContain('无链接来源')
+  })
+
   it('is read-only: no controls', () => {
     const wrapper = mountHints(HINTS)
 
