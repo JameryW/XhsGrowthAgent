@@ -909,7 +909,10 @@
       "title": "Fact-chain memory",
       "hint": "Read-only hint: current leaf facts from the account fact chain and the masked old versions.",
       "facts": "Current facts",
-      "masked": "Masked"
+      "masked": "Masked",
+      "viewArtifact": "View source",
+      "artifactLoading": "Loading…",
+      "artifactError": "Failed to load source"
     }
   },
   "analytics": {

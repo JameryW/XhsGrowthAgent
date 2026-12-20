@@ -2,7 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getMemoryFacts } from '@/api/memory'
-import type { MemoryFactsResponse } from '@/types'
+import { getWorkflowArtifact } from '@/api/workflow'
+import type { MemoryFact, MemoryFactsResponse } from '@/types'
 
 const props = defineProps<{
   accountId?: string
@@ -10,6 +11,41 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const data = ref<MemoryFactsResponse | null>(null)
+const expandedFact = ref<string | null>(null)
+const artifactBody = ref('')
+const artifactLoading = ref(false)
+const artifactError = ref('')
+
+function formatArtifact(body: unknown): string {
+  if (typeof body === 'string') return body
+  try {
+    return JSON.stringify(body, null, 2)
+  } catch {
+    return String(body)
+  }
+}
+
+async function toggleArtifact(fact: MemoryFact): Promise<void> {
+  const artifactRef = fact.raw_artifact_ref
+  const threadId = fact.raw_artifact_thread_id
+  if (!artifactRef || !threadId) return
+  if (expandedFact.value === fact.fact_id) {
+    expandedFact.value = null
+    return
+  }
+  expandedFact.value = fact.fact_id
+  artifactBody.value = ''
+  artifactError.value = ''
+  artifactLoading.value = true
+  try {
+    const response = await getWorkflowArtifact(threadId, artifactRef)
+    artifactBody.value = formatArtifact(response.body)
+  } catch {
+    artifactError.value = t('review.memoryFacts.artifactError')
+  } finally {
+    artifactLoading.value = false
+  }
+}
 
 watch(
   () => props.accountId,
@@ -50,7 +86,29 @@ const visible = computed(
       {{ t('review.memoryFacts.masked') }} {{ data?.reasoning?.masked?.length ?? 0 }}
     </p>
     <ul class="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-emerald-700 dark:text-emerald-200">
-      <li v-for="fact in data?.facts || []" :key="fact.fact_id">{{ fact.text }}</li>
+      <li v-for="fact in data?.facts || []" :key="fact.fact_id">
+        <div class="flex items-start gap-2">
+          <span class="flex-1">{{ fact.text }}</span>
+          <button
+            v-if="fact.raw_artifact_ref && fact.raw_artifact_thread_id"
+            type="button"
+            class="shrink-0 rounded border border-emerald-300 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 hover:bg-emerald-100 dark:border-emerald-600 dark:text-emerald-200 dark:hover:bg-emerald-900/40"
+            data-test="view-fact-artifact"
+            @click="toggleArtifact(fact)"
+          >
+            {{ t('review.memoryFacts.viewArtifact') }}
+          </button>
+        </div>
+        <div v-if="expandedFact === fact.fact_id" class="mt-1">
+          <span v-if="artifactLoading" class="text-[11px] text-emerald-600/80 dark:text-emerald-300/70">
+            {{ t('review.memoryFacts.artifactLoading') }}
+          </span>
+          <span v-else-if="artifactError" class="text-[11px] text-rose-600 dark:text-rose-300">
+            {{ artifactError }}
+          </span>
+          <pre v-else class="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-emerald-100/70 p-2 text-[10px] leading-4 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-100">{{ artifactBody }}</pre>
+        </div>
+      </li>
     </ul>
   </details>
 </template>
