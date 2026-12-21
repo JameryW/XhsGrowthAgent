@@ -1224,6 +1224,15 @@ MCP 或插件可以把「系统提示」写进工具描述；这一期在注册�
 | 文案 | locales | 复用已有版本对比文案，未新增 i18n key |
 | 边界 | 同上 | 不切换版本、不提交审核；剪贴板不可用或拒绝时不报错 |
 
+### 第 91 期：版本元数据与标签对比
+
+| 收口项 | 位置 | 行为 |
+| --- | --- | --- |
+| 元数据 | `frontend/src/components/ReviewVersionHistory.vue` | 版本卡片展示 `version_type` 与 `created_at` |
+| 标签对比 | 同上 | 并排对比历史版本与当前的 hashtags，差异同样加琥珀底 |
+| 文案 | locales | 新增 `hashtagLabel`，中英文案同步，i18n 2514 keys |
+| 边界 | 同上 | 只读展示；复制行为不变 |
+
 ## 测试与开发
 
 ```bash

@@ -715,6 +715,7 @@
       "after": "After",
       "titleLabel": "Title",
       "bodyLabel": "Body",
+      "hashtagLabel": "Hashtags",
       "copied": "Copied",
       "copiedDesc": "Version content copied to clipboard"
     },

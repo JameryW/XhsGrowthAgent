@@ -56,6 +56,16 @@ async function copyVersion(version: ContentVersion): Promise<void> {
             <div v-if="version.changes_summary" class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
               {{ version.changes_summary }}
             </div>
+            <div
+              v-if="version.version_type || version.created_at"
+              class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500"
+            >
+              <span
+                v-if="version.version_type"
+                class="rounded bg-indigo-100/70 px-1 py-0.5 font-medium text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-200"
+              >{{ version.version_type }}</span>
+              <span v-if="version.created_at">{{ version.created_at }}</span>
+            </div>
           </div>
           <button
             type="button"
@@ -131,6 +141,24 @@ async function copyVersion(version: ContentVersion): Promise<void> {
                 class="max-h-48 overflow-auto whitespace-pre-wrap break-words text-[10px] leading-4 text-slate-700 dark:text-slate-200"
                 :class="differs(version.body, current?.body_text) ? 'rounded bg-amber-100/70 p-1 dark:bg-amber-900/30' : ''"
               >{{ current?.body_text }}</pre>
+            </div>
+            <div>
+              <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                {{ t('review.versionHistory.hashtagLabel') }}
+              </div>
+              <div
+                class="text-[11px] text-slate-700 dark:text-slate-200"
+                :class="differs((version.hashtags || []).join(' '), (current?.hashtags || []).join(' ')) ? 'rounded bg-amber-100/70 px-1 dark:bg-amber-900/30' : ''"
+              >{{ (version.hashtags || []).join(' ') }}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                {{ t('review.versionHistory.hashtagLabel') }}
+              </div>
+              <div
+                class="text-[11px] text-slate-700 dark:text-slate-200"
+                :class="differs((version.hashtags || []).join(' '), (current?.hashtags || []).join(' ')) ? 'rounded bg-amber-100/70 px-1 dark:bg-amber-900/30' : ''"
+              >{{ (current?.hashtags || []).join(' ') }}</div>
             </div>
           </div>
         </div>
