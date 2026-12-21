@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ReviewVersionHistory from '@/components/ReviewVersionHistory.vue'
 import type { ContentVersion, CopyContent } from '@/types'
@@ -64,5 +64,19 @@ describe('ReviewVersionHistory', () => {
     await button.trigger('click')
     expect(button.attributes('aria-expanded')).toBe('false')
     expect(wrapper.text()).not.toContain('版本对比')
+  })
+
+
+  it('copies a version to the clipboard', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    })
+    const wrapper = mountHistory(VERSIONS, CURRENT)
+
+    await wrapper.find('[data-test="copy-version"]').trigger('click')
+    expect(writeText).toHaveBeenCalledWith('旧标题\n\n旧正文内容\n\n#川西')
+    expect(wrapper.text()).toContain('已复制')
   })
 })
