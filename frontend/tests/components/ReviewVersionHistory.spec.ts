@@ -60,6 +60,8 @@ describe('ReviewVersionHistory', () => {
     expect(wrapper.text()).toContain('新标题')
     expect(wrapper.text()).toContain('旧正文内容')
     expect(wrapper.text()).toContain('新正文内容')
+    expect(wrapper.text()).toContain('#川西')
+    expect(wrapper.text()).toContain('A')
 
     await button.trigger('click')
     expect(button.attributes('aria-expanded')).toBe('false')
