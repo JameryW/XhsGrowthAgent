@@ -16,6 +16,7 @@ import ReviewLongArticle from '@/components/ReviewLongArticle.vue'
 import ReviewMemoryFacts from '@/components/ReviewMemoryFacts.vue'
 import ReviewMemoryInterventions from '@/components/ReviewMemoryInterventions.vue'
 import ReviewSurfacePrint from '@/components/ReviewSurfacePrint.vue'
+import ReviewVersionHistory from '@/components/ReviewVersionHistory.vue'
 import ReviewWorkspaceSnapshot from '@/components/ReviewWorkspaceSnapshot.vue'
 import AccountScopeBar from '@/components/AccountScopeBar.vue'
 import AccountViewNotice from '@/components/AccountViewNotice.vue'
@@ -1669,17 +1670,11 @@ const handleCancelConfirm = () => {
                 </template>
               </div>
 
-              <!-- Version history (compact) -->
-              <div v-if="reviewStore.getQueueVersionHistory(wf.thread_id).length > 0">
-                <button
-                  class="flex items-center gap-2 text-xs text-indigo-500 hover:text-indigo-600 transition-colors w-full text-left py-1"
-                  @click="setMSS(wf.thread_id, !getMSS(wf.thread_id))"
-                >
-                  <AppIcon name="GitBranch" size="sm" variant="cyan" />
-                  <span>{{ reviewStore.getQueueVersionHistory(wf.thread_id).length }} {{ t('review.versionHistory.count') }}</span>
-                  <AppIcon :name="getMSS(wf.thread_id) ? 'ChevronUp' : 'ChevronDown'" size="xs" variant="cyan" />
-                </button>
-              </div>
+              <!-- Version history -->
+              <ReviewVersionHistory
+                :versions="reviewStore.getQueueVersionHistory(wf.thread_id)"
+                :current="reviewStore.pendingReviews.get(wf.thread_id)?.copy_content"
+              />
 
               <!-- Feedback input -->
               <div class="rounded-lg p-3 liquid-glass-inset">
