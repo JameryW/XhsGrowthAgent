@@ -10,9 +10,26 @@ defineProps<{
 
 const { t } = useI18n()
 const openId = ref<string | null>(null)
+const copiedId = ref<string | null>(null)
 
 function toggle(versionId: string): void {
   openId.value = openId.value === versionId ? null : versionId
+}
+
+function differs(left?: string, right?: string): boolean {
+  return (left || '') !== (right || '')
+}
+
+async function copyVersion(version: ContentVersion): Promise<void> {
+  const text = [version.title, version.body, (version.hashtags || []).join(' ')]
+    .filter(Boolean)
+    .join('\n\n')
+  try {
+    await navigator.clipboard?.writeText(text)
+    copiedId.value = version.version_id
+  } catch {
+    copiedId.value = null
+  }
 }
 </script>
 
@@ -43,6 +60,18 @@ function toggle(versionId: string): void {
           <button
             type="button"
             class="shrink-0 rounded border border-indigo-300 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-600 dark:text-indigo-200 dark:hover:bg-indigo-900/40"
+            data-test="copy-version"
+            @click="copyVersion(version)"
+          >
+            {{
+              copiedId === version.version_id
+                ? t('review.versionHistory.copied')
+                : t('review.versionHistory.copyVersion')
+            }}
+          </button>
+          <button
+            type="button"
+            class="shrink-0 rounded border border-indigo-300 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-600 dark:text-indigo-200 dark:hover:bg-indigo-900/40"
             data-test="toggle-version-body"
             :aria-expanded="openId === version.version_id"
             @click="toggle(version.version_id)"
@@ -69,13 +98,19 @@ function toggle(versionId: string): void {
               <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                 {{ t('review.versionHistory.titleLabel') }}
               </div>
-              <div class="text-[11px] text-slate-700 dark:text-slate-200">{{ version.title }}</div>
+              <div
+                class="text-[11px] text-slate-700 dark:text-slate-200"
+                :class="differs(version.title, current?.selected_title) ? 'rounded bg-amber-100/70 px-1 dark:bg-amber-900/30' : ''"
+              >{{ version.title }}</div>
             </div>
             <div>
               <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                 {{ t('review.versionHistory.titleLabel') }}
               </div>
-              <div class="text-[11px] text-slate-700 dark:text-slate-200">
+              <div
+                class="text-[11px] text-slate-700 dark:text-slate-200"
+                :class="differs(version.title, current?.selected_title) ? 'rounded bg-amber-100/70 px-1 dark:bg-amber-900/30' : ''"
+              >
                 {{ current?.selected_title }}
               </div>
             </div>
@@ -83,13 +118,19 @@ function toggle(versionId: string): void {
               <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                 {{ t('review.versionHistory.bodyLabel') }}
               </div>
-              <pre class="max-h-48 overflow-auto whitespace-pre-wrap break-words text-[10px] leading-4 text-slate-700 dark:text-slate-200">{{ version.body }}</pre>
+              <pre
+                class="max-h-48 overflow-auto whitespace-pre-wrap break-words text-[10px] leading-4 text-slate-700 dark:text-slate-200"
+                :class="differs(version.body, current?.body_text) ? 'rounded bg-amber-100/70 p-1 dark:bg-amber-900/30' : ''"
+              >{{ version.body }}</pre>
             </div>
             <div>
               <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                 {{ t('review.versionHistory.bodyLabel') }}
               </div>
-              <pre class="max-h-48 overflow-auto whitespace-pre-wrap break-words text-[10px] leading-4 text-slate-700 dark:text-slate-200">{{ current?.body_text }}</pre>
+              <pre
+                class="max-h-48 overflow-auto whitespace-pre-wrap break-words text-[10px] leading-4 text-slate-700 dark:text-slate-200"
+                :class="differs(version.body, current?.body_text) ? 'rounded bg-amber-100/70 p-1 dark:bg-amber-900/30' : ''"
+              >{{ current?.body_text }}</pre>
             </div>
           </div>
         </div>
