@@ -38,6 +38,10 @@ describe('ReviewContentPlan', () => {
     expect(wrapper.text()).toContain('第一次去川西的自由行用户')
     expect(wrapper.text()).toContain('预算区间')
     expect(wrapper.text()).toContain('路况匹配')
+    expect(wrapper.text()).toContain('建议时机')
+    expect(wrapper.text()).toContain('周末')
+    expect(wrapper.text()).toContain('标签')
+    expect(wrapper.text()).toContain('#川西')
   })
 
   it('is read-only: no controls', () => {

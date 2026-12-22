@@ -905,7 +905,9 @@
       "topic": "Topic",
       "angle": "Angle",
       "audience": "Audience",
-      "keyPoints": "Key points"
+      "keyPoints": "Key points",
+      "timing": "Suggested timing",
+      "hashtags": "Hashtags"
     },
     "memoryFacts": {
       "title": "Fact-chain memory",
