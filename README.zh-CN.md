@@ -1233,6 +1233,14 @@ MCP 或插件可以把「系统提示」写进工具描述；这一期在注册�
 | 文案 | locales | 新增 `hashtagLabel`，中英文案同步，i18n 2514 keys |
 | 边界 | 同上 | 只读展示；复制行为不变 |
 
+### 第 92 期：内容策略补建议时机与标签
+
+| 收口项 | 位置 | 行为 |
+| --- | --- | --- |
+| 前端组件 | `frontend/src/components/ReviewContentPlan.vue` | 有值时展示 `suggested_timing` 与 `hashtags`；缺失时不占行 |
+| 文案 | locales | 新增 `timing` / `hashtags`，中英文案同步，i18n 2516 keys |
+| 边界 | 同上 | 只读展示；不修改规划 |
+
 ## 测试与开发
 
 ```bash

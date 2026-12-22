@@ -905,7 +905,9 @@
       "topic": "选题",
       "angle": "角度",
       "audience": "目标受众",
-      "keyPoints": "关键点"
+      "keyPoints": "关键点",
+      "timing": "建议时机",
+      "hashtags": "标签"
     },
     "memoryFacts": {
       "title": "事实链记忆",

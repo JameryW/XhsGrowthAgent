@@ -29,6 +29,14 @@ const visible = computed(() => Boolean(props.plan?.selected_topic))
       <dd>{{ plan?.content_angle }}</dd>
       <dt class="font-medium text-slate-500 dark:text-slate-400">{{ t('review.contentPlan.audience') }}</dt>
       <dd>{{ plan?.target_audience }}</dd>
+      <template v-if="plan?.suggested_timing">
+        <dt class="font-medium text-slate-500 dark:text-slate-400">{{ t('review.contentPlan.timing') }}</dt>
+        <dd>{{ plan.suggested_timing }}</dd>
+      </template>
+      <template v-if="plan?.hashtags?.length">
+        <dt class="font-medium text-slate-500 dark:text-slate-400">{{ t('review.contentPlan.hashtags') }}</dt>
+        <dd>{{ plan.hashtags.join(' ') }}</dd>
+      </template>
     </dl>
     <div v-if="plan?.key_points?.length" class="mt-1.5">
       <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
