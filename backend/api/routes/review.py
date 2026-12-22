@@ -210,6 +210,9 @@ async def get_pending_review(
             conflicts = trend_data.get("conflicting_claims")
             if isinstance(conflicts, list) and conflicts:
                 payload["conflicting_claims"] = conflicts
+            tool_evidence = trend_data.get("tool_evidence")
+            if isinstance(tool_evidence, dict) and tool_evidence:
+                payload["tool_evidence"] = tool_evidence
         return success(data=payload)
 
     # No pending review - raise exception

@@ -920,6 +920,12 @@
       "viewArtifact": "View source",
       "artifactLoading": "Loading…",
       "artifactError": "Failed to load source"
+    },
+    "toolEvidence": {
+      "title": "Tool evidence",
+      "hint": "Read-only hint: how many rows each tool delivered and whether the slice is complete.",
+      "complete": "Complete",
+      "incomplete": "Incomplete"
     }
   },
   "analytics": {
