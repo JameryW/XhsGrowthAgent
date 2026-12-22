@@ -222,3 +222,28 @@ def test_workspace_snapshot_is_attached_to_pending_review() -> None:
     assert "评论区置顶福利" in snapshot["state"]
     assert snapshot["counts"]["constraints"] == 1
     assert snapshot["counts"]["todos"] == 1
+
+
+def test_tool_evidence_is_forwarded_to_the_reviewer() -> None:
+    values = _values()
+    values["trend_data"] = {
+        "tool_evidence": {
+            "xhs.trending": {
+                "source": "xhs.trending",
+                "status": "ok",
+                "delivered_count": 5,
+                "total_exact_or_lower_bound": 5,
+                "is_complete": False,
+                "snapshot_ts_utc": "2026-12-22T00:00:00Z",
+                "reason": "",
+            }
+        }
+    }
+    client = _client(values)
+
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.get("/api/review/pending/t1")
+
+    evidence = response.json()["data"]["tool_evidence"]
+    assert evidence["xhs.trending"]["is_complete"] is False
+    assert evidence["xhs.trending"]["delivered_count"] == 5

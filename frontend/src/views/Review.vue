@@ -16,6 +16,7 @@ import ReviewLongArticle from '@/components/ReviewLongArticle.vue'
 import ReviewMemoryFacts from '@/components/ReviewMemoryFacts.vue'
 import ReviewMemoryInterventions from '@/components/ReviewMemoryInterventions.vue'
 import ReviewSurfacePrint from '@/components/ReviewSurfacePrint.vue'
+import ReviewToolEvidence from '@/components/ReviewToolEvidence.vue'
 import ReviewVersionHistory from '@/components/ReviewVersionHistory.vue'
 import ReviewWorkspaceSnapshot from '@/components/ReviewWorkspaceSnapshot.vue'
 import AccountScopeBar from '@/components/AccountScopeBar.vue'
@@ -1523,6 +1524,7 @@ const handleCancelConfirm = () => {
               <ReviewSurfacePrint :report="reviewStore.pendingReviews.get(wf.thread_id)?.surface_print" />
               <ReviewLongArticle :plan="reviewStore.pendingReviews.get(wf.thread_id)?.long_article_plan" />
               <ReviewWorkspaceSnapshot :snapshot="reviewStore.pendingReviews.get(wf.thread_id)?.workspace_snapshot" />
+              <ReviewToolEvidence :evidence="reviewStore.pendingReviews.get(wf.thread_id)?.tool_evidence" />
               <ReviewMemoryFacts :account-id="reviewStore.pendingReviews.get(wf.thread_id)?.account_id || undefined" />
               <ReviewIntentBranch :branch="reviewStore.pendingReviews.get(wf.thread_id)?.content_plan?.intent_branch" />
               <ReviewContentPlan :plan="reviewStore.pendingReviews.get(wf.thread_id)?.content_plan" />

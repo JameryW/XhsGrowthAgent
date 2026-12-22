@@ -920,6 +920,12 @@
       "viewArtifact": "查看原文",
       "artifactLoading": "加载中…",
       "artifactError": "原文读取失败"
+    },
+    "toolEvidence": {
+      "title": "工具证据",
+      "hint": "只读提示：每个工具本次交付了多少条、是否完整。",
+      "complete": "完整",
+      "incomplete": "不完整"
     }
   },
   "analytics": {

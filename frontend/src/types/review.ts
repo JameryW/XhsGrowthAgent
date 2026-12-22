@@ -55,6 +55,16 @@ export interface GapHints {
   supported_metrics: string[]
 }
 
+export interface ToolEvidenceEntry {
+  source: string
+  status: string
+  delivered_count: number
+  total_exact_or_lower_bound: number
+  is_complete: boolean
+  snapshot_ts_utc: string
+  reason?: string
+}
+
 export interface WorkspaceSnapshot {
   state: string
   messages: Array<{ role: string; content: string }>
@@ -139,6 +149,8 @@ export interface PendingReview {
   long_article_plan?: LongArticlePlan
   /** Ledger #83: bounded workspace snapshot (constraints, todos, turns). */
   workspace_snapshot?: WorkspaceSnapshot
+  /** Ledger #111: per-tool delivery accounting from the scout. */
+  tool_evidence?: Record<string, ToolEvidenceEntry>
 }
 
 // Version history response
