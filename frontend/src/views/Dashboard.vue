@@ -9,6 +9,7 @@ import WorkflowTimeline from '@/components/dashboard/WorkflowTimeline.vue'
 import ContentCards from '@/components/dashboard/ContentCards.vue'
 import OptimizationPanel from '@/components/dashboard/OptimizationPanel.vue'
 import ActionButtons from '@/components/dashboard/ActionButtons.vue'
+import WorkflowWorkspacePanel from '@/components/WorkflowWorkspacePanel.vue'
 import BloggerSelectionPanel from '@/components/dashboard/BloggerSelectionPanel.vue'
 import BriefFileUpload from '@/components/BriefFileUpload.vue'
 import CelebrationModal from '@/components/CelebrationModal.vue'
@@ -700,6 +701,7 @@ onUnmounted(() => {
 
       <WorkflowTimeline />
       <ContentCards />
+      <WorkflowWorkspacePanel :thread-id="workflowStore.activeThreadId ?? undefined" />
       <BloggerSelectionPanel v-if="showBloggerSelection" />
       <OptimizationPanel v-if="showOptimization" />
       <div id="panel-action">

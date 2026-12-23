@@ -1,5 +1,6 @@
 import client from './client'
 import type { WorkflowStartRequest, WorkflowResponse, WorkflowStateResponse, WorkflowListResponse, CheckpointHistoryResponse } from '@/types/workflow'
+import type { WorkspaceSnapshot } from '@/types/review'
 import { useRetry } from '@/composables/useRetry'
 
 type RequestOptions = { suppressToast?: boolean; signal?: AbortSignal }
@@ -188,9 +189,20 @@ export async function getCheckpointHistory(threadId: string, params?: {
   return client.get(`/workflow/history/${threadId}`, { params, ...options }) as unknown as CheckpointHistoryResponse
 }
 
-// Read one stored artifact body by ref (ledger #107, read-only)
-export interface WorkflowArtifactResponse {
+// Bounded workspace snapshot of one thread (ledger #83, read-only)
+export type WorkflowWorkspaceResponse = WorkspaceSnapshot & {
   thread_id: string
+  generated_at: string
+}
+
+export async function getWorkflowWorkspace(
+  threadId: string,
+): Promise<WorkflowWorkspaceResponse> {
+  return client.get(`/workflow/workspace/${encodeURIComponent(threadId)}`) as unknown as WorkflowWorkspaceResponse
+}
+
+// Read one stored artifact body by ref (ledger #107, read-only)
+export interface WorkflowArtifactResponse {  thread_id: string
   ref: string
   body: unknown
 }
