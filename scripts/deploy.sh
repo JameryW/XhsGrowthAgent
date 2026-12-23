@@ -322,6 +322,7 @@ LLMEOF
         -e XHS_PULSE_MEMORY="${XHS_PULSE_MEMORY:-}" \
         -e XHS_TOOL_DESCRIPTION_GUARD="${XHS_TOOL_DESCRIPTION_GUARD:-}" \
         -e XHS_CONFLICT_CLAIMS="${XHS_CONFLICT_CLAIMS:-}" \
+        -e XHS_MOSAIC_BUDGET="${XHS_MOSAIC_BUDGET:-}" \
         -e XHS_INTENT_FLOW="${XHS_INTENT_FLOW:-}" \
         -e HF_HOME=/opt/hf-cache \
         -e HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}" \

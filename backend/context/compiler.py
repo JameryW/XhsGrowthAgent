@@ -304,6 +304,17 @@ class ContextCompiler:
             # wins; only the unset case asks the policy.  The default policy
             # returns None, so today's no-trimming output is unchanged.
             budget = get_policy().context_budget(phase=run_context.phase)
+            if budget is None:
+                from backend.services.mosaic_budget import (
+                    mosaic_budget_enabled,
+                    phase_memory_budget,
+                )
+
+                if mosaic_budget_enabled():
+                    reserved = sum(estimate_tokens(text) for text in sections.values())
+                    if run_context.tool_schema:
+                        reserved += estimate_tokens(run_context.tool_schema)
+                    budget = reserved + phase_memory_budget(run_context.phase)
         return self.compile(
             run_context,
             sections,
