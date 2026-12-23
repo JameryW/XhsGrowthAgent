@@ -5,7 +5,7 @@ import NeonButton from '@/components/NeonButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { useWorkflowStore } from '@/stores'
 import { selectBlogger } from '@/api/workflow'
-import type { BloggerProfile } from '@/types/workflow'
+import type { BloggerCalibration, BloggerProfile } from '@/types/workflow'
 
 const { t } = useI18n()
 const workflowStore = useWorkflowStore()
@@ -24,6 +24,14 @@ const candidates = computed<BloggerProfile[]>(() =>
 const activeThreadId = computed(() =>
   workflowStore.activeThreadId
 )
+
+const calibration = computed<BloggerCalibration | undefined>(
+  () => workflowStore.effectiveState?.blogger_calibration,
+)
+
+function pct(value?: number): string {
+  return value === undefined ? '—' : `${(value * 100).toFixed(1)}%`
+}
 
 function formatNumber(n: number | undefined): string {
   if (!n) return '0'
@@ -77,6 +85,28 @@ async function handleSkip() {
       {{ error }}
     </div>
 
+    <div
+      v-if="calibration?.checked"
+      class="rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 text-[11px] leading-5 text-amber-800 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200"
+      data-test="blogger-calibration"
+      role="note"
+    >
+      <div class="font-semibold">{{ t('blogger.calibration.title') }}</div>
+      <p v-if="calibration.calibrated">
+        {{
+          t('blogger.calibration.calibrated', {
+            samples: calibration.sample_count ?? 0,
+            p25: pct(calibration.engagement_rate_p25),
+            p50: pct(calibration.engagement_rate_p50),
+            p75: pct(calibration.engagement_rate_p75),
+          })
+        }}
+      </p>
+      <p v-else>
+        {{ t('blogger.calibration.insufficient', { samples: calibration.sample_count ?? 0 }) }}
+      </p>
+    </div>
+
     <div v-if="candidates.length === 0" class="p-3 rounded-lg bg-slate-50 text-slate-400 text-sm text-center dark-explicit dark:bg-slate-800/70 dark:text-slate-400">
       {{ t('blogger.noCandidates') }}
     </div>
@@ -103,8 +133,20 @@ async function handleSkip() {
 
           <!-- Info -->
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="text-sm font-medium text-slate-800 truncate">{{ candidate.nickname }}</span>
+              <span
+                v-if="candidate.synthetic"
+                class="inline-flex items-center rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-200"
+              >{{ t('blogger.synthetic') }}</span>
+              <span
+                v-if="candidate.calibration === 'mock_calibrated'"
+                class="inline-flex items-center rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-200"
+              >{{ t('blogger.mockCalibrated') }}</span>
+              <span
+                v-else-if="candidate.calibration === 'mock_uncalibrated'"
+                class="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+              >{{ t('blogger.mockUncalibrated') }}</span>
             </div>
             <div class="flex items-center gap-3 mt-1 text-xs text-slate-500">
               <span v-if="candidate.follower_count">{{ t('blogger.followers') }}: {{ formatNumber(candidate.follower_count) }}</span>
