@@ -2059,7 +2059,15 @@
     "selectError": "Failed to select blogger",
     "wan": "W",
     "qian": "K",
-    "topNote": "Top note"
+    "topNote": "Top note",
+    "synthetic": "Synthetic",
+    "mockCalibrated": "Calibrated",
+    "mockUncalibrated": "Uncalibrated",
+    "calibration": {
+      "title": "Real-audience calibration",
+      "calibrated": "{samples} real notes · engagement P25 {p25} / P50 {p50} / P75 {p75}",
+      "insufficient": "{samples} real notes, fewer than 14; synthetic candidates are not calibrated against a real audience"
+    }
   },
   "replay": {
     "title": "Workflow Replay",

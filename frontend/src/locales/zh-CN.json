@@ -2059,7 +2059,15 @@
     "selectError": "博主选择失败",
     "wan": "万",
     "qian": "千",
-    "topNote": "热门笔记"
+    "topNote": "热门笔记",
+    "synthetic": "合成候选",
+    "mockCalibrated": "已校准",
+    "mockUncalibrated": "未校准",
+    "calibration": {
+      "title": "真实受众校准",
+      "calibrated": "真实笔记 {samples} 篇 · 互动率 P25 {p25} / P50 {p50} / P75 {p75}",
+      "insufficient": "真实样本 {samples} 篇，不足 14 篇；合成候选未经真实受众校准"
+    }
   },
   "replay": {
     "title": "工作流回放",

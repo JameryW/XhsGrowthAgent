@@ -295,6 +295,19 @@ export interface BloggerProfile {
   note_count?: number
   total_engagement?: number
   top_note_title?: string
+  /** Ledger #118: synthetic candidates carry an explicit calibration tag. */
+  synthetic?: boolean
+  calibration?: 'mock_calibrated' | 'mock_uncalibrated' | string
+}
+
+export interface BloggerCalibration {
+  checked?: boolean
+  calibrated?: boolean
+  reason?: string
+  sample_count?: number
+  engagement_rate_p25?: number
+  engagement_rate_p50?: number
+  engagement_rate_p75?: number
 }
 
 // Blogger note — top notes from selected blogger
@@ -383,6 +396,7 @@ export interface WorkflowStateResponse {
   label?: string
   checkpoint_lost?: boolean
   blogger_candidates?: BloggerProfile[]
+  blogger_calibration?: BloggerCalibration
   selected_blogger?: Record<string, unknown>
   blogger_notes?: BloggerNote[]
   blogger_candidate_limit?: number
