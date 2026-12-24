@@ -87,4 +87,50 @@ describe('ReviewMemoryFacts', () => {
     await wrapper.find('[data-test="view-fact-artifact"]').trigger('click')
     expect(wrapper.text()).not.toContain('原文标题')
   })
+
+
+  it('ignores a stale artifact response after switching facts', async () => {
+    const twoFacts = {
+      ...RESPONSE,
+      fact_count: 2,
+      facts: [
+        RESPONSE.facts[0],
+        {
+          fact_id: 'fact:2',
+          text: '第二个事实',
+          raw_artifact_ref: 'artifact://copy_content/second',
+          raw_artifact_thread_id: 'thread-1',
+        },
+      ],
+    }
+    mocked.mockResolvedValue(twoFacts)
+    type Artifact = { thread_id: string; ref: string; body: unknown }
+    let resolveFirst!: (value: Artifact) => void
+    let resolveSecond!: (value: Artifact) => void
+    mockedArtifact.mockImplementation((_threadId, ref) => {
+      if (ref.endsWith('/latest')) {
+        return new Promise<Artifact>((resolve) => {
+          resolveFirst = resolve
+        })
+      }
+      return new Promise<Artifact>((resolve) => {
+        resolveSecond = resolve
+      })
+    })
+    const wrapper = mount(ReviewMemoryFacts, { props: { accountId: 'acct' } })
+    await flushPromises()
+    const buttons = wrapper.findAll('[data-test="view-fact-artifact"]')
+    expect(buttons).toHaveLength(2)
+
+    await buttons[0].trigger('click')
+    await buttons[1].trigger('click')
+    resolveSecond({ thread_id: 'thread-1', ref: 'artifact://copy_content/second', body: { title: '第二原文' } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('第二原文')
+
+    resolveFirst({ thread_id: 'thread-1', ref: 'artifact://copy_content/latest', body: { title: '第一原文' } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('第二原文')
+    expect(wrapper.text()).not.toContain('第一原文')
+  })
 })

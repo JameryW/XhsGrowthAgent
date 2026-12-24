@@ -24,8 +24,12 @@ async function copyVersion(version: ContentVersion): Promise<void> {
   const text = [version.title, version.body, (version.hashtags || []).join(' ')]
     .filter(Boolean)
     .join('\n\n')
+  if (!navigator.clipboard?.writeText) {
+    copiedId.value = null
+    return
+  }
   try {
-    await navigator.clipboard?.writeText(text)
+    await navigator.clipboard.writeText(text)
     copiedId.value = version.version_id
   } catch {
     copiedId.value = null

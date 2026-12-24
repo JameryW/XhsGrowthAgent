@@ -31,19 +31,24 @@ async function toggleArtifact(fact: MemoryFact): Promise<void> {
   if (!artifactRef || !threadId) return
   if (expandedFact.value === fact.fact_id) {
     expandedFact.value = null
+    artifactLoading.value = false
     return
   }
-  expandedFact.value = fact.fact_id
+  const targetId = fact.fact_id
+  expandedFact.value = targetId
   artifactBody.value = ''
   artifactError.value = ''
   artifactLoading.value = true
   try {
     const response = await getWorkflowArtifact(threadId, artifactRef)
+    if (expandedFact.value !== targetId) return
     artifactBody.value = formatArtifact(response.body)
   } catch {
-    artifactError.value = t('review.memoryFacts.artifactError')
+    if (expandedFact.value === targetId) {
+      artifactError.value = t('review.memoryFacts.artifactError')
+    }
   } finally {
-    artifactLoading.value = false
+    if (expandedFact.value === targetId) artifactLoading.value = false
   }
 }
 
