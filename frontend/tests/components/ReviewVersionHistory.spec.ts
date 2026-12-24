@@ -81,4 +81,13 @@ describe('ReviewVersionHistory', () => {
     expect(writeText).toHaveBeenCalledWith('旧标题\n\n旧正文内容\n\n#川西')
     expect(wrapper.text()).toContain('已复制')
   })
+
+
+  it('does not claim copied when the clipboard is unavailable', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+    const wrapper = mountHistory(VERSIONS, CURRENT)
+
+    await wrapper.find('[data-test="copy-version"]').trigger('click')
+    expect(wrapper.text()).not.toContain('已复制')
+  })
 })
