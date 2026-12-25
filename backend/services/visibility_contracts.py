@@ -251,6 +251,7 @@ class NoteFingerprint:
     visual_template: str = ""
     published_at: str = ""
     embedding: tuple[float, ...] = field(default_factory=tuple)
+    hashtags: tuple[str, ...] = ()
 
     def text(self) -> str:
         return f"{self.title}\n{self.body}".strip()
@@ -264,6 +265,7 @@ class NoteFingerprint:
             "visual_template": self.visual_template,
             "published_at": self.published_at,
             "embedding": list(self.embedding),
+            "hashtags": list(self.hashtags),
         }
 
 
@@ -301,6 +303,28 @@ def fingerprint_similarity(left: NoteFingerprint, right: NoteFingerprint) -> flo
     return round(len(left_tokens & right_tokens) / len(union), 4)
 
 
+def _jaccard(left: Iterable[str], right: Iterable[str]) -> float:
+    left_set = {item for item in left if item}
+    right_set = {item for item in right if item}
+    union = left_set | right_set
+    if not union:
+        return 0.0
+    return len(left_set & right_set) / len(union)
+
+
+def _title_similarity(left: str, right: str) -> float:
+    return _jaccard(_tokens(left), _tokens(right))
+
+
+def _hashtag_overlap(left: Sequence[str], right: Sequence[str]) -> float:
+    def normalize(tags: Sequence[str]) -> set[str]:
+        return {
+            str(tag).strip().lstrip("#").lower() for tag in tags if str(tag).strip().lstrip("#")
+        }
+
+    return _jaccard(normalize(left), normalize(right))
+
+
 def _hours_apart(left: NoteFingerprint, right: NoteFingerprint) -> float | None:
     left_time = _timestamp(left.published_at)
     right_time = _timestamp(right.published_at)
@@ -316,6 +340,7 @@ def detect_cross_account_collisions(
     window_hours: float = 72.0,
     similarity_threshold: float = 0.55,
     min_schedule_gap_hours: float = 4.0,
+    extra_dimensions: bool = False,
 ) -> list[CollisionFinding]:
     """Find cross-account notes that collide on topic, template or schedule."""
     findings: list[CollisionFinding] = []
@@ -337,6 +362,13 @@ def detect_cross_account_collisions(
         if candidate.visual_template and candidate.visual_template == note.visual_template:
             reasons.append("visual_template_reuse")
             actions.append("change_visual_template")
+        if extra_dimensions:
+            if _title_similarity(candidate.title, note.title) >= 0.8:
+                reasons.append("title_similarity")
+                actions.append("rewrite_title")
+            if _hashtag_overlap(candidate.hashtags, note.hashtags) >= 0.6:
+                reasons.append("hashtag_overlap")
+                actions.append("rotate_hashtags")
         if hours is not None and hours < min_gap:
             reasons.append("schedule_too_close")
             actions.append("shift_schedule")
