@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi import FastAPI
@@ -28,9 +30,9 @@ _OWNERSHIP_PATCHES = (
 )
 
 
-def _client(values: dict) -> TestClient:
+def _client(values: dict, store: InMemoryStore | None = None) -> TestClient:
     graph = MagicMock()
-    graph.store = InMemoryStore()
+    graph.store = store if store is not None else InMemoryStore()
     snapshot = MagicMock()
     snapshot.values = values
     snapshot.next = ("review_gate",)
@@ -247,3 +249,53 @@ def test_tool_evidence_is_forwarded_to_the_reviewer() -> None:
     evidence = response.json()["data"]["tool_evidence"]
     assert evidence["xhs.trending"]["is_complete"] is False
     assert evidence["xhs.trending"]["delivered_count"] == 5
+
+
+def test_matrix_collision_preview_is_absent_when_switch_is_off(monkeypatch) -> None:
+    monkeypatch.delenv("XHS_MATRIX_COLLISION", raising=False)
+    client = _client(_values())
+
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.get("/api/review/pending/t1")
+
+    assert "matrix_collision" not in response.json()["data"]
+
+
+def test_matrix_collision_preview_reports_a_finding(monkeypatch) -> None:
+    monkeypatch.setenv("XHS_MATRIX_COLLISION", "1")
+    store = InMemoryStore()
+    asyncio.run(
+        store.aput(
+            ("accounts", "acc2", "content_history"),
+            "n-old",
+            {
+                "title": "川西自驾",
+                "body_excerpt": "路线和装备都整理好了。",
+                "visual_template": "",
+                "hashtags": [],
+                "published_at": datetime.now(UTC).isoformat(),
+            },
+        )
+    )
+    client = _client(_values(), store=store)
+
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.get("/api/review/pending/t1")
+
+    report = response.json()["data"]["matrix_collision"]
+    assert report["checked"] is True
+    assert report["blocked"] is True
+    assert report["findings"][0]["other_account_id"] == "acc2"
+    assert "topic_similarity" in report["findings"][0]["reasons"]
+
+
+def test_matrix_collision_preview_is_empty_without_ledger(monkeypatch) -> None:
+    monkeypatch.setenv("XHS_MATRIX_COLLISION", "1")
+    client = _client(_values())
+
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.get("/api/review/pending/t1")
+
+    report = response.json()["data"]["matrix_collision"]
+    assert report["checked"] is True
+    assert report["findings"] == []

@@ -183,10 +183,12 @@ async def get_pending_review(
         gap_hints = evaluate_gap_hints(values)
         long_article = evaluate_long_article(values)
         surface_print = evaluate_surface_print(values)
+        from backend.services.collision_guard import evaluate_matrix_collisions
         from backend.services.streaming_memory import scan_pulse_memory
         from backend.services.workspace_snapshot import snapshot_from_values
 
         memory_interventions = await scan_pulse_memory(values, getattr(graph, "store", None))
+        matrix_collision = await evaluate_matrix_collisions(values, getattr(graph, "store", None))
         payload: dict[str, Any] = {
             "status": "awaiting_review",
             "content_plan": values.get("content_plan", {}),
@@ -205,6 +207,8 @@ async def get_pending_review(
             payload["surface_print"] = surface_print.as_dict()
         if memory_interventions.get("interventions"):
             payload["memory_interventions"] = memory_interventions
+        if matrix_collision.checked:
+            payload["matrix_collision"] = matrix_collision.as_dict()
         trend_data = values.get("trend_data")
         if isinstance(trend_data, dict):
             conflicts = trend_data.get("conflicting_claims")

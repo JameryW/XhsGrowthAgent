@@ -926,6 +926,14 @@
       "hint": "只读提示：每个工具本次交付了多少条、是否完整。",
       "complete": "完整",
       "incomplete": "不完整"
+    },
+    "matrixCollision": {
+      "title": "矩阵防碰撞提示",
+      "hint": "只读提示：候选内容与其他账号历史笔记在主题、视觉模板、时间或新增维度上存在重叠。",
+      "blocked": "命中阻断",
+      "similarity": "相似度",
+      "reasons": "原因",
+      "actions": "建议动作"
     }
   },
   "analytics": {
