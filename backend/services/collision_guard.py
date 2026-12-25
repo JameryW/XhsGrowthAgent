@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
+from backend.services.geo_matrix import geo_matrix_enabled
 from backend.services.visibility_contracts import (
     CollisionFinding,
     NoteFingerprint,
@@ -57,7 +58,14 @@ _MAX_LEDGER = 200
 _PER_NAMESPACE_LIMIT = 50
 #: A body excerpt is enough for token overlap and keeps recall prompts small.
 _BODY_EXCERPT_CHARS = 300
-_BLOCKING_REASONS = frozenset({"topic_similarity", "visual_template_reuse"})
+_BLOCKING_REASONS = frozenset(
+    {
+        "topic_similarity",
+        "visual_template_reuse",
+        "title_similarity",
+        "hashtag_overlap",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -124,6 +132,12 @@ def build_candidate(
     ).strip()
     clock = now if now is not None else datetime.now(UTC)
     thread_id = str(data.get("thread_id") or data.get("session_id") or "")
+    raw_tags = copy.get("hashtags") or ()
+    hashtags = (
+        tuple(str(tag).strip() for tag in raw_tags if isinstance(tag, str) and str(tag).strip())
+        if isinstance(raw_tags, (list, tuple))
+        else ()
+    )
     return NoteFingerprint(
         note_id=f"current:{thread_id or 'run'}",
         account_id=_account_id(data),
@@ -131,6 +145,7 @@ def build_candidate(
         body=body[:_BODY_EXCERPT_CHARS],
         visual_template=template,
         published_at=clock.isoformat(),
+        hashtags=hashtags,
     )
 
 
@@ -144,6 +159,12 @@ def _note_from_item(
     body = str(value.get("body_excerpt") or value.get("body") or "").strip()
     if not title and not body:
         return None
+    raw_tags = value.get("hashtags") or ()
+    hashtags = (
+        tuple(str(tag).strip() for tag in raw_tags if isinstance(tag, str) and str(tag).strip())
+        if isinstance(raw_tags, (list, tuple))
+        else ()
+    )
     return NoteFingerprint(
         note_id=f"{parts[1]}:{key}",
         account_id=parts[1],
@@ -151,6 +172,7 @@ def _note_from_item(
         body=body[:_BODY_EXCERPT_CHARS],
         visual_template=str(value.get("visual_template") or value.get("style_id") or "").strip(),
         published_at=str(value.get("published_at") or updated_at or ""),
+        hashtags=hashtags,
     )
 
 
@@ -223,6 +245,7 @@ async def evaluate_matrix_collisions(
             window_hours=_WINDOW_HOURS,
             similarity_threshold=_SIMILARITY_THRESHOLD,
             min_schedule_gap_hours=_MIN_SCHEDULE_GAP_HOURS,
+            extra_dimensions=geo_matrix_enabled(),
         )
     )
     blocking = tuple(finding for finding in findings if _BLOCKING_REASONS & set(finding.reasons))
