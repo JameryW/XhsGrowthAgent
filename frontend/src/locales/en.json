@@ -926,6 +926,14 @@
       "hint": "Read-only hint: how many rows each tool delivered and whether the slice is complete.",
       "complete": "Complete",
       "incomplete": "Incomplete"
+    },
+    "matrixCollision": {
+      "title": "Matrix collision warning",
+      "hint": "Read-only hint: the candidate overlaps another account's history on topic, visual template, schedule or added dimensions.",
+      "blocked": "blocking",
+      "similarity": "Similarity",
+      "reasons": "Reasons",
+      "actions": "Suggested actions"
     }
   },
   "analytics": {

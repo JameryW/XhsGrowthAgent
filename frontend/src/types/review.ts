@@ -127,6 +127,22 @@ export interface MemoryInterventions {
   error?: string
 }
 
+export interface MatrixCollisionFinding {
+  other_note_id: string
+  other_account_id: string
+  similarity: number
+  hours_apart?: number | null
+  reasons: string[]
+  actions: string[]
+}
+
+export interface MatrixCollisionReport {
+  checked: boolean
+  blocked: boolean
+  ledger_size: number
+  findings: MatrixCollisionFinding[]
+}
+
 export interface PendingReview {
   status: ReviewStatus
   content_plan?: ContentPlan
@@ -151,6 +167,8 @@ export interface PendingReview {
   workspace_snapshot?: WorkspaceSnapshot
   /** Ledger #111: per-tool delivery accounting from the scout. */
   tool_evidence?: Record<string, ToolEvidenceEntry>
+  /** Ledger #38/#106: read-only cross-account matrix collision preview. */
+  matrix_collision?: MatrixCollisionReport
 }
 
 // Version history response
