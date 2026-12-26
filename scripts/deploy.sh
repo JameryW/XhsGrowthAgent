@@ -327,6 +327,7 @@ LLMEOF
         -e XHS_FORK_ISOLATION="${XHS_FORK_ISOLATION:-}" \
         -e XHS_AFFTOM="${XHS_AFFTOM:-}" \
         -e XHS_EPIC_MEMORY="${XHS_EPIC_MEMORY:-}" \
+        -e XHS_RULE_REANCHOR="${XHS_RULE_REANCHOR:-}" \
         -e XHS_INTENT_FLOW="${XHS_INTENT_FLOW:-}" \
         -e HF_HOME=/opt/hf-cache \
         -e HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}" \

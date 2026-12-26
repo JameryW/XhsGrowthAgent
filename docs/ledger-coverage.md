@@ -6,14 +6,14 @@
 
 验证基线（2026-12-14）：
 
-- 后端：`pytest -q` → **6349 passed, 14 skipped**
+- 后端：`pytest -q` → **6360 passed, 14 skipped**
 - 前端：`npm run test:run` → **868 passed**
 - 门禁：`python scripts/ci_local.py --only lint,format,mypy,gates` → 全部 PASS
 - 门禁清单：`GATE_SPECS` 30 项，默认全部关闭；`/api/system/safety-gates` 与设置页面板可见
 
 ## 一、红队总审的 18 项 Tier 1 核心底座
 
-按台账编号展开为 23 条；其中 **22 条已接线，1 条（#85）没有生产接缝**：
+按台账编号展开为 23 条；其中 **22 条已接线，1 条（#85）为部分落地**：
 
 | 台账项 | 生产接缝 | 开关 / 读面 |
 | --- | --- | --- |
@@ -37,7 +37,7 @@
 | #62 Interlock 完成图 | `backend/services/publish_preflight.py` | `XHS_INTERLOCK_PREFLIGHT` |
 | #94 反预设隐私环 | `backend/services/reply_guard.py` | `XHS_REPLY_GUARD` |
 | #99 PreCoMem 候诊室 | `backend/services/memory_chain.py` | `XHS_MEMORY_CHAIN` |
-| #85 ARCBench 压缩后规则重锚 | **无接缝** | 仓库没有上下文压缩/摘要管线；规则始终驻留 L0 + 带外确定性门禁，见下文 |
+| #85 ARCBench 压缩后规则重锚 | **部分落地** | 第 104 期在预算裁剪真的移除条目时从 L0 抽规则并追加 `<active_rules_reanchor>`（`XHS_RULE_REANCHOR`）；LLM 摘要式压缩管线仍未引入，见下文 |
 
 > 其余相邻可靠性项也已接线并纳入门禁清单：#46 工具预算（`tool_budget`）、#47 常青唤醒（`evergreen`）、#61 共识声明挑战（`claim_audit`）、#97 排练工程（`rehearsal`）、#98 跨期摊销追问（`amortized_questions`）。
 >
@@ -80,7 +80,7 @@
 
 | 台账项 | 结论 | 依据 |
 | --- | --- | --- |
-| #85 ARCBench 压缩后规则重锚 | 无接缝 | 仓库没有上下文压缩/摘要管线；规则固定在 L0，写操作由带外确定性门禁核验 |
+| #85 ARCBench 压缩后规则重锚 | 部分落地（裁剪后规则重锚） | 第 104 期在预算裁剪确实移除 L4/L5 条目时，从 L0 抽取显式规则行并追加 `<active_rules_reanchor>`（`XHS_RULE_REANCHOR`，默认关闭）；LLM 摘要式压缩管线仍缺 |
 | #113 MCP Skills 摘要钉扎 | 无接缝 | 只有自建 MCP 服务端，没有消费外部 skills/playbooks 的客户端 |
 | #117 容器非 root | 暂缓 | 本机无容器运行时，无法验证浏览器路径、HF 缓存挂载权限与 `omp` 符号链接 |
 | #89 AffToM 评论区多方心智推理 | 部分落地（线程上下文） | 第 101 期在 `XHS_AFFTOM` 下为 `fetch_pending_comments` 附带根评论、参与者与 affect 线索；`comment_replier` 仍只发送人工提供的 `reply_content` |
@@ -98,7 +98,7 @@ Tier 3 其余项同样按 150 篇 / 500 组私信门槛保留。
 
 ### #85 ARCBench 压缩后规则重锚
 
-仓库没有可压缩的会话摘要管线：合规红线固定在 L0 静态前缀，所有写动作由 `publish_gate` / `reply_guard` 做带外确定性核验。若未来引入上下文压缩，需要：
+仓库没有 LLM 摘要式压缩会话管线；第 104 期已在预算裁剪真的移除 L4/L5 条目时，从 L0 抽取显式规则行追加 `<active_rules_reanchor>`（`XHS_RULE_REANCHOR`，默认关闭）。合规红线固定在 L0 静态前缀，所有写动作由 `publish_gate` / `reply_guard` 做带外确定性核验。若未来引入摘要式压缩，需要：
 
 1. 合规规则不进入压缩流；
 2. 压缩后在最新 User/Tool 消息之后追加 `<active_rules_reanchor>`；
@@ -136,8 +136,8 @@ cd frontend && npm run test:run && npm run i18n:check
 
 ## 八、结论
 
-- 红队总审的 18 项 Tier 1 中，17 项有生产接缝与测试；#85 因没有压缩管线而无接缝。
+- 红队总审的 18 项 Tier 1 中，17 项有生产接缝与测试；#85 已在第 104 期落地裁剪后规则重锚，LLM 摘要式压缩管线仍缺。
 - 第 18–20 期增量中，8/10 已接线；#113 无消费方；#117 因缺少容器运行时验证而暂缓。
-- 所有有生产接缝的 Tier 1/Tier 2 项已接线；剩余项分为无接缝（#85/#113/#89/#96/#64/#70/#108）、缺运行时（#117）与规模门控（#63 的效用学习部分、#106 与 Tier 3）；#63 的确定性阶段预算与 #95 的重试上下文隔离已分别由第 95/100 期落地。
+- 所有有生产接缝的 Tier 1/Tier 2 项已接线；剩余项分为无接缝（#113/#64/#70）、缺运行时（#117）与规模门控（#63 的效用学习部分、#106 学习式矩阵与 Tier 3）；#63/#85/#89/#95/#96/#106/#108 的确定性子集已分别在第 95/104/101/100/102/98/103 期落地。
 - 第 62–72 期补充了工作区快照、human_minutes、事实链推理态、分层意图、原文下钻、发布前记忆冲突、工具描述守卫与冲突证据保留；成熟度 19/33。
 - 所有新增开关默认关闭，默认工作流行为未改变。
