@@ -566,15 +566,15 @@ defineExpose({ refresh })
     </div>
 
     <template v-else>
-      <div v-if="drafts.length" class="grid grid-cols-1 gap-2 sm:grid-cols-3" data-testid="free-draft-overview" :aria-label="t('history.freeDrafts.overviewLabel')">
-        <div v-for="stat in overviewStats" :key="stat.label" class="dark-explicit rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2.5 dark:border-slate-700 dark:bg-slate-900/60">
-          <p class="dark-explicit text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">{{ stat.label }}</p>
-          <div class="mt-1 flex items-baseline justify-between gap-2">
-            <p class="dark-explicit text-lg font-semibold tabular-nums text-slate-800 dark:text-slate-100">{{ stat.value }}</p>
+      <div v-if="drafts.length" class="grid grid-cols-3 gap-2" data-testid="free-draft-overview" :aria-label="t('history.freeDrafts.overviewLabel')">
+        <div v-for="stat in overviewStats" :key="stat.label" class="dark-explicit rounded-xl border border-slate-200/80 bg-white/70 px-2.5 py-2.5 sm:px-3 dark:border-slate-700 dark:bg-slate-900/60">
+          <p class="dark-explicit text-[9px] font-semibold uppercase leading-4 tracking-[0.08em] text-slate-400 sm:text-[10px] sm:tracking-[0.12em]">{{ stat.label }}</p>
+          <div class="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+            <p class="dark-explicit text-base font-semibold tabular-nums text-slate-800 sm:text-lg dark:text-slate-100">{{ stat.value }}</p>
             <button
               v-if="stat.key === 'attention' && stat.value > 0"
               type="button"
-              class="dark-explicit min-h-8 rounded-md px-2 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/40 dark:text-rose-300 dark:hover:bg-rose-950/30"
+              class="dark-explicit min-h-8 rounded-md px-1.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/40 sm:px-2 sm:text-[11px] dark:text-rose-300 dark:hover:bg-rose-950/30"
               :aria-pressed="statusFilter === 'needs_attention'"
               @click="statusFilter = 'needs_attention'"
             >{{ t('history.freeDrafts.overviewReview') }}</button>

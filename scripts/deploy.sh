@@ -502,8 +502,12 @@ cmd_deploy() {
 
     # When the image was rebuilt, `podman restart` is WRONG — it reuses the old
     # container's filesystem layers, so new backend code never takes effect.
-    # Must stop+rm+run to pick up the new image. Only restart when the image is
-    # unchanged (frontend-dist-only deploys, where dist is a bind mount).
+    # Must stop+rm+run to pick up the new image. For frontend-only deploys the
+    # dist directory is a bind mount read by nginx on every request, so no
+    # container restart is needed. Restarting xhs-growth and ripple-service in
+    # that order also leaves `--add-host ripple-service:<old IP>` stale after
+    # Ripple gains a new container IP; skip restarts entirely to avoid both the
+    # downtime and that stale-DNS regression.
     if podman ps -a --filter name=xhs-growth --format '{{.Names}}' | grep -q xhs-growth; then
         if [ "$REBUILT" = "1" ]; then
             echo ">>> 镜像已重建，重新创建容器以加载新代码..."
@@ -514,9 +518,12 @@ cmd_deploy() {
             cmd_start
             return
         else
-            echo ">>> 镜像未变更，重启容器（加载新前端 dist）..."
-            podman restart xhs-growth
-            podman restart ripple-service 2>/dev/null || true
+            if podman ps --filter name=xhs-growth --format '{{.Names}}' | grep -qx xhs-growth; then
+                echo ">>> 镜像未变更，仅更新前端 dist（bind mount）— 后端保持运行，零中断"
+            else
+                echo ">>> 镜像未变更；后端容器未运行，启动后端容器..."
+                podman start xhs-growth
+            fi
         fi
     else
         cmd_start

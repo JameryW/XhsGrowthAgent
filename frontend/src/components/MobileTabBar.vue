@@ -20,6 +20,9 @@ const showMore = ref(false)
 const moreButtonRef = ref<HTMLButtonElement | null>(null)
 const moreMenuRef = ref<HTMLElement | null>(null)
 const firstMoreItemRef = ref<HTMLButtonElement | null>(null)
+/** Only keyboard-opened menus move focus into the menu; pointer clicks keep
+ *  focus on the trigger so a focus ring does not flash across pointer UI. */
+let moreOpenedByKeyboard = false
 
 const reviewAwaitingCount = computed(() => crossAccountHints.reviewAwaitingCount)
 
@@ -65,14 +68,30 @@ function handleMenuKeydown(event: KeyboardEvent) {
 watch(showMore, async (open) => {
   if (open) {
     await nextTick()
-    firstMoreItemRef.value?.focus()
+    if (moreOpenedByKeyboard) firstMoreItemRef.value?.focus()
+    moreOpenedByKeyboard = false
     return
   }
+  moreOpenedByKeyboard = false
   const active = document.activeElement
   if (moreMenuRef.value && active && moreMenuRef.value.contains(active)) {
     moreButtonRef.value?.focus()
   }
 })
+
+function toggleMoreMenu() {
+  moreOpenedByKeyboard = false
+  showMore.value = !showMore.value
+}
+
+function openMoreFromKeyboard() {
+  if (showMore.value) {
+    showMore.value = false
+    return
+  }
+  moreOpenedByKeyboard = true
+  showMore.value = true
+}
 
 watch(() => route.path, () => {
   showMore.value = false
@@ -149,7 +168,9 @@ const handleLogout = async () => {
       <button
         ref="moreButtonRef"
         type="button"
-        @click="showMore = !showMore"
+        @click="toggleMoreMenu"
+        @keydown.enter.prevent="openMoreFromKeyboard"
+        @keydown.space.prevent="openMoreFromKeyboard"
         :class="[
           'app-mobile-tab relative flex h-full flex-1 flex-col items-center justify-center gap-0.5',
           showMore || moreActive ? 'app-mobile-tab-active' : ''
@@ -292,6 +313,12 @@ const handleLogout = async () => {
   border-radius: 16px;
   color: var(--studio-muted);
   transition: color 0.2s ease;
+}
+
+.app-mobile-more-menu button:focus-visible {
+  border-radius: 10px;
+  outline: 2px solid var(--studio-accent);
+  outline-offset: -2px;
 }
 
 .app-mobile-tab-active {

@@ -139,6 +139,35 @@ const ANALYTICS_POSTS = [
   { id: 'n2', title: '1㎡ 咖啡角｜租房党的晨间仪式', published_at: '2026-12-19T10:00:00Z', views: 92400, likes: 4480, collects: 3910, comments: 247, shares: 288, engagement_rate: 0.079, source: 'creator_center' },
   { id: 'n3', title: '不扔东西的家，也可以很干净', published_at: '2026-12-14T10:00:00Z', views: 73100, likes: 3210, collects: 2470, comments: 165, shares: 141, engagement_rate: 0.071, source: 'creator_center' },
 ]
+const FREE_DRAFTS = [
+  {
+    draft_id: 'draft-winter-evening', title: '冬夜客厅的一盏灯，治愈了我整个星期', hashtags: ['#冬日居家', '#氛围感', '#独居生活'],
+    created_at: '2026-12-25T12:20:00Z', updated_at: '2026-12-25T13:05:00Z', published: true, post_id: 'post-winter-evening',
+    post_url: 'https://www.xiaohongshu.com/explore/visual-qa-draft',
+    last_evaluation: { overall_score: 88.5, decision: 'approved', summary: '场景感强，结构清晰。开头可以更快进入画面。', revision_hints: ['把预算清单前置到第二段'] },
+    last_publish: { status: 'published', at: '2026-12-25T13:10:00Z' },
+    last_analytics: { post_id: 'post-winter-evening', views: 46800, likes: 2180, collects: 1740, comments: 126, shares: 154, engagement_rate: 8.9, fetched_at: '2026-12-26T02:00:00Z' },
+    engagement_trend: { views: 12800, delta_views: 3400, captured_at: '2026-12-26T02:00:00Z' }, style_id: 'style-warm-editorial', material_ids: ['material-lamp'],
+    body: '关掉大灯，只留沙发旁的一盏落地灯。房间里突然安静下来，连窗外的风都变得温柔了。\n\n最近重新布置了客厅的一角，没有买新家具，只是把灯光换成了 2700K 暖光，把夏天收起来的毯子重新搭回沙发扶手上。晚上坐在这里看书或者发呆，都觉得这一天有了一个柔软的句号。\n\n分享几个不花什么钱、但能明显提升冬夜幸福感的小细节……',
+    image_paths: ['/visual-qa/lamp.png'], niche: '家居', content_angle: '用一盏灯和一条毯子，给出租屋一个温柔的冬夜。', target_audience: '22-35 岁城市独居女性',
+  },
+  {
+    draft_id: 'draft-coffee-corner', title: '一个人的晨间咖啡角：1㎡ 也可以很松弛', hashtags: ['#咖啡角', '#出租屋改造', '#独居生活'],
+    created_at: '2026-12-23T23:40:00Z', updated_at: '2026-12-24T01:20:00Z', published: false,
+    last_evaluation: { overall_score: 91, decision: 'approved', summary: '信息密度合适，视觉建议具体。', revision_hints: [] },
+    last_publish: null, last_analytics: null, engagement_trend: null, style_id: 'style-warm-editorial', play_id: 'play-budget-list', material_ids: ['material-wood'],
+    body: '早上最幸福的事，不是多睡十分钟，而是端着刚做好的拿铁，在自己的小咖啡角前坐一会儿。',
+    image_paths: [], niche: '家居', content_angle: '把小户型里被浪费的角落改成日常仪式感发生地。', target_audience: '租房独居青年',
+  },
+  {
+    draft_id: 'draft-scent-gift', title: '把“被记得”装进一份冬日香氛礼盒', hashtags: ['#香氛推荐', '#冬日礼物'],
+    created_at: '2026-12-21T08:15:00Z', updated_at: '2026-12-21T08:48:00Z', published: false,
+    last_evaluation: { overall_score: 74, decision: 'needs_revision', summary: '卖点较完整，但产品露出与情绪表达还可以更自然。', revision_hints: ['增加真实使用细节', '减少形容词堆叠'] },
+    last_publish: { status: 'publish_failed', error_type: 'auth_expired', at: '2026-12-21T09:00:00Z' }, last_analytics: null, engagement_trend: null,
+    body: '如果要选一份冬天送出去的礼物，我会选气味。它不占地方，却会在很久以后，让人突然想起某个被认真对待的瞬间。',
+    image_paths: [], niche: '美妆', content_angle: '将香调转译为三段真实的生活记忆。', target_audience: '25-35 岁重视仪式感的都市女性',
+  },
+]
 const ANALYTICS_DASHBOARD = {
   report: {
     account_id: 'acc_lumi', period: 'weekly', generated_at: '2026-12-26T04:00:00Z', data_as_of: '2026-12-26T04:00:00Z', snapshot_id: 'snap_visual_qa', engagement_rate_unit: 'fraction',
@@ -178,6 +207,12 @@ function apiFixture(path, method = 'GET') {
   if (p.startsWith('/workflow/status/')) return WORKFLOW_STATE
   if (p.startsWith('/workflow/workspace/')) return { thread_id: THREAD, snapshot: null, artifacts: [], updated_at: WORKFLOW_STATE.updated_at }
   if (p.startsWith('/workflow/history/')) return { thread_id: THREAD, checkpoints: [], has_more: false }
+  if (p.startsWith('/free/drafts/')) return { account_id: 'acc_lumi', drafts: FREE_DRAFTS, count: FREE_DRAFTS.length, truncated: false, status: 'all' }
+  if (p.startsWith('/free/draft/')) {
+    const id = decodeURIComponent(p.split('/').pop())
+    const draft = FREE_DRAFTS.find(item => item.draft_id === id) || FREE_DRAFTS[0]
+    return { draft_id: draft.draft_id, draft: { ...draft, account_id: 'acc_lumi' } }
+  }
   if (p.startsWith('/analytics/dashboard/')) return ANALYTICS_DASHBOARD
   if (p.startsWith('/analytics/creator-stats/') && p.endsWith('/notes')) return { account_id: 'acc_lumi', items: [], total: 0, limit: 50, next_cursor: null, data_as_of: '2026-12-26T04:00:00Z', snapshot_id: 'snap_visual_qa', engagement_rate_unit: 'fraction' }
   if (p.startsWith('/analytics/creator-stats/') && p.endsWith('/suggestions')) return { suggestions: [] }
@@ -232,6 +267,7 @@ const PAGES = {
   home: { route: '/start', auth: true, wait: 1500, full: true },
   dashboard: { route: `/dashboard/${THREAD}`, auth: true, wait: 2000, full: true, activeThread: THREAD },
   history: { route: '/history', auth: true, wait: 1700, full: true },
+  historyDrafts: { route: '/history?tab=free-drafts', auth: true, wait: 1700, full: true },
   analytics: { route: '/analytics', auth: true, wait: 2200, full: true },
   evaluation: { route: '/evaluation', auth: true, wait: 1700, full: true },
   review: { route: `/review/${THREAD}`, auth: true, wait: 1700, full: true, activeThread: THREAD },

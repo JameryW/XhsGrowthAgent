@@ -806,6 +806,19 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
 - **Mobile chrome**: authenticated mobile pages must not show the floating
   `ThemeToggle` over route content. Theme switching lives in the sidebar
   footer (tablet/desktop) and inside the MobileTabBar "More" menu (mobile).
+  The More menu moves focus to its first navigation item only when opened by
+  keyboard (Enter/Space); pointer-opened menus leave focus on the trigger so a
+  clipped focus ring does not flash across the pointer UI. Escape must restore
+  focus to the trigger.
+- **Public replay mobile header**: below `sm` the subtitle/status row under the
+  case title is hidden and the CTA uses the compact text size, so the title,
+  CTA and theme toggle fit on one 390px row without wrapping badges. Evidence
+  state chips inside step detail must be `w-fit self-start` (otherwise a flex
+  column stretches them into full-width bars).
+- **Mobile list headers**: `FreeDraftHistoryPanel` overview stats use a
+  three-column compact grid on mobile so the draft list remains near the first
+  viewport; account rows in Settings wrap their actions onto a second line
+  instead of truncating the account name.
 - **Buttons**: `NeonButton` keeps its legacy `transition-all duration-200`
   compatibility classes because the Theme 3 acceptance test asserts them; the
   visual transition itself is defined by `.studio-btn`.
