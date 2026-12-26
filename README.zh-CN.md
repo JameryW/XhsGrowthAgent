@@ -897,7 +897,7 @@ ReMind 的观察是「关键记忆常常只有先召回另一条之后才显出�
 | 118 项台账核对 | [`docs/ledger-coverage.md`](./docs/ledger-coverage.md) | 红队总审 18 项 Tier 1：17 项有生产接缝与测试，#85 因没有压缩管线而无接缝 |
 | 后续 Tier 1 增量 | 同上 | #109–#118 中 8/10 已接线；#113 无外部 MCP 消费方；#117 因缺少容器运行时验证而暂缓 |
 | 规模门控 | 同上 | Tier 3 按台账自身的「累计笔记 ≥150 篇或私信 ≥500 组」门槛留待真实数据达标 |
-| 验证基线 | 同上 | 截至第 72 期：后端 6382 passed / 14 skipped，前端 868 passed，`ci_local` 五项 gates 全 PASS |
+| 验证基线 | 同上 | 截至第 72 期：后端 6398 passed / 14 skipped，前端 868 passed，`ci_local` 五项 gates 全 PASS |
 
 这份审计把「已经做完」「没有接缝」「按规则留到以后」分开写清楚；它不把契约当实现，也不把默认关闭的开关算作默认行为改变。
 
@@ -1038,7 +1038,7 @@ MCP 或插件可以把「系统提示」写进工具描述；这一期在注册�
 | 有接缝项 | [`docs/ledger-coverage.md`](./docs/ledger-coverage.md) | 红队 18 项 Tier 1 中 17 项已接线；后续 Tier 1 8/10；Tier 2 有接缝项全部落地 |
 | 无接缝项 | 同上 | #85 压缩重锚、#113 MCP 摘要钉扎、#89 评论区心智、#95 决策分叉隔离、#96 本地指令记忆、#64 视觉记忆、#70 多模态深搜、#108 双 ID 回调：仓库没有对应运行时，现在实现会是死代码 |
 | 暂缓 / 规模门控 | 同上 | #117 缺容器运行时验证；#63 / #106 与 Tier 3 按 150 篇 / 500 组私信门槛保留 |
-| 验证基线 | 同上 | 后端 6382 passed / 14 skipped，前端 868 passed，`ci_local` 五项 gates 全 PASS |
+| 验证基线 | 同上 | 后端 6398 passed / 14 skipped，前端 868 passed，`ci_local` 五项 gates 全 PASS |
 
 这份终局审计把「还没做」和「现在做不了 / 按规则不该做」分开写清楚；此后不再把无接缝项当作待办。
 
@@ -1402,7 +1402,19 @@ ScopeMem 强调视觉记忆应按场景局部化；这一期先把「同场景�
 | 预检契约 | `backend/services/container_preflight.py` | 检查当前 uid、Playwright 浏览器目录可读可执行、`HF_HOME` 可写、镜像 seed 目录可读、临时目录可写、`omp` 不在 `/root`、`Xvfb` 可用；返回 JSON 化报告 |
 | 容器内脚本 | `scripts/container_nonroot_preflight.py` | 镜像构建/启动后在候选容器内运行，`--json` 输出检查结果，全部通过退出 0，否则 1 |
 | 边界 | 同上 | **不改 Dockerfile 默认 USER**；不启动容器、不联网；仅把 #117 的四个未验证假设变成可执行的检查清单 |
-| 现状 | 台账审计 | WSL 有 podman，但无本地基础镜像且 registry 不可达；待容器运行时可用后再接预检并改非 root |
+| 现状 | 台账审计 | WSL 有 podman；第 108 期通过 `docker.m.daocloud.io` 免费镜像站已成功拉取 `python:3.11-slim` 基础镜像，但完整应用镜像与非 root 验证仍未做 |
+
+### 第 108 期：本地 Chinese-CLIP 多模态向量与本地图像检索（#64/#70 本地子集）
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 本地向量 | `backend/services/local_clip.py` | `XHS_LOCAL_CLIP=1` 时懒加载 Apache-2.0 的 `OFA-Sys/chinese-clip-vit-base-patch16`（优先 `$HF_HOME/models/chinese-clip-vit-base-patch16`，否则 HuggingFace 缓存/镜像）；CPU 推理放在工作线程，输出 512 维 L2 归一化向量；不调用任何云 API |
+| 视觉参考语义召回 | `backend/services/visual_reference_memory.py` | 开启本地向量后，记录参考时额外保存文本 embedding；召回按 CLIP 余弦相似度排序并保留同场景优先；embedding 失败只记 debug 并退回 token 重叠召回 |
+| 本地文本→图片检索 | `backend/services/local_image_search.py` | `LocalImageIndex.search(query, directories)` 只扫描显式给出的本地目录（jpg/png/webp，上限 200），按路径+mtime+大小缓存图像向量，返回带分数的本地命中；关闭时明确 `checked=false / local_clip_disabled` |
+| 环境登记 | `.env.example`、deploy、门禁白名单 | 新增 `XHS_LOCAL_CLIP` |
+| 边界 | 同上 | 不自动扫描用户目录、不上传图片、不联网检索；模型权重 753MB 保存在 gitignored 的 `.hf-cache`，不入库；尚未把 `LocalImageIndex` 接入 `trend_scout`，外部 `MultimodalSearchProvider` 入口仍是占位 |
+
+本机实测（Windows venv，无任何 API key）：用本地权重加载 Chinese-CLIP，`embed_texts` 返回 `3×512` 向量且模长约 1；`LocalImageIndex.search("蓝天", ...)` 在含蓝/红两张本地图片的目录上返回 `checked=true`，蓝色图片排第一。模型加载约 9 秒，单次文本/图片检索约 0.6–0.7 秒。
 
 ## 测试与开发
 

@@ -6,7 +6,7 @@
 
 验证基线（2026-12-14）：
 
-- 后端：`pytest -q` → **6382 passed, 14 skipped**
+- 后端：`pytest -q` → **6398 passed, 14 skipped**
 - 前端：`npm run test:run` → **868 passed**
 - 门禁：`python scripts/ci_local.py --only lint,format,mypy,gates` → 全部 PASS
 - 门禁清单：`GATE_SPECS` 30 项，默认全部关闭；`/api/system/safety-gates` 与设置页面板可见
@@ -55,7 +55,7 @@
 | #114 裁剪显式占位 | 已接线 | `backend/services/tool_budget.py` 的 `_withheld`（`XHS_TOOL_BUDGET=trim`） |
 | #115 ECA 表情分布 + SPEAR 片段级 | 已接线 | `backend/services/surface_print.py`；片段级润色由 `XHS_POLISH_GATE` 承担 |
 | #116 发布后义务账本 | 已接线 | `backend/services/obligations.py`（`XHS_OBLIGATION_LEDGER`） |
-| #117 容器非 root | **占位预检（待容器运行时）** | 第 107 期提供容器内预检 `scripts/container_nonroot_preflight.py`（`backend/services/container_preflight.py`）；WSL 有 podman 但无本地镜像且 registry 不可达，Dockerfile 仍保持 root 默认。验收条件见下文 |
+| #117 容器非 root | **占位预检（待容器运行时）** | 第 107 期提供容器内预检 `scripts/container_nonroot_preflight.py`（`backend/services/container_preflight.py`）；第 108 期前已用 `docker.m.daocloud.io` 免费镜像站拉取 `python:3.11-slim`，完整应用镜像与非 root 验证仍未做，Dockerfile 仍保持 root 默认。验收条件见下文 |
 | #118 合成受众校准 | 已接线 | `backend/services/audience_calibration.py`（`XHS_AUDIENCE_CALIBRATION`） |
 
 ## 三、已交付的 Tier 2 示例（模块可核对）
@@ -82,12 +82,12 @@
 | --- | --- | --- |
 | #85 ARCBench 压缩后规则重锚 | 部分落地（裁剪后规则重锚） | 第 104 期在预算裁剪确实移除 L4/L5 条目时，从 L0 抽取显式规则行并追加 `<active_rules_reanchor>`（`XHS_RULE_REANCHOR`，默认关闭）；LLM 摘要式压缩管线仍缺 |
 | #113 MCP Skills 摘要钉扎 | 占位契约（待外部客户端） | 第 106 期提供 SHA-256 白名单解析与 `verify_skill`；无外部 MCP skills 客户端，未接入运行时 |
-| #117 容器非 root | 占位预检（待容器运行时） | 第 107 期把四个假设做成容器内可运行检查：uid、Playwright 目录、HF seed/home、tmp、`omp` 不在 `/root`、Xvfb；尚未在真实非 root 镜像验证 |
+| #117 容器非 root | 占位预检（待容器运行时） | 第 107 期把四个假设做成容器内可运行检查；第 108 期前已成功从免费镜像站拉取 `python:3.11-slim`，但尚未完成整镜像构建与非 root 验证 |
 | #89 AffToM 评论区多方心智推理 | 部分落地（线程上下文） | 第 101 期在 `XHS_AFFTOM` 下为 `fetch_pending_comments` 附带根评论、参与者与 affect 线索；`comment_replier` 仍只发送人工提供的 `reply_content` |
 | #95 ForkDecisionIsolator | 部分落地（重试上下文） | 第 100 期在 `XHS_FORK_ISOLATION` 下只保留最新纠偏；跨 provider 并行分叉仍不存在 |
 | #96 EPIC 本地指令记忆 | 部分落地（有界指令摘要） | 第 102 期在 `XHS_EPIC_MEMORY` 下从当前事实叶生成有界摘要（字符上限 + 1MB UTF-8 硬上限，默认关闭）；独立本地指令库/跨会话合并没有引入 |
-| #64 ScopeMem 视觉记忆 | 部分落地（场景化视觉参考） | 第 105 期在 `XHS_SCOPE_MEMORY` 下维护每账号每场景最多 20 条视觉参考（主题/风格/版式/调色板/封面摘要），按 token 重叠召回并注入 `visual_designer`；无图像 embedding/patch 存储 |
-| #70 MMSearch 多模态深搜 | 占位契约（待图像 provider） | 第 106 期定义 `MultimodalSearchProvider` / `MultimodalSearchReport` 与规范化入口（`backend/services/multimodal_search.py`）；无带图检索 provider，未接入 `trend_scout` |
+| #64 ScopeMem 视觉记忆 | 部分落地（场景化视觉参考 + 本地 CLIP 语义） | 第 105 期在 `XHS_SCOPE_MEMORY` 下维护每账号每场景最多 20 条视觉参考；第 108 期在 `XHS_LOCAL_CLIP` 下用本地 Chinese-CLIP 文本向量按余弦召回（失败退回 token）；图像 patch 存储仍未引入 |
+| #70 MMSearch 多模态深搜 | 部分落地（本地图像检索原型） | 第 106 期定义 `MultimodalSearchProvider` / `MultimodalSearchReport`；第 108 期新增 `LocalImageIndex`，用本地 Chinese-CLIP 在显式本地目录做中文文本→图片检索（`XHS_LOCAL_CLIP`）；外部带图检索 provider 未接入 `trend_scout` |
 | #108 interrupt 双 ID 持久化 | 部分落地（审核中断） | 第 103 期在审核中断/pending 中返回 task_id + context_id，submit 可选校验并写入事件；其他 gate 与外部异步回调未接入 |
 | #63 Mosaic 会话预算 | 规模门控（效用学习部分） | 第 95 期已提供确定性按阶段回忆条目预算（`XHS_MOSAIC_BUDGET`，默认关闭）；per-session utility 学习仍需累计笔记 ≥150 篇 |
 | #106 GEOHunter 多维矩阵 | 规模门控（学习部分） | 第 98 期已增加标题/标签两个确定性维度（`XHS_GEO_MATRIX`，默认关闭）；学习式多维 GEO 矩阵仍需 ≥150 篇历史 |
@@ -138,6 +138,6 @@ cd frontend && npm run test:run && npm run i18n:check
 
 - 红队总审的 18 项 Tier 1 中，17 项有生产接缝与测试；#85 已在第 104 期落地裁剪后规则重锚，LLM 摘要式压缩管线仍缺。
 - 第 18–20 期增量中，8/10 已接线；#113 无消费方；#117 因缺少容器运行时验证而暂缓。
-- 所有有生产接缝的 Tier 1/Tier 2 项已接线；剩余项分为占位契约（#113/#70，待外部客户端/provider）、占位预检（#117，待容器运行时）与规模门控（#63 的效用学习部分、#106 学习式矩阵与 Tier 3）；#63/#64/#85/#89/#95/#96/#106/#108 的确定性子集已分别在第 95/105/104/101/100/102/98/103 期落地。
+- 所有有生产接缝的 Tier 1/Tier 2 项已接线；剩余项分为 #113 占位契约（待外部客户端）、#70 外部检索未接（本地图像检索原型已落地）、#117 占位预检（待容器运行时）与规模门控（#63 的效用学习部分、#106 学习式矩阵与 Tier 3）；#63/#64/#85/#89/#95/#96/#106/#108 的确定性子集已分别在第 95/105/104/101/100/102/98/103 期落地；#64/#70 的本地 Chinese-CLIP 子集由第 108 期落地。
 - 第 62–72 期补充了工作区快照、human_minutes、事实链推理态、分层意图、原文下钻、发布前记忆冲突、工具描述守卫与冲突证据保留；成熟度 19/33。
 - 所有新增开关默认关闭，默认工作流行为未改变。
