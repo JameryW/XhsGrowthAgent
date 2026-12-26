@@ -1,111 +1,195 @@
 # XHS Growth Agent Frontend
 
-Vue 3 前端，采用「暖纸杂志 × 墨色工作室」设计主题（Atelier）：
-暖象牙纸画布、墨色侧栏、朱砂红 / 松石绿 / 琥珀语义色与衬线展示标题。
+小红书增长引擎的 Vue 3 前端，同时承载**公开只读产品展示**与**登录后的创作运营工作区**。
+界面统一采用 **Atelier（暖纸杂志 × 墨色工作室）** 设计语言：暖象牙纸画布、墨色侧栏、朱砂红 / 松石绿 / 琥珀语义色与衬线展示标题；亮色与暗色共享一套 Token 与组件原语。
+
+![XHS Growth Agent Atelier 产品导览](../../docs/assets/readme/product-tour-overview.png)
 
 ## 技术栈
 
-- **Vue 3.4** + Composition API
-- **Vite 5.0** - 构建工具
-- **Tailwind CSS 3.4** - 样式框架
-- **Pinia 2.1** - 状态管理
-- **Vue Router 4.3** - 路由
+- **Vue 3.4** + Composition API + TypeScript 5
+- **Vite 5** 构建与开发服务器
+- **Tailwind CSS 3.4** + 自定义 Atelier Token
+- **Pinia 2** 状态管理、**Vue Router 4** 路由与异步页面
+- **vue-i18n 9**（`zh-CN` / `en` 完整同步）
+- **ECharts 5**（趋势图、互动构成、雷达等按需加载）
+- **xterm.js**（仅自由创作 TUI 按需加载）
+- **Vitest 3** + `@vue/test-utils` 单元测试
 
-## 开发
+## 开发与构建
 
 ```bash
-# 安装依赖
+cd frontend
 npm install
 
-# 启动开发服务器
-npm run dev
-# 访问 http://localhost:3000
+npm run dev          # http://localhost:3000
+npm run build        # vue-tsc + vite build → dist/
+npm run preview      # 本地预览生产构建
 
-# 构建生产版本
-npm run build
+npm run type-check   # vue-tsc --noEmit
+npm run test:run     # 单次全量单元测试（CI/验收用）
+npm run test         # watch 模式
+npm run i18n:check   # 校验中英文 key 一致性
+```
 
-# 预览生产构建
-npm run preview
+需要验证真实生产表现时，使用 `vite preview` 提供的构建产物，而不要只看 dev 服务器：
+
+```bash
+npm run preview -- --host 127.0.0.1 --port 4174 --strictPort
 ```
 
 ## 目录结构
 
-```
+```text
 frontend/
+  scripts/
+    check-i18n.mjs     # i18n key 一致性校验
+    visual-qa.mjs      # fixture 驱动的亮暗/移动端视觉验收
+    perf-audit.mjs     # 生产构建滚动、悬停、点击、主题切换性能审计
   src/
-    api/          # API 客户端
-      client.ts   # 基础客户端配置
-      review.ts   # Review API
-      workflow.ts # Workflow API
-    components/   # 可复用组件
-      ContentCard.vue
-      NeonButton.vue
-      WorkflowNode.vue
-    router/       # 路由配置
-    stores/       # Pinia 状态管理
-      review.ts   # Review 状态
-      workflow.ts # Workflow 状态
-    styles/       # 全局样式
-    types/        # TypeScript 类型定义
-      review.ts   # Review 类型
-      workflow.ts # Workflow 类型
-    views/        # 页面组件
-      Analytics.vue  # 数据分析页
-      Dashboard.vue  # 仪表盘
-      Home.vue       # 首页
-      Review.vue     # 人工审核页
+    api/               # 业务 API 客户端（workflow / review / analytics / system…）
+    components/        # 页面组件与可复用视觉原语
+      settings/        # 设置分栏：账号、系统配置、公开页监控、安全门禁、成熟度、验收
+      review/          # 审核只读提示：知识缺口、冲突证据、记忆事实等
+      dashboard/       # 状态 Hero、节点、时间线、内容卡、下一步行动
+      history/         # 工作流历史与自由草稿抽屉
+      evaluation/      # 评估总览、雷达与诊断
+      charts/          # ECharts 封装
+      skeletons/       # 页面级骨架屏
+    composables/       # 焦点陷阱、动画、主题图表、移动断点、账号浏览等
+    directives/        # v-reveal、v-spotlight、v-motion-pause
+    locales/           # zh-CN.json / en.json
+    realtime/          # WebSocket 与事件恢复
+    router/            # 路由表、鉴权与过渡配置
+    stores/            # Pinia：auth / theme / workflow / review / accounts / realtime…
+    styles/            # main.css / atelier.css / public-pages.css / cards.css
+    types/             # 领域类型
+    utils/             # 预取、格式化、交互遥测、账号作用域等
+    views/             # 路由页面
+  tests/               # 单元与集成测试
 ```
 
 ## 页面说明
 
-| 页面 | 路径 | 功能 |
-|-----|------|-----|
-| 首页 | `/` | 项目介绍和入口 |
-| 仪表盘 | `/dashboard` | 工作流进度展示 |
-| 审核 | `/review` | 人工审核内容 |
-| 分析 | `/analytics` | 数据分析报告 |
+| 页面 | 路径 | 访问 | 功能 |
+| --- | --- | --- | --- |
+| 公开案例展示 Showcase | `/` | 无需登录 | 精选案例、能力索引条、案例筛选与分页、精选档案与回放入口。 |
+| 公开工作流回放 Replay | `/replay/:publicId` | 无需登录 | 按阶段查看关键步骤与结果证据；支持明暗主题与窄屏时间线。 |
+| 登录 | `/login` | 公开 | 控制台账号登录并回到目标地址。 |
+| 开始创作 | `/start` | 登录 | 趋势发现 / 商单 Brief / 自由创作三条路径；账号、赛道与目标配置。 |
+| 工作流仪表盘 | `/dashboard/:threadId?` | 登录 | 状态 Hero、总进度、下一步行动、阶段管线、内容卡、评估与优化建议。 |
+| 内容审核 | `/review/:threadId?` | 登录 | 待审队列、文案编辑、视觉方案、评估参考、结构化反馈与发布确认；支持严格空态与展开面板。 |
+| 数据分析 | `/analytics` | 登录 | 账号范围、时间窗口、指标卡、增长洞察、趋势/互动图表、帖子明细与 CSV 导出。 |
+| 质量评估 | `/evaluation` | 登录 | 创作者质量总览、RQGM 趋势、维度诊断与单篇评估明细。 |
+| 历史记录 | `/history` | 登录 | 跨账号浏览工作流历史、状态筛选、对话/产物查看；`?tab=free-drafts` 展示自由草稿、表现快照与详情抽屉。 |
+| 设置 | `/settings?tab=…` | 登录 | 分栏：`console-users`、`xhs-accounts`、`system-config`、`public-ux-telemetry`、`safety-gates`、`maturity`、`acceptance`。 |
+| 帮助中心 | `/help` | 登录 | FAQ、快捷键说明、引导与反馈复制。 |
+| 自由创作 TUI | `/tui?mode=free` | 登录 | 终端式创作工作区；独立懒加载，保留命令能力与快捷建议。 |
+| 404 | 未匹配路径 | 公开 | Atelier 风格 NotFound 与返回入口。 |
 
-## API 类型同步
+路由使用异步分包；自由创作 TUI 只在用户选择自由创作或明确操作时预取，空闲预取仅预热开始创作页，避免登录后首屏加载 xterm/WebGL 依赖。
 
-前端类型从后端 OpenAPI 规范自动生成:
+## Atelier 设计系统
+
+核心实现在 `src/styles/atelier.css`，完整约定见 `.trellis/spec/frontend/component-patterns.md`。
+
+### Token 与语义色
+
+- **画布**：暖象牙纸 `#f3eee5`（亮色）/ `#10110f`（暗色），带细腻点阵纸纹。
+- **墨色与表面**：`--studio-ink`（`#211c17` / `#f6efe4`）、`--studio-surface`（`#fffdf8` / `#1a1b18`）、`--studio-surface-soft`。
+- **语义色**：朱砂红 `#df463d`（主行动 / 重点）、松石绿 `#1e7d6c`（完成 / 数据辅助）、琥珀 `#b57f2c`（提示 / 修订建议）。
+- **字体**：标题与关键数字使用 `--studio-font-display`（Noto Serif SC / 宋体回退栈），正文与控件使用 `--studio-font-sans`（Inter / Noto Sans SC / 系统中文无衬线）。
+
+### 可复用原语
+
+- 容器：`.studio-card`、`.studio-card-soft`、`.studio-card-stage`（墨色舞台）、`.studio-card-hover`、`.studio-chip (-accent / -pine / -gold)`。
+- 控件：`.studio-btn (-primary / -pine / -gold / -ink / -line / -quiet / -stage-line / -sm / -lg)`、`.studio-field`。
+- 排版：`.studio-eyebrow`、`.studio-display`、`.studio-section-title`、`.studio-label`、`.studio-lead`、`.studio-num`、`.studio-rule`。
+- 页头由 `PageHeader.vue` 输出 `.studio-page-header`；公开页展示/回放复用 `PublicReplayResult.vue` 的纸面结果排版。
+
+### 兼容与暗色策略
+
+- `tailwind.config.js` 把 Tailwind 常用色阶（`slate/gray/stone/zinc/neutral`、`rose/red/pink`、`violet/purple/indigo`、`teal/cyan/emerald/green/sky/blue`、`amber/orange/yellow`）及 `white/black` 统一映射到 Atelier 暖色体系；新组件优先直接使用 `.studio-*` 与 `--studio-*`。
+- 旧 `liquid-glass*` / `backdrop-blur-*` 被纸面不透明表面与全局中和规则替代，不恢复大面积磨砂玻璃。
+- `main.css` 的历史暗色重映射层已把旧的冷色 slate/teal/violet/rose 字面量替换为 Atelier 暖色对应值；新组件仍应写显式 `dark:` 变体或 Token，不要向兼容层新增规则。需要避开历史重映射的元素使用 `dark-explicit`。
+- 审核展开区的只读提示使用独立的 Atelier 表面（如 `.review-plan-card`、`.review-intent-chip`、琥珀修订建议卡），事实链、冲突证据等子组件全部有暖色暗态。
+
+## 动效系统
+
+动效是 Atelier 表达的一部分，但只允许**低开销的合成层属性**。
+
+- **入场**：展示页 Hero 标题按行上浮、正文/按钮/案例卡错开出现；开始创作 Hero 逐项入场；路由切换为柔和上浮淡入（`PageTransition`，默认 200ms）。
+- **环境光与状态**：展示页光晕漂移、案例底板悬浮、标签扩散环；开始创作光晕与“准备就绪”扩散环；仪表盘光晕、状态环与进度条扫光；运行中的流程节点扩散环。
+- **交互反馈**：按钮扫光（`.studio-btn::after`）、卡片悬停抬升并渐显阴影（`.studio-card-hover::after`）、模式卡图标轻抬、侧栏导航位移与激活标记动画、案例卡聚光（`v-spotlight`）。
+- **展示页能力条**：桌面端为双副本 `translate3d(-50%)` 无缝 marquee，悬停暂停；移动端与减少动态效果用户使用原生横向滚动。
+- **滚动揭示**：`v-reveal` 仅用于首屏以下的营销卡片、方法步骤等次级内容，绝不套在首要结果容器上；入场结束后自动移除 `reveal-base` / `will-change`，不污染后续悬停过渡。
+- **离屏暂停**：`v-motion-pause` 在装饰动画离开视口时切换 `.motion-paused` 并暂停 CSS 动画；切换标签页由浏览器节流。
+- **减少动态效果**：所有新增 keyframes 均配套 `@media (prefers-reduced-motion: reduce)`；`v-reveal` 直接显示、`v-spotlight` 对粗指针/减少动态效果保持惰性，`AnimatedCounter` 直接跳到最终值。
+- **性能红线**：循环与悬停动画只驱动 `transform` / `opacity`；不恢复大面积 blur、`backdrop-filter`、渐变色位移动画、常驻 box-shadow 过渡或 conic border beam。展示页回放的 `border-beam` / `gradient-flow` 保持关闭，审核队列待审圆点保持静态。
+
+## 性能约定与实测
+
+- **路由预取跟随意图**：`utils/routePrefetch.ts` 空闲时只预热轻量开始创作页；TUI/Dashboard 等在悬停、聚焦、指针按下或实际选择时加载。
+- **CLS 防线**：`App.vue` 为异步 Navbar 预留固定宽度 `.app-sidebar-slot`（桌面 272px / 平板 82px），避免首屏内容右推；当前 Home/Dashboard CLS 为 0。
+- **异步渲染**：屏幕外卡片、历史行、图表、洞察面板与 `.content-card-surface` 使用 `content-visibility: auto` + `contain-intrinsic-size`；不要给 `.liquid-mesh-bg` 加 `contain`。
+- **绘制成本**：卡片悬停阴影用伪元素透明度渐显，按钮扫光用裁剪层平移，聚光使用固定径向渐变精灵 + `translate3d`；不再逐帧重绘大面积阴影或背景。
+- **主题切换**：切换期间 `html.theme-switching` 禁用全局过渡；暗色 Token 统一为暖色，减少亮暗切换的视觉跳变。
+
+生产预览实测（2026-12-26，1440×1000 headless Chromium，fixture 数据）：
+
+| 页面 | 平均滚动 | 悬停最大帧间隔 | 主题切换（浅→深 / 深→浅） | CLS |
+| --- | ---: | ---: | ---: | ---: |
+| 公开 Showcase | 164.8 FPS | 12.2 ms | — | 0 |
+| 开始创作 | 165.1 FPS | 24.1 ms | 29.7 / 15.2 ms | 0 |
+| 工作流仪表盘 | 165.0 FPS | 6.5 ms | 18.7 / 12.2 ms | 0 |
+| 历史记录 | 165.9 FPS | 6.6 ms | 13.1 / 12.3 ms | 0.003 |
+| 数据分析 | 164.4 FPS | 6.8 ms | 40.1 / 22.1 ms | 0.002 |
+| 内容审核（完整展开 fixture） | 124–126 FPS | — | 17.2 / 11.8 ms | 0.003 |
+
+> Headless 指标随宿主负载波动（曾观察到整体掉帧后复测恢复）。做回归判断前应多次采样并对比同机基线；详细结果保存在 `.trellis/tasks/*/research/perf-*.json`。
+
+## QA 与测试
 
 ```bash
-# 从根目录运行
-./scripts/generate_types.sh
+# 2026-12-26 全量：94 个测试文件 / 874 个测试通过；i18n 2542 keys 一致
+npm run test:run
+npm run i18n:check
+npm run type-check
+npm run build
 ```
 
-生成的类型文件:
-- `frontend/src/types/review.ts`
-- `frontend/src/types/workflow.ts`
+`npm run test` 是 watch 模式；CI/验收请使用 `npm run test:run`。仓库当前未提供 E2E npm script。
 
-## 设计主题
-
-统一设计令牌位于 `src/styles/atelier.css`，可复用的组件原语以 `.studio-*` 命名：
-
-- **画布**: 暖象牙纸色 `#f3eee5`（暗色 `#10110f`），带轻点阵纹理
-- **语义色**: 朱砂红 `#df463d`、松石绿 `#1e7d6c`、琥珀 `#b57f2c`
-- **字体**: 大标题 / 关键数字使用 `--studio-font-display` 衬线展示字体，正文使用 Inter / 系统中文无衬线
-- **容器**: `.studio-card`（纸感描边卡片）、`.studio-card-stage`（墨色舞台）、`.studio-chip`、`.studio-btn`、`.studio-field`
-- **页面头部**: `PageHeader` 输出 `.studio-page-header`
-- **动效**: 统一支持 `prefers-reduced-motion`；展示页入场、环境光漂浮、能力条滚动、卡片聚光与按钮扫光全部使用 `transform/opacity` 合成层动画，`v-motion-pause` 在元素离开视口时暂停循环，能力条移动端改为原生横向滑动
-
-可选的视觉 QA 脚本 `scripts/visual-qa.mjs` 使用浏览器端 API fixtures 截取亮暗主题与移动视口预览，不写业务数据。
-
-## 性能约定
-
-- 路由预取遵循「用户意图优先」：`AgentTUI` 等重路由只在选择自由创作、悬停/聚焦导航项或明确操作时加载；空闲预取仅预热轻量 Start 页面。
-- 避免大面积 `filter: blur()` / `backdrop-filter`，用径向渐变与不透明纸面替代；全局旧 `backdrop-blur-*` 工具类已被 Atelier 样式中和。
-- 异步导航栏渲染前先占位，防止首屏 CLS；屏幕外卡片和图表使用 `content-visibility: auto`。
-- Tailwind 的常用色阶（slate/rose/violet/teal/amber 等）与 `white/black` 已在 `tailwind.config.js` 中统一映射到 Atelier 暖色纸面体系，旧组件样式会自动归一到同一视觉语言。
-- 保留 Tailwind utility 的旧组件无需逐类重写；新页面优先使用 `.studio-*` 原语与 `--studio-*` 变量。
-- 可用 `node scripts/perf-audit.mjs --base http://127.0.0.1:4174 --tag local` 对生产预览进行交互与滚动性能采样（需先启动 `npm run dev` 或 `vite preview`）。
-
-## 测试
+### 视觉验收（fixture 驱动，不写业务数据）
 
 ```bash
-# 单元测试
-npm run test
-
-# E2E 测试
-npm run test:e2e
+node scripts/visual-qa.mjs --base http://127.0.0.1:4174 \
+  --pages showcase,home,dashboard,review,settingsTelemetry,settingsAcceptance \
+  --themes light,dark --viewport desktop --tag local
 ```
+
+- 内置账号/工作流/评估/设置/审核展开/自由草稿等 fixtures；外部请求会被阻断，仅生成截图与报告到任务 `research/` 目录。
+- 覆盖：公开页亮暗/移动端、完整设置七分栏（系统配置、公开页监控、安全门禁、成熟度、验收）、带完整文案/视觉/评估的审核展开态、自由草稿抽屉、弹窗与更多菜单。
+
+### 性能审计
+
+```bash
+node scripts/perf-audit.mjs --base http://127.0.0.1:4174 --tag local \
+  --pages showcase,home,dashboard,history,analytics,review
+```
+
+记录 CLS、首屏 long tasks、滚动帧率/帧间隔分布、CDP 主线程 task/style/layout 耗时、悬停帧间隔、点击到下一帧与主题切换耗时。动效或页面结构改动后，请在生产预览上运行并与历史样本对照。
+
+## 与后端/部署协作
+
+- 前端通过 `src/api/client.ts` 调用同源 `/api`（开发期由 Vite 代理），类型定义与后端 OpenAPI 对齐；可从仓库根运行 `./scripts/generate_types.sh` 同步生成类型（如 `types/review.ts`、`types/workflow.ts`）。
+- 生产由 Nginx 直接提供 `frontend/dist` 静态资源，`/api` 反向代理到后端。`scripts/deploy.sh deploy` 在仅前端变更时会重新构建前端，但**不会重建后端镜像，也不会重启 `xhs-growth` / `ripple-service`**——`dist` 是只读 bind mount，前端发布零中断。
+- 该“仅前端跳过重启”的行为同时避免了一个网络陷阱：先重启 `xhs-growth` 再重启 `ripple-service` 会让后端容器保留旧 Ripple IP 的 `--add-host` 记录，导致 `ripple_cas` 不可达。只有后端代码变化触发镜像重建时，脚本才按顺序停止并重建服务容器。
+
+## 相关文档
+
+- [项目根 README（中文）](../README.zh-CN.md) / [English](../README.md)
+- [前端组件与性能规范（Atelier、动效、设置与审核约定）](../.trellis/spec/frontend/component-patterns.md)
+- [前端交互体验说明](../docs/frontend-ux-optimization.md)
+- [部署指南](../docs/deployment.md)
+- [API 参考](../docs/api-reference.md)

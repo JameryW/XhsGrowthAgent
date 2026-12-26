@@ -4,7 +4,7 @@ AI-assisted content operations for Xiaohongshu (小红书 / RedNote), built as a
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
-[![Live showcase](https://img.shields.io/badge/live-showcase-ff4f7b)](https://xhs.jameryw.dev/)
+[![Live showcase](https://img.shields.io/badge/live-showcase-df463d)](https://xhs.jameryw.dev/)
 [![License](https://img.shields.io/badge/license-MIT-22c55e)](./LICENSE)
 
 > From trend discovery to a reviewable, publish-ready note — with the evidence, decisions, and outputs kept visible.
@@ -30,6 +30,8 @@ The public deployment has two read-only surfaces for inspecting the product befo
 
 The `Start creating` entry point is an authenticated workspace. The public pages demonstrate the product and its outputs; creating, running, reviewing, or publishing your own workflow requires login and configured credentials.
 
+Both public surfaces and the signed-in workspace share the **Atelier** interface: warm ivory paper, graphite ink, cinnabar / pine / saffron semantic accents, serif display typography, and a consistent warm palette in both light and dark themes. Motion is part of that language — editorial entrance reveals, ambient glow drift, capability-strip marquee, button sheen, card elevation, and pointer spotlighting — implemented with compositor-friendly `transform` / `opacity` animation that pauses decorative loops offscreen and degrades cleanly under `prefers-reduced-motion`. See the [frontend README](./frontend/README.md) for tokens, motion rules, and measured performance.
+
 ### Product tour at a glance
 
 <p align="center">
@@ -51,7 +53,7 @@ Start with the overview, then use the detailed panels to inspect each surface. E
   <img src="docs/assets/readme/live-home.png" alt="Framed Public XHS Growth Agent Showcase hero panel" width="100%">
 </p>
 
-*Captured from the public deployment on 2026-08-12. This crop keeps the complete Showcase hero panel and removes partial cards or scroll continuation.*
+*Captured from the live public deployment on 2026-12-26. The Atelier landing pairs an editorial serif hero and paper dossier card with a capability rail that pauses on hover and offscreen.*
 
 ### Workflow Replay
 
@@ -59,7 +61,7 @@ Start with the overview, then use the detailed panels to inspect each surface. E
   <img src="docs/assets/readme/live-replay.png" alt="Framed Public XHS Growth Agent Workflow Replay introduction panel" width="100%">
 </p>
 
-*The replay keeps key decisions and generated outputs inspectable. This image ends at the complete stage-navigation panel.*
+*Captured from the live public deployment on 2026-12-26. The replay keeps key decisions and generated outputs inspectable in the same warm-paper Atelier language.*
 
 The public sample demonstrates:
 
@@ -70,7 +72,7 @@ The public sample demonstrates:
 
 ### Authenticated workspace feature panels
 
-The signed-in workspace adds account-scoped creation and growth operations on top of the public case viewer. These feature panels were captured from the deployed product on 2026-08-12; private account names, KPI values, and post/topic text are deliberately redacted. Each image is composed from complete UI regions rather than a clipped long-page scroll.
+The signed-in workspace adds account-scoped creation and growth operations on top of the public case viewer. The workspace panels below are captured on 2026-12-26 with deterministic local QA fixtures — account names, KPI values, posts, and drafts are fictional sample data, and no private workspace data is shipped. Each image shows a complete Atelier interface region in its current visual language.
 
 <p align="center">
   <img src="docs/assets/readme/authenticated-create.png" alt="Framed redacted authenticated Start Creating panel showing three creation modes and quick entry points" width="100%">
@@ -112,7 +114,7 @@ After sign-in, the workspace is account-scoped and covers creation, review, anal
 | Settings | Manage console users, XHS accounts, QR/browser login state, creator-center data binding, global model/Ripple/vector configuration, and public-page experience monitoring. |
 | Help Center | Read FAQs, open keyboard shortcuts, and submit product feedback. |
 
-The inventory above reflects the signed-in workspace observed on 2026-08-12. Account names, private metrics, post text, and workflow records vary by deployment and are intentionally not checked into this repository; the public Showcase/Replay images and the redacted workspace panels above are the shareable evidence assets.
+The inventory above reflects the signed-in workspace verified against the current routes and fixture-backed visual QA on 2026-12-26. Account names, private metrics, post text, and workflow records vary by deployment and are intentionally not checked into this repository; the public Showcase/Replay images are live captures and the workspace panels above use local fixtures as shareable evidence assets.
 
 ### From input to output
 
@@ -178,19 +180,40 @@ The Vue 3 frontend is organized around creation, review, growth, and account ope
 | Review | `/review/:threadId?` | Preview, approve, reject, or revise content before publishing. |
 | Analytics | `/analytics` | Review account-scoped KPIs, time windows, growth insights, hot topics, charts, post tables, and CSV export. |
 | Evaluation | `/evaluation` | Inspect post-publish performance, RQGM review trends, sample confidence, and workflow quality results. |
-| History | `/history` | Switch account scope, resume, inspect, and replay previous workflows. |
-| Settings | `/settings` | Manage console users, XHS accounts/browser login state, creator-center data, system configuration, and public-page monitoring. |
+| History | `/history` | Switch account scope, filter, inspect, resume, and replay workflows; `?tab=free-drafts` opens Free drafts with engagement snapshots and a detail drawer. |
+| Settings | `/settings?tab=…` | Manage console users, XHS accounts/browser login state, creator-center data, system configuration, public-page experience telemetry, safety gates, ledger maturity, and the read-only acceptance signoff board. |
 | Help Center | `/help` | Find FAQs, keyboard shortcuts, onboarding help, and feedback entry points. |
 | Free Creation TUI | `/tui?mode=free` | Use a terminal-style creation workspace with draft and help shortcuts. |
 
 The public Showcase and Replay are safe-to-browse entry points. The private workspace, account sessions, provider keys, and publishing actions remain behind authentication and local configuration.
+
+### Frontend experience and performance
+
+- **One Atelier visual language** — `.studio-card`, `.studio-btn`, `.studio-field`, `.studio-chip`, `.studio-eyebrow` and related primitives in `frontend/src/styles/atelier.css` cover public pages, creation, dashboard, review, history, analytics, evaluation, settings, and help. Tailwind's stock color scales and `white`/`black` are remapped onto the warm Atelier scales in `tailwind.config.js`; the legacy dark-mode remap in `main.css` has also been converted to warm equivalents so old child nodes no longer leak navy or indigo blocks in dark mode.
+- **Motion system** — hero lines rise in sequence, ambient glow drifts, the Showcase capability rail runs as a seamless transform marquee on desktop (native horizontal scroll on mobile/reduced motion; pauses on hover/offscreen), primary buttons carry a clipped sheen sweep, cards raise with an opacity-faded shadow layer, the Showcase pointer spotlight moves a fixed radial sprite with `translate3d`, below-fold marketing cards use one-shot `v-reveal`, and active workflow nodes pulse. Every continuous effect is `transform`/`opacity`; no large `filter: blur()`, `backdrop-filter`, animated gradients, or box-shadow transitions are used.
+- **Motion accessibility** — `v-motion-pause` pauses ambient loops when their owner leaves the viewport; all keyframes have `prefers-reduced-motion: reduce` fallbacks; `v-reveal` skips hidden states, `v-spotlight` stays inert for coarse pointers/reduced motion, and `AnimatedCounter` jumps to its final value.
+- **Rendering guardrails** — async Navbar reserves `.app-sidebar-slot` before paint (Home/Dashboard CLS `0`); route chunks load on user intent (TUI is warmed only when Free Creation is chosen); offscreen cards, charts, insights, and `.content-card-surface` use `content-visibility: auto`; decorative motion is kept out of replay's evidence panels.
+- **Production-preview measurements (2026-12-26, 1440×1000 headless Chromium, fixture data)**:
+
+| Page | Average scroll | Max hover frame gap | Theme toggle (light→dark / dark→light) | CLS |
+| --- | ---: | ---: | ---: | ---: |
+| Public Showcase | 164.8 FPS | 12.2 ms | — | 0 |
+| Start Creating | 165.1 FPS | 24.1 ms | 29.7 / 15.2 ms | 0 |
+| Dashboard | 165.0 FPS | 6.5 ms | 18.7 / 12.2 ms | 0 |
+| History | 165.9 FPS | 6.6 ms | 13.1 / 12.3 ms | 0.003 |
+| Analytics | 164.4 FPS | 6.8 ms | 40.1 / 22.1 ms | 0.002 |
+| Review (complete expanded fixture) | 124–126 FPS | — | 17.2 / 11.8 ms | 0.003 |
+
+  Headless timings vary with host load; repeat samples before calling a regression. Detailed methodology and commands live in the [frontend README](./frontend/README.md).
+
+- **Deployment** — `scripts/deploy.sh deploy` builds the host frontend; for frontend-only changes the existing backend image is reused and `xhs-growth` / `ripple-service` are not restarted (the dist directory is a bind mount read by Nginx). This keeps releases zero-downtime and avoids stale Ripple IP bindings.
 
 ## Architecture
 
 ### Runtime
 
 - **Backend:** Python 3.11+, FastAPI, LangGraph, Pydantic, Typer, Uvicorn
-- **Frontend:** Vue 3, Vite, Pinia, Vue Router, Tailwind CSS, ECharts, xterm.js
+- **Frontend:** Vue 3, Vite, Pinia, Vue Router, Tailwind CSS (Atelier tokens + remapped palette), vue-i18n, ECharts, xterm.js
 - **Persistence:** SQLite/in-memory checkpoints for development; PostgreSQL and Redis for production deployments. Workflow telemetry lives in the `workflow_events` table and durable scheduling in execution leases, not in the checkpoint.
 - **Browser automation:** Playwright with per-account browser/CDP session support
 - **Optional prediction engine:** Ripple CAS, connected through an HTTP integration
@@ -302,6 +325,13 @@ npm run test:run
 npm run i18n:check
 ```
 
+Fixture-backed visual and performance audits (run against a `vite preview` build):
+
+```bash
+node scripts/visual-qa.mjs --base http://127.0.0.1:4174 --pages showcase,home,dashboard,review --themes light,dark --viewport desktop --tag local
+node scripts/perf-audit.mjs --base http://127.0.0.1:4174 --tag local --pages showcase,home,dashboard,history,analytics,review
+```
+
 ### Python API
 
 ```python
@@ -385,6 +415,7 @@ Further guides:
 - [Publish-action protocol](./docs/publish-action-protocol.md)
 - [Testing guide](./docs/testing-guide.md)
 - [Frontend UX and interaction conventions](./docs/frontend-ux-optimization.md)
+- [Frontend README: Atelier design system, motion and performance](./frontend/README.md)
 - [Deployment](./docs/deployment.md)
 - [Execution plane: leases, takeover, boundary](./docs/execution-plane.md)
 - [Agent OS upgrade: gap analysis and roadmap](./docs/agent-os-upgrade-2026q4.md)

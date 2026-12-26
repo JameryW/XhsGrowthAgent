@@ -4,7 +4,7 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
-[![在线展示](https://img.shields.io/badge/在线展示-ff4f7b)](https://xhs.jameryw.dev/)
+[![在线展示](https://img.shields.io/badge/在线展示-df463d)](https://xhs.jameryw.dev/)
 [![License](https://img.shields.io/badge/license-MIT-22c55e)](./LICENSE)
 
 > 从趋势发现到可审核、可发布的笔记产出，让证据、决策和中间结果都保持可见。
@@ -30,6 +30,8 @@
 
 “开始创作”会进入需要登录的工作区。公开页面用于了解产品和示例结果；创建、运行、审核或发布自己的工作流需要登录并配置凭据。
 
+公开案例展示、工作流回放与登录后的工作区共用 **Atelier（暖纸杂志 × 墨色工作室）** 视觉系统：暖象牙纸画布、墨色文字、朱砂红 / 松石绿 / 琥珀语义色、衬线展示标题，以及统一的亮暗双主题暖色调。动效同样是这套语言的一部分——标题逐行入场、环境光缓慢漂移、能力条无缝滚动、按钮扫光、卡片悬停抬升与指针聚光——全部通过 `transform` / `opacity` 合成层实现，装饰循环离开视口自动暂停，并在 `prefers-reduced-motion` 下完整降级。视觉 Token、动效规范与实测性能见[前端说明](./frontend/README.md)。
+
 ### 产品导览总览
 
 <p align="center">
@@ -51,7 +53,7 @@
   <img src="docs/assets/readme/live-home.png" alt="带完整边界的小红书增长引擎公开案例展示主视觉区块" width="100%">
 </p>
 
-*截图于 2026-08-12 的线上公开部署。图片保留完整的 Showcase 主视觉区块，并移除了半截卡片和页面滚动延续内容。*
+*截图于 2026-12-26 的线上公开部署。Atelier 首页以衬线主视觉和纸面案例档案替代旧版霓虹渐变；能力条在桌面端循环流动、悬停或离开视口时暂停。*
 
 ### 工作流回放
 
@@ -59,7 +61,7 @@
   <img src="docs/assets/readme/live-replay.png" alt="带完整边界的小红书增长引擎工作流回放介绍区块" width="100%">
 </p>
 
-*回放保留关键决策和生成结果；图片停在完整的阶段导航区块。*
+*截图于 2026-12-26 的线上公开部署。回放在同一套暖纸视觉中保留关键决策和生成结果。*
 
 线上公开案例当前展示了：
 
@@ -70,7 +72,7 @@
 
 ### 登录后工作区功能区块截图
 
-登录后的工作区在公开案例查看器之上增加了按账号隔离的创作与增长运营能力。以下功能区块截图来自 2026-08-12 的线上部署；账号名称、指标数值以及帖子/话题文本均已主动遮盖。每张图片都由完整界面区块构成，不再使用容易产生残缺的长页面滚动截图。
+登录后的工作区在公开案例查看器之上增加了按账号隔离的创作与增长运营能力。以下工作区截图于 2026-12-26 使用确定性的本地 QA fixtures 采集：账号名称、指标数值、帖子与草稿均为虚构样例，不包含任何真实工作区数据。每张图片都展示当前 Atelier 界面中的完整区域。
 
 <p align="center">
   <img src="docs/assets/readme/authenticated-create.png" alt="带完整边界的已脱敏登录后开始创作区块，展示三种创作模式和快速入口" width="100%">
@@ -112,7 +114,7 @@
 | 设置 | 管理管控台用户、小红书账号、扫码/浏览器登录态、创作者中心数据绑定、模型/Ripple/向量配置和公开页体验监控。 |
 | 帮助中心 | 查看 FAQ、打开键盘快捷键并提交产品反馈。 |
 
-以上能力清单来自 2026-08-12 对登录后工作区的实际查看。账号名称、真实指标、帖子文本和工作流记录会随部署变化，因此不会提交到仓库；仓库保留公开 Showcase/Replay 截图和已脱敏的工作区功能区块作为可分享证据。
+以上能力清单已于 2026-12-26 按当前路由与 fixture 驱动的视觉验收重新核对。账号名称、真实指标、帖子文本和工作流记录会随部署变化，因此不会提交到仓库；仓库中的公开 Showcase / Replay 图片来自线上真实页面，工作区截图使用本地 fixtures 作为可分享证据。
 
 ### 从输入到产出
 
@@ -178,19 +180,40 @@ Vue 3 前端围绕创作、审核、增长和账号运营组织：
 | 内容审核 | `/review/:threadId?` | 发布前预览、通过、拒绝或修改内容。 |
 | 数据分析 | `/analytics` | 查看账号指标、时间范围、增长洞察、热门话题、图表、帖子明细和 CSV 导出。 |
 | 质量评估 | `/evaluation` | 查看发布后表现、RQGM 评审趋势、样本可信度和工作流质量结果。 |
-| 历史记录 | `/history` | 切换账号范围，恢复、查看和回放历史工作流。 |
-| 设置 | `/settings` | 管理管控台用户、小红书账号/登录态、创作者中心数据、系统配置和公开页监控。 |
+| 历史记录 | `/history` | 切换账号范围，筛选、查看、恢复和回放历史工作流；`?tab=free-drafts` 查看自由草稿、表现快照与详情抽屉。 |
+| 设置 | `/settings?tab=…` | 管理管控台用户、小红书账号/登录态、创作者中心数据、系统配置、公开页体验监控、安全门禁、台账成熟度与只读验收签字看板。 |
 | 帮助中心 | `/help` | 查看 FAQ、键盘快捷键、引导和反馈入口。 |
 | 自由创作 TUI | `/tui?mode=free` | 使用带草稿和帮助快捷操作的终端式创作工作区。 |
 
 公开案例展示和回放是安全的浏览入口；私有工作区、账号会话、模型密钥和发布操作仍由登录与本地配置保护。
+
+### 前端体验与性能
+
+- **统一的 Atelier 视觉语言**：`frontend/src/styles/atelier.css` 中的 `.studio-card`、`.studio-btn`、`.studio-field`、`.studio-chip`、`.studio-eyebrow` 等原语覆盖公开页、开始创作、仪表盘、审核、历史、数据分析、质量评估、设置与帮助中心。`tailwind.config.js` 把 Tailwind 常用色阶及 `white` / `black` 映射到暖纸色系；`main.css` 的历史暗色重映射层也已全部转换为暖色对应值，旧子组件不会在暗色模式下露出深蓝或靛紫色块。
+- **合成层优先的动效系统**：展示页标题逐行上浮、Hero 文案与案例卡错开入场；环境光漂移、案例底板轻浮、标签与流程节点扩散环；桌面端展示页能力条为双副本无缝 marquee（悬停与离屏暂停，移动端/减少动态效果改为原生横滑）；按钮使用裁剪层扫光，卡片悬停通过伪元素透明度渐显阴影并轻抬，案例卡聚光使用固定径向渐变精灵 + `translate3d`；首屏以下营销卡片与步骤使用一次性 `v-reveal`；仪表盘进度条带流光。
+- **动效可访问性**：`v-motion-pause` 在动画宿主离开视口时切换 `.motion-paused` 暂停循环；所有新增 keyframes 均配备 `prefers-reduced-motion: reduce` 降级；`v-reveal` 对减少动态效果用户跳过隐藏态，`v-spotlight` 对粗指针保持惰性，`AnimatedCounter` 直接跳到终值。
+- **渲染与加载护栏**：异步 Navbar 先以 `.app-sidebar-slot` 占位（桌面 272px / 平板 82px），开始创作与仪表盘 CLS 为 `0`；路由预取跟随用户意图，TUI 只在选择自由创作或明确操作时预取；屏幕外卡片、历史行、图表、洞察面板与内容卡片启用 `content-visibility: auto`；不使用大面积 `filter: blur()`、`backdrop-filter`、渐变色位移动画或大面积 `box-shadow` 过渡；回放证据面板不放装饰动画。
+- **生产预览实测（2026-12-26，1440×1000 headless Chromium，fixture 数据）**：
+
+| 页面 | 平均滚动帧率 | 悬停最大帧间隔 | 主题切换（浅→深 / 深→浅） | CLS |
+| --- | ---: | ---: | ---: | ---: |
+| 公开 Showcase | 164.8 FPS | 12.2 ms | — | 0 |
+| 开始创作 | 165.1 FPS | 24.1 ms | 29.7 / 15.2 ms | 0 |
+| 工作流仪表盘 | 165.0 FPS | 6.5 ms | 18.7 / 12.2 ms | 0 |
+| 历史记录 | 165.9 FPS | 6.6 ms | 13.1 / 12.3 ms | 0.003 |
+| 数据分析 | 164.4 FPS | 6.8 ms | 40.1 / 22.1 ms | 0.002 |
+| 内容审核（完整展开 fixture） | 124–126 FPS | — | 17.2 / 11.8 ms | 0.003 |
+
+  Headless 指标会随宿主负载波动，做回归判断前应多次采样对比同机基线；完整方法与复现命令见[前端说明](./frontend/README.md)。
+
+- **前端发布方式**：`scripts/deploy.sh deploy` 在仅前端变更时重新构建 `frontend/dist`，但不重建后端镜像、也不重启 `xhs-growth` / `ripple-service`；Nginx 直接读取 bind mount 的最新静态资源，发布零中断，同时避免重启顺序造成的 Ripple IP 绑定过期问题。
 
 ## 技术架构
 
 ### 运行时
 
 - **后端：** Python 3.11+、FastAPI、LangGraph、Pydantic、Typer、Uvicorn
-- **前端：** Vue 3、Vite、Pinia、Vue Router、Tailwind CSS、ECharts、xterm.js
+- **前端：** Vue 3、Vite、Pinia、Vue Router、Tailwind CSS（Atelier Token + 调色板重映射）、vue-i18n、ECharts、xterm.js
 - **持久化：** 开发环境使用 SQLite/内存检查点，生产环境使用 PostgreSQL 和 Redis。工作流遥测写入 `workflow_events` 表，持久调度走执行租约，都不在检查点里。
 - **浏览器自动化：** Playwright，支持按账号隔离浏览器/CDP 会话
 - **可选预测引擎：** Ripple CAS，通过 HTTP 集成
@@ -1433,6 +1456,13 @@ npm run i18n:check
 npm run build
 ```
 
+Fixture 驱动的视觉与性能审计（针对 `vite preview` 的生产构建运行）：
+
+```bash
+node scripts/visual-qa.mjs --base http://127.0.0.1:4174 --pages showcase,home,dashboard,review --themes light,dark --viewport desktop --tag local
+node scripts/perf-audit.mjs --base http://127.0.0.1:4174 --tag local --pages showcase,home,dashboard,history,analytics,review
+```
+
 hy-memory 集成附带 40 个单测（bridge + agent 接线，默认关闭——无需引擎即可跑），并有一套 63 项断言的端到端功能测试；依赖已升级到 hy-memory 2.0.16，接入方式与引擎已知行为见[集成说明](./docs/hy-memory.md)。
 
 更多文档：
@@ -1445,6 +1475,7 @@ hy-memory 集成附带 40 个单测（bridge + agent 接线，默认关闭——
 - [发布动作协议](./docs/publish-action-protocol.md)
 - [测试指南](./docs/testing-guide.md)
 - [前端 UX 与交互规范](./docs/frontend-ux-optimization.md)
+- [前端说明：Atelier 设计系统、动效与性能](./frontend/README.md)
 - [部署指南](./docs/deployment.md)
 - [执行平面：租约 / 接管 / 边界](./docs/execution-plane.md)
 - [Agent OS 升级：差距审计与路线](./docs/agent-os-upgrade-2026q4.md)

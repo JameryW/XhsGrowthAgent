@@ -451,6 +451,8 @@ from fastapi.staticfiles import StaticFiles
 app.mount("/", StaticFiles(directory="frontend/dist", html=True), name="static")
 ```
 
+生产环境（`/test/xhs`）由 Nginx 直接读取 `frontend/dist`，`scripts/deploy.sh deploy` 会把前端构建到宿主机并跳过无变更的后端镜像构建；仅前端更新时不会重启 `xhs-growth` / `ripple-service`，`dist` 作为只读 bind mount 立即生效，发布零中断。不要在前端发布流程里改为“分别重启两个容器”：先重启后端再重启 Ripple 会让后端保留旧 Ripple IP 的 `--add-host` 绑定。完整前端验收命令（含 `visual-qa.mjs`、`perf-audit.mjs`）见 [frontend/README.md](../frontend/README.md)。
+
 ## 监控和日志
 
 ### Prometheus 指标

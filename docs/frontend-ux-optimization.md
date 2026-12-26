@@ -2,6 +2,8 @@
 
 本项目的前端以“下一步动作明确、状态来源单一、移动端路径完整”为交互原则。下面记录当前入口、状态和自由创作工作区的行为，避免新增页面时重新引入死链或账号上下文丢失。
 
+视觉语言与动效规范见 [前端说明](../frontend/README.md) 与 [Atelier 组件/性能约定](../.trellis/spec/frontend/component-patterns.md)：暖纸画布、墨色文字、朱砂/松石/琥珀语义色和合成层动效已覆盖公开页与登录后工作区，亮暗主题共用同一套暖色体系。
+
 ## 信息架构与路由
 
 | 入口 | 路径 | 交互约定 |
@@ -52,14 +54,14 @@ presentational props 保留各自重试语义，Dashboard 仍由 workflow/error 
 - 主要按钮和移动端菜单项使用至少 44px 的触控高度。
 - 所有弹窗统一具备 `role="dialog"`、`aria-modal`、Escape 关闭与焦点管理（复用 `useFocusTrap`：打开时聚焦主操作、关闭后还原焦点），适用范围含帮助/快捷键面板、ConfirmStartModal、Review 发布弹窗、WorkflowTabBar 关闭确认框；引导找不到异步目标时会明确提示，而不是绘制空高亮框。
 - 设置标签在窄屏横向滚动，审核操作栏在展开卡片底部保持可见；吸底操作栏在移动端需抬高避开 MobileTabBar：`bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:bottom-0`。
-- reduced-motion 降级由 `main.css` 的 `@media (prefers-reduced-motion: reduce)` 块统一承载：覆盖 Tailwind 的 `animate-pulse`/`animate-spin`/`animate-spin-slow` 及组件自定义动画类（`mesh-drift-3`、`scale-bounce-animation`、Review 加载 `.spin`、modal scale/fade 过渡），并将 `scroll-behavior` 降级为 `auto`。新增动画只需把类名登记进该块，不再各自写 media query；JS 侧的 `scrollIntoView` 等平滑滚动需通过 `useReducedMotion` 选择 `behavior`。
+- reduced-motion 降级分两层：旧工具类与全局动画仍由 `main.css` 的 `@media (prefers-reduced-motion: reduce)` 块兜底（`animate-pulse`/`animate-spin`、`mesh-drift-3`、`scale-bounce-animation`、Review 加载 `.spin`、modal 等）；Atelier 新增动效必须在所属样式块同时提供降级（`atelier.css` 的 `.studio-btn/.studio-card-hover/.studio-rise`，以及 Showcase/Home/Dashboard/WorkflowNode/PageTransition 的 scoped 块）。连续动画用 `v-motion-pause` 在离屏时暂停，`v-reveal` 在减少动态效果下跳过隐藏态，`v-spotlight` 对粗指针/减少动态效果保持惰性；JS 的平滑滚动继续通过 `useReducedMotion` 选择 `behavior`。
 - `AppIcon` 在无 `ariaLabel` 时默认 `aria-hidden`（装饰性图标不进无障碍树），只有显式给出标签才暴露 `role="img"`。
 - 所有模板文案都进入 `en.json` 和 `zh-CN.json`。AgentTUI 的终端输出属于 ANSI 渲染域，仍需通过 `t()` 生成可见文案。
 
 ## 主题、暗色与层级约定
 
 - 主题切换为三态循环 light → dark → system（`themeStore.toggle()`），ThemeToggle 用 Sun/Moon/Monitor 图标区分，aria-label 走 `theme.light/dark/system`；新增主题相关交互不要退回二态切换。
-- 暗色模式：新组件必须使用自身的显式 `dark:` 变体，不得依赖 `main.css` 末尾 `html.dark` 全局重映射兜底层。该层规则带 `!important`，会压制组件里同属性的 `dark:` 变体——若元素同时带被重映射的基础类和自己的 `dark:` 意图，给该元素加 `dark-explicit` 标记类即可豁免重映射。全部 views 与组件已于 2026-08-02 完成迁移（约 1400 处标记），失效 `dark:` 变体已清零；重映射层现在只兜底极少数无 `dark:` 变体的元素。不得向重映射层新增规则，除非在注释里说明服务的遗留页面。
+- 暗色模式：新组件必须使用自身的显式 `dark:` 变体或 `--studio-*` Token，不得依赖 `main.css` 末尾 `html.dark` 全局重映射兜底层。该层规则带 `!important`，会压制组件里同属性的 `dark:` 变体——若元素同时带被重映射的基础类和自己的 `dark:` 意图，给该元素加 `dark-explicit` 标记类即可豁免重映射。全部 views 与组件已于 2026-08-02 完成迁移（约 1400 处标记）；2026-12-26 又把重映射层内的冷色 slate/teal/violet/rose 字面量全部替换为 Atelier 暖色对应值，消除了审核展开面板等旧子节点在暗色下露出深蓝/靛紫的问题。重映射层只兜底无 `dark:` 变体的遗留元素；不得向其中新增规则，除非在注释里说明服务的遗留页面。
 - z-index 一律使用 `tailwind.config.js` 的语义 token（`z-base/sticky/overlay/dropdown/modal/toast/chrome/max`），禁止 `z-[...]` 魔法值和裸数字层级；token 与使用场景见 `.trellis/spec/frontend/component-patterns.md`。
 - 已知陷阱：scoped 样式里的 `:global(html.dark) .x` 在本工具链编译后尾部类名被丢弃，规则从未生效（Navbar、WorkflowTabBar、EvaluationView 的存量已于 2026-08-02 全部修复或移除）。暗色覆盖应写组件自身的 `dark:` 变体或依赖 `dark-explicit` 机制；scoped CSS 需要全局暗色规则时用普通 `html.dark .x` 写法。
 
@@ -87,3 +89,10 @@ serious/critical axe 记录为 0，缓存步骤切换 p75 为 13.82ms，暖导�
 public case，所以 `live_empty_state_verified=false`；该报告不能替代严格空态安全门槛。报告使用
 浏览器时钟、每项 3 次样本中位数并保留原始样本；390/768/1440 的明暗主题人工走查、线上漏斗埋点
 owner/运营验收和 Lighthouse/截图归档仍待发布方补齐。
+
+### 2026-12-26 Atelier 视觉与性能验收补充
+
+- 前端全量 **94 个测试文件 / 874 个测试通过**，`type-check`、生产构建与 `i18n:check`（2542 keys）通过。
+- `visual-qa.mjs` 已覆盖公开 Showcase / Replay、开始创作、仪表盘、历史记录与自由草稿、数据分析、质量评估、审核展开态、设置全部分栏（含系统配置、公开页监控、安全门禁、台账成熟度、验收看板）及帮助中心；亮暗桌面与移动端全部 0 横向溢出、0 控制台错误。
+- 设置页移动端分栏切换/深链会自动将激活分栏居中；验收与公开页监控表格在窄屏保留可横向滚动的 `role="region"` 区域，验收表 `min-w-[640px]` 避免列被压成多行短词。验收状态（`pending` / `in_progress` / `signed_pass`）与发布拒绝原因（如 `human_refusal`、`interlock_incomplete`、`completion_incomplete`）均已完成双语翻译。
+- 生产预览性能（fixture 数据，1440×1000 headless Chromium）：Showcase 164.8 FPS、开始创作 165.1 FPS、仪表盘 165.0 FPS、历史 165.9 FPS、数据分析 164.4 FPS、完整展开审核页 124–126 FPS；开始创作与仪表盘 CLS 为 0，所有被测页面无超过 20 ms 的滚动帧。最新动效规范、阈值与测量表见 [前端说明](../frontend/README.md)。
