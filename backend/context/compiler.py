@@ -258,9 +258,12 @@ class ContextCompiler:
             layer: rerank_items(dedup_items(tuple(items)), source_weights)
             for layer, items in items_by_layer.items()
         }
+        trimmed = False
         if budget is not None:
             reserved = sum(estimate_tokens(text) for text in sections.values())
+            before = sum(len(items) for items in merged.values())
             merged = apply_item_budget(merged, budget, reserved=reserved)
+            trimmed = sum(len(items) for items in merged.values()) < before
 
         layers: dict[PromptLayer, str] = {}
         total = 0
@@ -271,6 +274,34 @@ class ContextCompiler:
             if text:
                 layers[layer] = text
                 total += estimate_tokens(text)
+        if trimmed:
+            from backend.services.active_rules import (
+                extract_active_rules,
+                format_rule_reanchor,
+                rule_reanchor_enabled,
+            )
+
+            if rule_reanchor_enabled():
+                block = format_rule_reanchor(
+                    extract_active_rules(sections.get(PromptLayer.L0_SYSTEM, ""))
+                )
+                if block:
+                    target = next(
+                        (
+                            layer
+                            for layer in (
+                                PromptLayer.L5_OBSERVATION,
+                                PromptLayer.L4_MEMORY,
+                                PromptLayer.L3_TASK,
+                            )
+                            if layers.get(layer)
+                        ),
+                        PromptLayer.L3_TASK,
+                    )
+                    layers[target] = "\n\n".join(
+                        part for part in (layers.get(target, ""), block) if part
+                    )
+                    total += estimate_tokens(block)
         return CompiledPrompt(layers=layers, total_token_cost=total)
 
     def compile_prompt(
