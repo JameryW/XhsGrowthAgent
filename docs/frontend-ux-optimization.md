@@ -60,7 +60,7 @@ presentational props 保留各自重试语义，Dashboard 仍由 workflow/error 
 
 ## 主题、暗色与层级约定
 
-- 主题切换为三态循环 light → dark → system（`themeStore.toggle()`），ThemeToggle 用 Sun/Moon/Monitor 图标区分，aria-label 走 `theme.light/dark/system`；新增主题相关交互不要退回二态切换。
+- 主题切换默认三态循环 light → dark → system（`themeStore.toggle()`），ThemeToggle 用 Sun/Moon/Monitor 图标区分，aria-label 走 `theme.light/dark/system`。**首页例外（2026-12-26）**：公开 Showcase `/` 与登录后开始创作 `/start` 使用 `<ThemeToggle binary />`，只保留暗色 / 亮色两态，默认暗色；`themeStore.ensureHomeTheme()` 在首页把未解析的 `system` 提升为明确暗色，显式浅色/暗色选择保留，`index.html` 早启动脚本保证首屏前即为暗色。其他页面仍维持三态循环。
 - 暗色模式：新组件必须使用自身的显式 `dark:` 变体或 `--studio-*` Token，不得依赖 `main.css` 末尾 `html.dark` 全局重映射兜底层。该层规则带 `!important`，会压制组件里同属性的 `dark:` 变体——若元素同时带被重映射的基础类和自己的 `dark:` 意图，给该元素加 `dark-explicit` 标记类即可豁免重映射。全部 views 与组件已于 2026-08-02 完成迁移（约 1400 处标记）；2026-12-26 又把重映射层内的冷色 slate/teal/violet/rose 字面量全部替换为 Atelier 暖色对应值，消除了审核展开面板等旧子节点在暗色下露出深蓝/靛紫的问题。重映射层只兜底无 `dark:` 变体的遗留元素；不得向其中新增规则，除非在注释里说明服务的遗留页面。
 - z-index 一律使用 `tailwind.config.js` 的语义 token（`z-base/sticky/overlay/dropdown/modal/toast/chrome/max`），禁止 `z-[...]` 魔法值和裸数字层级；token 与使用场景见 `.trellis/spec/frontend/component-patterns.md`。
 - 已知陷阱：scoped 样式里的 `:global(html.dark) .x` 在本工具链编译后尾部类名被丢弃，规则从未生效（Navbar、WorkflowTabBar、EvaluationView 的存量已于 2026-08-02 全部修复或移除）。暗色覆盖应写组件自身的 `dark:` 变体或依赖 `dark-explicit` 机制；scoped CSS 需要全局暗色规则时用普通 `html.dark .x` 写法。
@@ -96,5 +96,5 @@ owner/运营验收和 Lighthouse/截图归档仍待发布方补齐。
 - `visual-qa.mjs` 已覆盖公开 Showcase / Replay、开始创作、仪表盘、历史记录与自由草稿、数据分析、质量评估、审核展开态、设置全部分栏（含系统配置、公开页监控、安全门禁、台账成熟度、验收看板）及帮助中心；亮暗桌面与移动端全部 0 横向溢出、0 控制台错误。
 - 设置页移动端分栏切换/深链会自动将激活分栏居中；验收与公开页监控表格在窄屏保留可横向滚动的 `role="region"` 区域，验收表 `min-w-[640px]` 避免列被压成多行短词。验收状态（`pending` / `in_progress` / `signed_pass`）与发布拒绝原因（如 `human_refusal`、`interlock_incomplete`、`completion_incomplete`）均已完成双语翻译。
 - 首页纸感背景：公开 Showcase 的固定 `.showcase-atmosphere` 由水彩洗色底、三团缓慢漂移光场（`showcase-aura-*`）、两枚反向旋转雕版日芒环与遮罩点阵组成；移动端与减少动态效果用户保留静态层次但停止动画。`.showcase-studio` 需 `isolation:isolate` 才能让 `z-index:-2` 的氛围层处在内容之后、页面底色之上。
-- 登录后画布：`.app-shell { isolation:isolate }` 让原本被 `#app` 背景遮挡的固定 `.liquid-mesh-bg` 真正可见；`app-shell-home` 为开始创作页加强水彩洗色、静态日芒环与纸纹，其余数据页面保持更轻的纸纹与较低点阵透明度。
+- 登录后画布：把 `#app` 背景设为透明后，固定且 `z-index:-1` 的 `.liquid-mesh-bg` 在 `html/body` 画布之上、内容之下可见；**不要**给 `.app-shell` 加 `isolation:isolate`，它会让固定移动底栏被困在 z auto 的上下文里，被 Teleport 到 body 的 `.z-dropdown` 菜单遮罩盖住。`app-shell-home` 为开始创作页加强水彩洗色、静态日芒环与纸纹，其余数据页面保持更轻的纸纹与较低点阵透明度。
 - 背景增强后生产预览性能（fixture 数据，1440×1000 headless Chromium）：Showcase 161.7 FPS（悬停最大帧间隔 12.0 ms）、开始创作 165.1 FPS、仪表盘 165.1 FPS、历史 165.1 FPS、数据分析 166.1 FPS、完整展开审核页 121.0 FPS；Showcase / 开始创作 / 仪表盘 CLS 为 0，所有被测页面无超过 20 ms 的滚动帧。最新动效规范、阈值与测量表见 [前端说明](../frontend/README.md)。

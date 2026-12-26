@@ -189,8 +189,9 @@ Vue 3 前端围绕创作、审核、增长和账号运营组织：
 
 ### 前端体验与性能
 
-- **统一的 Atelier 视觉语言**：`frontend/src/styles/atelier.css` 中的 `.studio-card`、`.studio-btn`、`.studio-field`、`.studio-chip`、`.studio-eyebrow` 等原语覆盖公开页、开始创作、仪表盘、审核、历史、数据分析、质量评估、设置与帮助中心。`tailwind.config.js` 把 Tailwind 常用色阶及 `white` / `black` 映射到暖纸色系；`main.css` 的历史暗色重映射层也已全部转换为暖色对应值，旧子组件不会在暗色模式下露出深蓝或靛紫色块。`.app-shell { isolation: isolate }` 为固定纸面氛围层建立层叠上下文，避免 `z-index:-1` 的 `.liquid-mesh-bg` 被 `#app` 背景遮住。
+- **统一的 Atelier 视觉语言**：`frontend/src/styles/atelier.css` 中的 `.studio-card`、`.studio-btn`、`.studio-field`、`.studio-chip`、`.studio-eyebrow` 等原语覆盖公开页、开始创作、仪表盘、审核、历史、数据分析、质量评估、设置与帮助中心。`tailwind.config.js` 把 Tailwind 常用色阶及 `white` / `black` 映射到暖纸色系；`main.css` 的历史暗色重映射层也已全部转换为暖色对应值，旧子组件不会在暗色模式下露出深蓝或靛紫色块。将 `#app` 背景设为透明后，固定且 `z-index:-1` 的 `.liquid-mesh-bg` 可显示在 `html/body` 画布之上、全部内容之下；不要给 `.app-shell` 加 `isolation`，否则固定移动底栏会被 Teleport 到 body 的遮罩盖住。
 - **首页纸感背景**：公开 Showcase 使用固定氛围层：朱砂/琥珀/松石水彩色场、三团缓慢漂移的环境光、两枚反向慢转的雕版日芒环与细点纸纹；移动端和减少动态效果用户保留静态层次但关闭位移与旋转。登录后开始创作页（`app-shell-home`）使用更丰富的静态水彩底、日芒环与略强纸纹；其他数据密集工作区保留更克制的纸纹底，避免干扰阅读。
+- **首页主题切换**：公开 Showcase（`/`）与登录后开始创作（`/start`）只提供暗色 / 亮色两态，首次访问或仅存有 `system` 偏好时默认暗色；明确选择过浅色或暗色的用户保留其选择。其他页面仍保留「浅色 → 暗黑 → 跟随系统」三态。`index.html` 的早启动脚本在首屏渲染前应用暗色，选择通过 `xhs-theme-mode` 持久化。
 - **合成层优先的动效系统**：展示页标题逐行上浮、Hero 文案与案例卡错开入场；环境光漂移、案例底板轻浮、标签与流程节点扩散环；桌面端展示页能力条为双副本无缝 marquee（悬停与离屏暂停，移动端/减少动态效果改为原生横滑）；按钮使用裁剪层扫光，卡片悬停通过伪元素透明度渐显阴影并轻抬，案例卡聚光使用固定径向渐变精灵 + `translate3d`；首屏以下营销卡片与步骤使用一次性 `v-reveal`；仪表盘进度条带流光。
 - **动效可访问性**：`v-motion-pause` 在动画宿主离开视口时切换 `.motion-paused` 暂停循环；所有新增 keyframes 均配备 `prefers-reduced-motion: reduce` 降级；`v-reveal` 对减少动态效果用户跳过隐藏态，`v-spotlight` 对粗指针保持惰性，`AnimatedCounter` 直接跳到终值。
 - **渲染与加载护栏**：异步 Navbar 先以 `.app-sidebar-slot` 占位（桌面 272px / 平板 82px），开始创作与仪表盘 CLS 为 `0`；路由预取跟随用户意图，TUI 只在选择自由创作或明确操作时预取；屏幕外卡片、历史行、图表、洞察面板与内容卡片启用 `content-visibility: auto`；不使用大面积 `filter: blur()`、`backdrop-filter`、渐变色位移动画或大面积 `box-shadow` 过渡；回放证据面板不放装饰动画。

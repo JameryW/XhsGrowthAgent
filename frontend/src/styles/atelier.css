@@ -129,6 +129,15 @@ html.dark #app {
   color: var(--studio-ink);
 }
 
+/* #app stays transparent so the fixed z-index:-1 .liquid-mesh-bg painted in
+   the root stacking context sits above html/body's canvas but behind all
+   content. Do NOT give .app-shell `isolation: isolate`: that traps the fixed
+   mobile tab bar below teleported scrims/dialogs (z 40/50 in the root). */
+#app,
+html.dark #app {
+  background-color: transparent;
+}
+
 ::selection {
   background: var(--studio-accent);
   color: #fff9f2;
@@ -170,12 +179,6 @@ html.dark .liquid-mesh-bg {
    in cinnabar / saffron / pine plus two engraved sun-ring ornaments behind
    the content. Static gradients only; the other workspace routes keep the
    quieter paper wash so data-dense screens stay calm. */
-/* Own stacking context: without it the fixed z-index:-1 mesh paints behind
-   #app's opaque background and the whole atmosphere is invisible. */
-.app-shell {
-  isolation: isolate;
-}
-
 .app-shell-home .liquid-mesh-bg {
   background-image:
     radial-gradient(66rem 46rem at 98% -8%, rgba(255, 169, 141, 0.36), transparent 62%),

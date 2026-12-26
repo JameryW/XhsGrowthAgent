@@ -49,7 +49,10 @@ function mountShowcase() {
       stubs: {
         AppIcon: { template: '<span />' },
         PublicReplayResult: { template: '<div class="public-result-stub" />' },
-        ThemeToggle: { template: '<button aria-label="theme" />' },
+        ThemeToggle: {
+          props: { binary: { type: Boolean, default: false } },
+          template: '<button aria-label="theme" :data-binary="String(Boolean(binary))" />',
+        },
       },
     },
   })
@@ -98,6 +101,12 @@ describe('Showcase public UX contract', () => {
     expect(wrapper.findAll('button').some(button => button.text().includes('登录'))).toBe(false)
     await wrapper.find('.case-card a').trigger('click')
     expect(routerMock.push).toHaveBeenCalledWith({ name: 'replay', params: { publicId: 'case-other' }, query: { from: '/' } })
+  })
+
+  it('uses the binary dark/light theme control on the public homepage', async () => {
+    const wrapper = mountShowcase()
+    await flushPromises()
+    expect(wrapper.find('button[aria-label="theme"]').attributes('data-binary')).toBe('true')
   })
 
   it('normalizes URL filters and keeps them synchronized', async () => {

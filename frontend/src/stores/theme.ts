@@ -139,5 +139,12 @@ export const useThemeStore = defineStore('theme', () => {
     setMode(MODE_CYCLE[mode.value])
   }
 
-  return { mode, systemPrefersDark, isDark, init, dispose, setMode, toggle }
+  /** Home routes (public Showcase + signed-in Start) only offer dark/light
+   *  and default to dark. An unresolved "system" preference is promoted to
+   *  an explicit dark choice; explicit light/dark selections are preserved. */
+  function ensureHomeTheme() {
+    if (mode.value === 'system') setMode('dark')
+  }
+
+  return { mode, systemPrefersDark, isDark, init, dispose, setMode, toggle, ensureHomeTheme }
 })

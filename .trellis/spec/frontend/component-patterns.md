@@ -884,13 +884,25 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     library half. Below `640px` the aura/engraving animations stop (static
     layers remain) and the secondary bottom ornaments hide; reduced motion
     stops all of them. Never put `filter`/`blur` on these layers.
-  - **Authenticated canvas**: `.app-shell { isolation: isolate }` is required so
-    the fixed `z-index:-1` `.liquid-mesh-bg` paints above `#app`'s opaque
-    background and below content; removing it silently hides the whole
-    atmosphere. `.app-shell-home` (route name `home`) layers stronger
+  - **Authenticated canvas**: keep `#app` transparent (both themes) so the fixed
+    `z-index:-1` `.liquid-mesh-bg` paints above `html/body`'s canvas and below
+    content; an opaque `#app` silently hides the whole atmosphere. Do **not**
+    add `isolation:isolate` to `.app-shell`: that traps fixed `z-modal=50`
+    MobileTabBar beneath a Teleport-to-body `z-dropdown=40` scrim, blocking
+    pointer clicks inside the More menu (ThemeToggle/language/nav). This was
+    caught by Playwright after the backdrop fix and resolved by restoring root
+    stacking plus transparent `#app`. `.app-shell-home` (route name `home`) layers stronger
     cinnabar/saffron/pine washes, two static engraved ornaments and slightly
     stronger dots for the signed-in Start screen; other routes keep the calmer
     paper wash with lower dot alpha.
+  - **Homepage theme**: Showcase (`/`, route `showcase`) and signed-in Start
+    (`/start`, route `home`) pass `binary` to `ThemeToggle`, which only chooses
+    explicit `dark`/`light` via `themeStore.setMode`; it never enters `system`.
+    `themeStore.ensureHomeTheme()` resolves `system` to persisted `dark` on those
+    routes (explicit light/dark are preserved), is invoked from App mount/route
+    watch, and `index.html`'s pre-paint script defaults `/`, `/start`,
+    `/index.html` to dark unless a stored explicit light/dark exists. Replay,
+    workspace data pages and auth/not-found keep the tri-state `toggle()`.
   - **Hover elevation**: `.studio-card-hover::after` is a transparent overlay
     containing only the larger shadow; its `opacity` fades in on hover/focus.
     `.studio-btn::after` is a clipped light sweep moved by `translate3d` +

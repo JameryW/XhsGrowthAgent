@@ -6,12 +6,30 @@ import { useThemeStore } from '@/stores/theme'
 
 const { t } = useI18n()
 const themeStore = useThemeStore()
+const props = withDefaults(defineProps<{
+  /** Home routes offer only dark/light and never cycle through system. */
+  binary?: boolean
+}>(), {
+  binary: false,
+})
 
 // Tri-state cycle light → dark → system: label/icon reflect the current mode.
 const modeIcons = { light: 'Sun', dark: 'Moon', system: 'Monitor' } as const
 
-const label = computed(() => t(`theme.${themeStore.mode}`))
-const iconName = computed(() => modeIcons[themeStore.mode])
+const label = computed(() => props.binary
+  ? t(themeStore.isDark ? 'theme.dark' : 'theme.light')
+  : t(`theme.${themeStore.mode}`))
+const iconName = computed(() => props.binary
+  ? (themeStore.isDark ? 'Moon' : 'Sun')
+  : modeIcons[themeStore.mode])
+
+function handleToggle() {
+  if (props.binary) {
+    themeStore.setMode(themeStore.isDark ? 'light' : 'dark')
+    return
+  }
+  themeStore.toggle()
+}
 
 onMounted(() => themeStore.init())
 </script>
@@ -22,7 +40,7 @@ onMounted(() => themeStore.init())
     class="theme-toggle inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3"
     :aria-label="label"
     :title="label"
-    @click="themeStore.toggle"
+    @click="handleToggle"
   >
     <AppIcon :name="iconName" size="sm" variant="pink" aria-hidden="true" />
     <span class="sr-only">{{ label }}</span>

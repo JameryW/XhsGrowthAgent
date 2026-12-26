@@ -14,7 +14,14 @@
       (() => {
         try {
           const stored = window.localStorage.getItem('xhs-theme-mode')
-          const dark = stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          const path = window.location.pathname.replace(/\/+$/, '') || '/'
+          const homeRoute = path === '/' || path === '/start' || path === '/index.html'
+          const explicit = stored === 'light' || stored === 'dark'
+          // Public Showcase and the signed-in Start page are binary theme
+          // surfaces (dark / light) and default to dark on first visit.
+          const dark = homeRoute
+            ? (explicit ? stored === 'dark' : true)
+            : (stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches))
           document.documentElement.classList.toggle('dark', dark)
           document.documentElement.dataset.theme = dark ? 'dark' : 'light'
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light'

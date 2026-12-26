@@ -456,7 +456,7 @@ watch(filteredCases, async () => {
             {{ t('showcase.startCreating') }}
             <AppIcon name="ArrowRight" size="xs" variant="white" aria-hidden="true" />
           </button>
-          <ThemeToggle />
+          <ThemeToggle binary />
         </div>
       </div>
     </nav>

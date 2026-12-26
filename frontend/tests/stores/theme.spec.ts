@@ -126,4 +126,25 @@ describe('useThemeStore', () => {
     expect(store.isDark).toBe(true)
     expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
+
+  it('home routes promote the unresolved default to dark but keep explicit choices', () => {
+    const store = useThemeStore()
+    store.init()
+    expect(store.mode).toBe('system')
+
+    store.ensureHomeTheme()
+    expect(store.mode).toBe('dark')
+    expect(store.isDark).toBe(true)
+    expect(localStorage.getItem('xhs-theme-mode')).toBe('dark')
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+
+    store.setMode('light')
+    store.ensureHomeTheme()
+    expect(store.mode).toBe('light')
+    expect(store.isDark).toBe(false)
+
+    store.setMode('dark')
+    store.ensureHomeTheme()
+    expect(store.mode).toBe('dark')
+  })
 })

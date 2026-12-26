@@ -222,7 +222,7 @@ const handleLogout = async () => {
           <span class="text-xs font-medium text-slate-500 dark-explicit dark:text-slate-400">{{ t('nav.language') }}</span>
           <div class="flex items-center gap-1.5">
             <LanguageSwitcher />
-            <ThemeToggle />
+            <ThemeToggle :binary="route.name === 'home'" />
           </div>
         </div>
         <button

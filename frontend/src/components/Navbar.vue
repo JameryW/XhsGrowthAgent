@@ -383,7 +383,7 @@ watch(
           </div>
           <div class="flex shrink-0 items-center gap-0.5">
             <LanguageSwitcher />
-            <ThemeToggle />
+            <ThemeToggle :binary="route.name === 'home'" />
           </div>
         </div>
 
@@ -450,7 +450,7 @@ watch(
           >
             <AppIcon name="Settings" size="sm" variant="muted" />
           </button>
-          <ThemeToggle />
+          <ThemeToggle :binary="route.name === 'home'" />
           <LanguageSwitcher class="flex-col [&_button]:min-h-11 [&_button]:w-10" />
           <button
             v-if="authStore.isAuthenticated"

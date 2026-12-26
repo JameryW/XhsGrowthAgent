@@ -63,6 +63,10 @@ async function initializeContextualOnboarding(routeName = route.name) {
   onboardingInitialized.value = true
 }
 
+function ensureHomeTheme(routeName = route.name) {
+  if (routeName === 'showcase' || routeName === 'home') themeStore.ensureHomeTheme()
+}
+
 const handleGlobalKeyDown = (e: KeyboardEvent) => {
   // Skip shortcuts when typing in input/textarea/contenteditable
   const target = e.target as HTMLElement
@@ -82,6 +86,7 @@ const handleGlobalKeyDown = (e: KeyboardEvent) => {
 }
 
 onMounted(async () => {
+  ensureHomeTheme()
   themeStore.init()
   // Auth is already initialized by router guard on first navigation
   // Add global keyboard listener
@@ -90,6 +95,7 @@ onMounted(async () => {
 })
 
 watch(() => route.name, (name) => {
+  ensureHomeTheme(name)
   void initializeContextualOnboarding(name)
 })
 
