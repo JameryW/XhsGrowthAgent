@@ -347,9 +347,9 @@ const confirmStart = async () => {
   width: 34rem;
   height: 34rem;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 107, 93, 0.21) 0%, rgba(255, 107, 93, 0.08) 38%, transparent 70%);
+  background: radial-gradient(circle, rgba(247, 123, 111, 0.26) 0%, rgba(245, 123, 111, 0.1) 38%, transparent 70%);
   pointer-events: none;
-  animation: home-glow-drift 26s ease-in-out infinite;
+  animation: home-glow-drift 20s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
@@ -360,12 +360,12 @@ const confirmStart = async () => {
 
 @keyframes home-glow-drift {
   0%, 100% {
-    opacity: 0.82;
+    opacity: 0.8;
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    opacity: 0.92;
-    transform: translate3d(-1%, 1.4%, 0) scale(1.025);
+    opacity: 0.95;
+    transform: translate3d(-1.4%, 1.6%, 0) scale(1.03);
   }
 }
 

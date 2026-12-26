@@ -171,6 +171,12 @@ const handleErrorBoundaryRefresh = () => {
     <!-- Liquid glass background mesh (hidden on showcase — it has its own) -->
     <div v-if="!isImmersivePage" class="liquid-mesh-bg">
       <div class="mesh-drift-3 absolute w-[55vw] h-[55vw] top-[30%] left-[30%] rounded-full" style="background: radial-gradient(circle, rgba(139,92,246,0.20) 0%, transparent 60%);" />
+      <span v-if="route.name === 'home'" class="home-atmosphere" aria-hidden="true">
+        <span class="home-aura home-aura-rose" />
+        <span class="home-aura home-aura-gold" />
+        <span class="home-aura home-aura-pine" />
+        <span class="home-aura home-aura-plum" />
+      </span>
     </div>
 
     <!-- Skip to main content link for keyboard users -->

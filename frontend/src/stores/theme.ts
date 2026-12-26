@@ -76,7 +76,7 @@ export const useThemeStore = defineStore('theme', () => {
     root.classList.toggle('dark', isDark.value)
     root.dataset.theme = isDark.value ? 'dark' : 'light'
     root.style.colorScheme = isDark.value ? 'dark' : 'light'
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark.value ? '#211c17' : '#f8f4ed')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark.value ? '#1d1c1a' : '#f7f5f0')
   }
 
   const handleSystemThemeChange = (event: MediaQueryListEvent) => {

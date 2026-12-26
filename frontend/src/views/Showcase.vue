@@ -426,13 +426,14 @@ watch(filteredCases, async () => {
 
 <template>
   <div class="showcase-v2 showcase-studio">
-    <!-- Warm editorial backdrop: paper wash, slow ambient color fields and
-         engraved sun rings. All motion is transform/opacity only and sits
-         behind the opaque content surfaces so text contrast never changes. -->
+    <!-- Soft editorial backdrop: neutral paper wash, four drifting colour
+         fields, a slowly moving grain layer and faint static contour rings.
+         All motion is transform/opacity only and sits behind content. -->
     <div class="showcase-atmosphere" aria-hidden="true">
       <span class="showcase-aura showcase-aura-warm" />
       <span class="showcase-aura showcase-aura-gold" />
       <span class="showcase-aura showcase-aura-pine" />
+      <span class="showcase-aura showcase-aura-plum" />
       <span class="showcase-engraving showcase-engraving-top" />
       <span class="showcase-engraving showcase-engraving-bottom" />
     </div>
@@ -760,9 +761,9 @@ watch(filteredCases, async () => {
   color: var(--studio-ink);
 }
 
-/* Full-viewport atmosphere stays behind content and travels gently as the
-   page scrolls. Kept close to warm paper: tints are low-chroma washes rather
-   than neon clouds. */
+/* Full-viewport atmosphere stays behind content and travels gently with the
+   page. A neutral ivory / graphite paper base carries expressive but soft
+   watercolour fields (coral, saffron, teal, plum) — colour without sepia. */
 .showcase-atmosphere {
   position: fixed;
   inset: 0;
@@ -771,35 +772,37 @@ watch(filteredCases, async () => {
   pointer-events: none;
   background-color: var(--studio-canvas);
   background-image:
-    radial-gradient(72rem 48rem at 102% -8%, rgba(223, 70, 61, 0.1), transparent 64%),
-    radial-gradient(54rem 42rem at -10% 2%, rgba(224, 168, 74, 0.14), transparent 68%),
-    radial-gradient(60rem 46rem at 108% 74%, rgba(31, 136, 118, 0.065), transparent 70%),
-    radial-gradient(54rem 44rem at -14% 96%, rgba(190, 120, 80, 0.08), transparent 72%),
-    linear-gradient(180deg, #fdf9f2 0%, #faf6ef 36%, #f8f4ed 66%, #faf6ef 100%);
+    radial-gradient(72rem 48rem at 102% -8%, rgba(245, 116, 101, 0.2), transparent 64%),
+    radial-gradient(54rem 42rem at -10% 2%, rgba(240, 190, 104, 0.22), transparent 68%),
+    radial-gradient(60rem 46rem at 108% 74%, rgba(83, 190, 168, 0.17), transparent 70%),
+    radial-gradient(48rem 42rem at 12% 98%, rgba(174, 134, 212, 0.16), transparent 72%),
+    linear-gradient(180deg, #fdfbf7 0%, #faf8f3 40%, #f7f5f0 68%, #fbf9f4 100%);
 }
 
 html.dark .showcase-atmosphere {
   background-image:
-    radial-gradient(72rem 48rem at 102% -8%, rgba(223, 70, 61, 0.07), transparent 64%),
-    radial-gradient(54rem 42rem at -10% 2%, rgba(224, 168, 74, 0.05), transparent 68%),
-    radial-gradient(60rem 46rem at 108% 74%, rgba(103, 181, 162, 0.06), transparent 70%),
-    radial-gradient(54rem 44rem at -14% 96%, rgba(173, 133, 166, 0.045), transparent 72%),
-    linear-gradient(180deg, #29231d 0%, #231e19 38%, #211c17 70%, #251f1a 100%);
+    radial-gradient(72rem 48rem at 102% -8%, rgba(245, 123, 111, 0.16), transparent 64%),
+    radial-gradient(54rem 42rem at -10% 2%, rgba(239, 195, 112, 0.105), transparent 68%),
+    radial-gradient(60rem 46rem at 108% 74%, rgba(123, 213, 196, 0.13), transparent 70%),
+    radial-gradient(48rem 42rem at 12% 98%, rgba(190, 155, 222, 0.11), transparent 72%),
+    linear-gradient(180deg, #24221f 0%, #1f1e1b 38%, #1d1c1a 70%, #211f1c 100%);
 }
 
 .showcase-atmosphere::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -24px;
   pointer-events: none;
-  background-image: radial-gradient(rgba(68, 51, 31, 0.09) 0.7px, transparent 0.9px);
+  background-image: radial-gradient(rgba(48, 43, 35, 0.085) 0.7px, transparent 0.9px);
   background-size: 22px 22px;
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.42) 46%, rgba(0, 0, 0, 0.24) 76%, transparent);
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.42) 46%, rgba(0, 0, 0, 0.24) 76%, transparent);
+  will-change: transform;
+  animation: showcase-grain-drift 28s linear infinite;
 }
 
 html.dark .showcase-atmosphere::after {
-  background-image: radial-gradient(rgba(255, 244, 228, 0.095) 0.7px, transparent 0.9px);
+  background-image: radial-gradient(rgba(248, 244, 236, 0.09) 0.7px, transparent 0.9px);
 }
 
 .showcase-aura {
@@ -813,8 +816,8 @@ html.dark .showcase-atmosphere::after {
   top: -20rem;
   width: 46rem;
   height: 46rem;
-  background: radial-gradient(circle at 46% 48%, rgba(255, 135, 112, 0.2), rgba(223, 70, 61, 0.065) 38%, transparent 70%);
-  animation: showcase-aura-warm-drift 38s ease-in-out infinite;
+  background: radial-gradient(circle at 46% 48%, rgba(247, 123, 111, 0.3), rgba(223, 70, 61, 0.11) 40%, transparent 72%);
+  animation: showcase-aura-warm-drift 22s ease-in-out infinite;
 }
 
 .showcase-aura-gold {
@@ -822,8 +825,8 @@ html.dark .showcase-atmosphere::after {
   top: -2rem;
   width: 32rem;
   height: 32rem;
-  background: radial-gradient(circle, rgba(248, 210, 138, 0.2), rgba(224, 168, 74, 0.055) 42%, transparent 72%);
-  animation: showcase-aura-gold-drift 44s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(242, 193, 118, 0.27), rgba(224, 168, 74, 0.09) 42%, transparent 72%);
+  animation: showcase-aura-gold-drift 25s ease-in-out infinite;
 }
 
 .showcase-aura-pine {
@@ -831,20 +834,33 @@ html.dark .showcase-atmosphere::after {
   bottom: -17rem;
   width: 40rem;
   height: 40rem;
-  background: radial-gradient(circle, rgba(149, 205, 189, 0.16), rgba(31, 136, 118, 0.045) 42%, transparent 72%);
-  animation: showcase-aura-pine-drift 48s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(125, 211, 194, 0.24), rgba(22, 125, 112, 0.075) 42%, transparent 72%);
+  animation: showcase-aura-pine-drift 28s ease-in-out infinite;
+}
+
+.showcase-aura-plum {
+  left: 18%;
+  bottom: -20rem;
+  width: 38rem;
+  height: 38rem;
+  background: radial-gradient(circle, rgba(188, 153, 216, 0.24), rgba(141, 115, 166, 0.075) 42%, transparent 72%);
+  animation: showcase-aura-plum-drift 31s ease-in-out infinite;
 }
 
 html.dark .showcase-aura-warm {
-  background: radial-gradient(circle at 46% 48%, rgba(255, 107, 93, 0.12), rgba(223, 70, 61, 0.045) 38%, transparent 70%);
+  background: radial-gradient(circle at 46% 48%, rgba(245, 123, 111, 0.19), rgba(223, 70, 61, 0.07) 40%, transparent 72%);
 }
 
 html.dark .showcase-aura-gold {
-  background: radial-gradient(circle, rgba(236, 197, 119, 0.09), rgba(224, 168, 74, 0.032) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(239, 195, 112, 0.15), rgba(224, 168, 74, 0.05) 42%, transparent 72%);
 }
 
 html.dark .showcase-aura-pine {
-  background: radial-gradient(circle, rgba(103, 181, 162, 0.1), rgba(31, 136, 118, 0.038) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(123, 213, 196, 0.16), rgba(31, 136, 118, 0.055) 42%, transparent 72%);
+}
+
+html.dark .showcase-aura-plum {
+  background: radial-gradient(circle, rgba(190, 155, 222, 0.15), rgba(141, 115, 166, 0.05) 42%, transparent 72%);
 }
 
 /* Quiet concentric contour rings — no sun-burst rays and no rotation. They
@@ -852,7 +868,7 @@ html.dark .showcase-aura-pine {
 .showcase-engraving {
   position: absolute;
   border-radius: 50%;
-  background-image: repeating-radial-gradient(circle, transparent 0 2.35rem, rgba(112, 80, 45, 0.055) 2.35rem 2.4rem);
+  background-image: repeating-radial-gradient(circle, transparent 0 2.35rem, rgba(112, 100, 86, 0.055) 2.35rem 2.4rem);
   -webkit-mask-image: radial-gradient(circle, transparent 0 32%, #000 39% 67%, transparent 75%);
   mask-image: radial-gradient(circle, transparent 0 32%, #000 39% 67%, transparent 75%);
 }
@@ -874,25 +890,36 @@ html.dark .showcase-aura-pine {
 }
 
 html.dark .showcase-engraving {
-  background-image: repeating-radial-gradient(circle, transparent 0 2.35rem, rgba(246, 226, 194, 0.04) 2.35rem 2.4rem);
+  background-image: repeating-radial-gradient(circle, transparent 0 2.35rem, rgba(244, 240, 232, 0.045) 2.35rem 2.4rem);
 }
 
 @keyframes showcase-aura-warm-drift {
-  0%, 100% { opacity: 0.62; transform: translate3d(0, 0, 0); }
-  45% { opacity: 0.82; transform: translate3d(-0.9rem, 0.75rem, 0); }
-  76% { opacity: 0.58; transform: translate3d(0.45rem, 1.25rem, 0); }
+  0%, 100% { opacity: 0.55; transform: translate3d(0, 0, 0) scale(1); }
+  42% { opacity: 0.94; transform: translate3d(-2.4rem, 1.6rem, 0) scale(1.03); }
+  72% { opacity: 0.62; transform: translate3d(0.6rem, 2.2rem, 0) scale(0.985); }
 }
 
 @keyframes showcase-aura-gold-drift {
-  0%, 100% { opacity: 0.58; transform: translate3d(0, 0, 0); }
-  46% { opacity: 0.78; transform: translate3d(0.9rem, 0.65rem, 0); }
-  78% { opacity: 0.6; transform: translate3d(0.4rem, 1.2rem, 0); }
+  0%, 100% { opacity: 0.55; transform: translate3d(0, 0, 0) scale(1); }
+  46% { opacity: 0.92; transform: translate3d(2rem, 1.3rem, 0) scale(1.035); }
+  78% { opacity: 0.6; transform: translate3d(0.7rem, 1.9rem, 0) scale(0.98); }
 }
 
 @keyframes showcase-aura-pine-drift {
-  0%, 100% { opacity: 0.55; transform: translate3d(0, 0, 0); }
-  48% { opacity: 0.78; transform: translate3d(-1rem, -0.75rem, 0); }
-  78% { opacity: 0.58; transform: translate3d(-0.4rem, -1.2rem, 0); }
+  0%, 100% { opacity: 0.52; transform: translate3d(0, 0, 0) scale(1); }
+  46% { opacity: 0.92; transform: translate3d(-1.8rem, -1.2rem, 0) scale(1.04); }
+  76% { opacity: 0.58; transform: translate3d(-0.5rem, -2rem, 0) scale(0.985); }
+}
+
+@keyframes showcase-aura-plum-drift {
+  0%, 100% { opacity: 0.5; transform: translate3d(0, 0, 0) scale(1); }
+  48% { opacity: 0.9; transform: translate3d(1.5rem, -1.7rem, 0) scale(1.04); }
+  78% { opacity: 0.56; transform: translate3d(0.4rem, -2.3rem, 0) scale(0.985); }
+}
+
+@keyframes showcase-grain-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(22px, 22px, 0); }
 }
 
 /* A second, static contour ornament anchors the case-library half of the page.
@@ -907,13 +934,13 @@ html.dark .showcase-engraving {
   height: 52rem;
   border-radius: 50%;
   pointer-events: none;
-  background-image: repeating-radial-gradient(circle, transparent 0 2.7rem, rgba(112, 80, 45, 0.05) 2.7rem 2.76rem);
+  background-image: repeating-radial-gradient(circle, transparent 0 2.7rem, rgba(112, 100, 86, 0.05) 2.7rem 2.76rem);
   -webkit-mask-image: radial-gradient(circle, transparent 0 30%, #000 38% 68%, transparent 77%);
   mask-image: radial-gradient(circle, transparent 0 32%, #000 39% 67%, transparent 76%);
 }
 
 html.dark .showcase-studio::after {
-  background-image: repeating-radial-gradient(circle, transparent 0 2.7rem, rgba(246, 226, 194, 0.035) 2.7rem 2.76rem);
+  background-image: repeating-radial-gradient(circle, transparent 0 2.7rem, rgba(244, 240, 232, 0.04) 2.7rem 2.76rem);
 }
 
 /* Navigation */
@@ -1038,9 +1065,9 @@ html.dark .showcase-studio::after {
   width: 38rem;
   height: 38rem;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 107, 93, 0.21) 0%, rgba(255, 107, 93, 0.08) 40%, transparent 70%);
+  background: radial-gradient(circle, rgba(247, 123, 111, 0.27) 0%, rgba(245, 123, 111, 0.1) 40%, transparent 70%);
   pointer-events: none;
-  animation: hero-glow-drift 28s ease-in-out infinite;
+  animation: hero-glow-drift 20s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
@@ -1166,9 +1193,9 @@ html.dark .showcase-studio::after {
 .hero-case-card {
   /* The dossier is a light paper artifact even when the public page uses the
      dark canvas, so it pins the light token set for all of its children. */
-  --studio-canvas: #fbf4e8;
-  --studio-surface: #fbf4e8;
-  --studio-surface-soft: #f2e8d9;
+  --studio-canvas: #fff8ee;
+  --studio-surface: #fff8ee;
+  --studio-surface-soft: #f8efe1;
   --studio-ink: #241d17;
   --studio-ink-soft: #4f463d;
   --studio-muted: #7a6c5e;
@@ -1184,7 +1211,7 @@ html.dark .showcase-studio::after {
   --studio-gold-ink: #7b551a;
   position: relative;
   border-radius: 24px;
-  background: #fbf4e8;
+  background: #fff8ee;
   padding: clamp(1.15rem, 2.1vw, 1.65rem);
   color: #241d17;
   box-shadow: 0 30px 54px -26px rgba(30, 18, 9, 0.42);
@@ -1203,12 +1230,12 @@ html.dark .showcase-studio::after {
 
 @keyframes hero-glow-drift {
   0%, 100% {
-    opacity: 0.82;
+    opacity: 0.78;
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    opacity: 0.92;
-    transform: translate3d(-1%, 1.4%, 0) scale(1.025);
+    opacity: 0.96;
+    transform: translate3d(-1.6%, 1.8%, 0) scale(1.035);
   }
 }
 
@@ -1970,9 +1997,14 @@ html.dark .showcase-studio::after {
 
 @media (max-width: 639px) {
   .showcase-aura,
-  .showcase-engraving {
+  .showcase-engraving,
+  .showcase-atmosphere::after {
     animation: none;
     will-change: auto;
+  }
+
+  .showcase-aura {
+    opacity: 0.68;
   }
 
   .showcase-aura-warm {
@@ -1992,6 +2024,13 @@ html.dark .showcase-studio::after {
   .showcase-aura-pine {
     right: -12rem;
     bottom: -12rem;
+    width: 26rem;
+    height: 26rem;
+  }
+
+  .showcase-aura-plum {
+    left: -10rem;
+    bottom: -14rem;
     width: 26rem;
     height: 26rem;
   }
@@ -2059,6 +2098,15 @@ html.dark .showcase-studio::after {
 
   .showcase-aura,
   .showcase-engraving {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .showcase-aura {
+    opacity: 0.68;
+  }
+
+  .showcase-atmosphere::after {
     animation: none !important;
     will-change: auto;
   }

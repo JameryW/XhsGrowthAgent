@@ -783,24 +783,33 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   `--studio-ink`, `--studio-muted`, `--studio-line`, `--studio-accent`
   (cinnabar), `--studio-pine` and `--studio-gold`. They flip under `html.dark`;
   avoid hard-coded light/dark hex values in new components.
-- **Brightness pass (2026-12-26 evening)**: user feedback was "整体太偏暗" —
-  the palette must stay lifted warm, not near-black. Light tokens: canvas
-  `#f8f4ed`, surface `#fffefb`, raised `#ffffff`, soft `#fbf7f0`, strong
-  `#f1e9dc`, ink `#262019`, ink-soft `#554b41`, muted `#776c60`, line
-  `rgba(68,51,31,.11)`; editorial stage is walnut `#302922` (soft `#40362c`),
-  sidebar `#2b241e` (raised `#3a3128`) — never restore `#191714` / `#171512`.
-  Dark tokens: canvas `#211c17`, deep `#191511`, surface `#2c2620`, raised
-  `#383129`, soft `#342d26`, strong `#423930`, ink `#fff4e5`, ink-soft
-  `#e1d5c5`, muted `#beb09f`, faint `#998b7b`, line `rgba(255,244,228,.12)`;
-  stage `#2e2822`, sidebar `#1c1814`, accent `#f26a5c`, pine `#7ccab9`, gold
-  `#e6b666`; dark shadows are reduced (~0.18–0.58 alpha). Never restore
-  near-black `#10110f` / `#0a0b09` / `#090a09` as the dark canvas/surfaces.
-  `tailwind.config.js` warmStone (`50 #FCF9F4 … 500 #9E9180 … 900 #342D26,
-  950 #231E19`) and the legacy dark remap in `main.css` (warm rgba triples
-  lifted in lockstep, e.g. 52/45/38 surfaces and 73/63/53 pastel raised) must
-  stay in sync with `atelier.css`; `<meta name="theme-color">` / theme store
-  meta are `#f8f4ed` light and `#211c17` dark. Measured key text pairs WCAG AA
-  4.67:1–15.54:1.
+- **Final palette (2026-12-26 late): neutral ivory + graphite-charcoal,
+  color comes from accents/atmosphere — not brown surfaces.** User feedback
+  after two warm lifts: "整体太偏暗", then "棕色浓度太高了，看着很奇怪；配色有点
+  单调，加点动画视觉效果". Keep surfaces low-chroma; never restore the sofa-brown
+  palette (`#211c17` cocoa / `#2c2620` / walnut `#302922`) or near-black
+  `#10110f` / `#0a0b09`. Light tokens: canvas `#f7f5f0`, deep `#eeeae2`,
+  surface `#fffefb`, raised `#ffffff`, soft `#faf8f3`, strong `#ece7dd`, ink
+  `#24211d`, ink-soft `#504a42`, muted `#726b61`, faint `#8e877c`, line
+  `rgba(48,43,35,.11)`; editorial stage `#292724` (soft `#38342f`), sidebar
+  `#252320` (raised `#35312c`). Dark tokens: canvas `#1d1c1a`, deep `#161514`,
+  surface `#292724`, raised `#35322e`, soft `#302e2a`, strong `#403c36`, ink
+  `#f8f4ec`, ink-soft `#ddd6ca`, muted `#bcb4a7`, faint `#958d82`, line
+  `rgba(248,244,236,.13)`; stage `#2e2b28`, sidebar `#191816`, lines brighter.
+  Accent tokens light/dark: cinnabar `#df463d` / `#f57b6f`, pine `#167d70` /
+  `#7bd5c4`, gold `#b47b24` / `#efc370`, plum `#826398` / `#c9a7e3` (new
+  `--studio-plum{,-soft,-ink}` supplies the fourth hue for chart/ambient use).
+  Filled primary buttons use `--studio-accent-fill` `#cb4339` light / `#cf3d34`
+  dark with `--studio-accent-fill-hover` `#b3372e` / `#b8322a` so white text
+  passes AA; `.studio-btn-gold` uses `#94651f` / hover `#7f561a`.
+  `tailwind.config.js` warmStone (`50 #FEFCF9, 100 #F7F5F0, 200 #EFECE4,
+  300 #DDD7CC, 400 #BDB6A9, 500 #938C7F, 600 #746E63, 700 #595349, 800 #423D35,
+  900 #2D2A25, 950 #1D1B18`) and the legacy dark remap in `main.css` (neutral
+  rgba triples in lockstep, e.g. 41/39/36 surfaces and 64/60/54 pastel raised)
+  must stay in sync with `atelier.css`; `<meta name="theme-color">` / store
+  meta are `#f7f5f0` light and `#1d1c1a` dark. Key text and filled-button
+  contrast measured 4.55:1–15.52:1 WCAG AA. Default dark + binary home theme
+  remain unchanged.
 - **Palette-wide compatibility**: `tailwind.config.js` remaps Tailwind's stock
   scales (`slate/gray`, `rose/red/pink`, `violet/purple/fuchsia/indigo`,
   `teal/cyan/emerald/green/sky/blue`, `amber/orange/yellow`) and `white/black`
@@ -893,21 +902,27 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     desktop uses two identical `.rail-copy` tracks with a `translate3d(-50%)`
     keyframe, mobile/reduced-motion removes the duplicate and uses native
     horizontal scroll. No `filter`/`backdrop-filter` on these layers.
-  - **Paper atmosphere (restrained 2026-12-26 evening)**: `.showcase-atmosphere`
-    is a `position: fixed` layer behind the isolated `.showcase-studio`
-    (`z-index:-2`): very low-chroma watercolour radial washes (tint alphas
-    roughly 0.05–0.14 light, 0.05–0.07 dark), three `showcase-aura-*` fields
-    drifting only a few px over 38 / 44 / 48 s with `translate3d` + small
-    `opacity` shifts and **no scale pulse**, plus a masked dot `::after`
-    (0.11 light / 0.085 dark). `.showcase-engraving-*` and
-    `.showcase-studio::after` are **static faint concentric radial contours**
-    only (alpha ≈ 0.035–0.055, no conic sunburst and no rotation / `will-change`).
-    Do not restore radial sun rays, spinning ornaments, scale breathing or
-    stronger saturation — user feedback was that the background animation felt
-    overdone. Hero glows on Showcase/Home/Dashboard use long 22–28 s low-amplitude
-    translate + opacity drift; the tiny state/tag/ready rings remain local.
-    Below `640px` auras stop and engravings dim/hide; reduced motion stops the
-    auras too. Never put `filter`/`blur` on these layers.
+  - **Paper atmosphere (final 2026-12-26): four gentle color fields +
+    moving grain, no spinning sunbursts.** `.showcase-atmosphere` is a
+    `position: fixed` layer behind the isolated `.showcase-studio`
+    (`z-index:-2`) on a neutral ivory/graphite base. Warm/cool radial washes
+    (rose/coral, saffron, teal, plum; tint alphas ≈0.10–0.22 light, 0.05–0.16
+    dark) carry the color, so the base stays low-chroma. Four
+    `.showcase-aura-{warm,gold,pine,plum}` fields animate over 22 / 25 / 28 /
+    31 s with translate up to ≈2.4rem, scale ≤1.04, opacity ≈0.5–0.94
+    (`showcase-aura-*-drift`); animation is visible but calm. The dot `::after`
+    layer covers `inset:-24px`, repeats every 22px and translates 22px over
+    28 s (`showcase-grain-drift`) for subtle moving paper grain.
+    `.showcase-engraving-*` and `.showcase-studio::after` remain **static
+    faint concentric contours** (alpha ≈0.04–0.055, radial-gradient only, no
+    conic rays, no rotation, no `will-change`). Do not restore spinning
+    ornaments, sunburst rays, huge scale pulses, filter/blur/backdrop-filter
+    or animated background gradients; the user rejected both "浮夸" motion and
+    a flat monotonous palette. Hero glows on Showcase/Home use 20 s (translate
+    ≤1.8%, scale ≤1.035), Dashboard 18 s (≤0.65rem, scale 1.035); tiny
+    state/tag/ready rings stay local. Below `640px` the aura/grain animations
+    stop (opacity .68 static colour remains) and secondary engravings dim/hide;
+    `prefers-reduced-motion` stops them too and clears `will-change`.
   - **Authenticated canvas**: keep `#app` transparent (both themes) so the fixed
     `z-index:-1` `.liquid-mesh-bg` paints above `html/body`'s canvas and below
     content; an opaque `#app` silently hides the whole atmosphere. Do **not**
@@ -915,11 +930,16 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     MobileTabBar beneath a Teleport-to-body `z-dropdown=40` scrim, blocking
     pointer clicks inside the More menu (ThemeToggle/language/nav). This was
     caught by Playwright after the backdrop fix and resolved by restoring root
-    stacking plus transparent `#app`. `.app-shell-home` (route name `home`) uses
-    fully static low-chroma cinnabar/saffron/pine washes, faint concentric
-    radial contour rings (no conic rays, no rotation) and modest dots (≈0.10
-    light / 0.075 dark); other routes keep the quieter paper wash with lower
-    tint and dot alpha (≈0.075 / 0.075 light, 0.08 / 0.075 dark).
+    stacking plus transparent `#app`. `.app-shell-home` (route name `home`)
+    extends `.liquid-mesh-bg` with a static low-alpha four-hue wash, faint
+    static concentric contours and the `.home-atmosphere` child containing four
+    `.home-aura-{rose,gold,pine,plum}` fields animated 22 / 26 / 29 / 32 s
+    (translate ≈1.4–1.8rem, scale ≤1.045, opacity ≈0.5–0.9) using only
+    transform/opacity. App renders these spans only when `route.name==='home'`;
+    `.liquid-mesh-bg > span` deliberately bypasses the `> div {display:none}`
+    reset. Mobile (`max-width:639px`) and reduced motion stop the home auras
+    and keep opacity .68 static colour. Other routes keep the quieter static
+    paper wash with lower tint and dot alpha.
   - **Homepage theme**: Showcase (`/`, route `showcase`) and signed-in Start
     (`/start`, route `home`) pass `binary` to `ThemeToggle`, which only chooses
     explicit `dark`/`light` via `themeStore.setMode`; it never enters `system`.
@@ -943,12 +963,18 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     `prefers-reduced-motion: reduce` escape that disables the animation and
     restores the visible state; `vReveal` skips its hidden state and
     `vSpotlight` stays inert for coarse pointers/reduced motion.
-  - **Reference numbers after restraint pass (production preview, 1440×1000)**:
-    Showcase 163.3 fps scroll / 12.0 ms max hover gap / CLS 0, Home 165.0 fps,
-    Dashboard 165.1 fps, History 165.1 fps, Analytics 166.1 fps, full expanded
-    Review 121.0 fps; theme toggles 17–37 ms light→dark / 12–23 ms dark→light.
-    Values fluctuate with host load, so take repeated samples before calling a
-    regression.
+  - **Reference numbers with final neutral palette + four-color atmosphere
+    (production preview, 1440×1000, latest repeat)**: Showcase 165.0 fps
+    scroll / 6.4 ms scroll max gap / 18.1 ms max hover gap / CLS 0; Home 165.1
+    fps / 18.1 ms hover max / theme 51.6 ms light→dark, 23.1 ms dark→light /
+    CLS 0; Dashboard 165.0 fps / 6.2 ms hover max / theme 31.6 ms light→dark,
+    20.1 ms dark→light / CLS 0; no long tasks. History 165.1 fps, Analytics
+    166.1 fps, full expanded Review 121.0 fps from the same day's stable
+    samples. Values fluctuate with host load; take repeated samples before
+    calling a regression. A runtime Playwright probe confirmed all four
+    Showcase and Home aura transforms/opacity change over time, mobile reports
+    `animation-name:none` / `will-change:auto`, and the public grain pseudo
+    animates on desktop.
 - **Intent-driven prefetch only**: `scheduleIdleStartPrefetch` may warm only the
   lightweight Home chunk. Do not eagerly import `AgentTUI.vue` (~425 KB + xterm
   deps) or Dashboard from `Home`/`WorkflowStartForm` mount. TUI warms when the
