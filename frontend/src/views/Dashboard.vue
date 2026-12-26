@@ -725,6 +725,8 @@ onUnmounted(() => {
 <style scoped>
 .dash-hero {
   --dash-tone: var(--studio-accent);
+  --dash-tone-soft: var(--studio-accent-soft);
+  isolation: isolate;
   overflow: hidden;
   padding: clamp(1.15rem, 2.6vw, 2.1rem);
   background: var(--studio-surface);
@@ -733,6 +735,7 @@ onUnmounted(() => {
 .dash-hero-emerald,
 .dash-hero-cyan {
   --dash-tone: var(--studio-pine);
+  --dash-tone-soft: var(--studio-pine-soft);
 }
 
 .dash-hero-violet,
@@ -742,6 +745,7 @@ onUnmounted(() => {
 
 .dash-hero-amber {
   --dash-tone: var(--studio-gold);
+  --dash-tone-soft: var(--studio-gold-soft);
 }
 
 .dash-hero::before {
@@ -752,11 +756,34 @@ onUnmounted(() => {
   width: 24rem;
   height: 24rem;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--studio-accent-soft), transparent 68%);
-  opacity: 0.8;
+  background: radial-gradient(circle, var(--dash-tone-soft), transparent 68%);
+  opacity: 0.9;
   pointer-events: none;
   animation: dash-aura-drift 18s ease-in-out infinite;
   will-change: transform, opacity;
+}
+
+.dash-hero::after {
+  content: '';
+  position: absolute;
+  left: 24%;
+  bottom: -13rem;
+  z-index: -1;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 42% 48%, rgba(123, 213, 196, 0.12), transparent 56%),
+    radial-gradient(circle at 68% 52%, rgba(201, 167, 227, 0.1), transparent 60%);
+  opacity: 0.72;
+  animation: dash-aura-cool-drift 24s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes dash-aura-cool-drift {
+  0%, 100% { opacity: 0.56; transform: translate3d(0, 0, 0) scale(1); }
+  50% { opacity: 0.9; transform: translate3d(1.1rem, -0.8rem, 0) scale(1.045); }
 }
 
 @keyframes dash-aura-drift {
@@ -914,6 +941,7 @@ onUnmounted(() => {
 }
 
 .dash-hero.motion-paused::before,
+.dash-hero.motion-paused::after,
 .dash-hero.motion-paused .dash-hero-status-dot::after,
 .dash-hero.motion-paused .dash-hero-fill::after {
   animation-play-state: paused;
@@ -1023,6 +1051,7 @@ onUnmounted(() => {
   }
 
   .dash-hero::before,
+  .dash-hero::after,
   .dash-hero-status-dot::after,
   .dash-hero-fill::after {
     animation: none !important;
@@ -1034,6 +1063,14 @@ onUnmounted(() => {
 
   .dash-todo-chip:hover {
     transform: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .dash-hero::before,
+  .dash-hero::after {
+    animation: none;
+    will-change: auto;
   }
 }
 </style>

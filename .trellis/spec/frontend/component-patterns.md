@@ -896,7 +896,7 @@ that slot with a bare `v-if="!isMobile"` Navbar.
   - **Ambient loops**: only Showcase hero glow/backplate/tag ring + capability
     marquee, the fixed Showcase paper atmosphere (below), Home hero glow/ready
     ring, Dashboard hero aura/status ring/progress
-    sheen, and a WorkflowNode running ring. Each page wraps its animated owner
+    sheen, the shared PageHeader tone halo (below), and a WorkflowNode running ring. Each page wraps its animated owner
     with `v-motion-pause` (toggles `.motion-paused`, CSS sets
     `animation-play-state: paused` when offscreen). The marquee pauses on hover;
     desktop uses two identical `.rail-copy` tracks with a `translate3d(-50%)`
@@ -985,6 +985,22 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     already paints the grid); use the dedicated layer. Unit coverage in
     `MotionPrimitives.spec.ts` asserts relative offsets, leave state and
     coarse/reduced skip.
+  - **Workspace tone halo**: `PageHeader.vue` attaches `v-motion-pause` and
+    inline `--page-tone` / `--page-tone-soft` (from `toneColors` /
+    `toneSoftColors` keyed by the existing `pink|cyan|purple|peach|slate`
+    tone prop) to its `<header class="studio-page-header">`. The shared
+    `.studio-page-header::after` pseudo is a 36rem×17rem pre-painted radial
+    halo in that tone plus a faint teal secondary, drifting 26 s via
+    translate ≤1.4rem / opacity .62–.95 / scale ≤1.035. Parent has
+    `isolation:isolate`, pseudo `z-index:-1`, `pointer-events:none`.
+    `.studio-page-header.motion-paused::after { animation-play-state:paused }`;
+    mobile `max-width:639px` and reduced motion stop it and clear
+    `will-change`. No blur/filter/backdrop-filter. Dashboard `.dash-hero`
+    sets `isolation:isolate`, `--dash-tone-soft` (accent/pine/gold soft by
+    state tone), uses it for `::before`, and adds a complementary teal+plum
+    `::after` aura (`dash-aura-cool-drift`, 24 s, left/bottom, z-index:-1);
+    both are listed in `.dash-hero.motion-paused` pause rules and in mobile /
+    reduced-motion stop rules.
   - **Reduced motion**: every new keyframe needs a
     `prefers-reduced-motion: reduce` escape that disables the animation and
     restores the visible state; `vReveal` skips its hidden state and
@@ -1004,6 +1020,11 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     class removed on leave; touch reports no activation/variables), mobile reports
     `animation-name:none` / `will-change:auto`, and the public grain pseudo
     animates on desktop.
+    Workspace-halo follow-up samples under varying host load: Home 165.1 fps,
+    Dashboard/History/Analytics 165.0 fps, Showcase 157.9–165.0 fps, expanded
+    Review 122.7 fps; CLS 0 (Analytics .002), no long tasks. Runtime probe:
+    Analytics header halo transform/opacity changing, `motion-paused` true after
+    scrolling 1161 px, reduced-motion Hero glows/auras/grain all `none`.
 - **Intent-driven prefetch only**: `scheduleIdleStartPrefetch` may warm only the
   lightweight Home chunk. Do not eagerly import `AgentTUI.vue` (~425 KB + xterm
   deps) or Dashboard from `Home`/`WorkflowStartForm` mount. TUI warms when the

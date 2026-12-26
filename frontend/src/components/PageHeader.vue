@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useSlots } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
+import { vMotionPause } from '@/directives/motionPause'
 
 type HeaderTone = 'pink' | 'cyan' | 'purple' | 'peach' | 'slate'
 
@@ -33,16 +34,27 @@ const toneColors: Record<HeaderTone, string> = {
   slate: '#5b5148',
 }
 
+const toneSoftColors: Record<HeaderTone, string> = {
+  pink: 'rgba(222, 70, 61, 0.16)',
+  cyan: 'rgba(31, 136, 118, 0.15)',
+  purple: 'rgba(125, 100, 146, 0.16)',
+  peach: 'rgba(185, 129, 46, 0.16)',
+  slate: 'rgba(115, 102, 88, 0.14)',
+}
+
 const tone = computed(() => toneColors[props.tone])
+const toneSoft = computed(() => toneSoftColors[props.tone])
 </script>
 
 <template>
   <header
+    v-motion-pause
     class="studio-page-header"
+    :style="{ '--page-tone': tone, '--page-tone-soft': toneSoft }"
     :aria-labelledby="titleId"
   >
     <div class="studio-header-main">
-      <span class="studio-header-mark" :style="{ '--page-tone': tone }" aria-hidden="true">
+      <span class="studio-header-mark" aria-hidden="true">
         <AppIcon :name="icon" size="md" variant="white" />
       </span>
       <div class="studio-header-copy">

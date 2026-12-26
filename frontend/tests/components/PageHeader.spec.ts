@@ -23,5 +23,8 @@ describe('PageHeader', () => {
     expect(wrapper.text()).toContain('当前账号')
     expect(wrapper.find('button').classes()).toContain('min-h-11')
     expect(wrapper.find('header').attributes('aria-labelledby')).toBe('page-title')
+    const header = wrapper.find('header').element as HTMLElement
+    expect(header.style.getPropertyValue('--page-tone')).toBe('#1f8876')
+    expect(header.style.getPropertyValue('--page-tone-soft')).toBe('rgba(31, 136, 118, 0.15)')
   })
 })
