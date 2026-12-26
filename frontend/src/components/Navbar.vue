@@ -599,7 +599,7 @@ watch(
 .sidebar-nav-active:hover {
   border-color: var(--studio-sidebar-line);
   background: var(--studio-sidebar-raised);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 14px 28px -22px rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 14px 28px -22px rgba(10, 6, 2, 0.45);
 }
 
 .sidebar-nav-marker {

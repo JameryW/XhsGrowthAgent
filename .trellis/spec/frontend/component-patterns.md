@@ -783,6 +783,24 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   `--studio-ink`, `--studio-muted`, `--studio-line`, `--studio-accent`
   (cinnabar), `--studio-pine` and `--studio-gold`. They flip under `html.dark`;
   avoid hard-coded light/dark hex values in new components.
+- **Brightness pass (2026-12-26 evening)**: user feedback was "整体太偏暗" —
+  the palette must stay lifted warm, not near-black. Light tokens: canvas
+  `#f8f4ed`, surface `#fffefb`, raised `#ffffff`, soft `#fbf7f0`, strong
+  `#f1e9dc`, ink `#262019`, ink-soft `#554b41`, muted `#776c60`, line
+  `rgba(68,51,31,.11)`; editorial stage is walnut `#302922` (soft `#40362c`),
+  sidebar `#2b241e` (raised `#3a3128`) — never restore `#191714` / `#171512`.
+  Dark tokens: canvas `#211c17`, deep `#191511`, surface `#2c2620`, raised
+  `#383129`, soft `#342d26`, strong `#423930`, ink `#fff4e5`, ink-soft
+  `#e1d5c5`, muted `#beb09f`, faint `#998b7b`, line `rgba(255,244,228,.12)`;
+  stage `#2e2822`, sidebar `#1c1814`, accent `#f26a5c`, pine `#7ccab9`, gold
+  `#e6b666`; dark shadows are reduced (~0.18–0.58 alpha). Never restore
+  near-black `#10110f` / `#0a0b09` / `#090a09` as the dark canvas/surfaces.
+  `tailwind.config.js` warmStone (`50 #FCF9F4 … 500 #9E9180 … 900 #342D26,
+  950 #231E19`) and the legacy dark remap in `main.css` (warm rgba triples
+  lifted in lockstep, e.g. 52/45/38 surfaces and 73/63/53 pastel raised) must
+  stay in sync with `atelier.css`; `<meta name="theme-color">` / theme store
+  meta are `#f8f4ed` light and `#211c17` dark. Measured key text pairs WCAG AA
+  4.67:1–15.54:1.
 - **Palette-wide compatibility**: `tailwind.config.js` remaps Tailwind's stock
   scales (`slate/gray`, `rose/red/pink`, `violet/purple/fuchsia/indigo`,
   `teal/cyan/emerald/green/sky/blue`, `amber/orange/yellow`) and `white/black`

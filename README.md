@@ -30,7 +30,7 @@ The public deployment has two read-only surfaces for inspecting the product befo
 
 The `Start creating` entry point is an authenticated workspace. The public pages demonstrate the product and its outputs; creating, running, reviewing, or publishing your own workflow requires login and configured credentials.
 
-Both public surfaces and the signed-in workspace share the **Atelier** interface: warm ivory paper, graphite ink, cinnabar / pine / saffron semantic accents, serif display typography, and a consistent warm palette in both light and dark themes. The public Showcase layers low-chroma watercolour washes, a fine dot grid, and faint **static** concentric contour rings beneath its cards; only three very low-opacity aura fields drift gently on desktop. The signed-in Start page is quieter and fully static. Motion remains part of the language — editorial entrance reveals, calm ambient drift, capability-strip marquee, button sheen, card elevation, and pointer spotlighting — implemented with compositor-friendly `transform` / `opacity` animation that pauses decorative loops offscreen and degrades cleanly under `prefers-reduced-motion`. See the [frontend README](./frontend/README.md) for tokens, motion rules, and measured performance.
+Both public surfaces and the signed-in workspace share the **Atelier** interface: bright warm-ivory paper and walnut-brown editorial stages/sidebars in light mode, and a lifted toasted-cocoa palette (no near-black canvas) in dark mode, with graphite ink, cinnabar / pine / saffron semantic accents and serif display typography. The public Showcase layers low-chroma watercolour washes, a fine dot grid, and faint **static** concentric contour rings beneath its cards; only three very low-opacity aura fields drift gently on desktop. The signed-in Start page is quieter and fully static. Motion remains part of the language — editorial entrance reveals, calm ambient drift, capability-strip marquee, button sheen, card elevation, and pointer spotlighting — implemented with compositor-friendly `transform` / `opacity` animation that pauses decorative loops offscreen and degrades cleanly under `prefers-reduced-motion`. See the [frontend README](./frontend/README.md) for tokens, motion rules, and measured performance.
 
 ### Product tour at a glance
 
@@ -199,9 +199,9 @@ The public Showcase and Replay are safe-to-browse entry points. The private work
 
 | Page | Average scroll | Max hover frame gap | Theme toggle (light→dark / dark→light) | CLS |
 | --- | ---: | ---: | ---: | ---: |
-| Public Showcase | 163.3 FPS | 12.0 ms | — | 0 |
-| Start Creating | 165.0 FPS | 18.2 ms | 28.9 / 17.1 ms | 0 |
-| Dashboard | 165.1 FPS | 6.5 ms | 18.0 / 11.8 ms | 0 |
+| Public Showcase | 165.0 FPS | 12.0 ms | — | 0 |
+| Start Creating | 165.0 FPS | 18.2 ms | 29.3 / 14.9 ms | 0 |
+| Dashboard | 164.9 FPS | 6.5 ms | 18.3 / 12.1 ms | 0 |
 | History | 165.1 FPS | 13.4 ms | 17.0 / 12.2 ms | 0.003 |
 | Analytics | 166.1 FPS | 6.7 ms | 37.4 / 23.4 ms | 0.002 |
 | Review (complete expanded fixture) | 121.0 FPS | — | 18.2 / 12.2 ms | 0.003 |

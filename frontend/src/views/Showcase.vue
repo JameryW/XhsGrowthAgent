@@ -773,9 +773,9 @@ watch(filteredCases, async () => {
   background-image:
     radial-gradient(72rem 48rem at 102% -8%, rgba(223, 70, 61, 0.1), transparent 64%),
     radial-gradient(54rem 42rem at -10% 2%, rgba(224, 168, 74, 0.14), transparent 68%),
-    radial-gradient(60rem 46rem at 108% 74%, rgba(31, 136, 118, 0.07), transparent 70%),
-    radial-gradient(54rem 44rem at -14% 96%, rgba(190, 120, 80, 0.085), transparent 72%),
-    linear-gradient(180deg, #f6f1e8 0%, #f3eee5 35%, #f2ede4 66%, #f4efe5 100%);
+    radial-gradient(60rem 46rem at 108% 74%, rgba(31, 136, 118, 0.065), transparent 70%),
+    radial-gradient(54rem 44rem at -14% 96%, rgba(190, 120, 80, 0.08), transparent 72%),
+    linear-gradient(180deg, #fdf9f2 0%, #faf6ef 36%, #f8f4ed 66%, #faf6ef 100%);
 }
 
 html.dark .showcase-atmosphere {
@@ -783,8 +783,8 @@ html.dark .showcase-atmosphere {
     radial-gradient(72rem 48rem at 102% -8%, rgba(223, 70, 61, 0.07), transparent 64%),
     radial-gradient(54rem 42rem at -10% 2%, rgba(224, 168, 74, 0.05), transparent 68%),
     radial-gradient(60rem 46rem at 108% 74%, rgba(103, 181, 162, 0.06), transparent 70%),
-    radial-gradient(54rem 44rem at -14% 96%, rgba(141, 115, 166, 0.05), transparent 72%),
-    linear-gradient(180deg, #151310 0%, #10110f 38%, #10110f 70%, #13120f 100%);
+    radial-gradient(54rem 44rem at -14% 96%, rgba(173, 133, 166, 0.045), transparent 72%),
+    linear-gradient(180deg, #29231d 0%, #231e19 38%, #211c17 70%, #251f1a 100%);
 }
 
 .showcase-atmosphere::after {
@@ -792,14 +792,14 @@ html.dark .showcase-atmosphere {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(rgba(52, 39, 24, 0.11) 0.7px, transparent 0.9px);
+  background-image: radial-gradient(rgba(68, 51, 31, 0.09) 0.7px, transparent 0.9px);
   background-size: 22px 22px;
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.42) 46%, rgba(0, 0, 0, 0.24) 76%, transparent);
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.42) 46%, rgba(0, 0, 0, 0.24) 76%, transparent);
 }
 
 html.dark .showcase-atmosphere::after {
-  background-image: radial-gradient(rgba(246, 236, 220, 0.085) 0.7px, transparent 0.9px);
+  background-image: radial-gradient(rgba(255, 244, 228, 0.095) 0.7px, transparent 0.9px);
 }
 
 .showcase-aura {
@@ -1187,7 +1187,7 @@ html.dark .showcase-studio::after {
   background: #fbf4e8;
   padding: clamp(1.15rem, 2.1vw, 1.65rem);
   color: #241d17;
-  box-shadow: 0 32px 58px -26px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 30px 54px -26px rgba(30, 18, 9, 0.42);
   transform: rotate(-0.9deg);
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }

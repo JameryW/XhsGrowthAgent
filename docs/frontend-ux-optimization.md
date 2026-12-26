@@ -92,9 +92,10 @@ owner/运营验收和 Lighthouse/截图归档仍待发布方补齐。
 
 ### 2026-12-26 Atelier 视觉与性能验收补充
 
-- 前端全量 **94 个测试文件 / 874 个测试通过**，`type-check`、生产构建与 `i18n:check`（2542 keys）通过。
+- 前端全量 **94 个测试文件 / 877 个测试通过**，`type-check`、生产构建与 `i18n:check`（2542 keys）通过。
 - `visual-qa.mjs` 已覆盖公开 Showcase / Replay、开始创作、仪表盘、历史记录与自由草稿、数据分析、质量评估、审核展开态、设置全部分栏（含系统配置、公开页监控、安全门禁、台账成熟度、验收看板）及帮助中心；亮暗桌面与移动端全部 0 横向溢出、0 控制台错误。
 - 设置页移动端分栏切换/深链会自动将激活分栏居中；验收与公开页监控表格在窄屏保留可横向滚动的 `role="region"` 区域，验收表 `min-w-[640px]` 避免列被压成多行短词。验收状态（`pending` / `in_progress` / `signed_pass`）与发布拒绝原因（如 `human_refusal`、`interlock_incomplete`、`completion_incomplete`）均已完成双语翻译。
 - 首页纸感背景：公开 Showcase 的固定 `.showcase-atmosphere` 由低彩度水彩洗色底、三团长周期微幅漂移光场（`showcase-aura-*`，38–48 秒、仅数像素位移且不缩放）、细点遮罩与很淡的静态同心轮廓环组成；已移除旋转放射日芒。移动端与减少动态效果用户保留静态层次但停止动画。`.showcase-studio` 需 `isolation:isolate` 才能让 `z-index:-2` 的氛围层处在内容之后、页面底色之上。
 - 登录后画布：把 `#app` 背景设为透明后，固定且 `z-index:-1` 的 `.liquid-mesh-bg` 在 `html/body` 画布之上、内容之下可见；**不要**给 `.app-shell` 加 `isolation:isolate`，它会让固定移动底栏被困在 z auto 的上下文里，被 Teleport 到 body 的 `.z-dropdown` 菜单遮罩盖住。`app-shell-home` 为开始创作页加强低彩度水彩洗色、极淡静态同心环纹与纸纹，其余数据页面保持更轻的纸纹与较低点阵透明度。
-- 背景收敛为静态轮廓与低幅漂移后生产预览性能（fixture 数据，1440×1000 headless Chromium）：Showcase 163.3 FPS、开始创作 165.0 FPS、仪表盘 165.1 FPS；历史 165.1 FPS、数据分析 166.1 FPS、完整展开审核页 121.0 FPS 的上一轮样本保持一致，Showcase / 开始创作 / 仪表盘 CLS 为 0。最新动效规范、阈值与测量表见 [前端说明](../frontend/README.md)。
+- 配色提亮（2026-12-26）：亮色画布 `#f8f4ed`、表面 `#fffefb`，编辑舞台从近黑 `#191714` 提为胡桃棕 `#302922`，侧栏 `#2b241e`；暗色画布从近黑 `#10110f` 提为暖可可棕 `#211c17`，表面阶梯 `#2c2620` / `#383129` / `#423930`，舞台 `#2e2822`，文字 `#fff4e5`、次级 `#beb09f`。`main.css` 旧重映射与 `tailwind.config.js` warmStone 色阶同步提亮，阴影黑度降低；文字与次级文字在各自画布/表面的关键对比度为 4.67:1–15.54:1，均过 WCAG AA。首页默认暗色与两态切换保持不变。
+- 提亮配色后生产预览性能（fixture 数据，1440×1000 headless Chromium）：Showcase 165.0 FPS、开始创作 165.0 FPS、仪表盘 164.9 FPS，悬停与主题切换无回退；历史 165.1 FPS、数据分析 166.1 FPS、完整展开审核页 121.0 FPS 的上一轮样本保持一致，Showcase / 开始创作 / 仪表盘 CLS 为 0。最新动效规范、阈值与测量表见 [前端说明](../frontend/README.md)。
