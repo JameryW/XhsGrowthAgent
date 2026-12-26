@@ -109,40 +109,52 @@ def _to_context_item(item: dict[str, Any]) -> ContextItem:
     )
 
 
-async def _with_evo_state(
+async def _with_memory_blocks(
     result: RetrievalResult,
     *,
     account_id: str,
     store: Any,
 ) -> RetrievalResult:
-    """Attach the #100 fact-chain reasoning block to the first recalled item.
+    """Attach opt-in fact-chain blocks to the first recalled item.
 
-    Opt-in ``XHS_EVO_MEMORY``.  It states which learned facts are activated,
-    which were superseded, and the supersedes relation between them, so the
-    model does not apply a replaced rule from the fact chain.
+    * ``XHS_EVO_MEMORY`` (#100): activated/superseded fact reasoning state.
+    * ``XHS_EPIC_MEMORY`` (#96): a bounded local instruction digest of current
+      fact leaves.
     """
+    from backend.services.instruction_memory import (
+        build_instruction_digest,
+        epic_memory_enabled,
+    )
     from backend.services.memory_chain import (
         evo_memory_enabled,
         load_fact_records,
         reasoning_state_for_records,
     )
 
-    if not evo_memory_enabled() or store is None or not result.items:
+    evo_on = evo_memory_enabled()
+    epic_on = epic_memory_enabled()
+    if (not evo_on and not epic_on) or store is None or not result.items:
         return result
     try:
         records = await load_fact_records(store, account_id)
     except Exception as exc:  # pragma: no cover - store boundary is best-effort
-        logger.debug("evo-memory reasoning state skipped: %s", exc)
+        logger.debug("memory blocks skipped: %s", exc)
         return result
     if not records:
         return result
-    state = reasoning_state_for_records(records, request_context=(result.namespace,))
-    if not state.activated and not state.masked:
+    blocks: list[str] = []
+    if evo_on:
+        state = reasoning_state_for_records(records, request_context=(result.namespace,))
+        if state.activated or state.masked:
+            blocks.append(f"事实链推理态：\n{state.render()}")
+    if epic_on:
+        digest = build_instruction_digest(records)
+        if digest:
+            blocks.append(digest)
+    if not blocks:
         return result
     items = list(result.items)
-    items[0] = items[0].model_copy(
-        update={"body": f"{items[0].body}\n\n事实链推理态：\n{state.render()}"}
-    )
+    items[0] = items[0].model_copy(update={"body": f"{items[0].body}\n\n" + "\n\n".join(blocks)})
     return result.model_copy(update={"items": tuple(items)})
 
 
@@ -171,23 +183,23 @@ async def decorate_hy_recall(
     from backend.services.port import load_port_memory
 
     if not memory_chain_enabled() or store is None or not result.items:
-        return await _with_evo_state(result, account_id=account_id, store=store)
+        return await _with_memory_blocks(result, account_id=account_id, store=store)
     try:
         spans = await load_port_memory(store, account_id)
     except Exception as exc:  # pragma: no cover - store boundary is best-effort
         logger.debug("hy recall decoration skipped: %s", exc)
-        return await _with_evo_state(result, account_id=account_id, store=store)
+        return await _with_memory_blocks(result, account_id=account_id, store=store)
     revisions = revision_pairs_from_port_spans(spans)
     if not revisions:
-        return await _with_evo_state(result, account_id=account_id, store=store)
+        return await _with_memory_blocks(result, account_id=account_id, store=store)
     bodies = attach_revision_notes([item.body for item in result.items], revisions, limit=limit)
     if bodies == [item.body for item in result.items]:
-        return await _with_evo_state(result, account_id=account_id, store=store)
+        return await _with_memory_blocks(result, account_id=account_id, store=store)
     items = tuple(
         item.model_copy(update={"body": body})
         for item, body in zip(result.items, bodies, strict=True)
     )
-    return await _with_evo_state(
+    return await _with_memory_blocks(
         result.model_copy(update={"items": items}),
         account_id=account_id,
         store=store,

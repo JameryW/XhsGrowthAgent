@@ -44,6 +44,7 @@ _NON_GATE_ENVS = frozenset(
         "XHS_GEO_MATRIX",
         "XHS_FORK_ISOLATION",
         "XHS_AFFTOM",
+        "XHS_EPIC_MEMORY",
         "XHS_INTENT_FLOW",
     }
 )
