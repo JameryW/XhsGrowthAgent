@@ -13,6 +13,10 @@ from backend.services.visual_memory import (
     ensure_dna,
     load_dna,
 )
+from backend.services.visual_reference_memory import (
+    SCOPE_MEMORY_ENV,
+    record_visual_reference,
+)
 
 _PLAN_JSON = """```json
 {
@@ -197,3 +201,43 @@ class TestVisualDesignerMemory:
         assert "palette_off_anchor" in plan["visual_memory"]["drift"]
         assert any("视觉记忆漂移" in hint for hint in plan["revision_hints"])
         assert "#111111" in _prompt_text(prop)
+
+    async def test_scope_memory_injects_history_and_records_plan(
+        self,
+        agent: VisualDesignerAgent,
+        store: FakeStore,
+        state: dict[str, Any],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setenv(SCOPE_MEMORY_ENV, "1")
+        monkeypatch.delenv(VISUAL_MEMORY_ENV, raising=False)
+        await record_visual_reference(
+            store,
+            "acc",
+            {
+                "cover_prompt": "历史封面模板：川西路线大字",
+                "layout_type": "grid",
+                "style": "minimalist",
+                "color_palette": ["#FFFFFF"],
+                "image_prompts": ["历史路线图"],
+            },
+            scene="travel",
+            topic="川西 7 天自驾攻略",
+        )
+        prop = _model_with(_PLAN_JSON)
+        with (
+            patch.object(type(agent), "model", new=prop),
+            patch(
+                "backend.services.content_launch.evaluate_multimodal_synergy",
+                return_value=_passing_synergy(),
+            ),
+        ):
+            result = await agent.execute(state, store=store)
+
+        prompt = _prompt_text(prop)
+        assert "历史视觉参考" in prompt
+        assert "历史封面模板" in prompt
+        item = await store.aget(("accounts", "acc", "visual_references"), "references")
+        covers = [row["cover_prompt"] for row in item.value["references"]]
+        assert any("川西自驾封面" in cover for cover in covers)
+        assert result["visual_plan"]["cover_prompt"].startswith("川西自驾封面")

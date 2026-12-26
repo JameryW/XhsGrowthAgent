@@ -10,6 +10,7 @@ P1b-S4 迁移第五批销号（consumer-map §六.5，creative_ctx 类批）：�
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any, cast
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -35,9 +36,16 @@ from backend.services.visual_memory import (
     scene_for,
     visual_memory_enabled,
 )
+from backend.services.visual_reference_memory import (
+    format_visual_references,
+    recall_visual_references,
+    record_visual_reference,
+    scope_memory_enabled,
+)
 from backend.state.schema import WorkflowPhase, XHSGrowthState
 
 _compiler = ContextCompiler()
+logger = logging.getLogger("xhs_growth.agents.visual_designer")
 
 
 def _visual_plan_has_content(output: VisualPlanOutput) -> str | None:
@@ -117,6 +125,10 @@ class VisualDesignerAgent(BaseAgent):
         system_prompt = self._compile_system_prompt(state, creative_ctx)
 
         niche = require_niche(state)
+        scene_name = scene_for(
+            niche=str(niche or ""),
+            content_type=str(plan.get("content_type", "")),
+        )
         # ── Visual memory (#45): account anchors must survive across weeks ──
         # Off by default: with the switch off nothing is read, nothing is added
         # to the prompt and the plan keeps exactly its previous shape.
@@ -126,12 +138,19 @@ class VisualDesignerAgent(BaseAgent):
             visual_directive = await build_directive(
                 store,
                 account_id,
-                scene_for(
-                    niche=str(niche or ""),
-                    content_type=str(plan.get("content_type", "")),
-                ),
+                scene_name,
             )
             memory_ctx = f"\n{directive_prompt(visual_directive)}"
+        if scope_memory_enabled():
+            references = await recall_visual_references(
+                store,
+                account_id,
+                scene=scene_name,
+                query=str(plan.get("selected_topic", "")),
+            )
+            reference_ctx = format_visual_references(references)
+            if reference_ctx:
+                memory_ctx = f"{memory_ctx}\n{reference_ctx}"
         body_summary = copy.get("body_text", "")[:200] if copy else ""
         brief_brand = brief.get("brand_name", "") if brief else ""
         brief_requirements = brief.get("style_requirements", "") if brief else ""
@@ -261,6 +280,18 @@ class VisualDesignerAgent(BaseAgent):
         card_rewind = annotate_card_rewind(visual_plan, niche=str(state.get("niche") or ""))
         if card_rewind.checked:
             visual_plan["card_rewind"] = card_rewind.as_dict()
+
+        if scope_memory_enabled():
+            try:
+                await record_visual_reference(
+                    store,
+                    account_id,
+                    visual_plan,
+                    scene=scene_name,
+                    topic=str(plan.get("selected_topic", "")),
+                )
+            except Exception:
+                logger.debug("visual reference memory write failed", exc_info=True)
 
         return {
             "visual_plan": visual_plan,

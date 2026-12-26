@@ -6,7 +6,7 @@
 
 验证基线（2026-12-14）：
 
-- 后端：`pytest -q` → **6360 passed, 14 skipped**
+- 后端：`pytest -q` → **6370 passed, 14 skipped**
 - 前端：`npm run test:run` → **868 passed**
 - 门禁：`python scripts/ci_local.py --only lint,format,mypy,gates` → 全部 PASS
 - 门禁清单：`GATE_SPECS` 30 项，默认全部关闭；`/api/system/safety-gates` 与设置页面板可见
@@ -86,7 +86,7 @@
 | #89 AffToM 评论区多方心智推理 | 部分落地（线程上下文） | 第 101 期在 `XHS_AFFTOM` 下为 `fetch_pending_comments` 附带根评论、参与者与 affect 线索；`comment_replier` 仍只发送人工提供的 `reply_content` |
 | #95 ForkDecisionIsolator | 部分落地（重试上下文） | 第 100 期在 `XHS_FORK_ISOLATION` 下只保留最新纠偏；跨 provider 并行分叉仍不存在 |
 | #96 EPIC 本地指令记忆 | 部分落地（有界指令摘要） | 第 102 期在 `XHS_EPIC_MEMORY` 下从当前事实叶生成有界摘要（字符上限 + 1MB UTF-8 硬上限，默认关闭）；独立本地指令库/跨会话合并没有引入 |
-| #64 ScopeMem 视觉记忆 | 无接缝 | 创意记忆是文本字段；`NoteFingerprint.embedding` 是文本向量，没有图像 patch/embedding 存储 |
+| #64 ScopeMem 视觉记忆 | 部分落地（场景化视觉参考） | 第 105 期在 `XHS_SCOPE_MEMORY` 下维护每账号每场景最多 20 条视觉参考（主题/风格/版式/调色板/封面摘要），按 token 重叠召回并注入 `visual_designer`；无图像 embedding/patch 存储 |
 | #70 MMSearch 多模态深搜 | 无接缝 | 侦察链路读取文本；视觉工具只分析已选笔记，没有带图竞品检索客户端 |
 | #108 interrupt 双 ID 持久化 | 部分落地（审核中断） | 第 103 期在审核中断/pending 中返回 task_id + context_id，submit 可选校验并写入事件；其他 gate 与外部异步回调未接入 |
 | #63 Mosaic 会话预算 | 规模门控（效用学习部分） | 第 95 期已提供确定性按阶段回忆条目预算（`XHS_MOSAIC_BUDGET`，默认关闭）；per-session utility 学习仍需累计笔记 ≥150 篇 |
@@ -138,6 +138,6 @@ cd frontend && npm run test:run && npm run i18n:check
 
 - 红队总审的 18 项 Tier 1 中，17 项有生产接缝与测试；#85 已在第 104 期落地裁剪后规则重锚，LLM 摘要式压缩管线仍缺。
 - 第 18–20 期增量中，8/10 已接线；#113 无消费方；#117 因缺少容器运行时验证而暂缓。
-- 所有有生产接缝的 Tier 1/Tier 2 项已接线；剩余项分为无接缝（#113/#64/#70）、缺运行时（#117）与规模门控（#63 的效用学习部分、#106 学习式矩阵与 Tier 3）；#63/#85/#89/#95/#96/#106/#108 的确定性子集已分别在第 95/104/101/100/102/98/103 期落地。
+- 所有有生产接缝的 Tier 1/Tier 2 项已接线；剩余项分为无接缝（#113/#70）、缺运行时（#117）与规模门控（#63 的效用学习部分、#106 学习式矩阵与 Tier 3）；#63/#64/#85/#89/#95/#96/#106/#108 的确定性子集已分别在第 95/105/104/101/100/102/98/103 期落地。
 - 第 62–72 期补充了工作区快照、human_minutes、事实链推理态、分层意图、原文下钻、发布前记忆冲突、工具描述守卫与冲突证据保留；成熟度 19/33。
 - 所有新增开关默认关闭，默认工作流行为未改变。
