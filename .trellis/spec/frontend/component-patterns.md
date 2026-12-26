@@ -918,8 +918,19 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     conic rays, no rotation, no `will-change`). Do not restore spinning
     ornaments, sunburst rays, huge scale pulses, filter/blur/backdrop-filter
     or animated background gradients; the user rejected both "浮夸" motion and
-    a flat monotonous palette. Hero glows on Showcase/Home use 20 s (translate
-    ≤1.8%, scale ≤1.035), Dashboard 18 s (≤0.65rem, scale 1.035); tiny
+    a flat monotonous palette. **Hero aurora (continuation polish)**: the dark
+    Showcase `.hero-stage` carries the base coral `.hero-stage-glow` (20 s) plus
+    three absolutely positioned inner aurora spans `.hero-stage-glow-{gold,pine,
+    plum}` (24 / 27 / 30 s; radial gradients alpha ≈0.18–0.22 at the core, no
+    blur/filter). Home `.home-hero` mirrors it with `.home-hero-glow-{gold,pine,
+    plum}` (24 / 26 / 29 s) beside the base coral 20 s glow. All use only
+    translate ≤1.5rem / opacity / scale ≤1.04, sit behind `.hero-copy`/body
+    text and are disabled by the existing `v-motion-pause` parent and reduced
+    motion list. At `max-width:640px`/`639px` hero glows also stop
+    (`animation:none`, `will-change:auto`, opacity .78) while retaining static
+    colour. `.studio-card` gets `inset 0 1px 0 rgba(255,255,255,.62)` top
+    highlight and `.studio-card-stage` gets `inset 0 1px 0 rgba(255,249,238,.12)`
+    for tactile depth. Dashboard base aura 18 s (≤0.65rem, scale 1.035); tiny
     state/tag/ready rings stay local. Below `640px` the aura/grain animations
     stop (opacity .68 static colour remains) and secondary engravings dim/hide;
     `prefers-reduced-motion` stops them too and clears `will-change`.
@@ -963,16 +974,17 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     `prefers-reduced-motion: reduce` escape that disables the animation and
     restores the visible state; `vReveal` skips its hidden state and
     `vSpotlight` stays inert for coarse pointers/reduced motion.
-  - **Reference numbers with final neutral palette + four-color atmosphere
+  - **Reference numbers with final neutral palette + inner/outer hero aurora
     (production preview, 1440×1000, latest repeat)**: Showcase 165.0 fps
-    scroll / 6.4 ms scroll max gap / 18.1 ms max hover gap / CLS 0; Home 165.1
-    fps / 18.1 ms hover max / theme 51.6 ms light→dark, 23.1 ms dark→light /
-    CLS 0; Dashboard 165.0 fps / 6.2 ms hover max / theme 31.6 ms light→dark,
-    20.1 ms dark→light / CLS 0; no long tasks. History 165.1 fps, Analytics
+    scroll / 6.4 ms scroll max gap / 18.2 ms max hover gap / CLS 0; Home 165.0
+    fps / 36.3 ms hover max / theme 40.7 ms light→dark, 23.8 ms dark→light /
+    CLS 0; Dashboard 165.0 fps / 6.2 ms hover max / theme 18.5 ms light→dark,
+    12.1 ms dark→light / CLS 0; no long tasks. History 165.1 fps, Analytics
     166.1 fps, full expanded Review 121.0 fps from the same day's stable
     samples. Values fluctuate with host load; take repeated samples before
     calling a regression. A runtime Playwright probe confirmed all four
-    Showcase and Home aura transforms/opacity change over time, mobile reports
+    Showcase and Home background auras plus all four inner hero glows change
+    transforms/opacity over time, mobile reports
     `animation-name:none` / `will-change:auto`, and the public grain pseudo
     animates on desktop.
 - **Intent-driven prefetch only**: `scheduleIdleStartPrefetch` may warm only the

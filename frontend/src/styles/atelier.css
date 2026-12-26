@@ -452,7 +452,7 @@ html.dark .home-aura-plum {
   border: 1px solid var(--studio-line);
   border-radius: 22px;
   background: var(--studio-surface);
-  box-shadow: var(--studio-shadow-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), var(--studio-shadow-sm);
   color: var(--studio-ink);
 }
 
@@ -478,7 +478,7 @@ html.dark .home-aura-plum {
   border-radius: 28px;
   background: var(--studio-stage);
   color: var(--studio-stage-ink);
-  box-shadow: var(--studio-shadow-lg);
+  box-shadow: inset 0 1px 0 rgba(255, 249, 238, 0.12), var(--studio-shadow-lg);
 }
 
 .studio-card-hover {

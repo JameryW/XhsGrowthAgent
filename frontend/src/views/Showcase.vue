@@ -466,6 +466,9 @@ watch(filteredCases, async () => {
       <!-- Magazine cover hero -->
       <section v-motion-pause class="hero-stage studio-rise" aria-labelledby="showcase-title">
         <span class="hero-stage-glow" aria-hidden="true" />
+        <span class="hero-stage-glow hero-stage-glow-gold" aria-hidden="true" />
+        <span class="hero-stage-glow hero-stage-glow-pine" aria-hidden="true" />
+        <span class="hero-stage-glow hero-stage-glow-plum" aria-hidden="true" />
         <span class="hero-stage-rule studio-rule-draw" style="--studio-delay: 240ms" aria-hidden="true" />
         <div class="hero-copy">
           <p class="hero-tag hero-enter" style="--hero-delay: 60ms">
@@ -1027,7 +1030,7 @@ html.dark .showcase-studio::after {
   background: var(--studio-stage);
   padding: clamp(1.5rem, 4.2vw, 3.75rem);
   color: var(--studio-stage-ink);
-  box-shadow: var(--studio-shadow-lg);
+  box-shadow: inset 0 1px 0 rgba(255, 249, 238, 0.13), var(--studio-shadow-lg);
 }
 
 .hero-stage::before {
@@ -1069,6 +1072,37 @@ html.dark .showcase-studio::after {
   pointer-events: none;
   animation: hero-glow-drift 20s ease-in-out infinite;
   will-change: transform, opacity;
+}
+
+.hero-stage-glow-gold {
+  left: -10rem;
+  top: -11rem;
+  right: auto;
+  width: 32rem;
+  height: 32rem;
+  background: radial-gradient(circle, rgba(239, 195, 112, 0.22), rgba(224, 168, 74, 0.065) 44%, transparent 72%);
+  animation: hero-glow-gold 24s ease-in-out infinite;
+}
+
+.hero-stage-glow-pine {
+  right: -8rem;
+  bottom: -18rem;
+  top: auto;
+  width: 36rem;
+  height: 36rem;
+  background: radial-gradient(circle, rgba(123, 213, 196, 0.21), rgba(31, 136, 118, 0.06) 44%, transparent 72%);
+  animation: hero-glow-pine 27s ease-in-out infinite;
+}
+
+.hero-stage-glow-plum {
+  left: 24%;
+  bottom: -24rem;
+  right: auto;
+  top: auto;
+  width: 34rem;
+  height: 34rem;
+  background: radial-gradient(circle, rgba(201, 167, 227, 0.18), rgba(141, 115, 166, 0.05) 44%, transparent 72%);
+  animation: hero-glow-plum 30s ease-in-out infinite;
 }
 
 .hero-stage-rule {
@@ -1237,6 +1271,21 @@ html.dark .showcase-studio::after {
     opacity: 0.96;
     transform: translate3d(-1.6%, 1.8%, 0) scale(1.035);
   }
+}
+
+@keyframes hero-glow-gold {
+  0%, 100% { opacity: 0.58; transform: translate3d(0, 0, 0) scale(1); }
+  50% { opacity: 0.9; transform: translate3d(1.4rem, 1rem, 0) scale(1.035); }
+}
+
+@keyframes hero-glow-pine {
+  0%, 100% { opacity: 0.55; transform: translate3d(0, 0, 0) scale(1); }
+  48% { opacity: 0.9; transform: translate3d(-1.3rem, -1.1rem, 0) scale(1.04); }
+}
+
+@keyframes hero-glow-plum {
+  0%, 100% { opacity: 0.52; transform: translate3d(0, 0, 0) scale(1); }
+  52% { opacity: 0.88; transform: translate3d(1.2rem, -0.9rem, 0) scale(1.03); }
 }
 
 @keyframes hero-tag-ring {
@@ -2005,6 +2054,12 @@ html.dark .showcase-studio::after {
 
   .showcase-aura {
     opacity: 0.68;
+  }
+
+  .hero-stage-glow {
+    animation: none;
+    will-change: auto;
+    opacity: 0.78;
   }
 
   .showcase-aura-warm {

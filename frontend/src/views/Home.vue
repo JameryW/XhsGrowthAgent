@@ -170,6 +170,9 @@ const confirmStart = async () => {
     <section v-motion-pause class="home-hero studio-card-stage studio-rise" aria-labelledby="home-welcome-title">
       <div class="home-hero-grid" aria-hidden="true" />
       <div class="home-hero-glow" aria-hidden="true" />
+      <div class="home-hero-glow home-hero-glow-gold" aria-hidden="true" />
+      <div class="home-hero-glow home-hero-glow-pine" aria-hidden="true" />
+      <div class="home-hero-glow home-hero-glow-plum" aria-hidden="true" />
       <div class="home-hero-body">
         <div class="min-w-0 max-w-3xl">
           <p class="studio-eyebrow home-hero-eyebrow home-enter" style="--home-delay: 70ms">{{ t('home.eyebrow') }}</p>
@@ -353,6 +356,37 @@ const confirmStart = async () => {
   will-change: transform, opacity;
 }
 
+.home-hero-glow-gold {
+  left: -10rem;
+  right: auto;
+  top: -10rem;
+  width: 32rem;
+  height: 32rem;
+  background: radial-gradient(circle, rgba(239, 195, 112, 0.21), rgba(224, 168, 74, 0.06) 44%, transparent 72%);
+  animation: home-glow-gold 24s ease-in-out infinite;
+}
+
+.home-hero-glow-pine {
+  right: -8rem;
+  bottom: -17rem;
+  top: auto;
+  width: 36rem;
+  height: 36rem;
+  background: radial-gradient(circle, rgba(123, 213, 196, 0.2), rgba(31, 136, 118, 0.055) 44%, transparent 72%);
+  animation: home-glow-pine 26s ease-in-out infinite;
+}
+
+.home-hero-glow-plum {
+  left: 26%;
+  bottom: -23rem;
+  right: auto;
+  top: auto;
+  width: 34rem;
+  height: 34rem;
+  background: radial-gradient(circle, rgba(201, 167, 227, 0.18), rgba(141, 115, 166, 0.05) 44%, transparent 72%);
+  animation: home-glow-plum 29s ease-in-out infinite;
+}
+
 .home-enter {
   animation: home-enter-rise 0.76s cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--home-delay, 0ms);
@@ -367,6 +401,21 @@ const confirmStart = async () => {
     opacity: 0.95;
     transform: translate3d(-1.4%, 1.6%, 0) scale(1.03);
   }
+}
+
+@keyframes home-glow-gold {
+  0%, 100% { opacity: 0.56; transform: translate3d(0, 0, 0) scale(1); }
+  50% { opacity: 0.88; transform: translate3d(1.3rem, 1rem, 0) scale(1.03); }
+}
+
+@keyframes home-glow-pine {
+  0%, 100% { opacity: 0.54; transform: translate3d(0, 0, 0) scale(1); }
+  48% { opacity: 0.88; transform: translate3d(-1.2rem, -1rem, 0) scale(1.035); }
+}
+
+@keyframes home-glow-plum {
+  0%, 100% { opacity: 0.5; transform: translate3d(0, 0, 0) scale(1); }
+  52% { opacity: 0.86; transform: translate3d(1.1rem, -0.9rem, 0) scale(1.03); }
 }
 
 @keyframes home-enter-rise {
@@ -700,6 +749,12 @@ const confirmStart = async () => {
 }
 
 @media (max-width: 640px) {
+  .home-hero-glow {
+    animation: none;
+    opacity: 0.78;
+    will-change: auto;
+  }
+
   .home-hero-step-line {
     display: none;
   }
