@@ -6,7 +6,7 @@
 
 验证基线（2026-12-14）：
 
-- 后端：`pytest -q` → **6331 passed, 14 skipped**
+- 后端：`pytest -q` → **6344 passed, 14 skipped**
 - 前端：`npm run test:run` → **867 passed**
 - 门禁：`python scripts/ci_local.py --only lint,format,mypy,gates` → 全部 PASS
 - 门禁清单：`GATE_SPECS` 30 项，默认全部关闭；`/api/system/safety-gates` 与设置页面板可见
@@ -70,7 +70,7 @@
 
 （原清单里的 #20 / #26 / #72 已在 Tier 2 交付，不再重复列入；#63 的确定性阶段预算已在第 95 期落地。）
 
-第 74 期为 #92 补上评审页读面：`GET /api/review/pending` 返回 `memory_interventions`，前端在文案旁展示；第 75 期把 #105 的 `conflicting_claims` 也透传到同一读面；第 76 期在审核页展示 #109/#115 的排版指纹 `surface_print`；第 77 期展示 #40 的长文排版规划 `long_article_plan`；第 78 期把 #83 的工作区快照放进审核页；第 79 期把 #92/#105 的行内提示块拆成独立组件并补组件测试；第 80 期在审核页显示 #103 的搜索意图徽标；第 81 期在审核页展示内容策略（选题/角度/受众/关键点）；第 82 期新增 `/api/memory/facts/{account_id}`，只读返回事实链、原文引用与推理态；第 83 期补上 `raw_artifact_thread_id`，让原文引用能按线程真正下钻；第 84 期在审核页展示事实链记忆面板；第 85 期在事实条目上提供「查看原文」，按 thread id + ref 读取 artifact；第 86 期在事实面板展示被屏蔽旧规则的文本；第 87 期把事实的 kind/source/created_at/evidence_count 带进读面与面板；第 88 期在知识缺口提示中展示参考来源卡片（仅 http(s) 外链）；第 89 期在审核页展示版本历史并支持与当前文案对比；第 90 期为对比加差异高亮，并支持复制历史版本；第 91 期展示版本类型/时间并补标签对比；第 92 期在内容策略面板补建议时机与标签；第 93 期把 #111 的工具证据交付情况展示到审核页；第 94 期在仪表盘展示 #83 的工作区快照；第 95 期落地 #63 的确定性阶段化回忆预算（`XHS_MOSAIC_BUDGET`）；第 96 期在博主选择面板展示 #118 的真实受众校准与合成/校准标签；第 97 期加固原文下钻竞态与剪贴板不可用处理；第 98 期为 #106 增加确定性标题/标签矩阵维度（`XHS_GEO_MATRIX`）；第 99 期把 #38/#106 的矩阵碰撞报告预览到审核页；第 100 期落地 #95 的重试上下文隔离子集（`XHS_FORK_ISOLATION`）；第 101 期为 #89 增加评论线程上下文子集（`XHS_AFFTOM`）。
+第 74 期为 #92 补上评审页读面：`GET /api/review/pending` 返回 `memory_interventions`，前端在文案旁展示；第 75 期把 #105 的 `conflicting_claims` 也透传到同一读面；第 76 期在审核页展示 #109/#115 的排版指纹 `surface_print`；第 77 期展示 #40 的长文排版规划 `long_article_plan`；第 78 期把 #83 的工作区快照放进审核页；第 79 期把 #92/#105 的行内提示块拆成独立组件并补组件测试；第 80 期在审核页显示 #103 的搜索意图徽标；第 81 期在审核页展示内容策略（选题/角度/受众/关键点）；第 82 期新增 `/api/memory/facts/{account_id}`，只读返回事实链、原文引用与推理态；第 83 期补上 `raw_artifact_thread_id`，让原文引用能按线程真正下钻；第 84 期在审核页展示事实链记忆面板；第 85 期在事实条目上提供「查看原文」，按 thread id + ref 读取 artifact；第 86 期在事实面板展示被屏蔽旧规则的文本；第 87 期把事实的 kind/source/created_at/evidence_count 带进读面与面板；第 88 期在知识缺口提示中展示参考来源卡片（仅 http(s) 外链）；第 89 期在审核页展示版本历史并支持与当前文案对比；第 90 期为对比加差异高亮，并支持复制历史版本；第 91 期展示版本类型/时间并补标签对比；第 92 期在内容策略面板补建议时机与标签；第 93 期把 #111 的工具证据交付情况展示到审核页；第 94 期在仪表盘展示 #83 的工作区快照；第 95 期落地 #63 的确定性阶段化回忆预算（`XHS_MOSAIC_BUDGET`）；第 96 期在博主选择面板展示 #118 的真实受众校准与合成/校准标签；第 97 期加固原文下钻竞态与剪贴板不可用处理；第 98 期为 #106 增加确定性标题/标签矩阵维度（`XHS_GEO_MATRIX`）；第 99 期把 #38/#106 的矩阵碰撞报告预览到审核页；第 100 期落地 #95 的重试上下文隔离子集（`XHS_FORK_ISOLATION`）；第 101 期为 #89 增加评论线程上下文子集（`XHS_AFFTOM`）；第 102 期为 #96 增加有界长期指令摘要（`XHS_EPIC_MEMORY`）。
 
 达到门槛后按现有契约模块（`collect_first`、`experiment_bandit`、`judge_calibration` 等）逐项解封；当前不引入训练流水线。
 
@@ -85,7 +85,7 @@
 | #117 容器非 root | 暂缓 | 本机无容器运行时，无法验证浏览器路径、HF 缓存挂载权限与 `omp` 符号链接 |
 | #89 AffToM 评论区多方心智推理 | 部分落地（线程上下文） | 第 101 期在 `XHS_AFFTOM` 下为 `fetch_pending_comments` 附带根评论、参与者与 affect 线索；`comment_replier` 仍只发送人工提供的 `reply_content` |
 | #95 ForkDecisionIsolator | 部分落地（重试上下文） | 第 100 期在 `XHS_FORK_ISOLATION` 下只保留最新纠偏；跨 provider 并行分叉仍不存在 |
-| #96 EPIC 本地指令记忆 | 无接缝 | 仓库使用 hy-memory 与混合存储，没有 <1MB 本地指令库的压缩压力 |
+| #96 EPIC 本地指令记忆 | 部分落地（有界指令摘要） | 第 102 期在 `XHS_EPIC_MEMORY` 下从当前事实叶生成有界摘要（字符上限 + 1MB UTF-8 硬上限，默认关闭）；独立本地指令库/跨会话合并没有引入 |
 | #64 ScopeMem 视觉记忆 | 无接缝 | 创意记忆是文本字段；`NoteFingerprint.embedding` 是文本向量，没有图像 patch/embedding 存储 |
 | #70 MMSearch 多模态深搜 | 无接缝 | 侦察链路读取文本；视觉工具只分析已选笔记，没有带图竞品检索客户端 |
 | #108 interrupt 双 ID 持久化 | 无接缝 | 恢复走 `Command(resume=...)` 与同一 checkpointer，没有外部异步回调需要 task_id + context_id |
