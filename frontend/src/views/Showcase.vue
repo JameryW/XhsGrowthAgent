@@ -2,11 +2,15 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import AnimatedCounter from '@/components/AnimatedCounter.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import { ShowcaseSkeleton } from '@/components/skeletons'
 import PublicReplayResult from '@/components/replay/PublicReplayResult.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import { vMotionPause } from '@/directives/motionPause'
+import { vReveal } from '@/directives/reveal'
+import { vSpotlight } from '@/directives/spotlight'
 import { getPublicCase, listPublicCases } from '@/api/publicShowcase'
 import type { PublicCase, PublicCaseStatus, PublicWorkflowMode } from '@/types/publicShowcase'
 import { useAuthStore } from '@/stores/auth'
@@ -448,11 +452,11 @@ watch(filteredCases, async () => {
 
     <main id="main-content" class="showcase-main">
       <!-- Magazine cover hero -->
-      <section class="hero-stage studio-rise" aria-labelledby="showcase-title">
+      <section v-motion-pause class="hero-stage studio-rise" aria-labelledby="showcase-title">
         <span class="hero-stage-glow" aria-hidden="true" />
-        <span class="hero-stage-rule" aria-hidden="true" />
+        <span class="hero-stage-rule studio-rule-draw" style="--studio-delay: 240ms" aria-hidden="true" />
         <div class="hero-copy">
-          <p class="hero-tag">
+          <p class="hero-tag hero-enter" style="--hero-delay: 60ms">
             <span class="hero-tag-dot" aria-hidden="true" />
             {{ t('showcase.heroTagline') }}
           </p>
@@ -461,8 +465,8 @@ watch(filteredCases, async () => {
             <span class="hero-title-line">{{ t('showcase.heroTitleB') }}</span>
             <span class="hero-title-line hero-title-accent">{{ t('showcase.heroTitleC') }}</span>
           </h1>
-          <p class="hero-desc">{{ t('showcase.heroDesc') }}</p>
-          <div class="hero-actions">
+          <p class="hero-desc hero-enter" style="--hero-delay: 280ms">{{ t('showcase.heroDesc') }}</p>
+          <div class="hero-actions hero-enter" style="--hero-delay: 360ms">
             <button type="button" class="studio-btn studio-btn-primary studio-btn-lg" @click="goCreate('hero')">
               {{ t('showcase.startCreating') }}
               <AppIcon name="ArrowRight" size="sm" variant="white" aria-hidden="true" />
@@ -472,13 +476,13 @@ watch(filteredCases, async () => {
               <AppIcon name="ArrowRight" size="sm" variant="white" class="rotate-90" aria-hidden="true" />
             </a>
           </div>
-          <p class="hero-proof">
+          <p class="hero-proof hero-enter" style="--hero-delay: 440ms">
             <AppIcon name="CheckCircle" size="xs" variant="cyan" aria-hidden="true" />
             {{ t('showcase.heroProof') }}
           </p>
         </div>
 
-        <div v-if="featuredCase" class="hero-case-wrap">
+        <div v-if="featuredCase" class="hero-case-wrap hero-enter" style="--hero-delay: 260ms">
           <div class="hero-case-backplate" aria-hidden="true" />
           <article class="hero-case-card" data-case-public-id="hero-featured">
             <header class="flex items-center justify-between gap-3">
@@ -516,15 +520,18 @@ watch(filteredCases, async () => {
         </div>
       </section>
 
-      <!-- Capability index strip: static and horizontally scrollable on
-           narrow screens. No continuously animated marquee on the main paint
-           path, so idle GPU work stays at zero. -->
-      <div class="showcase-rail" aria-hidden="true">
+      <!-- Capability index strip: a single compositor-only marquee on desktop
+           (pauses on hover and whenever offscreen via v-motion-pause). Mobile
+           and reduced-motion users get the native horizontally scrollable
+           index instead. -->
+      <div v-motion-pause class="showcase-rail" aria-hidden="true">
         <div class="rail-track">
-          <span v-for="(badge, index) in marqueeBadges" :key="badge" class="rail-item">
-            <span class="rail-index">{{ String(index + 1).padStart(2, '0') }}</span>
-            {{ t(`replay.${badge}`) }}
-          </span>
+          <div v-for="copy in 2" :key="copy" class="rail-copy">
+            <span v-for="(badge, index) in marqueeBadges" :key="badge" class="rail-item">
+              <span class="rail-index">{{ String(index + 1).padStart(2, '0') }}</span>
+              {{ t(`replay.${badge}`) }}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -538,7 +545,7 @@ watch(filteredCases, async () => {
           <span class="section-index" aria-hidden="true">01</span>
         </div>
 
-        <div class="featured-dossier studio-card">
+        <div v-spotlight class="featured-dossier studio-card">
           <div class="featured-side">
             <p class="featured-side-label">{{ t('showcase.resultEvidence') }}</p>
             <h3 class="featured-side-title">{{ caseDetail(featuredCase).title }}</h3>
@@ -584,7 +591,7 @@ watch(filteredCases, async () => {
             <p class="studio-eyebrow">{{ t('showcase.sectionTitle') }}</p>
             <h2 id="cases-heading" class="section-title mt-2">{{ t('showcase.evidenceTitle') }}</h2>
             <i18n-t keypath="showcase.caseCount" tag="p" class="section-count">
-              <template #count><strong class="font-semibold text-[color:var(--studio-ink)]">{{ resultCount }}</strong></template>
+              <template #count><AnimatedCounter :value="resultCount" :duration="420" class="font-semibold text-[color:var(--studio-ink)]" /></template>
             </i18n-t>
           </div>
           <span class="section-index" aria-hidden="true">02</span>
@@ -651,8 +658,10 @@ watch(filteredCases, async () => {
         </div>
         <div v-else class="case-grid">
           <article
-            v-for="item in filteredCases"
+            v-for="(item, index) in filteredCases"
             :key="item.public_id"
+            v-reveal="(index % 4) * 70"
+            v-spotlight
             class="case-card studio-card studio-card-hover"
             :data-case-public-id="item.public_id"
           >
@@ -707,14 +716,14 @@ watch(filteredCases, async () => {
       </section>
 
       <!-- Method -->
-      <section class="method-section studio-card" aria-labelledby="how-heading">
-        <div class="method-intro">
+      <section v-spotlight class="method-section studio-card" aria-labelledby="how-heading">
+        <div v-reveal class="method-intro">
           <p class="studio-eyebrow">{{ t('showcase.heroTagline') }}</p>
           <h2 id="how-heading" class="method-title studio-display">{{ t('showcase.howItWorks') }}</h2>
           <p class="method-copy">{{ t('showcase.evidenceDesc') }}</p>
         </div>
         <div class="method-steps">
-          <div v-for="(step, index) in ['scouting', 'creating', 'analyzing']" :key="step" class="method-step">
+          <div v-for="(step, index) in ['scouting', 'creating', 'analyzing']" :key="step" v-reveal="index * 110" class="method-step">
             <span class="method-num">0{{ index + 1 }}</span>
             <h3 class="method-step-title">{{ t(`showcase.phase.${step}`) }}</h3>
             <p class="method-step-copy">{{ t(`showcase.steps.${step}`) }}</p>
@@ -879,6 +888,8 @@ html.dark .showcase-studio::before {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 107, 93, 0.26) 0%, rgba(255, 107, 93, 0.1) 40%, transparent 70%);
   pointer-events: none;
+  animation: hero-glow-drift 14s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 .hero-stage-rule {
@@ -923,6 +934,7 @@ html.dark .showcase-studio::before {
   inset: -0.22rem;
   border: 1px solid rgba(255, 122, 109, 0.4);
   border-radius: inherit;
+  animation: hero-tag-ring 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .hero-title {
@@ -936,6 +948,19 @@ html.dark .showcase-studio::before {
 
 .hero-title-line {
   display: block;
+  animation: hero-title-rise 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-title-line:nth-child(1) {
+  animation-delay: 110ms;
+}
+
+.hero-title-line:nth-child(2) {
+  animation-delay: 190ms;
+}
+
+.hero-title-line:nth-child(3) {
+  animation-delay: 270ms;
 }
 
 .hero-title-accent {
@@ -983,6 +1008,7 @@ html.dark .showcase-studio::before {
   border-radius: 24px;
   transform: rotate(2.6deg);
   pointer-events: none;
+  animation: hero-backplate-float 7.5s ease-in-out infinite;
 }
 
 .hero-case-card {
@@ -1011,11 +1037,75 @@ html.dark .showcase-studio::before {
   color: #241d17;
   box-shadow: 0 32px 58px -26px rgba(0, 0, 0, 0.72);
   transform: rotate(-0.9deg);
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .hero-case-wrap:hover .hero-case-card {
   transform: rotate(0deg) translateY(-4px);
+}
+
+.hero-enter {
+  animation: hero-enter-rise 0.76s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--hero-delay, 0ms);
+}
+
+@keyframes hero-glow-drift {
+  0%, 100% {
+    opacity: 0.78;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-4%, 5%, 0) scale(1.08);
+  }
+}
+
+@keyframes hero-tag-ring {
+  0% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  72%, 100% {
+    opacity: 0;
+    transform: scale(2.35);
+  }
+}
+
+@keyframes hero-backplate-float {
+  0%, 100% {
+    transform: rotate(2.1deg) translate3d(0, -3px, 0);
+  }
+  50% {
+    transform: rotate(3.15deg) translate3d(0, 4px, 0);
+  }
+}
+
+@keyframes hero-enter-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-title-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.6em, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-stage.motion-paused .hero-stage-glow,
+.hero-stage.motion-paused .hero-tag-dot::after,
+.hero-stage.motion-paused .hero-case-backplate {
+  animation-play-state: paused;
 }
 
 .hero-case-index {
@@ -1100,11 +1190,14 @@ html.dark .showcase-studio::before {
 /* Capability strip */
 .showcase-rail {
   display: flex;
-  overflow-x: auto;
+  position: relative;
+  overflow: hidden;
   margin-top: 1.9rem;
   border-top: 1px solid var(--studio-line);
   border-bottom: 1px solid var(--studio-line);
   padding: 0.85rem 0;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
   scrollbar-width: none;
 }
 
@@ -1115,13 +1208,30 @@ html.dark .showcase-studio::before {
 .rail-track {
   display: flex;
   width: max-content;
-  min-width: 100%;
+  flex: none;
+  animation: rail-marquee 46s linear infinite;
+  will-change: transform;
+}
+
+.rail-copy {
+  display: flex;
+  flex: none;
   align-items: center;
-  justify-content: center;
+}
+
+.showcase-rail:hover .rail-track,
+.showcase-rail.motion-paused .rail-track {
+  animation-play-state: paused;
+}
+
+@keyframes rail-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 
 .rail-item {
   display: inline-flex;
+  flex: none;
   align-items: baseline;
   gap: 0.6rem;
   padding: 0 1.35rem;
@@ -1706,6 +1816,27 @@ html.dark .showcase-studio::before {
   }
 }
 
+@media (max-width: 639px) {
+  .showcase-rail {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .rail-track {
+    animation: none;
+    will-change: auto;
+  }
+
+  .rail-copy:last-child {
+    display: none;
+  }
+
+  .rail-item {
+    padding-inline: 0.95rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-case-card,
   .hero-case-wrap:hover .hero-case-card,
@@ -1713,6 +1844,35 @@ html.dark .showcase-studio::before {
   .showcase-brand:hover .showcase-brand-mark {
     transform: none !important;
     transition: none !important;
+  }
+
+  .hero-stage-glow,
+  .hero-tag-dot::after,
+  .hero-case-backplate,
+  .hero-enter,
+  .hero-title-line,
+  .rail-track {
+    animation: none !important;
+  }
+
+  .hero-enter,
+  .hero-title-line {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-case-backplate {
+    transform: rotate(2.6deg) !important;
+  }
+
+  .showcase-rail {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .rail-copy:last-child {
+    display: none;
   }
 }
 </style>

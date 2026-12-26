@@ -24,6 +24,7 @@ import { trackInteraction } from '@/utils/interactionTelemetry'
 import { accountIdFromThreadId } from '@/utils/threadAccount'
 import { accountQuery } from '@/utils/accountViewSession'
 import { navigateToStart, prefetchStartWorkspace } from '@/utils/routePrefetch'
+import { vMotionPause } from '@/directives/motionPause'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -474,7 +475,8 @@ onUnmounted(() => {
 
       <!-- State-aware hero: the visual hierarchy starts with the current state. -->
       <section
-        class="dash-hero studio-card"
+        v-motion-pause
+        class="dash-hero studio-card studio-rise"
         :class="`dash-hero-${dashboardHero.tone}`"
         :aria-label="t('dashboard.hero.eyebrow')"
       >
@@ -753,6 +755,19 @@ onUnmounted(() => {
   background: radial-gradient(circle, var(--studio-accent-soft), transparent 68%);
   opacity: 0.85;
   pointer-events: none;
+  animation: dash-aura-drift 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes dash-aura-drift {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-1.2rem, 1rem, 0) scale(1.08);
+  }
 }
 
 .dash-hero-watermark {
@@ -823,10 +838,32 @@ onUnmounted(() => {
 }
 
 .dash-hero-status-dot {
+  position: relative;
   width: 0.38rem;
   height: 0.38rem;
   border-radius: 999px;
   background: var(--dash-tone);
+}
+
+.dash-hero-status-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--dash-tone);
+  animation: dash-status-ring 2.7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes dash-status-ring {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  72%, 100% {
+    opacity: 0;
+    transform: scale(3.1);
+  }
 }
 
 .dash-hero-progress {
@@ -849,10 +886,37 @@ onUnmounted(() => {
 }
 
 .dash-hero-fill {
+  position: relative;
   height: 100%;
+  overflow: hidden;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--studio-accent), var(--studio-gold));
   transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dash-hero-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 22%, rgba(255, 250, 240, 0.46) 50%, transparent 78%);
+  transform: translate3d(-110%, 0, 0);
+  animation: dash-progress-sheen 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes dash-progress-sheen {
+  0%, 38% {
+    transform: translate3d(-110%, 0, 0);
+  }
+  68%, 100% {
+    transform: translate3d(110%, 0, 0);
+  }
+}
+
+.dash-hero.motion-paused::before,
+.dash-hero.motion-paused .dash-hero-status-dot::after,
+.dash-hero.motion-paused .dash-hero-fill::after {
+  animation-play-state: paused;
 }
 
 .dash-hero-percent {
@@ -956,6 +1020,16 @@ onUnmounted(() => {
   .dash-hero-fill,
   .dash-todo-chip {
     transition: none;
+  }
+
+  .dash-hero::before,
+  .dash-hero-status-dot::after,
+  .dash-hero-fill::after {
+    animation: none !important;
+  }
+
+  .dash-hero-status-dot::after {
+    opacity: 0 !important;
   }
 
   .dash-todo-chip:hover {

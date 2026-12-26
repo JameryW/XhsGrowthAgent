@@ -108,9 +108,32 @@ const badgeText = computed(() => {
 }
 
 .node-shape-running {
+  position: relative;
   border-color: transparent;
   background: var(--studio-accent);
   box-shadow: 0 14px 26px -14px rgba(190, 51, 45, 0.72), 0 0 0 4px var(--studio-accent-soft);
+}
+
+.node-shape-running::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--studio-accent);
+  border-radius: inherit;
+  opacity: 0;
+  animation: node-running-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes node-running-ring {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  72%, 100% {
+    opacity: 0;
+    transform: scale(1.52);
+  }
 }
 
 .node-shape-pending {
@@ -176,6 +199,13 @@ const badgeText = computed(() => {
 
 .node-badge-error {
   color: var(--studio-accent-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node-shape-running::after {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 @media (min-width: 768px) {

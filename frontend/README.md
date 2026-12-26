@@ -87,7 +87,7 @@ frontend/
 - **字体**: 大标题 / 关键数字使用 `--studio-font-display` 衬线展示字体，正文使用 Inter / 系统中文无衬线
 - **容器**: `.studio-card`（纸感描边卡片）、`.studio-card-stage`（墨色舞台）、`.studio-chip`、`.studio-btn`、`.studio-field`
 - **页面头部**: `PageHeader` 输出 `.studio-page-header`
-- **动效**: 统一支持 `prefers-reduced-motion`，不新增巨型流体光斑或彩虹描边
+- **动效**: 统一支持 `prefers-reduced-motion`；展示页入场、环境光漂浮、能力条滚动、卡片聚光与按钮扫光全部使用 `transform/opacity` 合成层动画，`v-motion-pause` 在元素离开视口时暂停循环，能力条移动端改为原生横向滑动
 
 可选的视觉 QA 脚本 `scripts/visual-qa.mjs` 使用浏览器端 API fixtures 截取亮暗主题与移动视口预览，不写业务数据。
 

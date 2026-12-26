@@ -829,14 +829,28 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
   color: var(--studio-ink-soft);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.26s ease, background-color 0.26s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mode-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: var(--studio-shadow-md);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
 }
 
 .mode-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   border-color: var(--studio-line-strong);
   background: var(--studio-surface);
-  box-shadow: var(--studio-shadow-sm);
+}
+
+.mode-card:hover::after {
+  opacity: 1;
 }
 
 .mode-card-active,
@@ -870,6 +884,11 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
   border: 1px solid var(--studio-line);
   border-radius: 11px;
   background: var(--studio-surface);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.24s ease, border-color 0.24s ease;
+}
+
+.mode-card:hover .mode-icon {
+  transform: translateY(-1px) rotate(-3deg) scale(1.03);
 }
 
 .mode-card-active .mode-icon {
@@ -1253,6 +1272,14 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
 
   .mode-card:hover,
   .niche-chip:hover {
+    transform: none;
+  }
+
+  .mode-card::after {
+    display: none;
+  }
+
+  .mode-card:hover .mode-icon {
     transform: none;
   }
 }

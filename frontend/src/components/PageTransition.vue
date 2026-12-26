@@ -51,16 +51,17 @@ const transitionStyle = {
 <style scoped>
 /* Fade slide transition styles */
 .fade-slide-enter-active {
-  animation: fade-slide-in var(--transition-duration, 200ms) ease-out;
+  animation: fade-slide-in var(--transition-duration, 200ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .fade-slide-leave-active {
-  animation: fade-slide-out var(--transition-duration, 200ms) ease-out;
+  animation: fade-slide-out var(--transition-duration, 200ms) cubic-bezier(0.4, 0, 1, 1) both;
   /* No out-in mode (see script note), so the leaving page overlaps the
      entering one: pull it out of flow to avoid stacking/scroll jumps. */
   position: absolute;
   inset: 0;
   width: 100%;
+  pointer-events: none;
 }
 
 .page-transition-loading {
@@ -73,22 +74,22 @@ const transitionStyle = {
 @keyframes fade-slide-in {
   from {
     opacity: 0;
-    transform: translateX(20px);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes fade-slide-out {
   from {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
     opacity: 0;
-    transform: translateX(-20px);
+    transform: translate3d(0, -6px, 0);
   }
 }
 

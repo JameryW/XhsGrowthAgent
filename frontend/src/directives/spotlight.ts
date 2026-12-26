@@ -24,8 +24,10 @@ export const vSpotlight: Directive<HTMLElement> = {
       rafId = window.requestAnimationFrame(() => {
         rafId = 0
         const rect = el.getBoundingClientRect()
-        el.style.setProperty('--sx', `${Math.round(event.clientX - rect.left)}px`)
-        el.style.setProperty('--sy', `${Math.round(event.clientY - rect.top)}px`)
+        // Offsets are relative to the card centre so the CSS glow layer can
+        // be a fixed radial-gradient sprite moved with a compositor transform.
+        el.style.setProperty('--sx', `${Math.round(event.clientX - rect.left - rect.width / 2)}px`)
+        el.style.setProperty('--sy', `${Math.round(event.clientY - rect.top - rect.height / 2)}px`)
       })
     }
     const onEnter = () => el.classList.add('spotlight-active')

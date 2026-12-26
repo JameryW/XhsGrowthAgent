@@ -583,12 +583,16 @@ watch(
 .sidebar-nav-item {
   border: 1px solid transparent;
   color: var(--studio-sidebar-muted);
-  transition: background-color 0.18s ease, border-color 0.18s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sidebar-nav-item:hover {
   border-color: var(--studio-sidebar-line);
   background: rgba(255, 245, 230, 0.05);
+}
+
+.sidebar-nav-item:not(.sidebar-nav-active):hover {
+  transform: translateX(2px);
 }
 
 .sidebar-nav-active,
@@ -607,6 +611,19 @@ watch(
   border-radius: 0 4px 4px 0;
   background: #ff7568;
   transform: translateY(-50%);
+  transform-origin: left center;
+  animation: sidebar-marker-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes sidebar-marker-in {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scaleY(0.25);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scaleY(1);
+  }
 }
 
 .sidebar-icon {
@@ -868,6 +885,14 @@ watch(
   .sidebar-account,
   .sidebar-link {
     transition: none;
+  }
+
+  .sidebar-nav-marker {
+    animation: none;
+  }
+
+  .sidebar-nav-item:not(.sidebar-nav-active):hover {
+    transform: none;
   }
 }
 </style>

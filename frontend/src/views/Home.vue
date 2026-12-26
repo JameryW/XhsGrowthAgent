@@ -11,6 +11,7 @@ import type { WorkflowConfig, WorkflowMode } from '@/components/WorkflowStartFor
 import { useAccountsStore, useWorkflowStore } from '@/stores'
 import { prefetchAgentTuiChunk } from '@/api/agent'
 import { prefetchRouteChunk } from '@/utils/routePrefetch'
+import { vMotionPause } from '@/directives/motionPause'
 
 const { t } = useI18n()
 
@@ -166,17 +167,17 @@ const confirmStart = async () => {
 <template>
   <div class="home-page home-studio">
     <!-- Editorial studio cover -->
-    <section class="home-hero studio-card-stage studio-rise" aria-labelledby="home-welcome-title">
+    <section v-motion-pause class="home-hero studio-card-stage studio-rise" aria-labelledby="home-welcome-title">
       <div class="home-hero-grid" aria-hidden="true" />
       <div class="home-hero-glow" aria-hidden="true" />
       <div class="home-hero-body">
         <div class="min-w-0 max-w-3xl">
-          <p class="studio-eyebrow home-hero-eyebrow">{{ t('home.eyebrow') }}</p>
-          <h1 id="home-welcome-title" class="studio-display home-hero-title">{{ t('home.welcomeTitle') }}</h1>
-          <p class="home-hero-subtitle">{{ t('home.welcomeSubtitle') }}</p>
+          <p class="studio-eyebrow home-hero-eyebrow home-enter" style="--home-delay: 70ms">{{ t('home.eyebrow') }}</p>
+          <h1 id="home-welcome-title" class="studio-display home-hero-title home-enter" style="--home-delay: 140ms">{{ t('home.welcomeTitle') }}</h1>
+          <p class="home-hero-subtitle home-enter" style="--home-delay: 220ms">{{ t('home.welcomeSubtitle') }}</p>
         </div>
 
-        <div class="home-context">
+        <div class="home-context home-enter" style="--home-delay: 300ms">
           <div class="flex items-center gap-3">
             <span class="home-context-icon" aria-hidden="true">
               <AppIcon name="UserCheck" size="md" variant="white" />
@@ -196,7 +197,7 @@ const confirmStart = async () => {
         </div>
       </div>
 
-      <ol class="home-hero-steps" :aria-label="t('home.formIntro')">
+      <ol class="home-hero-steps home-enter" style="--home-delay: 360ms" :aria-label="t('home.formIntro')">
         <li v-for="(step, index) in [t('home.stepConfigure'), t('home.stepReview'), t('home.stepCreate')]" :key="step" class="home-hero-step">
           <span class="home-hero-step-num">0{{ index + 1 }}</span>
           <span class="home-hero-step-line" aria-hidden="true" />
@@ -348,6 +349,35 @@ const confirmStart = async () => {
   border-radius: 999px;
   background: radial-gradient(circle, rgba(255, 107, 93, 0.26) 0%, rgba(255, 107, 93, 0.1) 38%, transparent 70%);
   pointer-events: none;
+  animation: home-glow-drift 13s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.home-enter {
+  animation: home-enter-rise 0.76s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--home-delay, 0ms);
+}
+
+@keyframes home-glow-drift {
+  0%, 100% {
+    opacity: 0.78;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-4%, 5%, 0) scale(1.08);
+  }
+}
+
+@keyframes home-enter-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .home-hero-body {
@@ -431,6 +461,36 @@ const confirmStart = async () => {
   color: #f4e9d9;
   font-size: 10px;
   font-weight: 600;
+}
+
+.home-context-ready > span:first-child {
+  position: relative;
+}
+
+.home-context-ready > span:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(52, 211, 153, 0.55);
+  animation: home-ready-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes home-ready-ring {
+  0% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  75%, 100% {
+    opacity: 0;
+    transform: scale(2.9);
+  }
+}
+
+.home-hero.motion-paused .home-hero-glow,
+.home-hero.motion-paused .home-context-ready > span:first-child::after {
+  animation-play-state: paused;
 }
 
 .home-hero-steps {
@@ -652,6 +712,21 @@ const confirmStart = async () => {
 @media (prefers-reduced-motion: reduce) {
   .home-quick-link:hover {
     transform: none;
+  }
+
+  .home-hero-glow,
+  .home-context-ready > span:first-child::after,
+  .home-enter {
+    animation: none !important;
+  }
+
+  .home-enter {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .home-context-ready > span:first-child::after {
+    opacity: 0 !important;
   }
 }
 </style>

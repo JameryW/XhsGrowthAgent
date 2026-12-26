@@ -838,11 +838,39 @@ that slot with a bare `v-if="!isMobile"` Navbar.
   glows and avoid `backdrop-filter` on scrolling/sticky chrome. Use layered
   radial gradients and opaque paper surfaces instead. Legacy `backdrop-blur-*`
   utilities are neutralised globally in `atelier.css`.
-- **No idle decorative loops on primary pages**: the public showcase capability
-  rail is static (horizontally scrollable on mobile); replay's border beam and
-  gradient sweep are disabled. Do not reintroduce always-running gradients,
-  marquees, conic border animations or pulsing status dots (e.g. Review queue
-  awaiting badge is a static accent dot now) without profiling.
+- **Motion system (restored 2026-12)**: animation is part of the Atelier identity —
+  editorial entrances, a living hero, tactile buttons/cards — but every
+  continuous or hover effect must stay on the compositor (`transform` /
+  `opacity`). Do not remove motion purely to save paint; instead apply the
+  patterns below and verify with `perf-audit.mjs`.
+  - **Ambient loops**: only Showcase hero glow/backplate/tag ring + capability
+    marquee, Home hero glow/ready ring, Dashboard hero aura/status ring/progress
+    sheen, and a WorkflowNode running ring. Each page wraps its animated owner
+    with `v-motion-pause` (toggles `.motion-paused`, CSS sets
+    `animation-play-state: paused` when offscreen). The marquee pauses on hover;
+    desktop uses two identical `.rail-copy` tracks with a `translate3d(-50%)`
+    keyframe, mobile/reduced-motion removes the duplicate and uses native
+    horizontal scroll. No `filter`/`backdrop-filter` on these layers.
+  - **Hover elevation**: `.studio-card-hover::after` is a transparent overlay
+    containing only the larger shadow; its `opacity` fades in on hover/focus.
+    `.studio-btn::after` is a clipped light sweep moved by `translate3d` +
+    `skewX`. Never transition `box-shadow` or `background-position` on large
+    cards; `.mode-card::after` follows the same opacity-shadow pattern.
+  - **Reveal / spotlight**: `v-reveal` is for below-fold marketing cards and
+    method steps only (never the primary result container); after the entrance
+    it removes `reveal-base`/`will-change` so later hover transitions do not
+    inherit the stagger delay. `v-spotlight::before` is a fixed radial-gradient
+    sprite translated by `--sx/--sy` offsets written by the directive relative
+    to the card centre; pointermove must not repaint a background gradient.
+  - **Reduced motion**: every new keyframe needs a
+    `prefers-reduced-motion: reduce` escape that disables the animation and
+    restores the visible state; `vReveal` skips its hidden state and
+    `vSpotlight` stays inert for coarse pointers/reduced motion.
+  - **Reference numbers (production preview, 1440×1000)**: Showcase 164.9 fps
+    scroll / 12.1 ms max hover gap, Home 163.4 fps, Dashboard 165.1 fps,
+    History 166.2 fps / 14.3 ms hover, Analytics 165.9 fps, Review 155.9 fps;
+    card-pointer stress averaged 6.1 ms/frame. Values fluctuate with host load,
+    so take repeated samples before calling a regression.
 - **Intent-driven prefetch only**: `scheduleIdleStartPrefetch` may warm only the
   lightweight Home chunk. Do not eagerly import `AgentTUI.vue` (~425 KB + xterm
   deps) or Dashboard from `Home`/`WorkflowStartForm` mount. TUI warms when the
@@ -851,8 +879,9 @@ that slot with a bare `v-if="!isMobile"` Navbar.
   cards/charts (`case-card`, `history-row`, charts, analytics insights), but do
   **not** put `contain: paint/layout` on the fixed `.liquid-mesh-bg` canvas — it
   measurably regressed scrolling on Dashboard/Analytics in headless Chromium.
-- **Hover/paint cost**: cards transition `transform`/`border-color` only; avoid
-  animating `box-shadow` across large lists.
+- **Hover/paint cost**: cards transition `transform`/`border-color` and animate
+  the shadow overlay's `opacity`; avoid animating `box-shadow` itself across
+  large lists. Button sheen/swing layers are hover-only, not persistent layers.
 - **Performance QA**: `frontend/scripts/perf-audit.mjs --base <preview-url> --tag <name>`
   records CLS, load long tasks, scroll FPS, hover frame gaps, click-to-paint
   latency, CDP task/style/layout time and theme-toggle cost against deterministic

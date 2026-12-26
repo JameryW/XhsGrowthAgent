@@ -122,41 +122,52 @@
 /* Mouse-tracking card highlight (driven by the v-spotlight directive) */
 .spotlight-card {
   position: relative;
+  isolation: isolate;
 }
 
-.spotlight-card::after {
+.spotlight-card::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(20rem circle at var(--sx, 50%) var(--sy, 50%), rgb(244 63 94 / 0.1), rgb(20 184 166 / 0.06) 42%, transparent 68%);
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 24rem;
+  height: 24rem;
+  margin: -12rem 0 0 -12rem;
+  border-radius: 999px;
+  /* Fixed sprite moved by a compositor transform (--sx/--sy are offsets
+     from the card centre, written by v-spotlight). No background-position
+     repaint on every pointermove. */
+  background: radial-gradient(circle at center, rgb(223 70 61 / 0.13), rgb(181 127 44 / 0.055) 42%, transparent 68%);
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0);
+  transition: opacity 0.35s ease;
   pointer-events: none;
 }
 
-.spotlight-card.spotlight-active::after {
+.spotlight-card.spotlight-active::before {
   opacity: 1;
+  will-change: transform;
 }
 
-.dark .spotlight-card::after {
-  background: radial-gradient(20rem circle at var(--sx, 50%) var(--sy, 50%), rgb(244 63 94 / 0.16), rgb(20 184 166 / 0.1) 42%, transparent 68%);
+.dark .spotlight-card::before {
+  background: radial-gradient(circle at center, rgb(255 107 93 / 0.16), rgb(225 176 96 / 0.06) 42%, transparent 68%);
 }
 
 /* Scroll reveal (driven by the v-reveal directive) */
 .reveal-base {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translate3d(0, 22px, 0);
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.66s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.66s cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 
 .reveal-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Fine grid texture layered under the aurora background */
