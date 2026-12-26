@@ -582,3 +582,41 @@ class TestAttemptIdentity:
 
         assert plan.topic == "温度"
         assert model.bound["temperature"] == 0.91
+
+
+class TestForkIsolation:
+    @pytest.mark.asyncio
+    async def test_switch_off_accumulates_corrections(self, monkeypatch) -> None:
+        monkeypatch.delenv("XHS_FORK_ISOLATION", raising=False)
+        agent, calls = _text_agent('{"topic": "a"}', '{"topic": "b"}', '{"topic": "c"}')
+
+        def _validator(plan: _Plan) -> str | None:
+            return None if plan.topic == "c" else f"fix-{plan.topic}"
+
+        with _with_provider(ModelProvider.XUNFEI):
+            await agent._llm_structured(
+                _messages(), _Plan, validator=_validator, attempts_per_level=3
+            )
+
+        assert [len(call) for call in calls] == [3, 4, 5]
+        corrections = [m for m in calls[2] if "【纠偏】" in str(m.content)]
+        assert len(corrections) == 2
+
+    @pytest.mark.asyncio
+    async def test_switch_on_keeps_only_the_latest_correction(self, monkeypatch) -> None:
+        monkeypatch.setenv("XHS_FORK_ISOLATION", "1")
+        agent, calls = _text_agent('{"topic": "a"}', '{"topic": "b"}', '{"topic": "c"}')
+
+        def _validator(plan: _Plan) -> str | None:
+            return None if plan.topic == "c" else f"fix-{plan.topic}"
+
+        with _with_provider(ModelProvider.XUNFEI):
+            await agent._llm_structured(
+                _messages(), _Plan, validator=_validator, attempts_per_level=3
+            )
+
+        assert [len(call) for call in calls] == [3, 4, 4]
+        corrections = [m for m in calls[2] if "【纠偏】" in str(m.content)]
+        assert len(corrections) == 1
+        assert "fix-b" in str(corrections[0].content)
+        assert "fix-a" not in str(corrections[0].content)

@@ -287,6 +287,10 @@ class BaseAgent(ABC):
             resolve_structured_mode,
             validate_output,
         )
+        from backend.services.fork_isolation import (
+            fork_isolation_enabled,
+            isolate_retry_corrections,
+        )
 
         provider = get_model_config(get_model_id_for_task(self.task_type)).provider
         conversation = list(messages)
@@ -406,7 +410,13 @@ class BaseAgent(ABC):
                         stall.evidence.get("fingerprint", ""),
                         action.value,
                     )
-                conversation = [*conversation, HumanMessage(content=f"【纠偏】{correction or ''}")]
+                if fork_isolation_enabled():
+                    conversation = isolate_retry_corrections(conversation, correction or "")
+                else:
+                    conversation = [
+                        *conversation,
+                        HumanMessage(content=f"【纠偏】{correction or ''}"),
+                    ]
         if not answered:
             # Nothing was ever answered. Hand the failure back as itself rather
             # than as a verdict on an output that does not exist: the caller's
