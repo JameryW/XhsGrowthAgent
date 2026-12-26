@@ -783,6 +783,12 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   `--studio-ink`, `--studio-muted`, `--studio-line`, `--studio-accent`
   (cinnabar), `--studio-pine` and `--studio-gold`. They flip under `html.dark`;
   avoid hard-coded light/dark hex values in new components.
+- **Palette-wide compatibility**: `tailwind.config.js` remaps Tailwind's stock
+  scales (`slate/gray`, `rose/red/pink`, `violet/purple/fuchsia/indigo`,
+  `teal/cyan/emerald/green/sky/blue`, `amber/orange/yellow`) and `white/black`
+  onto the warm Atelier scales. Legacy components using those utility names
+  inherit the studio palette automatically; do not reintroduce old cool hex
+  values or import stock Tailwind palettes into new code.
 - **Primitives**: `.studio-card`, `.studio-card-soft`, `.studio-card-stage`,
   `.studio-card-hover`, `.studio-chip` (+ `-accent`, `-pine`, `-gold`),
   `.studio-btn` (+ `-primary`, `-pine`, `-ink`, `-line`, `-quiet`, `-stage`,
@@ -822,7 +828,8 @@ that slot with a bare `v-if="!isMobile"` Navbar.
 - **No idle decorative loops on primary pages**: the public showcase capability
   rail is static (horizontally scrollable on mobile); replay's border beam and
   gradient sweep are disabled. Do not reintroduce always-running gradients,
-  marquees or conic border animations without profiling.
+  marquees, conic border animations or pulsing status dots (e.g. Review queue
+  awaiting badge is a static accent dot now) without profiling.
 - **Intent-driven prefetch only**: `scheduleIdleStartPrefetch` may warm only the
   lightweight Home chunk. Do not eagerly import `AgentTUI.vue` (~425 KB + xterm
   deps) or Dashboard from `Home`/`WorkflowStartForm` mount. TUI warms when the

@@ -59,42 +59,35 @@ const currentTab = computed(() => TABS.find(t => t.id === activeTab.value)!)
     />
 
     <!-- Two-column layout: sidebar nav + content -->
-    <div class="flex flex-col gap-4 sm:flex-row sm:gap-6">
+    <div class="settings-layout flex flex-col gap-4 sm:flex-row sm:gap-6">
       <!-- Sidebar -->
-      <aside class="w-full shrink-0 sm:w-56">
-        <nav class="dark-explicit flex gap-1 overflow-x-auto scrollbar-thin rounded-xl border border-slate-200/50 bg-white/90 p-2 backdrop-blur-sm dark:bg-slate-900/90 dark:border-slate-700/55 sm:sticky sm:top-4 sm:block sm:space-y-1">
+      <aside class="settings-aside w-full shrink-0 sm:w-60">
+        <nav class="settings-tabs" :aria-label="t('settings.title')">
           <button
             v-for="tab in TABS"
             :key="tab.id"
             @click="selectTab(tab.id)"
             :aria-current="activeTab === tab.id ? 'page' : undefined"
-            class="min-h-11 min-w-[142px] flex-1 text-left px-3 py-2.5 rounded-lg transition-all flex items-start gap-2.5 group sm:w-full sm:min-w-0 sm:flex-none"
-            :class="activeTab === tab.id
-              ? 'dark-explicit bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-200/60 shadow-sm dark:from-rose-950/50 dark:to-pink-950/40 dark:border-rose-500/30'
-              : 'border border-transparent hover:bg-slate-50/80 dark:hover:bg-slate-800/60'"
+            class="settings-tab"
+            :class="activeTab === tab.id ? 'settings-tab-active' : ''"
           >
-            <div
-              class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors"
-              :class="activeTab === tab.id
-                ? 'bg-gradient-to-br from-rose-400 to-pink-400'
-                : 'dark-explicit bg-slate-100 group-hover:bg-slate-200 dark:bg-slate-800 dark:group-hover:bg-slate-700'"
-            >
-              <AppIcon :name="tab.icon" size="xs" :variant="activeTab === tab.id ? 'white' : 'pink'" />
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="text-sm font-medium" :class="activeTab === tab.id ? 'text-rose-700' : 'text-slate-700'">
+            <span class="settings-tab-icon" aria-hidden="true">
+              <AppIcon :name="tab.icon" size="sm" :variant="activeTab === tab.id ? 'white' : 'pink'" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="settings-tab-label block">
                 {{ t(tab.labelKey) }}
-              </div>
-              <div class="hidden text-[10px] mt-0.5 leading-tight sm:block" :class="activeTab === tab.id ? 'text-rose-500/80' : 'text-slate-400'">
+              </span>
+              <span class="settings-tab-desc hidden sm:block">
                 {{ t(tab.descKey) }}
-              </div>
-            </div>
+              </span>
+            </span>
           </button>
         </nav>
       </aside>
 
       <!-- Content -->
-      <main class="flex-1 min-w-0">
+      <main class="settings-content min-w-0 flex-1">
         <ConsoleUsersPanel v-if="currentTab.id === 'console-users'" />
         <XhsAccountsPanel v-else-if="currentTab.id === 'xhs-accounts'" />
         <SystemConfigPanel v-else-if="currentTab.id === 'system-config'" />
@@ -106,3 +99,101 @@ const currentTab = computed(() => TABS.find(t => t.id === activeTab.value)!)
     </div>
   </div>
 </template>
+
+<style scoped>
+.settings-tabs {
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+  border: 1px solid var(--studio-line);
+  border-radius: 20px;
+  background: var(--studio-surface);
+  padding: 0.5rem;
+  box-shadow: var(--studio-shadow-sm);
+  scrollbar-width: thin;
+}
+
+.settings-tab {
+  display: flex;
+  min-height: 2.9rem;
+  min-width: 10.5rem;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 0.55rem 0.65rem;
+  color: var(--studio-muted);
+  text-align: left;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.settings-tab:hover {
+  background: var(--studio-surface-soft);
+  color: var(--studio-ink);
+}
+
+.settings-tab-active,
+.settings-tab-active:hover {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent);
+  color: #fffaf4;
+  box-shadow: 0 12px 22px -16px rgba(190, 51, 45, 0.65);
+}
+
+.settings-tab-icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--studio-accent-soft);
+}
+
+.settings-tab-active .settings-tab-icon {
+  background: rgba(255, 250, 244, 0.18);
+}
+
+.settings-tab-label {
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.settings-tab-desc {
+  margin-top: 0.15rem;
+  color: var(--studio-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.settings-tab-active .settings-tab-desc {
+  color: rgba(255, 250, 244, 0.78);
+}
+
+.settings-aside :deep(.app-icon) {
+  flex: none;
+}
+
+@media (min-width: 640px) {
+  .settings-tabs {
+    position: sticky;
+    top: 1rem;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .settings-tab {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-tab {
+    transition: none;
+  }
+}
+</style>

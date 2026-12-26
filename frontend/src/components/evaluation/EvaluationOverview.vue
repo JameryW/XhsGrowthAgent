@@ -182,7 +182,7 @@ function formatDataAsOf(value: string | null | undefined): string {
             <span class="relative block">
               <select
                 :value="accountId"
-                class="dark-explicit w-full appearance-none rounded-xl border border-slate-200 bg-white/90 py-2.5 pl-3 pr-9 text-sm font-medium text-slate-700 shadow-sm outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100 dark:border-slate-600/60 dark:bg-slate-900/80 dark:text-slate-200 dark:focus:border-violet-400/50 dark:focus:ring-violet-900/40"
+                class="studio-field eval-account-select"
                 :aria-label="t('creatorQuality.page.accountLabel')"
                 @change="emit('update:accountId', ($event.target as HTMLSelectElement).value)"
               >
@@ -191,31 +191,31 @@ function formatDataAsOf(value: string | null | undefined): string {
                   {{ account.name }}{{ account.is_active ? ` (${t('settings.active')})` : '' }}
                 </option>
               </select>
-              <AppIcon name="ChevronDown" size="sm" variant="purple" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+              <AppIcon name="ChevronDown" size="sm" variant="muted" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
             </span>
           </label>
           <button
             type="button"
-            class="dark-explicit inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white/80 px-3 py-2.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-60 sm:self-end dark:border-slate-600/60 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:border-violet-400/40 dark:hover:bg-violet-950/35 dark:hover:text-violet-200"
+            class="studio-btn studio-btn-line studio-btn-sm sm:self-end"
             :disabled="accountsLoading"
             :aria-label="t('creatorQuality.page.refreshAccounts')"
             :title="t('creatorQuality.page.refreshAccounts')"
             @click="emit('refreshAccounts')"
           >
-            <AppIcon name="RefreshCw" size="xs" variant="purple" :animate="accountsLoading" />
+            <AppIcon name="RefreshCw" size="xs" variant="muted" :animate="accountsLoading" />
             <span>{{ t('creatorQuality.page.refresh') }}</span>
           </button>
         </div>
         <div v-else-if="accounts.length && hideAccountSelector" class="flex w-full justify-end lg:w-auto">
           <button
             type="button"
-            class="dark-explicit inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white/80 px-3 py-2.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600/60 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:border-violet-400/40 dark:hover:bg-violet-950/35 dark:hover:text-violet-200"
+            class="studio-btn studio-btn-line studio-btn-sm"
             :disabled="accountsLoading"
             :aria-label="t('creatorQuality.page.refreshAccounts')"
             :title="t('creatorQuality.page.refreshAccounts')"
             @click="emit('refreshAccounts')"
           >
-            <AppIcon name="RefreshCw" size="xs" variant="purple" :animate="accountsLoading" />
+            <AppIcon name="RefreshCw" size="xs" variant="muted" :animate="accountsLoading" />
             <span>{{ t('creatorQuality.page.refresh') }}</span>
           </button>
         </div>
@@ -228,7 +228,7 @@ function formatDataAsOf(value: string | null | undefined): string {
           <p v-if="!accountId || isAllAccounts" class="ov-hint">
             {{ isAllAccounts ? t('evaluation.overview.allAccountsHint') : t('evaluation.overview.noAccount') }}
           </p>
-          <div v-else-if="reportLoading" class="dark-explicit mt-2 h-10 w-24 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" aria-busy="true" />
+          <div v-else-if="reportLoading" class="eval-skeleton mt-2 h-10 w-24 animate-pulse" aria-busy="true" />
           <template v-else>
             <div class="mt-1 flex items-end gap-2">
               <span class="ov-score-value">{{ scoreText }}</span>
@@ -245,8 +245,8 @@ function formatDataAsOf(value: string | null | undefined): string {
           <p class="ov-label">{{ t('evaluation.rqgmTrendLabel') }}</p>
           <!-- Fixed 110px skeleton (the TrendChart below renders at height 110)
                so the card doesn't jump when the trend arrives. -->
-          <div v-if="trendLoading" class="dark-explicit rounded-xl border border-slate-200/50 bg-white/90 p-3 dark:border-slate-700/55 dark:bg-slate-900/90" aria-busy="true">
-            <div class="dark-explicit h-[110px] animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" />
+          <div v-if="trendLoading" class="eval-skeleton mt-2 p-3" aria-busy="true">
+            <div class="h-[110px] animate-pulse rounded-lg" />
           </div>
           <template v-else-if="hasTrend">
             <TrendChart :data="trendData" :height="110" />
@@ -292,12 +292,26 @@ function formatDataAsOf(value: string | null | undefined): string {
 <style scoped>
 .eval-overview {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  border-radius: 1rem;
-  border: 1px solid rgb(196 181 253 / 0.5);
-  background: linear-gradient(135deg, rgb(245 243 255 / 0.95), rgb(255 255 255 / 0.98) 45%, rgb(255 241 242 / 0.9));
-  padding: 1rem;
-  box-shadow: 0 1px 3px rgb(15 23 42 / 0.06);
+  border: 1px solid var(--studio-line);
+  border-radius: 24px;
+  background: var(--studio-surface);
+  padding: 1.1rem;
+  box-shadow: var(--studio-shadow-sm);
+}
+
+.eval-overview::before {
+  content: '';
+  position: absolute;
+  right: -5rem;
+  top: -8rem;
+  z-index: -1;
+  width: 24rem;
+  height: 24rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--studio-accent-soft), transparent 68%);
+  pointer-events: none;
 }
 
 @media (min-width: 768px) {
@@ -306,101 +320,69 @@ function formatDataAsOf(value: string | null | undefined): string {
   }
 }
 
-.dark .eval-overview {
-  border-color: rgb(139 92 246 / 0.25);
-  background: linear-gradient(135deg, rgb(15 23 42 / 0.95), rgb(15 23 42 / 0.9) 50%, rgb(76 29 149 / 0.25));
-}
-
 .ov-blob {
-  position: absolute;
-  border-radius: 9999px;
-  pointer-events: none;
-  opacity: 0.55;
+  display: none;
 }
 
-.ov-blob-a {
-  top: -4rem;
-  right: -3.5rem;
-  width: 12rem;
-  height: 12rem;
-  background: rgb(196 181 253 / 0.4);
+.eval-account-select {
+  min-height: 2.75rem;
+  appearance: none;
+  padding: 0.55rem 2.5rem 0.55rem 0.85rem;
+  font-size: 0.8rem;
 }
 
-.ov-blob-b {
-  bottom: -5rem;
-  left: 30%;
-  width: 10rem;
-  height: 10rem;
-  background: rgb(251 207 232 / 0.35);
-}
-
-.dark .ov-blob-a {
-  background: rgb(139 92 246 / 0.18);
-}
-
-.dark .ov-blob-b {
-  background: rgb(244 63 94 / 0.12);
+.eval-overview .studio-btn {
+  min-height: 2.75rem;
 }
 
 .ov-card {
-  border-radius: 0.875rem;
-  border: 1px solid rgb(226 232 240 / 0.9);
-  background: rgb(255 255 255 / 0.8);
-  padding: 0.875rem 1rem;
-}
-
-.dark .ov-card {
-  border-color: rgb(51 65 85 / 0.7);
-  background: rgb(15 23 42 / 0.6);
+  border: 1px solid var(--studio-line);
+  border-radius: 16px;
+  background: var(--studio-surface-soft);
+  padding: 0.95rem 1.05rem;
 }
 
 .ov-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #64748b;
-}
-
-.dark .ov-label {
-  color: #94a3b8;
+  color: var(--studio-muted);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  line-height: 1.5;
 }
 
 .ov-hint {
-  margin-top: 0.5rem;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: #94a3b8;
+  margin-top: 0.55rem;
+  color: var(--studio-muted);
+  font-size: 0.8rem;
+  line-height: 1.65;
 }
 
 .ov-score-value {
-  font-size: 2.25rem;
-  font-weight: 800;
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
   line-height: 1;
-  letter-spacing: -0.02em;
-  color: #1e293b;
-}
-
-.dark .ov-score-value {
-  color: #f1f5f9;
 }
 
 .ov-grade {
   margin-bottom: 0.2rem;
+  border: 1px solid rgba(223, 70, 61, 0.18);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgb(139 92 246 / 0.14), rgb(244 63 94 / 0.12));
+  background: var(--studio-accent-soft);
   padding: 0.2rem 0.6rem;
+  color: var(--studio-accent-ink);
   font-size: 0.7rem;
-  font-weight: 700;
-  color: #7c3aed;
+  font-weight: 650;
 }
 
-.dark .ov-grade {
-  color: #c4b5fd;
-}
-
-.ov-sub {
-  margin-top: 0.5rem;
-  font-size: 0.75rem;
-  color: #94a3b8;
+.ov-sub,
+.ov-meta {
+  margin-top: 0.55rem;
+  color: var(--studio-muted);
+  font-size: 0.72rem;
+  line-height: 1.55;
 }
 
 .ov-kpis {
@@ -412,41 +394,62 @@ function formatDataAsOf(value: string | null | undefined): string {
 
 .ov-kpi-value {
   margin-top: 0.15rem;
-  font-size: 1.5rem;
-  font-weight: 800;
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
   line-height: 1;
-  color: #1e293b;
   font-variant-numeric: tabular-nums;
 }
 
-.dark .ov-kpi-value {
-  color: #f1f5f9;
+.eval-skeleton {
+  border: 1px solid var(--studio-line);
+  border-radius: 12px;
+  background: var(--studio-surface-soft);
 }
 
-/* ── 趋势错误态 / 维度均值 chips（自原列表趋势卡迁入）── */
+.eval-skeleton > div {
+  background: var(--studio-surface-strong);
+}
+
+/* Nested compact trend chart: the overview card already owns the surface. */
+.eval-overview :deep(.chart-card) {
+  padding: 0.35rem 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  content-visibility: visible;
+}
+
+.eval-overview :deep(.chart-title) {
+  display: none;
+}
+
 .trend-error {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
   padding: 1rem 0 0.5rem;
-  font-size: 0.8125rem;
-  color: #b91c1c;
+  color: var(--studio-accent-ink);
+  font-size: 0.8rem;
 }
 
 .retry-btn {
-  padding: 0.25rem 1rem;
-  border-radius: 0.5rem;
-  background: #0d9488;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
+  min-height: 2.75rem;
   border: 0;
+  border-radius: 999px;
+  background: var(--studio-accent);
+  padding: 0.25rem 1rem;
+  color: #fffaf4;
+  font-size: 0.75rem;
+  font-weight: 650;
   cursor: pointer;
 }
 
 .retry-btn:hover {
-  background: #0f766e;
+  background: var(--studio-accent-strong);
 }
 
 .dim-averages {
@@ -458,36 +461,35 @@ function formatDataAsOf(value: string | null | undefined): string {
 }
 
 .dim-avg-label {
-  font-size: 0.75rem;
-  color: #64748b;
+  color: var(--studio-muted);
+  font-size: 0.72rem;
 }
 
 .dim-avg-chip {
-  font-size: 0.7rem;
-  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--studio-line);
   border-radius: 999px;
+  background: var(--studio-surface);
+  padding: 0.2rem 0.55rem;
+  color: var(--studio-ink-soft);
+  font-size: 0.68rem;
   font-weight: 600;
-  background: #f1f5f9;
-  color: #334155;
 }
 
 .dim-avg-chip.score-pass {
-  background: #dcfce7;
-  color: #15803d;
+  border-color: rgba(30, 125, 108, 0.2);
+  background: var(--studio-pine-soft);
+  color: var(--studio-pine-ink);
 }
 
 .dim-avg-chip.score-warn {
-  background: #fef3c7;
-  color: #b45309;
+  border-color: rgba(181, 127, 44, 0.22);
+  background: var(--studio-gold-soft);
+  color: var(--studio-gold-ink);
 }
 
 .dim-avg-chip.score-fail {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-
-.dark .dim-avg-chip {
-  background: #1e293b;
-  color: #cbd5e1;
+  border-color: rgba(223, 70, 61, 0.2);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
 }
 </style>

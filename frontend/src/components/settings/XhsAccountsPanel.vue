@@ -480,7 +480,7 @@ function onQrConfirmed() {
       </div>
 
       <div v-for="account in store.accounts" :key="account.id"
-        class="dark-explicit rounded-lg border p-3 flex items-center gap-3 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60"
+        class="account-row dark-explicit rounded-lg border p-3 flex items-center gap-3 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60"
         :class="editingAccountId === account.id
           ? 'border-rose-200 bg-rose-50/50 shadow-sm dark:border-rose-400/40 dark:bg-rose-900/50'
           : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50/50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/50'"
@@ -579,7 +579,7 @@ function onQrConfirmed() {
         >
           {{ t('settings.active') }}
         </span>
-        <div class="flex items-center gap-1" @click.stop>
+        <div class="account-row-actions flex items-center gap-1" @click.stop>
           <button type="button" @click="openQrLogin(account)"
             class="min-h-11 px-2 py-1 rounded transition-colors flex items-center gap-1"
             :class="canOpenQrLogin(account)
@@ -644,3 +644,21 @@ function onQrConfirmed() {
     />
   </div>
 </template>
+
+<style scoped>
+@media (max-width: 639px) {
+  .account-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 0.5rem;
+  }
+
+  .account-row-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    border-top: 1px solid var(--studio-line);
+    padding-top: 0.4rem;
+  }
+}
+</style>

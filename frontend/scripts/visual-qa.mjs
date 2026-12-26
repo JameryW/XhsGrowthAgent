@@ -236,6 +236,12 @@ const PAGES = {
   evaluation: { route: '/evaluation', auth: true, wait: 1700, full: true },
   review: { route: `/review/${THREAD}`, auth: true, wait: 1700, full: true, activeThread: THREAD },
   settings: { route: '/settings', auth: true, wait: 1500, full: true },
+  settingsUsers: { route: '/settings?tab=console-users', auth: true, wait: 1300, full: true },
+  settingsSystem: { route: '/settings?tab=system-config', auth: true, wait: 1300, full: true },
+  settingsTelemetry: { route: '/settings?tab=public-ux-telemetry', auth: true, wait: 1300, full: true },
+  settingsSafety: { route: '/settings?tab=safety-gates', auth: true, wait: 1300, full: true },
+  settingsMaturity: { route: '/settings?tab=maturity', auth: true, wait: 1300, full: true },
+  settingsAcceptance: { route: '/settings?tab=acceptance', auth: true, wait: 1300, full: true },
   help: { route: '/help', auth: true, wait: 1000, full: true },
 }
 

@@ -1334,7 +1334,7 @@ const handleCancelConfirm = () => {
           @keydown.space.prevent="toggleExpand(wf.thread_id)"
         >
           <div class="flex items-center gap-2 min-w-0 flex-1">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" aria-hidden="true" />
             <span class="text-sm font-semibold text-slate-800 truncate">{{ wf.label || t('review.emptyState.phaseReviewing') }}</span>
             <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-600 shrink-0">{{ t('review.emptyState.phaseReviewing') }}</span>
             <span v-if="wf.workflow_mode" class="text-[10px] px-1.5 py-0.5 rounded-full bg-violet-50 text-violet-600 shrink-0">{{ modeLabel(wf.workflow_mode) }}</span>

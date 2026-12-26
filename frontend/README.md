@@ -96,6 +96,8 @@ frontend/
 - 路由预取遵循「用户意图优先」：`AgentTUI` 等重路由只在选择自由创作、悬停/聚焦导航项或明确操作时加载；空闲预取仅预热轻量 Start 页面。
 - 避免大面积 `filter: blur()` / `backdrop-filter`，用径向渐变与不透明纸面替代；全局旧 `backdrop-blur-*` 工具类已被 Atelier 样式中和。
 - 异步导航栏渲染前先占位，防止首屏 CLS；屏幕外卡片和图表使用 `content-visibility: auto`。
+- Tailwind 的常用色阶（slate/rose/violet/teal/amber 等）与 `white/black` 已在 `tailwind.config.js` 中统一映射到 Atelier 暖色纸面体系，旧组件样式会自动归一到同一视觉语言。
+- 保留 Tailwind utility 的旧组件无需逐类重写；新页面优先使用 `.studio-*` 原语与 `--studio-*` 变量。
 - 可用 `node scripts/perf-audit.mjs --base http://127.0.0.1:4174 --tag local` 对生产预览进行交互与滚动性能采样（需先启动 `npm run dev` 或 `vite preview`）。
 
 ## 测试
