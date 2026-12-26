@@ -6,7 +6,7 @@
 
 验证基线（2026-12-14）：
 
-- 后端：`pytest -q` → **6379 passed, 14 skipped**
+- 后端：`pytest -q` → **6382 passed, 14 skipped**
 - 前端：`npm run test:run` → **868 passed**
 - 门禁：`python scripts/ci_local.py --only lint,format,mypy,gates` → 全部 PASS
 - 门禁清单：`GATE_SPECS` 30 项，默认全部关闭；`/api/system/safety-gates` 与设置页面板可见
@@ -55,7 +55,7 @@
 | #114 裁剪显式占位 | 已接线 | `backend/services/tool_budget.py` 的 `_withheld`（`XHS_TOOL_BUDGET=trim`） |
 | #115 ECA 表情分布 + SPEAR 片段级 | 已接线 | `backend/services/surface_print.py`；片段级润色由 `XHS_POLISH_GATE` 承担 |
 | #116 发布后义务账本 | 已接线 | `backend/services/obligations.py`（`XHS_OBLIGATION_LEDGER`） |
-| #117 容器非 root | **暂缓** | 本机无 podman/docker，无法验证 Playwright 浏览器路径、HF 缓存挂载权限与 `omp` 符号链接；改默认运行用户会带来无法回归的部署风险。验收条件见下文 |
+| #117 容器非 root | **占位预检（待容器运行时）** | 第 107 期提供容器内预检 `scripts/container_nonroot_preflight.py`（`backend/services/container_preflight.py`）；WSL 有 podman 但无本地镜像且 registry 不可达，Dockerfile 仍保持 root 默认。验收条件见下文 |
 | #118 合成受众校准 | 已接线 | `backend/services/audience_calibration.py`（`XHS_AUDIENCE_CALIBRATION`） |
 
 ## 三、已交付的 Tier 2 示例（模块可核对）
@@ -82,7 +82,7 @@
 | --- | --- | --- |
 | #85 ARCBench 压缩后规则重锚 | 部分落地（裁剪后规则重锚） | 第 104 期在预算裁剪确实移除 L4/L5 条目时，从 L0 抽取显式规则行并追加 `<active_rules_reanchor>`（`XHS_RULE_REANCHOR`，默认关闭）；LLM 摘要式压缩管线仍缺 |
 | #113 MCP Skills 摘要钉扎 | 占位契约（待外部客户端） | 第 106 期提供 SHA-256 白名单解析与 `verify_skill`；无外部 MCP skills 客户端，未接入运行时 |
-| #117 容器非 root | 暂缓 | 本机无容器运行时，无法验证浏览器路径、HF 缓存挂载权限与 `omp` 符号链接 |
+| #117 容器非 root | 占位预检（待容器运行时） | 第 107 期把四个假设做成容器内可运行检查：uid、Playwright 目录、HF seed/home、tmp、`omp` 不在 `/root`、Xvfb；尚未在真实非 root 镜像验证 |
 | #89 AffToM 评论区多方心智推理 | 部分落地（线程上下文） | 第 101 期在 `XHS_AFFTOM` 下为 `fetch_pending_comments` 附带根评论、参与者与 affect 线索；`comment_replier` 仍只发送人工提供的 `reply_content` |
 | #95 ForkDecisionIsolator | 部分落地（重试上下文） | 第 100 期在 `XHS_FORK_ISOLATION` 下只保留最新纠偏；跨 provider 并行分叉仍不存在 |
 | #96 EPIC 本地指令记忆 | 部分落地（有界指令摘要） | 第 102 期在 `XHS_EPIC_MEMORY` 下从当前事实叶生成有界摘要（字符上限 + 1MB UTF-8 硬上限，默认关闭）；独立本地指令库/跨会话合并没有引入 |
@@ -122,7 +122,7 @@ Tier 3 其余项同样按 150 篇 / 500 组私信门槛保留。
 3. `omp` 的 bun 安装目录不在 `/root` 下（否则非 root 无法执行）；
 4. Xvfb、Chrome profile、SQLite/产物目录均有可写路径。
 
-以上无法在本机容器运行时验证前，Dockerfile 保持 root 默认；这是有意的风险控制，不是遗漏。
+第 107 期已把上述假设做成占位预检：`scripts/container_nonroot_preflight.py`（核心 `backend/services/container_preflight.py`）在候选容器内运行并输出每项 PASS/FAIL，失败退出 1。它不改 Dockerfile；本机容器运行时验证前 Dockerfile 仍保持 root 默认，这是有意的风险控制，不是遗漏。
 
 ## 七、复现验证
 
@@ -138,6 +138,6 @@ cd frontend && npm run test:run && npm run i18n:check
 
 - 红队总审的 18 项 Tier 1 中，17 项有生产接缝与测试；#85 已在第 104 期落地裁剪后规则重锚，LLM 摘要式压缩管线仍缺。
 - 第 18–20 期增量中，8/10 已接线；#113 无消费方；#117 因缺少容器运行时验证而暂缓。
-- 所有有生产接缝的 Tier 1/Tier 2 项已接线；剩余项分为占位契约（#113/#70，待外部客户端/provider）、缺运行时（#117）与规模门控（#63 的效用学习部分、#106 学习式矩阵与 Tier 3）；#63/#64/#85/#89/#95/#96/#106/#108 的确定性子集已分别在第 95/105/104/101/100/102/98/103 期落地。
+- 所有有生产接缝的 Tier 1/Tier 2 项已接线；剩余项分为占位契约（#113/#70，待外部客户端/provider）、占位预检（#117，待容器运行时）与规模门控（#63 的效用学习部分、#106 学习式矩阵与 Tier 3）；#63/#64/#85/#89/#95/#96/#106/#108 的确定性子集已分别在第 95/105/104/101/100/102/98/103 期落地。
 - 第 62–72 期补充了工作区快照、human_minutes、事实链推理态、分层意图、原文下钻、发布前记忆冲突、工具描述守卫与冲突证据保留；成熟度 19/33。
 - 所有新增开关默认关闭，默认工作流行为未改变。
