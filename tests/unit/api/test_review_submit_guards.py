@@ -185,3 +185,44 @@ def test_submit_emits_review_submitted_event() -> None:
     assert events[0]["decision"] == "approved"
     assert events[0]["account_id"] == "acc1"
     assert events[0]["dry_run"] is True
+
+
+def test_submit_rejects_mismatched_interrupt_context() -> None:
+    client, _graph = _client(_values())
+    with _OWNERSHIP_PATCHES[0], _OWNERSHIP_PATCHES[1]:
+        response = client.post(
+            "/api/review/submit/t1",
+            json={
+                "decision": "needs_revision",
+                "expected_account_id": "acc1",
+                "expected_context_id": "wrong-context",
+            },
+        )
+    assert response.status_code == 409
+    error = response.json()["error"]
+    assert error["code"] == "ERROR_REVIEW_DECISION_INVALID"
+    assert error["details"]["code"] == "interrupt_context_mismatch"
+
+
+def test_submit_accepts_matching_interrupt_context() -> None:
+    client, _graph = _client(_values())
+    with (
+        _OWNERSHIP_PATCHES[0],
+        _OWNERSHIP_PATCHES[1],
+        _RESUME_PATCHES[0],
+        _RESUME_PATCHES[1],
+        _RESUME_PATCHES[2],
+    ):
+        pending = client.get("/api/review/pending/t1")
+        context = pending.json()["data"]["interrupt_context"]
+        response = client.post(
+            "/api/review/submit/t1",
+            json={
+                "decision": "needs_revision",
+                "expected_account_id": "acc1",
+                "expected_task_id": context["task_id"],
+                "expected_context_id": context["context_id"],
+            },
+        )
+    assert response.status_code == 200
+    assert response.json()["success"] is True

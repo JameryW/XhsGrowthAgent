@@ -897,7 +897,7 @@ ReMind 的观察是「关键记忆常常只有先召回另一条之后才显出�
 | 118 项台账核对 | [`docs/ledger-coverage.md`](./docs/ledger-coverage.md) | 红队总审 18 项 Tier 1：17 项有生产接缝与测试，#85 因没有压缩管线而无接缝 |
 | 后续 Tier 1 增量 | 同上 | #109–#118 中 8/10 已接线；#113 无外部 MCP 消费方；#117 因缺少容器运行时验证而暂缓 |
 | 规模门控 | 同上 | Tier 3 按台账自身的「累计笔记 ≥150 篇或私信 ≥500 组」门槛留待真实数据达标 |
-| 验证基线 | 同上 | 截至第 72 期：后端 6344 passed / 14 skipped，前端 867 passed，`ci_local` 五项 gates 全 PASS |
+| 验证基线 | 同上 | 截至第 72 期：后端 6349 passed / 14 skipped，前端 868 passed，`ci_local` 五项 gates 全 PASS |
 
 这份审计把「已经做完」「没有接缝」「按规则留到以后」分开写清楚；它不把契约当实现，也不把默认关闭的开关算作默认行为改变。
 
@@ -1038,7 +1038,7 @@ MCP 或插件可以把「系统提示」写进工具描述；这一期在注册�
 | 有接缝项 | [`docs/ledger-coverage.md`](./docs/ledger-coverage.md) | 红队 18 项 Tier 1 中 17 项已接线；后续 Tier 1 8/10；Tier 2 有接缝项全部落地 |
 | 无接缝项 | 同上 | #85 压缩重锚、#113 MCP 摘要钉扎、#89 评论区心智、#95 决策分叉隔离、#96 本地指令记忆、#64 视觉记忆、#70 多模态深搜、#108 双 ID 回调：仓库没有对应运行时，现在实现会是死代码 |
 | 暂缓 / 规模门控 | 同上 | #117 缺容器运行时验证；#63 / #106 与 Tier 3 按 150 篇 / 500 组私信门槛保留 |
-| 验证基线 | 同上 | 后端 6344 passed / 14 skipped，前端 867 passed，`ci_local` 五项 gates 全 PASS |
+| 验证基线 | 同上 | 后端 6349 passed / 14 skipped，前端 868 passed，`ci_local` 五项 gates 全 PASS |
 
 这份终局审计把「还没做」和「现在做不了 / 按规则不该做」分开写清楚；此后不再把无接缝项当作待办。
 
@@ -1348,6 +1348,18 @@ AffToM 关注评论区多方的心智状态；这一期先给出「谁回复谁�
 | 环境登记 | `.env.example`、deploy、门禁白名单 | 新增 `XHS_EPIC_MEMORY` |
 
 EPIC 强调「把长期有效的指令留在本地且保持有界」；这一期先把事实链压缩成有上限的指令摘要并送进召回，而不是无界拼接全部历史。
+
+### 第 103 期：审核中断的任务/上下文双 ID
+
+| 接线项 | 位置 | 行为 |
+| --- | --- | --- |
+| 身份生成 | `backend/services/interrupt_identity.py` | 计算稳定 `{task_id, context_id}`：task 为线程 id，context 为线程 + phase + 可发布内容哈希 |
+| 中断/读面 | `backend/agents/nodes/review_gate.py`、`backend/api/routes/review.py` | interrupt payload 与 `/api/review/pending` 都返回 `interrupt_context` |
+| 提交校验 | 同上 | `expected_task_id` / `expected_context_id` 可选；不匹配返回 409 `interrupt_context_mismatch`；提交事件记录两者 |
+| 前端 | `frontend/src/api/reviewGuard.ts` | 从 pending 回显 task/context id；旧 payload 缺字段时发送行为不变 |
+| 边界 | 同上 | 仅审核中断；其他 gate 与外部异步回调未接入 |
+
+#108 要求外部异步恢复时同时保留 task 与 interrupt-context 两个 ID；这一期先在审核流程把这对 ID 显式化、校验并写入事件。
 
 ## 测试与开发
 
