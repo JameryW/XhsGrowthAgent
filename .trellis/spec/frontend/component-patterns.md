@@ -875,15 +875,21 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     desktop uses two identical `.rail-copy` tracks with a `translate3d(-50%)`
     keyframe, mobile/reduced-motion removes the duplicate and uses native
     horizontal scroll. No `filter`/`backdrop-filter` on these layers.
-  - **Paper atmosphere**: `.showcase-atmosphere` is a `position: fixed` layer
-    behind the isolated `.showcase-studio` (`z-index:-2`): layered watercolour
-    radial washes, three `showcase-aura-*` radial-gradient fields drifting via
-    `translate3d`/`opacity`, two `showcase-engraving-*` repeating conic/radial
-    sun-ring ornaments rotating via `transform`, and a masked dot `::after`.
-    `.showcase-studio::after` adds one static contour ornament over the case
-    library half. Below `640px` the aura/engraving animations stop (static
-    layers remain) and the secondary bottom ornaments hide; reduced motion
-    stops all of them. Never put `filter`/`blur` on these layers.
+  - **Paper atmosphere (restrained 2026-12-26 evening)**: `.showcase-atmosphere`
+    is a `position: fixed` layer behind the isolated `.showcase-studio`
+    (`z-index:-2`): very low-chroma watercolour radial washes (tint alphas
+    roughly 0.05–0.14 light, 0.05–0.07 dark), three `showcase-aura-*` fields
+    drifting only a few px over 38 / 44 / 48 s with `translate3d` + small
+    `opacity` shifts and **no scale pulse**, plus a masked dot `::after`
+    (0.11 light / 0.085 dark). `.showcase-engraving-*` and
+    `.showcase-studio::after` are **static faint concentric radial contours**
+    only (alpha ≈ 0.035–0.055, no conic sunburst and no rotation / `will-change`).
+    Do not restore radial sun rays, spinning ornaments, scale breathing or
+    stronger saturation — user feedback was that the background animation felt
+    overdone. Hero glows on Showcase/Home/Dashboard use long 22–28 s low-amplitude
+    translate + opacity drift; the tiny state/tag/ready rings remain local.
+    Below `640px` auras stop and engravings dim/hide; reduced motion stops the
+    auras too. Never put `filter`/`blur` on these layers.
   - **Authenticated canvas**: keep `#app` transparent (both themes) so the fixed
     `z-index:-1` `.liquid-mesh-bg` paints above `html/body`'s canvas and below
     content; an opaque `#app` silently hides the whole atmosphere. Do **not**
@@ -891,10 +897,11 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     MobileTabBar beneath a Teleport-to-body `z-dropdown=40` scrim, blocking
     pointer clicks inside the More menu (ThemeToggle/language/nav). This was
     caught by Playwright after the backdrop fix and resolved by restoring root
-    stacking plus transparent `#app`. `.app-shell-home` (route name `home`) layers stronger
-    cinnabar/saffron/pine washes, two static engraved ornaments and slightly
-    stronger dots for the signed-in Start screen; other routes keep the calmer
-    paper wash with lower dot alpha.
+    stacking plus transparent `#app`. `.app-shell-home` (route name `home`) uses
+    fully static low-chroma cinnabar/saffron/pine washes, faint concentric
+    radial contour rings (no conic rays, no rotation) and modest dots (≈0.10
+    light / 0.075 dark); other routes keep the quieter paper wash with lower
+    tint and dot alpha (≈0.075 / 0.075 light, 0.08 / 0.075 dark).
   - **Homepage theme**: Showcase (`/`, route `showcase`) and signed-in Start
     (`/start`, route `home`) pass `binary` to `ThemeToggle`, which only chooses
     explicit `dark`/`light` via `themeStore.setMode`; it never enters `system`.
@@ -918,8 +925,8 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     `prefers-reduced-motion: reduce` escape that disables the animation and
     restores the visible state; `vReveal` skips its hidden state and
     `vSpotlight` stays inert for coarse pointers/reduced motion.
-  - **Reference numbers after atmosphere (production preview, 1440×1000)**:
-    Showcase 161.7 fps scroll / 12.0 ms max hover gap / CLS 0, Home 165.1 fps,
+  - **Reference numbers after restraint pass (production preview, 1440×1000)**:
+    Showcase 163.3 fps scroll / 12.0 ms max hover gap / CLS 0, Home 165.0 fps,
     Dashboard 165.1 fps, History 165.1 fps, Analytics 166.1 fps, full expanded
     Review 121.0 fps; theme toggles 17–37 ms light→dark / 12–23 ms dark→light.
     Values fluctuate with host load, so take repeated samples before calling a

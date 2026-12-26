@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ErrorType } from '@/types/error'
 import AppIcon from '@/components/AppIcon.vue'
@@ -46,13 +46,20 @@ const emit = defineEmits<{
 
 // Shake animation state
 const isShaking = ref(false)
+let shakeTimer: ReturnType<typeof setTimeout> | undefined
 
-// Trigger shake animation on mount
+// Trigger shake animation on mount and clear the timer when navigating away so
+// a late callback never touches an unmounted component (or a torn-down test env).
 onMounted(() => {
   isShaking.value = true
-  setTimeout(() => {
+  shakeTimer = setTimeout(() => {
     isShaking.value = false
+    shakeTimer = undefined
   }, 300)
+})
+onUnmounted(() => {
+  if (shakeTimer !== undefined) clearTimeout(shakeTimer)
+  shakeTimer = undefined
 })
 
 // Computed

@@ -753,20 +753,20 @@ onUnmounted(() => {
   height: 24rem;
   border-radius: 50%;
   background: radial-gradient(circle, var(--studio-accent-soft), transparent 68%);
-  opacity: 0.85;
+  opacity: 0.8;
   pointer-events: none;
-  animation: dash-aura-drift 11s ease-in-out infinite;
+  animation: dash-aura-drift 22s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 @keyframes dash-aura-drift {
   0%, 100% {
-    opacity: 0.72;
+    opacity: 0.78;
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    opacity: 1;
-    transform: translate3d(-1.2rem, 1rem, 0) scale(1.08);
+    opacity: 0.92;
+    transform: translate3d(-0.4rem, 0.3rem, 0) scale(1.025);
   }
 }
 
