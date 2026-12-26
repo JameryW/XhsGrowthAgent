@@ -82,7 +82,7 @@ onUnmounted(() => {
   <div class="help-center-container relative">
     <!-- Help button -->
     <button
-      class="dark-explicit w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 dark:bg-slate-800 dark:hover:bg-slate-700 focus-visible:ring-slate-400/50"
+      class="help-trigger"
       :aria-expanded="isOpen"
       aria-haspopup="true"
       :aria-label="t('help.center')"
@@ -95,13 +95,13 @@ onUnmounted(() => {
     <Transition name="dropdown">
       <div
         v-if="isOpen"
-        class="dark-explicit absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-slate-200/50 py-2 z-dropdown dark:bg-slate-900/85 dark:border-slate-700/50"
+        class="help-menu"
         role="menu"
         :aria-label="t('help.menu')"
       >
         <!-- FAQ link -->
         <button
-          class="dark-explicit w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100 flex items-center gap-2 transition-colors dark:text-slate-200 dark:hover:bg-slate-800"
+          class="help-menu-item"
           role="menuitem"
           @click="handleOpenFaq"
         >
@@ -111,7 +111,7 @@ onUnmounted(() => {
 
         <!-- Shortcuts link -->
         <button
-          class="dark-explicit w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100 flex items-center gap-2 transition-colors dark:text-slate-200 dark:hover:bg-slate-800"
+          class="help-menu-item"
           role="menuitem"
           @click="handleOpenShortcuts"
         >
@@ -120,11 +120,11 @@ onUnmounted(() => {
         </button>
 
         <!-- Divider -->
-        <div class="my-1 border-t border-slate-200" />
+        <div class="help-divider border-t" />
 
         <!-- Feedback link -->
         <button
-          class="dark-explicit w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100 flex items-center gap-2 transition-colors dark:text-slate-200 dark:hover:bg-slate-800"
+          class="help-menu-item"
           role="menuitem"
           @click="handleSendFeedback"
         >
@@ -137,6 +137,63 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.help-trigger {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--studio-line);
+  border-radius: 12px;
+  background: var(--studio-surface-soft);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.help-trigger:hover {
+  border-color: var(--studio-line-strong);
+  background: var(--studio-surface);
+}
+
+.help-menu {
+  position: absolute;
+  right: 0;
+  z-index: 40;
+  margin-top: 0.5rem;
+  width: 12rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 15px;
+  background: var(--studio-surface);
+  padding: 0.4rem;
+  box-shadow: var(--studio-shadow-md);
+}
+
+.help-menu-item {
+  display: flex;
+  min-height: 2.75rem;
+  width: 100%;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 10px;
+  padding: 0.45rem 0.65rem;
+  color: var(--studio-ink-soft);
+  font-size: 0.8rem;
+  font-weight: 550;
+  text-align: left;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.help-menu-item:hover {
+  background: var(--studio-surface-soft);
+  color: var(--studio-ink);
+}
+
+.help-divider {
+  height: 1px;
+  margin: 0.3rem 0.4rem;
+  border-top: 0;
+  background: var(--studio-line);
+}
+
 .dropdown-enter-active {
   transition: all 0.2s ease-out;
 }

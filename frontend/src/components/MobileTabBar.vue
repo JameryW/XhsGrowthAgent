@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/AppIcon.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useAccountsStore, useAuthStore, useRealtimeStore } from '@/stores'
 import { useCrossAccountHintsStore } from '@/stores/crossAccountHints'
 import { prefetchRouteByPath, prefetchStartWorkspace } from '@/utils/routePrefetch'
@@ -112,11 +113,11 @@ const handleLogout = async () => {
 
 <template>
   <nav
-    class="app-mobile-tabbar fixed bottom-0 left-0 right-0 z-modal liquid-glass-nav border-t border-white/15 safe-area-bottom dark-explicit dark:border-slate-500/[0.42]"
+    class="app-mobile-tabbar fixed bottom-0 left-0 right-0 z-modal safe-area-bottom"
     role="navigation"
     :aria-label="t('nav.home')"
   >
-    <div class="app-mobile-tabbar-inner relative flex h-[4.5rem] items-stretch justify-around px-1">
+    <div class="app-mobile-tabbar-inner relative flex h-[4.5rem] items-stretch justify-around gap-1 px-2">
       <button
         v-for="tab in tabs"
         :key="tab.path"
@@ -126,23 +127,23 @@ const handleLogout = async () => {
         @focus="warmNavPath(tab.path)"
         @pointerdown="warmNavPath(tab.path)"
         :class="[
-          'relative flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 transition-all duration-200',
-          isActiveTab(tab.path) ? 'text-rose-500' : 'text-slate-400'
+          'app-mobile-tab relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 px-1',
+          isActiveTab(tab.path) ? 'app-mobile-tab-active' : ''
         ]"
         :aria-current="isActiveTab(tab.path) ? 'page' : undefined"
         :aria-label="tab.label"
       >
-        <span :class="['relative flex h-8 w-10 items-center justify-center rounded-xl transition-all duration-200', isActiveTab(tab.path) ? 'bg-rose-50 shadow-sm ring-1 ring-rose-100 dark-explicit dark:bg-rose-900/55' : '']" aria-hidden="true">
-          <AppIcon :name="tab.icon" size="md" :variant="isActiveTab(tab.path) ? 'pink' : 'cyan'" />
+        <span class="app-mobile-tab-icon relative" aria-hidden="true">
+          <AppIcon :name="tab.icon" size="md" :variant="isActiveTab(tab.path) ? 'pink' : 'muted'" />
           <span
             v-if="tab.badgeCount"
-            class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white"
+            class="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#c93d34] px-1 text-[9px] font-bold text-white"
           >
             {{ tab.badgeCount > 99 ? '99+' : tab.badgeCount }}
           </span>
         </span>
-        <span class="max-w-full truncate px-0.5 text-[10px] font-medium leading-tight">{{ tab.label }}</span>
-        <span v-if="isActiveTab(tab.path)" class="absolute bottom-1 h-1 w-1 rounded-full bg-rose-500" aria-hidden="true" />
+        <span class="app-mobile-tab-label max-w-full truncate px-0.5">{{ tab.label }}</span>
+        <span v-if="isActiveTab(tab.path)" class="app-mobile-tab-indicator" aria-hidden="true" />
       </button>
 
       <button
@@ -150,18 +151,18 @@ const handleLogout = async () => {
         type="button"
         @click="showMore = !showMore"
         :class="[
-          'flex flex-col items-center justify-center gap-0.5 flex-1 h-full transition-colors duration-200 relative',
-          showMore || moreActive ? 'text-rose-500' : 'text-slate-400'
+          'app-mobile-tab relative flex h-full flex-1 flex-col items-center justify-center gap-0.5',
+          showMore || moreActive ? 'app-mobile-tab-active' : ''
         ]"
         :aria-expanded="showMore"
         aria-controls="mobile-more-menu"
         :aria-label="t('nav.more')"
       >
-        <span :class="['flex h-8 w-10 items-center justify-center rounded-xl transition-all duration-200', showMore || moreActive ? 'bg-rose-50 shadow-sm ring-1 ring-rose-100 dark-explicit dark:bg-rose-900/55' : '']" aria-hidden="true">
-          <AppIcon name="MoreHorizontal" size="md" :variant="showMore || moreActive ? 'pink' : 'cyan'" />
+        <span class="app-mobile-tab-icon relative" aria-hidden="true">
+          <AppIcon name="MoreHorizontal" size="md" :variant="showMore || moreActive ? 'pink' : 'muted'" />
         </span>
-        <span class="max-w-full truncate px-0.5 text-[10px] font-medium leading-tight">{{ t('nav.more') }}</span>
-        <span v-if="moreActive" class="absolute bottom-1 h-1 w-1 rounded-full bg-rose-500" aria-hidden="true" />
+        <span class="app-mobile-tab-label max-w-full truncate px-0.5">{{ t('nav.more') }}</span>
+        <span v-if="moreActive" class="app-mobile-tab-indicator" aria-hidden="true" />
       </button>
 
       <!-- Transparent scrim: tapping outside closes the menu. Teleported to
@@ -196,9 +197,12 @@ const handleLogout = async () => {
             </div>
           </div>
         </div>
-        <div class="dark-explicit flex min-h-11 items-center justify-between gap-2 border-b border-slate-100 px-4 py-1.5 dark:border-slate-700/60 [&_button]:min-h-11 [&_button]:min-w-11">
+        <div class="dark-explicit flex min-h-11 items-center justify-between gap-2 border-b border-slate-100 px-4 py-1.5 dark:border-slate-700/60">
           <span class="text-xs font-medium text-slate-500 dark-explicit dark:text-slate-400">{{ t('nav.language') }}</span>
-          <LanguageSwitcher />
+          <div class="flex items-center gap-1.5">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
         </div>
         <button
           ref="firstMoreItemRef"
@@ -257,22 +261,15 @@ const handleLogout = async () => {
 
 <style scoped>
 .app-mobile-tabbar {
+  border-top: 1px solid var(--studio-line);
+  background: var(--studio-surface);
   box-shadow:
-    0 -1px 2px rgba(15, 23, 42, 0.04),
-    0 -10px 24px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    0 -1px 2px rgba(49, 35, 18, 0.04),
+    0 -12px 26px -22px rgba(49, 35, 18, 0.3);
 }
 
 .app-mobile-tabbar::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  right: 12%;
-  left: 12%;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.44), rgba(20, 184, 166, 0.34), transparent);
-  pointer-events: none;
+  display: none;
 }
 
 .app-mobile-tabbar-inner {
@@ -281,11 +278,57 @@ const handleLogout = async () => {
 }
 
 .app-mobile-more-menu {
+  border-color: var(--studio-line);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
   box-shadow:
-    0 8px 18px rgba(15, 23, 42, 0.08),
-    0 24px 48px rgba(15, 23, 42, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    0 12px 24px rgba(49, 35, 18, 0.08),
+    0 28px 56px rgba(49, 35, 18, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
   animation: mobile-menu-in 0.2s ease-out;
+}
+
+.app-mobile-tab {
+  border-radius: 16px;
+  color: var(--studio-muted);
+  transition: color 0.2s ease;
+}
+
+.app-mobile-tab-active {
+  color: var(--studio-accent);
+}
+
+.app-mobile-tab-icon {
+  display: flex;
+  width: 2.5rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.app-mobile-tab-active .app-mobile-tab-icon {
+  background: var(--studio-accent-soft);
+}
+
+.app-mobile-tab:active .app-mobile-tab-icon {
+  transform: scale(0.94);
+}
+
+.app-mobile-tab-label {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.app-mobile-tab-indicator {
+  position: absolute;
+  bottom: 0.15rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--studio-accent);
 }
 
 @keyframes mobile-menu-in {

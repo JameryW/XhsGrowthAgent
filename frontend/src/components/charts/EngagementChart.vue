@@ -33,27 +33,17 @@ const props = withDefaults(defineProps<Props>(), {
   height: 300,
 })
 
-// Neon colors for bars - refined palette
+// Studio palette for bars and category accents.
 const neonColors = {
-  pink: '#F43F5E',
-  cyan: '#14B8A6',
-  purple: '#8B5CF6',
-  peach: '#F59E0B',
+  pink: '#DE463D',
+  cyan: '#1F8876',
+  purple: '#7D6492',
+  peach: '#C08A35',
 }
 
 // ponytail: per-category palette so the 4 engagement types are visually
 // distinct, not a single monochrome bar set. Anchored to the metric palette.
-const CATEGORY_COLORS = ['#F43F5E', '#8B5CF6', '#14B8A6', '#F59E0B']
-
-// Static variant → border-class map. Interpolated classes like
-// `border-${variant}-200/30` are invisible to Tailwind's content scan and get
-// purged, so the tint never rendered.
-const VARIANT_BORDER_CLASS: Record<NonNullable<Props['variant']>, string> = {
-  pink: 'border-rose-200/30',
-  cyan: 'border-teal-200/30',
-  purple: 'border-violet-200/30',
-  peach: 'border-amber-200/30',
-}
+const CATEGORY_COLORS = ['#DE463D', '#7D6492', '#1F8876', '#C08A35']
 
 const totalValue = computed(() => props.data.reduce((sum, d) => sum + d.value, 0))
 // All-zero data is as empty as no data: four 0-height bars read as a broken
@@ -139,18 +129,17 @@ const chartOption = computed(() => {
 
 <template>
   <div
-    class="dark-explicit rounded-xl md:rounded-2xl p-3 md:p-6 transition-all duration-200 hover:shadow-lg bg-white/90 backdrop-blur-sm border border-slate-200/50 dark:bg-slate-900/90 dark:border-slate-700/55"
-    :class="VARIANT_BORDER_CLASS[props.variant]"
+    class="chart-card studio-card studio-card-hover"
     role="figure"
     :aria-label="chartDescription"
   >
     <!-- Title bar (matches TrendChart style) -->
-    <div v-if="props.title" class="text-xs text-slate-500 mb-4 flex items-center justify-between gap-2 font-medium uppercase tracking-wide">
+    <div v-if="props.title" class="chart-title">
       <div class="flex items-center gap-2">
         <div class="w-2 h-2 rounded-full" :style="{ background: neonColors[props.variant] }" aria-hidden="true" />
         {{ props.title }}
       </div>
-      <span v-if="totalValue > 0" class="text-slate-400 normal-case tracking-normal font-semibold tabular-nums">{{ formatNumber(totalValue, locale) }}</span>
+      <span v-if="totalValue > 0" class="text-[color:var(--studio-muted)] normal-case tracking-normal font-semibold studio-num">{{ formatNumber(totalValue, locale) }}</span>
     </div>
 
     <div v-if="!hasChartData" class="dark-explicit flex items-center justify-center rounded-lg border border-dashed border-slate-200 text-sm text-slate-400 dark:border-slate-700 dark:text-slate-500" :style="{ height: `${props.height}px` }" role="status">
@@ -186,6 +175,31 @@ const chartOption = computed(() => {
 </template>
 
 <style scoped>
+.chart-card {
+  padding: clamp(0.95rem, 2vw, 1.5rem);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 330px;
+}
+
+.chart-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--studio-ink-soft);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.chart-card > div[role="status"] {
+  border-color: var(--studio-line-strong);
+  color: var(--studio-muted);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

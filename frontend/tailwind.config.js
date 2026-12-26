@@ -8,33 +8,35 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Modern refined neon palette - softer gradients
+        // Studio palette — cinnabar, pine and amber on warm paper.
+        // Legacy `neon-*` names are kept so existing components inherit the
+        // refreshed palette without a risky class-by-class migration.
         neon: {
-          // Primary accent - refined coral/rose
-          pink: '#F43F5E',
-          pinkLight: '#FB7185',
-          pinkDark: '#BE123C',
-          // Secondary accent - refined teal/emerald
-          cyan: '#14B8A6',
-          cyanLight: '#5EEAD4',
-          cyanDark: '#0D9488',
-          // Tertiary - refined indigo/violet
-          purple: '#8B5CF6',
-          purpleLight: '#A78BFA',
-          purpleDark: '#7C3AED',
-          // Warm accent - refined amber/orange
-          peach: '#F59E0B',
-          peachLight: '#FBBF24',
-          peachDark: '#D97706',
+          // Primary accent — cinnabar
+          pink: '#DE463D',
+          pinkLight: '#F06A5E',
+          pinkDark: '#B5342D',
+          // Secondary accent — pine teal
+          cyan: '#1F8876',
+          cyanLight: '#53AD99',
+          cyanDark: '#176557',
+          // Tertiary accent — smoke aubergine
+          purple: '#7D6492',
+          purpleLight: '#A28AB5',
+          purpleDark: '#5E4A6E',
+          // Warm accent — saffron
+          peach: '#C08A35',
+          peachLight: '#DDAE61',
+          peachDark: '#95671F',
           // Supporting colors
-          blue: '#3B82F6',
-          blueLight: '#60A5FA',
-          green: '#10B981',
-          greenLight: '#34D399',
-          yellow: '#EAB308',
-          yellowLight: '#FACC15',
-          red: '#EF4444',
-          redLight: '#F87171',
+          blue: '#4C78A8',
+          blueLight: '#7A9EC6',
+          green: '#2E8B67',
+          greenLight: '#64B393',
+          yellow: '#C99A35',
+          yellowLight: '#E4BC67',
+          red: '#D63E36',
+          redLight: '#EE766D',
         },
         // Light mode backgrounds
         light: {
@@ -59,10 +61,15 @@ export default {
       },
       fontFamily: {
         mono: ['JetBrains Mono', 'Monaco', 'Consolas', 'Liberation Mono', 'monospace'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Georgia', 'serif'],
       },
       boxShadow: {
-        // Subtle neon shadows - elegant and minimal for light theme
+        // Soft studio elevation — warm-tinted, never neon-glow heavy.
+        'studio-sm': '0 1px 2px rgba(47,35,20,0.04), 0 8px 24px -14px rgba(47,35,20,0.18)',
+        'studio-md': '0 2px 4px rgba(47,35,20,0.04), 0 20px 48px -24px rgba(47,35,20,0.28)',
+        'studio-lg': '0 30px 70px -32px rgba(47,35,20,0.42)',
+        // Legacy aliases kept for older components.
         'neon-pink': '0 0 8px rgba(244,63,94,0.15)',
         'neon-pink-sm': '0 0 4px rgba(244,63,94,0.2)',
         'neon-pink-lg': '0 0 12px rgba(244,63,94,0.2)',

@@ -75,78 +75,133 @@ function formatRate(rate: number): string {
 </script>
 
 <template>
-  <section
-    class="rounded-xl border border-teal-100/80 bg-gradient-to-br from-teal-50/80 via-white to-cyan-50/60 p-4 shadow-sm md:rounded-2xl md:p-5 dark:border-teal-500/20 dark:from-slate-900/90 dark:via-slate-900/80 dark:to-cyan-950/40 dark-explicit"
-    aria-labelledby="learning-recs-title"
-  >
-    <div class="mb-3 flex items-start gap-2">
-      <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-teal-400 to-cyan-400 shadow-sm">
-        <AppIcon name="Sparkles" size="sm" variant="white" aria-hidden="true" />
-      </div>
+  <section class="studio-card learning-panel" aria-labelledby="learning-recs-title">
+    <header class="learning-head">
+      <span class="learning-icon" aria-hidden="true">
+        <AppIcon name="Sparkles" size="sm" variant="pink" />
+      </span>
       <div class="min-w-0 flex-1">
-        <h2 id="learning-recs-title" class="text-sm font-semibold text-slate-700">
-          {{ t('home.learningRecs.title') }}
-        </h2>
-        <p class="text-[11px] leading-5 text-slate-400">
-          {{ t('home.learningRecs.subtitle') }}
-        </p>
+        <p class="studio-label">{{ t('home.learningRecs.title') }}</p>
+        <p class="learning-subtitle">{{ t('home.learningRecs.subtitle') }}</p>
       </div>
-    </div>
+      <h2 id="learning-recs-title" class="sr-only">{{ t('home.learningRecs.title') }}</h2>
+    </header>
 
-    <div v-if="loading" class="py-4 text-center text-xs text-slate-400">
+    <div v-if="loading" class="learning-loading" role="status">
       {{ t('home.learningRecs.loading') }}
     </div>
 
-    <div
-      v-else-if="empty"
-      role="status"
-      class="rounded-lg border border-dashed border-slate-200 bg-white/70 px-3 py-4 text-center dark:border-slate-600/50 dark:bg-slate-900/50 dark-explicit"
-    >
-      <p class="text-xs font-medium text-slate-600">{{ t('home.learningRecs.emptyTitle') }}</p>
-      <p class="mt-1 text-[11px] leading-5 text-slate-400">
+    <div v-else-if="empty" role="status" class="learning-empty">
+      <p class="learning-empty-title">{{ t('home.learningRecs.emptyTitle') }}</p>
+      <p class="mt-1 text-[11px] leading-5 text-[color:var(--studio-muted)]">
         {{ t('home.learningRecs.emptyBody') }}
       </p>
-      <p v-if="emptyReason === 'load_failed'" class="mt-1 text-[10px] text-amber-600">
+      <p v-if="emptyReason === 'load_failed'" class="mt-1 text-[10px] text-[color:var(--studio-gold-ink)]">
         {{ t('home.learningRecs.loadFailed') }}
       </p>
     </div>
 
     <ul v-else class="space-y-2" role="list">
-      <li
-        v-for="item in items"
-        :key="item.related_note_id + item.topic"
-        class="flex flex-col gap-2 rounded-xl border border-white/80 bg-white/90 p-3 shadow-sm sm:flex-row sm:items-center dark:border-slate-700/50 dark:bg-slate-900/70 dark-explicit"
-      >
+      <li v-for="item in items" :key="item.related_note_id + item.topic" class="learning-item">
         <div class="min-w-0 flex-1">
-          <p class="truncate text-sm font-semibold text-slate-700">{{ item.topic }}</p>
-          <p class="mt-0.5 truncate text-[11px] text-slate-400">
+          <p class="truncate text-sm font-semibold text-[color:var(--studio-ink)]">{{ item.topic }}</p>
+          <p class="mt-0.5 truncate text-[11px] text-[color:var(--studio-muted)]">
             {{ item.note_title || item.related_note_id }}
             · {{ t('home.learningRecs.engagement', { rate: formatRate(item.engagement_rate) }) }}
           </p>
         </div>
         <div class="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            class="min-h-11 inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-3 text-xs font-semibold text-teal-700 transition hover:bg-teal-100 dark:border-teal-500/30 dark:bg-teal-950/40 dark:text-teal-300 dark-explicit"
-            @click="apply(item)"
-          >
-            <AppIcon name="Check" size="sm" variant="cyan" aria-hidden="true" />
+          <button type="button" class="studio-btn studio-btn-pine studio-btn-sm" @click="apply(item)">
+            <AppIcon name="Check" size="sm" variant="white" aria-hidden="true" />
             {{ t('home.learningRecs.apply') }}
           </button>
-          <button
-            type="button"
-            class="min-h-11 inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-600 transition hover:bg-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark-explicit"
-            @click="openEvidence(item)"
-          >
-            <AppIcon name="ExternalLink" size="sm" variant="cyan" aria-hidden="true" />
+          <button type="button" class="studio-btn studio-btn-line studio-btn-sm" @click="openEvidence(item)">
+            <AppIcon name="ExternalLink" size="sm" variant="muted" aria-hidden="true" />
             {{ t('home.learningRecs.evidence') }}
           </button>
         </div>
       </li>
     </ul>
 
-    <p class="mt-3 text-[10px] leading-4 text-slate-400">
+    <p class="learning-trace">
       {{ t('home.learningRecs.traceHint', { doc: outcomeDoc }) }}
     </p>
   </section>
 </template>
+
+<style scoped>
+.learning-panel {
+  padding: 1.1rem;
+}
+
+.learning-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.learning-icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--studio-accent-soft);
+}
+
+.learning-subtitle {
+  margin-top: 0.2rem;
+  color: var(--studio-muted);
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.learning-loading {
+  padding: 1rem 0;
+  color: var(--studio-muted);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.learning-empty {
+  border: 1px dashed var(--studio-line-strong);
+  border-radius: 13px;
+  background: var(--studio-surface-soft);
+  padding: 0.8rem;
+  text-align: center;
+}
+
+.learning-empty-title {
+  color: var(--studio-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.learning-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 13px;
+  background: var(--studio-surface-soft);
+  padding: 0.65rem 0.75rem;
+}
+
+.learning-trace {
+  margin-top: 0.75rem;
+  color: var(--studio-faint);
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .learning-item {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+</style>

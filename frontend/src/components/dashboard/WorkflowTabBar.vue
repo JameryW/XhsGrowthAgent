@@ -357,96 +357,193 @@ watch(confirmCloseTabId, async (id) => {
 
 <style scoped>
 .workflow-tab-bar {
-  @apply relative;
+  position: relative;
 }
 
 .tabs-scroll {
-  @apply flex items-center gap-1.5 overflow-x-auto px-1 py-1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding: 0.25rem;
   scrollbar-width: thin;
 }
 
 .tab-item {
-  @apply flex items-center gap-1.5 px-3 py-1.5 rounded-lg
-         bg-slate-100/80 text-slate-500 hover:bg-slate-200/80 hover:text-slate-700
-         transition-colors max-w-[180px] min-w-[100px] shrink-0 select-none;
+  display: flex;
+  min-width: 15rem;
+  max-width: 19rem;
+  flex: none;
+  align-items: center;
+  gap: 0.15rem;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  padding: 0.15rem 0.2rem 0.15rem 0.75rem;
+  color: var(--studio-muted);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
+}
+
+.tab-item:hover {
+  background: var(--studio-surface-soft);
 }
 
 .tab-item.active {
-  @apply bg-white/[.98] text-slate-800 shadow-sm ring-1 ring-slate-200/60;
+  border-color: var(--studio-line);
+  background: var(--studio-surface);
+  box-shadow: var(--studio-shadow-sm);
 }
 
 .tab-main {
-  @apply flex items-center gap-1.5 min-w-0 flex-1 rounded;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 8px;
 }
 
 .tab-main:focus-visible {
-  @apply outline-none ring-2 ring-teal-400;
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
 }
 
 .tab-icon {
-  @apply shrink-0;
+  flex: none;
+}
+
+.tab-rename,
+.tab-close {
+  display: flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: var(--studio-muted);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .tab-rename {
-  @apply flex min-h-11 min-w-[44px] shrink-0 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-200/80 hover:text-slate-600;
+  opacity: 0.65;
 }
 
+.tab-item:hover .tab-rename,
 .tab-rename:focus-visible {
-  @apply outline-none ring-2 ring-teal-400;
+  opacity: 1;
+}
+
+.tab-rename:hover {
+  background: var(--studio-surface-strong);
+  color: var(--studio-ink);
+}
+
+.tab-close:hover {
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+.tab-rename:focus-visible,
+.tab-close:focus-visible,
+.tab-overflow-trigger:focus-visible,
+.overflow-main:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
 }
 
 .tab-label {
-  @apply truncate text-xs;
+  overflow: hidden;
+  color: var(--studio-ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-item.active .tab-label {
+  color: var(--studio-ink);
 }
 
 .tab-edit-input {
-  @apply min-h-11 w-full rounded bg-slate-50 px-1 py-0.5 text-xs text-slate-800 outline-none ring-1 ring-rose-300;
-}
-
-.tab-close {
-  /* DB-12: tap target ≥44px (icon stays small via inner span). */
-  @apply shrink-0 p-0.5 rounded hover:bg-slate-200/80 text-slate-400 hover:text-slate-600 transition-colors min-w-[44px] min-h-11 flex items-center justify-center;
+  min-height: 2.75rem;
+  width: 100%;
+  border: 1px solid var(--studio-accent);
+  border-radius: 8px;
+  background: var(--studio-surface);
+  padding: 0.25rem 0.45rem;
+  color: var(--studio-ink);
+  font-size: 0.76rem;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--studio-accent-soft);
 }
 
 .tab-overflow-trigger {
-  @apply flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg
-         hover:bg-slate-200/80 text-slate-400 hover:text-slate-600 transition-colors shrink-0
-         min-w-[44px] min-h-11;
+  display: flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: 10px;
+  padding: 0.25rem 0.5rem;
+  color: var(--studio-muted);
+  transition: background-color 0.2s ease;
 }
 
-.tab-overflow-trigger:focus-visible {
-  @apply outline-none ring-2 ring-teal-400;
+.tab-overflow-trigger:hover {
+  background: var(--studio-surface-soft);
 }
 
 .overflow-dropdown {
-  @apply absolute right-2 top-full mt-1 bg-white/[.98] backdrop-blur-sm rounded-xl border border-slate-200/50 shadow-xl
-         py-1 min-w-[200px] max-h-[300px] overflow-y-auto z-dropdown;
+  position: absolute;
+  right: 0.5rem;
+  top: 100%;
+  z-index: 40;
+  margin-top: 0.3rem;
+  max-height: 18rem;
+  min-width: 13rem;
+  overflow-y: auto;
+  border: 1px solid var(--studio-line);
+  border-radius: 14px;
+  background: var(--studio-surface);
+  padding: 0.3rem;
+  box-shadow: var(--studio-shadow-md);
 }
 
 .overflow-item {
-  @apply flex items-center gap-1.5 px-3 py-2 text-slate-500
-         hover:bg-slate-50 hover:text-slate-700 transition-colors;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9px;
+  padding: 0.2rem 0.4rem 0.2rem 0.65rem;
+  color: var(--studio-muted);
+  transition: background-color 0.2s ease;
+}
+
+.overflow-item:hover {
+  background: var(--studio-surface-soft);
 }
 
 .overflow-item.active {
-  @apply bg-slate-50/80 text-slate-800;
+  background: var(--studio-surface-soft);
+  color: var(--studio-ink);
 }
 
 .overflow-main {
-  @apply flex items-center gap-1.5 min-w-0 flex-1 text-left rounded;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 8px;
+  text-align: left;
 }
 
 .overflow-edit {
-  @apply min-w-0 flex-1;
+  min-width: 0;
+  flex: 1;
 }
-
-.overflow-main:focus-visible {
-  @apply outline-none ring-2 ring-teal-400;
-}
-
-/* Dark styles for this tab bar are owned by the main.css remap rules
- * `html.dark .workflow-tab-bar .tab-item[.active/:hover]` and
- * `.overflow-item[:hover/.active]` (!important). The former scoped
- * `:global(html.dark) …` duplicates here compiled to bare `html.dark`
- * and could never win over the !important layer, so they were removed. */
 </style>

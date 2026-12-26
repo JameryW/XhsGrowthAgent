@@ -32,22 +32,16 @@ const props = withDefaults(defineProps<Props>(), {
   height: 300,
 })
 
-// Neon colors for chart - refined palette
+// Cinnabar / pine / aubergine — matches the warm studio canvas.
 const neonColors = {
-  pink: { main: '#F43F5E', gradient: ['rgba(244,63,94,0.2)', 'rgba(244,63,94,0)'] },
-  cyan: { main: '#14B8A6', gradient: ['rgba(20,184,166,0.2)', 'rgba(20,184,166,0)'] },
-  purple: { main: '#8B5CF6', gradient: ['rgba(139,92,246,0.2)', 'rgba(139,92,246,0)'] },
+  pink: { main: '#DE463D', gradient: ['rgba(222,70,61,0.18)', 'rgba(222,70,61,0)'] },
+  cyan: { main: '#1F8876', gradient: ['rgba(31,136,118,0.18)', 'rgba(31,136,118,0)'] },
+  purple: { main: '#7D6492', gradient: ['rgba(125,100,146,0.16)', 'rgba(125,100,146,0)'] },
 }
 
 // Static variant → border-class map. Interpolated classes like
 // `border-${variant}-200/30` are invisible to Tailwind's content scan and get
 // purged, so the tint never rendered.
-const VARIANT_BORDER_CLASS: Record<NonNullable<Props['variant']>, string> = {
-  pink: 'border-rose-200/30',
-  cyan: 'border-teal-200/30',
-  purple: 'border-violet-200/30',
-}
-
 // Accessibility: compute chart description for screen readers
 const chartDescription = computed(() => {
   if (props.data.length === 0) return t('charts.noData')
@@ -145,12 +139,11 @@ const chartOption = computed(() => {
 
 <template>
   <div
-    class="dark-explicit rounded-xl md:rounded-2xl p-3 md:p-6 transition-all duration-200 hover:shadow-lg bg-white/90 backdrop-blur-sm border border-slate-200/50 dark:bg-slate-900/90 dark:border-slate-700/55"
-    :class="VARIANT_BORDER_CLASS[props.variant]"
+    class="chart-card studio-card studio-card-hover"
     role="figure"
     :aria-label="chartDescription"
   >
-    <div v-if="props.title" class="text-xs text-slate-500 mb-4 flex items-center gap-2 font-medium uppercase tracking-wide">
+    <div v-if="props.title" class="chart-title">
       <div class="w-2 h-2 rounded-full" :style="{ background: neonColors[props.variant].main }" aria-hidden="true" />
       {{ props.title }}
     </div>
@@ -191,6 +184,30 @@ const chartOption = computed(() => {
 </template>
 
 <style scoped>
+.chart-card {
+  padding: clamp(0.95rem, 2vw, 1.5rem);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 330px;
+}
+
+.chart-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--studio-ink-soft);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.chart-card > div[role="status"] {
+  border-color: var(--studio-line-strong);
+  color: var(--studio-muted);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

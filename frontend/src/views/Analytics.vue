@@ -683,15 +683,6 @@ const insightVariant = (type: string) => {
   }
 }
 
-const insightBg = (type: string) => {
-  switch (type) {
-    case 'trend': return 'bg-teal-50 border-teal-100'
-    case 'opportunity': return 'bg-violet-50 border-violet-100'
-    case 'warning': return 'bg-amber-50 border-amber-100'
-    default: return 'dark-explicit bg-slate-50 border-slate-100 dark:bg-slate-800/70 dark:border-slate-700/50'
-  }
-}
-
 function startWithTopic(topic: string, niche?: string) {
   // Topic text is user content; keep it in the navigation query only and send
   // a categorical telemetry event so browser listeners/beacons never receive
@@ -724,7 +715,8 @@ function startWithTopic(topic: string, niche?: string) {
         </span>
       </template>
       <template #actions>
-        <NeonButton
+        <div class="analytics-header-actions">
+          <NeonButton
           variant="cyan"
           size="sm"
           class="min-h-11 w-full sm:w-auto"
@@ -736,22 +728,23 @@ function startWithTopic(topic: string, niche?: string) {
             {{ analyticsStore.isLoading ? t('analytics.refreshing') : t('analytics.refresh') }}
           </span>
         </NeonButton>
-        <div v-if="!isLoading && !hasError && !isEmpty" class="grid w-full grid-cols-3 gap-1.5 sm:w-auto">
-          <NeonButton
-            v-for="p in ['daily', 'weekly', 'monthly']"
-            :key="p"
-            :variant="analyticsStore.period === p ? 'cyan' : 'ghost'"
-            size="sm"
-            class="min-h-11 min-w-0 justify-center px-2 sm:px-3"
-            @click="setPeriod(p as any)"
-            :aria-pressed="analyticsStore.period === p"
-            :aria-label="periodLabelFor(p as any)"
-          >
-            <span class="inline-flex items-center justify-center gap-1 whitespace-nowrap">
-              <AppIcon name="Calendar" size="sm" :variant="analyticsStore.period === p ? 'white' : 'cyan'" />
-              {{ periodLabelFor(p as any) }}
-            </span>
-          </NeonButton>
+          <div v-if="!isLoading && !hasError && !isEmpty" class="grid w-full grid-cols-3 gap-1.5 sm:w-auto">
+            <NeonButton
+              v-for="p in ['daily', 'weekly', 'monthly']"
+              :key="p"
+              :variant="analyticsStore.period === p ? 'cyan' : 'ghost'"
+              size="sm"
+              class="min-h-11 min-w-0 justify-center px-2 sm:px-3"
+              @click="setPeriod(p as any)"
+              :aria-pressed="analyticsStore.period === p"
+              :aria-label="periodLabelFor(p as any)"
+            >
+              <span class="inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                <AppIcon name="Calendar" size="sm" :variant="analyticsStore.period === p ? 'white' : 'cyan'" />
+                {{ periodLabelFor(p as any) }}
+              </span>
+            </NeonButton>
+          </div>
         </div>
       </template>
     </PageHeader>
@@ -879,15 +872,15 @@ function startWithTopic(topic: string, niche?: string) {
     </div>
 
     <!-- Growth insights (AN-06: conclusion-first — insights before charts) -->
-    <div v-if="insights.length > 0 || trendTopics.length > 0" class="card">
+    <div v-if="insights.length > 0 || trendTopics.length > 0" class="card analytics-insights">
       <div class="flex items-center gap-2 md:gap-3 mb-3 md:mb-5">
-        <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-sm">
+        <div class="analytics-insights-icon flex items-center justify-center">
           <AppIcon name="Lightbulb" size="sm" variant="white" class="md:hidden" :aria-label="t('analytics.insights.title')" />
           <AppIcon name="Lightbulb" size="md" variant="white" class="hidden md:block" :aria-label="t('analytics.insights.title')" />
         </div>
         <div class="flex-1">
-          <div class="text-amber-600 font-semibold text-xs md:text-sm">{{ t('analytics.insights.title') }}</div>
-          <div class="text-[10px] md:text-xs text-slate-400">{{ t('analytics.insights.subtitle') }}</div>
+          <div class="analytics-insights-title">{{ t('analytics.insights.title') }}</div>
+          <div class="analytics-insights-subtitle">{{ t('analytics.insights.subtitle') }}</div>
         </div>
       </div>
 
@@ -896,8 +889,8 @@ function startWithTopic(topic: string, niche?: string) {
         <div
           v-for="(insight, idx) in insights"
           :key="idx"
-          class="flex items-start gap-2 md:gap-3 p-2.5 md:p-4 rounded-lg border"
-          :class="insightBg(insight.type)"
+          class="analytics-insight flex items-start gap-2 md:gap-3 p-2.5 md:p-4 rounded-lg border"
+          :data-insight-type="insight.type"
         >
           <div class="w-6 h-6 rounded flex items-center justify-center flex-shrink-0 mt-0.5" :class="{
             'dark-explicit bg-teal-100 dark:bg-teal-950/50': insight.type === 'trend',
@@ -907,7 +900,7 @@ function startWithTopic(topic: string, niche?: string) {
           }">
             <AppIcon :name="insightIcon(insight.type)" size="sm" :variant="insightVariant(insight.type) as any" />
           </div>
-          <p class="text-xs md:text-sm text-slate-700">{{ insight.message }}</p>
+          <p class="analytics-insight-message text-xs md:text-sm">{{ insight.message }}</p>
         </div>
       </div>
 
@@ -922,7 +915,7 @@ function startWithTopic(topic: string, niche?: string) {
             :key="topic"
             type="button"
             @click="startWithTopic(topic)"
-            class="min-h-11 px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-100 text-teal-700 text-xs font-medium hover:bg-teal-100 hover:border-teal-200 transition-all duration-200 flex items-center gap-1.5"
+            class="analytics-topic-chip min-h-11 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 flex items-center gap-1.5"
           >
             <AppIcon name="Sparkles" size="sm" variant="cyan" />
             {{ topic }}
@@ -1195,3 +1188,96 @@ function startWithTopic(topic: string, niche?: string) {
     </div>
   </Teleport>
 </template>
+
+<style scoped>
+.analytics-insights {
+  padding: clamp(1rem, 2.2vw, 1.6rem);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
+}
+
+.analytics-header-actions {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (min-width: 1024px) {
+  /* Reserve the settled width (refresh + 3 period buttons) so their arrival
+     does not slide the refresh button and count toward CLS. */
+  .analytics-header-actions {
+    min-width: 25.25rem;
+  }
+}
+
+.analytics-insights-icon {
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: none;
+  border-radius: 12px;
+  background: var(--studio-gold-soft);
+}
+
+.analytics-insights-title {
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+.analytics-insights-subtitle {
+  margin-top: 0.15rem;
+  color: var(--studio-muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.analytics-insight {
+  border-color: var(--studio-line) !important;
+  background: var(--studio-surface-soft) !important;
+  color: var(--studio-ink-soft);
+}
+
+.analytics-insight[data-insight-type="warning"] {
+  border-color: rgba(181, 127, 44, 0.24) !important;
+  background: var(--studio-gold-soft) !important;
+}
+
+.analytics-insight[data-insight-type="opportunity"] {
+  background: var(--studio-surface-soft) !important;
+}
+
+.analytics-insight > div:first-child {
+  background: var(--studio-surface) !important;
+  border: 1px solid var(--studio-line);
+}
+
+.analytics-insight-message {
+  color: var(--studio-ink-soft);
+  line-height: 1.7;
+}
+
+.analytics-topic-chip {
+  border: 1px solid var(--studio-line);
+  background: var(--studio-surface-soft);
+  color: var(--studio-ink-soft);
+}
+
+.analytics-topic-chip:hover {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+.analytics-topic-chip span {
+  color: var(--studio-accent);
+}
+
+.analytics-insights > div:last-child {
+  border-color: var(--studio-line);
+}
+</style>

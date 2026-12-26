@@ -193,13 +193,6 @@ const connectionLabel = computed(() => {
   return t('nav.ws.disconnected')
 })
 
-const navColorClasses: Record<NavColor, { icon: string; activeIcon: string; marker: string }> = {
-  pink: { icon: 'text-neon-pink', activeIcon: 'bg-neon-pink/12 ring-neon-pink/20', marker: 'from-neon-pink to-neon-peach' },
-  cyan: { icon: 'text-neon-cyan', activeIcon: 'bg-neon-cyan/12 ring-neon-cyan/20', marker: 'from-neon-cyan to-neon-green' },
-  purple: { icon: 'text-neon-purple', activeIcon: 'bg-neon-purple/12 ring-neon-purple/20', marker: 'from-neon-purple to-neon-cyan' },
-  peach: { icon: 'text-neon-peach', activeIcon: 'bg-neon-peach/12 ring-neon-peach/20', marker: 'from-neon-peach to-neon-pink' },
-}
-
 const handleAccountClick = () => router.push('/settings?tab=xhs-accounts')
 
 // HelpCenter handlers
@@ -241,55 +234,60 @@ watch(
 
 <template>
   <nav
-    class="app-sidebar liquid-glass-nav relative flex flex-col overflow-hidden border-r border-white/30 transition-all duration-300 dark-explicit dark:border-slate-500/[0.42]"
-    :class="isTablet ? 'w-[76px] p-3' : 'w-[264px] p-4'"
+    class="app-sidebar"
+    :class="isTablet ? 'w-[82px] px-3 py-4' : 'w-[272px] px-4 py-5'"
     role="navigation"
     :aria-label="t('nav.home')"
   >
-    <div class="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-neon-pink/10 blur-3xl" aria-hidden="true" />
-    <div class="pointer-events-none absolute -bottom-24 -right-20 h-64 w-64 rounded-full bg-neon-cyan/10 blur-3xl" aria-hidden="true" />
+    <div class="sidebar-ambient" aria-hidden="true" />
 
-    <!-- Logo -->
-    <div class="relative mb-5">
-      <div class="flex items-center" :class="isTablet ? 'justify-center' : 'gap-3'">
-        <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-400 via-rose-500 to-amber-400 shadow-lg shadow-rose-500/25 transition-transform duration-300 hover:scale-105" aria-hidden="true">
-          <AppIcon name="BookOpen" size="lg" variant="white" />
-        </div>
-        <div v-if="!isTablet">
-          <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-neon-pinkDark">{{ t('nav.brandEyebrow') }}</div>
-          <div class="mt-0.5 text-lg font-bold tracking-tight text-slate-800 dark-explicit dark:text-slate-200">{{ t('nav.appName') }}</div>
-        </div>
+    <!-- Brand -->
+    <div class="sidebar-brand relative mb-5" :class="isTablet ? 'justify-center' : ''">
+      <div class="sidebar-logo" aria-hidden="true">
+        <AppIcon name="BookOpen" size="lg" variant="white" />
       </div>
-      <div v-if="!isTablet" class="dark-explicit mt-4 rounded-2xl border border-white/70 bg-white/60 p-3 shadow-sm backdrop-blur-sm dark:border-slate-700/55 dark:bg-slate-900/75" role="status" aria-live="polite" :aria-label="t('nav.workspaceStatus')">
-        <div class="flex items-center gap-2">
-          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900/90" aria-hidden="true">
-            <AppIcon :name="workspaceStatus.icon" size="sm" variant="white" />
-          </span>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ t('nav.workspaceStatus') }}</span>
-              <span class="h-2 w-2 rounded-full" :class="workspaceStatus.tone === 'rose' ? 'bg-rose-400' : workspaceStatus.tone === 'amber' ? 'bg-amber-400' : workspaceStatus.tone === 'cyan' ? 'bg-cyan-400' : workspaceStatus.tone === 'emerald' ? 'bg-emerald-400' : 'bg-slate-300'" aria-hidden="true" />
-            </div>
-            <div class="truncate text-xs font-bold text-slate-700 dark-explicit dark:text-slate-200">{{ workspaceStatus.label }}</div>
-          </div>
-        </div>
-        <div class="mt-2 flex items-center justify-between gap-2 text-[10px] text-slate-400">
-          <span class="truncate">{{ t('nav.phase') }} · {{ phaseLabel }}</span>
-          <span v-if="activeNavItem" class="shrink-0 text-neon-pinkDark">{{ activeNavItem.label }}</span>
-        </div>
-      </div>
-      <!-- Tablet: phase indicator dot only -->
-      <div v-else class="mt-3 flex flex-col items-center gap-2" role="status" :aria-label="workspaceStatus.label">
-        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/90" aria-hidden="true">
-          <AppIcon :name="workspaceStatus.icon" size="sm" variant="white" />
-        </span>
-        <span class="h-2 w-2 rounded-full" :class="workspaceStatus.tone === 'rose' ? 'bg-rose-400' : workspaceStatus.tone === 'amber' ? 'bg-amber-400' : workspaceStatus.tone === 'cyan' ? 'bg-cyan-400' : workspaceStatus.tone === 'emerald' ? 'bg-emerald-400' : 'bg-slate-300'" />
+      <div v-if="!isTablet" class="min-w-0">
+        <div class="sidebar-brand-eyebrow">{{ t('nav.brandEyebrow') }}</div>
+        <div class="sidebar-brand-name">{{ t('nav.appName') }}</div>
       </div>
     </div>
 
-    <!-- 开始创作按钮 -->
+    <!-- Workspace pulse -->
+    <div
+      v-if="!isTablet"
+      class="sidebar-status relative mb-4"
+      role="status"
+      aria-live="polite"
+      :aria-label="t('nav.workspaceStatus')"
+    >
+      <div class="flex items-center gap-2.5">
+        <span class="sidebar-status-icon" aria-hidden="true">
+          <AppIcon :name="workspaceStatus.icon" size="sm" variant="white" />
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="sidebar-status-label">{{ t('nav.workspaceStatus') }}</div>
+          <div class="sidebar-status-value truncate">{{ workspaceStatus.label }}</div>
+        </div>
+        <span
+          class="h-2 w-2 shrink-0 rounded-full"
+          :class="workspaceStatus.tone === 'rose' ? 'bg-rose-400' : workspaceStatus.tone === 'amber' ? 'bg-amber-400' : workspaceStatus.tone === 'cyan' ? 'bg-teal-400' : workspaceStatus.tone === 'emerald' ? 'bg-emerald-400' : 'bg-stone-500'"
+          aria-hidden="true"
+        />
+      </div>
+      <div class="sidebar-helper mt-2.5 flex items-center justify-between gap-2 text-[11px]">
+        <span class="truncate">{{ t('nav.phase') }} · {{ phaseLabel }}</span>
+        <span v-if="activeNavItem" class="sidebar-current shrink-0">{{ activeNavItem.label }}</span>
+      </div>
+    </div>
+    <div v-else class="relative mb-4 flex justify-center" role="status" :aria-label="workspaceStatus.label">
+      <span class="sidebar-status-icon" aria-hidden="true">
+        <AppIcon :name="workspaceStatus.icon" size="sm" variant="white" />
+      </span>
+    </div>
+
+    <!-- Primary creation action -->
     <NeonButton
-      class="group mb-5 min-h-12 w-full"
+      class="group relative mb-5 min-h-12 w-full"
       :aria-label="t('nav.startWorkflow')"
       :title="isTablet ? t('nav.startWorkflow') : undefined"
       @click="goStart"
@@ -302,14 +300,13 @@ watch(
       <AppIcon v-if="!isTablet" name="ArrowRight" size="xs" variant="white" class="ml-auto transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
     </NeonButton>
 
-    <!-- Grouped navigation -->
-    <div class="app-nav-scroll relative min-h-0 flex-1 space-y-4 overflow-y-auto pr-0.5" role="list" :aria-label="t('nav.home')">
-      <section v-for="section in navSections" :key="section.key" class="app-nav-section" :aria-labelledby="`nav-section-${section.key}`">
-        <div class="app-nav-section-title mb-2 flex items-center gap-2 px-2" :class="isTablet ? 'justify-center px-0' : ''">
-          <span class="h-1.5 w-1.5 rounded-full bg-slate-300" aria-hidden="true" />
-          <span :id="`nav-section-${section.key}`" :class="isTablet ? 'sr-only' : 'text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400'">{{ section.label }}</span>
+    <!-- Navigation -->
+    <div class="sidebar-nav app-nav-scroll relative min-h-0 flex-1 space-y-5 overflow-y-auto" role="list" :aria-label="t('nav.home')">
+      <section v-for="section in navSections" :key="section.key" :aria-labelledby="`nav-section-${section.key}`">
+        <div class="sidebar-section-heading mb-2 flex items-center" :class="isTablet ? 'justify-center' : ''">
+          <span :id="`nav-section-${section.key}`" :class="isTablet ? 'sr-only' : ''">{{ section.label }}</span>
         </div>
-        <div class="app-nav-items space-y-1.5">
+        <div class="space-y-1">
           <button
             v-for="item in section.items"
             :key="item.path"
@@ -319,123 +316,108 @@ watch(
             @focus="warmNavPath(item.path)"
             @pointerdown="warmNavPath(item.path)"
             :class="[
-              'app-nav-item group relative flex min-h-12 w-full items-center rounded-2xl border text-left transition-all duration-200',
-              isTablet ? 'justify-center px-2' : 'gap-3 px-3',
-              isItemActive(item.path)
-                ? 'border-white/80 bg-white/85 shadow-md shadow-slate-900/5 ring-1 ring-slate-200/60 dark-explicit dark:border-slate-600/70 dark:bg-slate-800/90 dark:ring-slate-600/50'
-                : 'border-transparent hover:border-white/70 hover:bg-white/55 hover:shadow-sm dark:hover:border-slate-600/50 dark:hover:bg-slate-800/60'
+              'sidebar-nav-item group relative flex min-h-12 w-full items-center rounded-2xl text-left',
+              isTablet ? 'justify-center px-1' : 'gap-3 px-3',
+              isItemActive(item.path) ? 'sidebar-nav-active' : '',
             ]"
             :aria-current="isItemActive(item.path) ? 'page' : undefined"
             :aria-label="item.hint ? `${item.label}: ${item.hint}` : item.label"
             :title="isTablet ? `${item.label} · ${item.hint}` : undefined"
           >
-            <span
-              v-if="isItemActive(item.path)"
-              class="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b"
-              :class="navColorClasses[item.color].marker"
-              aria-hidden="true"
-            />
-            <span
-              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 transition-all duration-200"
-              :class="isItemActive(item.path) ? navColorClasses[item.color].activeIcon : 'bg-slate-100/80 ring-slate-200/60 group-hover:bg-white dark-explicit dark:bg-slate-800/80 dark:ring-slate-600/50 dark:group-hover:bg-slate-700'"
-              aria-hidden="true"
-            >
-              <AppIcon :name="item.icon" size="md" :variant="isItemActive(item.path) ? item.color : 'cyan'" :class="!isItemActive(item.path) ? navColorClasses[item.color].icon : ''" />
+            <span v-if="isItemActive(item.path)" class="sidebar-nav-marker" aria-hidden="true" />
+            <span class="sidebar-icon flex shrink-0 items-center justify-center" aria-hidden="true">
+              <AppIcon :name="item.icon" size="md" :variant="isItemActive(item.path) ? item.color : 'muted'" />
             </span>
             <span v-if="!isTablet" class="min-w-0 flex-1">
-              <span :class="['block truncate text-sm font-bold dark-explicit dark:text-slate-200', isItemActive(item.path) ? 'text-slate-800' : 'text-slate-600 group-hover:text-slate-800 dark:group-hover:text-slate-200']">{{ item.label }}</span>
-              <span class="mt-0.5 block truncate text-[10px] text-slate-400">{{ item.hint }}</span>
+              <span class="sidebar-nav-label block truncate">{{ item.label }}</span>
+              <span class="sidebar-nav-hint mt-0.5 block truncate">{{ item.hint }}</span>
             </span>
             <span
               v-if="item.badgeCount"
-              class="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-100 px-1.5 text-[10px] font-bold text-rose-600"
+              class="sidebar-badge"
               :aria-label="t('nav.status.reviewCount', { count: item.badgeCount })"
             >
               {{ item.badgeCount > 99 ? '99+' : item.badgeCount }}
             </span>
             <span
               v-else-if="item.needsAttention"
-              class="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-100 px-1.5 text-[10px] font-bold text-rose-600"
+              class="sidebar-badge"
               :aria-label="t('nav.status.reviewNeeded')"
             >
               !
             </span>
-            <AppIcon v-if="isItemActive(item.path) && !isTablet" name="ChevronRight" size="sm" variant="cyan" aria-hidden="true" />
           </button>
         </div>
       </section>
     </div>
 
-    <!-- 底部信息 -->
-    <div class="dark-explicit mt-4 border-t border-slate-200/70 pt-4 dark:border-slate-500/[0.48]" :aria-label="t('nav.systemInfo')">
-      <!-- Desktop: compact bottom section -->
+    <!-- Account + utilities -->
+    <div class="sidebar-footer relative mt-4 pt-4" :aria-label="t('nav.systemInfo')">
       <template v-if="!isTablet">
         <button
-          class="group dark-explicit mb-3 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-white/75 bg-white/65 px-3 text-left shadow-sm dark:border-slate-700/55 dark:bg-slate-900/80 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-200/70 hover:bg-cyan-50/70"
+          class="sidebar-account group mb-3 flex min-h-14 w-full items-center gap-3 text-left"
           :aria-label="t('nav.account')"
           :title="t('nav.accountManage')"
           @click="handleAccountClick"
         >
-          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-400 text-xs font-bold text-white shadow-sm" aria-hidden="true">{{ accountInitial }}</span>
+          <span class="sidebar-avatar shrink-0" aria-hidden="true">{{ accountInitial }}</span>
           <span class="min-w-0 flex-1">
-            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ t('nav.activeAccount') }}</span>
-            <span class="block truncate text-xs font-bold text-slate-700 dark-explicit dark:text-slate-200">{{ activeAccountName }}</span>
-            <span class="block truncate text-[10px] text-slate-400">{{ activeAccountNiche ? t('nav.accountNiche', { niche: activeAccountNiche }) : t('nav.accountPending') }}</span>
+            <span class="sidebar-account-label block">{{ t('nav.activeAccount') }}</span>
+            <span class="sidebar-account-name block truncate">{{ activeAccountName }}</span>
+            <span class="sidebar-account-niche block truncate">{{ activeAccountNiche ? t('nav.accountNiche', { niche: activeAccountNiche }) : t('nav.accountPending') }}</span>
           </span>
-          <AppIcon name="Settings" size="sm" variant="cyan" class="opacity-60 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+          <AppIcon name="Settings" size="sm" variant="muted" class="opacity-70 transition-opacity group-hover:opacity-100" aria-hidden="true" />
         </button>
 
-        <!-- Utilities row: realtime + language + theme -->
-        <div class="dark-explicit mb-2 flex items-center justify-between gap-2 rounded-xl bg-slate-50/70 px-2.5 py-2 dark:bg-slate-800/70">
+        <div class="sidebar-utils mb-2 flex items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-2">
-            <span class="h-2 w-2 shrink-0 rounded-full" :class="statusDotClass" aria-hidden="true" />
-            <span class="truncate text-[10px] font-medium text-slate-500 dark-explicit dark:text-slate-300">{{ connectionLabel }}</span>
+            <span class="shrink-0 rounded-full" :class="[statusDotClass, 'h-1.5 w-1.5']" aria-hidden="true" />
+            <span class="sidebar-helper truncate text-[11px]">{{ connectionLabel }}</span>
             <button
               v-if="realtimeStore.connectionStatus === 'disconnected'"
               @click="realtimeStore.connect()"
-              class="min-h-8 shrink-0 rounded-md px-1.5 text-[10px] font-bold text-rose-500 transition-colors hover:bg-rose-50"
+              class="sidebar-reconnect shrink-0 rounded-md px-1.5 text-[10px] font-bold"
             >
               {{ t('nav.ws.reconnect') }}
             </button>
           </div>
-          <div class="flex shrink-0 items-center gap-1">
+          <div class="flex shrink-0 items-center gap-0.5">
             <LanguageSwitcher />
             <ThemeToggle />
           </div>
         </div>
 
-        <!-- Actions: Help + Settings + Logout -->
-        <div class="flex items-center gap-1.5">
-          <HelpCenter
-            @open-faq="handleOpenFaq"
-            @open-shortcuts="handleOpenShortcuts"
-            @send-feedback="handleSendFeedback"
-          />
+        <div class="flex items-center gap-1">
+          <div class="sidebar-help">
+            <HelpCenter
+              @open-faq="handleOpenFaq"
+              @open-shortcuts="handleOpenShortcuts"
+              @send-feedback="handleSendFeedback"
+            />
+          </div>
           <button
             @click="router.push('/settings')"
-            class="flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs text-slate-400 transition-colors hover:bg-cyan-50 hover:text-teal-500"
+            class="sidebar-link flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs"
             :aria-label="t('nav.settings')"
             :title="t('nav.settings')"
           >
-            <AppIcon name="Settings" size="xs" variant="cyan" />
+            <AppIcon name="Settings" size="xs" variant="muted" />
             <span>{{ t('nav.settings') }}</span>
           </button>
           <button
             v-if="authStore.isAuthenticated"
             @click="handleLogout"
-            class="ml-auto flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-500"
+            class="sidebar-link sidebar-link-danger ml-auto flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs"
             :aria-label="t('nav.logout')"
           >
-            <AppIcon name="LogOut" size="xs" variant="pink" />
+            <AppIcon name="LogOut" size="xs" variant="muted" />
             <span>{{ t('nav.logout') }}</span>
           </button>
         </div>
       </template>
 
-      <!-- Tablet: compact bottom section -->
       <template v-else>
         <div class="flex flex-col items-center gap-2">
-          <!-- WS status dot (color + accessible text, not color alone) -->
           <div
             class="h-2 w-2 rounded-full"
             :class="statusDotClass"
@@ -446,35 +428,38 @@ watch(
             <span class="sr-only">{{ connectionLabel }}</span>
           </div>
           <button
-            class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-xs font-bold text-cyan-600 transition hover:bg-cyan-100"
+            class="sidebar-avatar flex h-10 w-10 items-center justify-center text-xs"
             :aria-label="t('nav.account')"
             :title="`${t('nav.activeAccount')}: ${activeAccountName}`"
             @click="handleAccountClick"
           >
             {{ accountInitial }}
           </button>
-          <!-- Settings -->
+          <div class="sidebar-tablet-help">
+            <HelpCenter
+              @open-faq="handleOpenFaq"
+              @open-shortcuts="handleOpenShortcuts"
+              @send-feedback="handleSendFeedback"
+            />
+          </div>
           <button
             @click="router.push('/settings')"
-            class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition-all hover:bg-teal-50 hover:text-teal-500"
+            class="sidebar-tablet-btn flex h-11 w-11 items-center justify-center rounded-xl"
             :aria-label="t('nav.settings')"
             :title="t('nav.settings')"
           >
-            <AppIcon name="Settings" size="sm" variant="cyan" />
+            <AppIcon name="Settings" size="sm" variant="muted" />
           </button>
-          <!-- Theme -->
           <ThemeToggle />
-          <!-- Language -->
           <LanguageSwitcher class="flex-col [&_button]:min-h-11 [&_button]:w-10" />
-          <!-- Logout -->
           <button
             v-if="authStore.isAuthenticated"
             @click="handleLogout"
-            class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition-all hover:bg-rose-50 hover:text-rose-500"
+            class="sidebar-tablet-btn sidebar-link-danger flex h-11 w-11 items-center justify-center rounded-xl"
             :aria-label="t('nav.logout')"
             :title="t('nav.logout')"
           >
-            <AppIcon name="LogOut" size="sm" variant="pink" />
+            <AppIcon name="LogOut" size="sm" variant="muted" />
           </button>
         </div>
       </template>
@@ -484,75 +469,405 @@ watch(
 
 <style scoped>
 .app-sidebar {
+  position: relative;
+  display: flex;
   flex-shrink: 0;
-  box-shadow:
-    1px 0 2px rgba(15, 23, 42, 0.03),
-    8px 0 24px rgba(15, 23, 42, 0.035),
-    inset -1px 0 rgba(255, 255, 255, 0.52);
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--studio-sidebar-line);
+  background: var(--studio-sidebar);
+  color: var(--studio-sidebar-ink);
 }
 
-/* Dark sidebar shadow is owned by main.css `html.dark .liquid-glass-nav`
- * (!important); a scoped override here could never win, so the dead
- * `:global(html.dark) .app-sidebar` duplicate was removed. */
-
-.app-nav-scroll {
-  scrollbar-gutter: stable;
+.sidebar-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(220px 220px at 0% 0%, rgba(255, 107, 93, 0.13), transparent 72%),
+    radial-gradient(220px 240px at 100% 100%, rgba(113, 197, 178, 0.07), transparent 72%);
 }
 
-.app-nav-section {
-  padding: 0.45rem 0.35rem 0.55rem;
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  border-radius: 1.25rem;
-  background: rgba(255, 255, 255, 0.16);
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-/* NOTE: `:global(html.dark) .x` in scoped styles compiles to bare `html.dark`
- * in this toolchain (the trailing class is dropped), so the dark override
- * never matched. Plain `html.dark .x` scopes correctly. */
-html.dark .app-nav-section {
-  border-color: rgba(100, 116, 139, 0.35);
-  background: rgba(15, 23, 42, 0.45);
+.sidebar-logo {
+  display: flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--studio-accent);
+  box-shadow: 0 14px 26px -14px rgba(255, 107, 93, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
-.app-nav-section-title {
-  min-height: 1.3rem;
+.sidebar-brand-eyebrow {
+  color: var(--studio-sidebar-muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
-.app-nav-item {
-  box-shadow: 0 1px 1px rgba(15, 23, 42, 0.015);
+.sidebar-brand-name {
+  margin-top: 0.15rem;
+  color: var(--studio-sidebar-ink);
+  font-family: var(--studio-font-display);
+  font-size: 1.42rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
 }
 
-.app-nav-item[aria-current='page'] {
-  box-shadow:
-    0 5px 14px rgba(15, 23, 42, 0.065),
-    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+.sidebar-status {
+  border: 1px solid var(--studio-sidebar-line);
+  border-radius: 16px;
+  background: var(--studio-sidebar-raised);
+  padding: 0.75rem 0.8rem;
 }
 
-html.dark .app-nav-item[aria-current='page'] {
-  box-shadow:
-    0 5px 14px rgba(2, 6, 23, 0.35),
-    inset 0 1px 0 rgba(148, 163, 184, 0.12);
+.sidebar-status-icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(255, 107, 93, 0.15);
+  color: #fff7ed;
 }
 
-.app-nav-item:not([aria-current='page']):hover {
-  transform: translateX(1px);
+.sidebar-status-label {
+  color: var(--studio-sidebar-faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.sidebar-status-value {
+  margin-top: 0.05rem;
+  color: var(--studio-sidebar-ink);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.sidebar-helper {
+  color: var(--studio-sidebar-muted);
+  line-height: 1.5;
+}
+
+.sidebar-current {
+  color: #ffa397;
+  font-weight: 600;
+}
+
+.sidebar-section-heading {
+  padding: 0 0.65rem 0.4rem;
+  color: var(--studio-sidebar-faint);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.sidebar-nav-item {
+  border: 1px solid transparent;
+  color: var(--studio-sidebar-muted);
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.sidebar-nav-item:hover {
+  border-color: var(--studio-sidebar-line);
+  background: rgba(255, 245, 230, 0.05);
+}
+
+.sidebar-nav-active,
+.sidebar-nav-active:hover {
+  border-color: var(--studio-sidebar-line);
+  background: var(--studio-sidebar-raised);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 14px 28px -22px rgba(0, 0, 0, 0.9);
+}
+
+.sidebar-nav-marker {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 1.45rem;
+  border-radius: 0 4px 4px 0;
+  background: #ff7568;
+  transform: translateY(-50%);
+}
+
+.sidebar-icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 11px;
+  background: rgba(255, 245, 230, 0.055);
+  transition: background-color 0.2s ease;
+}
+
+.sidebar-nav-item:hover .sidebar-icon {
+  background: rgba(255, 245, 230, 0.09);
+}
+
+.sidebar-nav-active .sidebar-icon {
+  background: rgba(255, 107, 93, 0.13);
+}
+
+.sidebar-nav-label {
+  color: #d8cec1;
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.45;
+  transition: color 0.2s ease;
+}
+
+.sidebar-nav-item:hover .sidebar-nav-label,
+.sidebar-nav-active .sidebar-nav-label {
+  color: var(--studio-sidebar-ink);
+}
+
+.sidebar-nav-hint {
+  color: var(--studio-sidebar-faint);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.sidebar-nav-active .sidebar-nav-hint {
+  color: var(--studio-sidebar-muted);
+}
+
+.sidebar-nav-item :deep(.text-slate-400),
+.sidebar-nav-item :deep(.dark\:text-slate-500) {
+  color: #958d80;
+}
+
+.sidebar-badge {
+  display: inline-flex;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #c93d34;
+  padding: 0 0.35rem;
+  color: #fffaf2;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--studio-sidebar-line);
+}
+
+.sidebar-account {
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 0.4rem 0.5rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sidebar-account:hover {
+  border-color: var(--studio-sidebar-line);
+  background: var(--studio-sidebar-raised);
+}
+
+.sidebar-avatar {
+  display: inline-flex;
+  width: 2.2rem;
+  height: 2.2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #e9dac3;
+  color: #392817;
+  font-family: var(--studio-font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.sidebar-account-label {
+  color: var(--studio-sidebar-faint);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.sidebar-account-name {
+  color: var(--studio-sidebar-ink);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.sidebar-account-niche {
+  color: var(--studio-sidebar-muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.sidebar-utils {
+  min-height: 2.75rem;
+  border: 1px solid var(--studio-sidebar-line);
+  border-radius: 12px;
+  background: rgba(255, 245, 230, 0.035);
+  padding: 0.25rem 0.55rem;
+}
+
+.sidebar-utils :deep(.theme-toggle) {
+  width: 2.25rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sidebar-utils :deep(.theme-toggle:hover) {
+  background: rgba(255, 245, 230, 0.08);
+}
+
+.sidebar-utils :deep(.theme-toggle svg) {
+  color: #f1e3d0 !important;
+}
+
+.sidebar-utils :deep(button) {
+  min-height: 2rem;
+}
+
+.sidebar-utils :deep(.flex.items-center.gap-1 > button) {
+  border-radius: 8px;
+  background: transparent !important;
+  padding: 0.25rem 0.42rem;
+  color: var(--studio-sidebar-muted) !important;
+  font-size: 0.65rem;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.sidebar-utils :deep(.flex.items-center.gap-1 > button:hover) {
+  background: rgba(255, 245, 230, 0.08) !important;
+  color: var(--studio-sidebar-ink) !important;
+}
+
+.sidebar-utils :deep(.flex.items-center.gap-1 > button.bg-teal-500) {
+  background: rgba(255, 107, 93, 0.18) !important;
+  color: #ffb4a7 !important;
+}
+
+.sidebar-reconnect {
+  min-height: 1.75rem;
+  color: #ff9a8e;
+}
+
+.sidebar-reconnect:hover {
+  background: rgba(255, 107, 93, 0.12);
+}
+
+.sidebar-link {
+  color: var(--studio-sidebar-muted);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.sidebar-link:hover {
+  background: rgba(255, 245, 230, 0.06);
+  color: var(--studio-sidebar-ink);
+}
+
+.sidebar-link-danger:hover {
+  background: rgba(255, 107, 93, 0.12);
+  color: #ffb2a7;
+}
+
+.sidebar-link :deep(svg) {
+  color: #c9bdae !important;
+}
+
+.sidebar-help :deep(button) {
+  width: 2.75rem !important;
+  height: 2.75rem !important;
+  border-color: transparent !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #c9bdae !important;
+}
+
+.sidebar-help :deep(button:hover) {
+  background: rgba(255, 245, 230, 0.06) !important;
+}
+
+.sidebar-help :deep(button svg) {
+  color: #c9bdae !important;
+}
+
+.sidebar-help :deep(.help-menu),
+.sidebar-tablet-help :deep(.help-menu) {
+  left: 0;
+  right: auto;
+  bottom: calc(100% + 0.5rem);
+  z-index: 60;
+  margin-top: 0;
+}
+
+.sidebar-tablet-help :deep(.help-menu) {
+  left: 0;
+  width: 11rem;
+}
+
+.sidebar-tablet-btn,
+.sidebar-tablet-help :deep(button) {
+  display: inline-flex;
+  width: 2.75rem !important;
+  height: 2.75rem !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px !important;
+  background: transparent !important;
+  color: #cfc4b5 !important;
+}
+
+.sidebar-tablet-help :deep(button svg),
+.sidebar-tablet-btn :deep(svg) {
+  color: #d5c8b6 !important;
+}
+
+.app-sidebar :deep(.app-mobile-tabbar .text-slate-400) {
+  color: var(--studio-sidebar-muted);
+}
+
+.app-sidebar > :deep(.theme-toggle) {
+  border-color: var(--studio-sidebar-line);
+  background: transparent;
+  box-shadow: none;
 }
 
 @media (max-width: 1023px) {
-  .app-nav-section {
-    padding-inline: 0;
-    border-color: transparent;
+  .sidebar-nav-item:hover {
     background: transparent;
-  }
-
-  .app-nav-item:not([aria-current='page']):hover {
-    transform: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-nav-item:not([aria-current='page']):hover {
-    transform: none;
+  .sidebar-nav-item,
+  .sidebar-nav-label,
+  .sidebar-account,
+  .sidebar-link {
+    transition: none;
   }
 }
 </style>

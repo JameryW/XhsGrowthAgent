@@ -71,9 +71,8 @@ const applyRecommendedTopic = (topic: string) => {
 
 // Check for topic and niche query params from analytics
 onMounted(() => {
-  // Prefetch free-mode TUI + post-start dashboard while user fills the form.
-  prefetchAgentTuiChunk()
-  void prefetchRouteChunk('dashboard')
+  // Heavy chunks are intent-driven: selecting Free mode warms TUI in the
+  // WorkflowStartForm watcher; submitting/dashboard actions warm their route.
   const topic = route.query.topic as string
   const niche = route.query.niche as string
   if (topic) {
@@ -165,115 +164,134 @@ const confirmStart = async () => {
 </script>
 
 <template>
-  <div class="home-page min-h-[80vh] flex flex-col justify-center">
-    <div class="w-full space-y-4 md:space-y-6">
-      <!-- First-screen orientation: explain the job before asking for configuration. -->
-      <section class="relative overflow-hidden rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-rose-50/70 to-cyan-50/70 p-5 shadow-sm md:rounded-3xl md:p-8 dark:border-slate-700/60 dark:from-slate-900/95 dark:via-slate-900/90 dark:to-slate-950/95 dark-explicit" aria-labelledby="home-welcome-title">
-        <div class="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-neon-pink/10 blur-3xl" aria-hidden="true" />
-        <div class="pointer-events-none absolute -bottom-24 right-1/3 h-48 w-48 rounded-full bg-neon-cyan/10 blur-3xl" aria-hidden="true" />
-        <div class="relative grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
-          <div class="max-w-2xl">
-            <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-neon-pinkDark">{{ t('home.eyebrow') }}</p>
-            <h1 id="home-welcome-title" class="text-2xl font-bold tracking-tight text-slate-800 md:text-4xl">{{ t('home.welcomeTitle') }}</h1>
-            <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500 md:text-base">{{ t('home.welcomeSubtitle') }}</p>
-          </div>
+  <div class="home-page home-studio">
+    <!-- Editorial studio cover -->
+    <section class="home-hero studio-card-stage studio-rise" aria-labelledby="home-welcome-title">
+      <div class="home-hero-grid" aria-hidden="true" />
+      <div class="home-hero-glow" aria-hidden="true" />
+      <div class="home-hero-body">
+        <div class="min-w-0 max-w-3xl">
+          <p class="studio-eyebrow home-hero-eyebrow">{{ t('home.eyebrow') }}</p>
+          <h1 id="home-welcome-title" class="studio-display home-hero-title">{{ t('home.welcomeTitle') }}</h1>
+          <p class="home-hero-subtitle">{{ t('home.welcomeSubtitle') }}</p>
+        </div>
 
-          <div class="flex min-w-0 items-center gap-3 rounded-2xl border border-white/80 bg-white/80 p-3 shadow-sm backdrop-blur-sm md:min-w-[250px] dark:border-slate-700/70 dark:bg-slate-900/70 dark-explicit">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-neon-cyan to-neon-green shadow-neon-cyan-sm">
-              <AppIcon name="UserCheck" size="md" variant="white" aria-hidden="true" />
-            </div>
+        <div class="home-context">
+          <div class="flex items-center gap-3">
+            <span class="home-context-icon" aria-hidden="true">
+              <AppIcon name="UserCheck" size="md" variant="white" />
+            </span>
             <div class="min-w-0 flex-1">
-              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{{ t('home.currentContext') }}</p>
-              <p class="truncate text-sm font-bold text-slate-700">{{ selectedAccountName || t('home.noAccountSelected') }}</p>
-              <p class="truncate text-xs text-slate-400">
+              <p class="home-context-label">{{ t('home.currentContext') }}</p>
+              <p class="home-context-name truncate">{{ selectedAccountName || t('home.noAccountSelected') }}</p>
+              <p class="home-context-niche truncate">
                 {{ hasSelectedAccount ? t('home.accountNiche', { niche: selectedAccountNiche }) : t('home.accountPending') }}
               </p>
             </div>
-            <span v-if="hasSelectedAccount" class="shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-600">{{ t('home.readyBadge') }}</span>
+            <span v-if="hasSelectedAccount" class="home-context-ready">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+              {{ t('home.readyBadge') }}
+            </span>
           </div>
         </div>
-      </section>
-
-      <!-- Pre-filled topic from analytics -->
-      <div v-if="prefilledTopic" class="p-3 md:p-4 rounded-lg liquid-glass-teal liquid-glass-hover flex items-center gap-2">
-        <AppIcon name="Sparkles" size="sm" variant="cyan" />
-        <div class="flex-1 min-w-0">
-          <span class="text-[10px] md:text-xs text-teal-500 font-medium">{{ t('home.recommendedTopic') }}</span>
-          <p class="text-xs md:text-sm text-teal-700 font-semibold truncate">{{ prefilledTopic }}</p>
-        </div>
-        <button
-          type="button"
-          @click="prefilledTopic = null"
-          class="min-h-11 min-w-11 text-teal-400 hover:text-teal-600 transition-colors flex-shrink-0 inline-flex items-center justify-center"
-          :aria-label="t('common.close')"
-        >
-          <AppIcon name="X" size="sm" variant="cyan" aria-hidden="true" />
-        </button>
       </div>
 
-      <!-- P2-1: learning loop recommendations from last N=5 performing posts -->
-      <LearningRecommendationsPanel
-        :account-id="formConfig.accountId"
-        @apply-topic="applyRecommendedTopic"
-      />
+      <ol class="home-hero-steps" :aria-label="t('home.formIntro')">
+        <li v-for="(step, index) in [t('home.stepConfigure'), t('home.stepReview'), t('home.stepCreate')]" :key="step" class="home-hero-step">
+          <span class="home-hero-step-num">0{{ index + 1 }}</span>
+          <span class="home-hero-step-line" aria-hidden="true" />
+          <span class="home-hero-step-label">{{ step }}</span>
+        </li>
+      </ol>
+    </section>
 
-      <!-- Configuration form -->
-      <div class="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(220px,.65fr)] lg:items-start">
-      <section class="rounded-xl md:rounded-2xl p-4 md:p-6 liquid-glass liquid-glass-hover">
-        <div class="mb-1 flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-400 to-amber-400 flex items-center justify-center shadow-sm">
-            <AppIcon name="Rocket" size="sm" variant="white" />
+    <!-- Pre-filled topic from analytics -->
+    <div v-if="prefilledTopic" class="home-topic-banner studio-card studio-rise" style="--studio-delay: 80ms">
+      <span class="home-topic-icon" aria-hidden="true">
+        <AppIcon name="Sparkles" size="sm" variant="pink" />
+      </span>
+      <div class="min-w-0 flex-1">
+        <span class="studio-label">{{ t('home.recommendedTopic') }}</span>
+        <p class="home-topic-text truncate">{{ prefilledTopic }}</p>
+      </div>
+      <button
+        type="button"
+        @click="prefilledTopic = null"
+        class="studio-btn studio-btn-quiet studio-btn-sm !min-h-11 !px-3"
+        :aria-label="t('common.close')"
+      >
+        <AppIcon name="X" size="sm" variant="muted" aria-hidden="true" />
+      </button>
+    </div>
+
+    <div class="home-layout">
+      <div class="home-main">
+        <!-- Configuration canvas -->
+        <section class="studio-card home-start-panel" aria-labelledby="home-start-title">
+          <header class="home-panel-heading">
+            <div class="min-w-0">
+              <p class="studio-eyebrow studio-eyebrow-plain">{{ t('nav.brandEyebrow') }}</p>
+              <h2 id="home-start-title" class="studio-section-title mt-1.5">{{ t('home.startWorkflow') }}</h2>
+              <p class="home-panel-desc">{{ t('home.formIntro') }}</p>
+            </div>
+            <span class="home-panel-seal" aria-hidden="true">
+              <AppIcon name="Rocket" size="md" variant="white" />
+            </span>
+          </header>
+
+          <WorkflowStartForm
+            ref="startFormRef"
+            :initial-topic="prefilledTopic || undefined"
+            :initial-niche="prefilledNiche"
+            :is-loading="isStarting"
+            @account-change="handleAccountChange"
+            @submit="handleSubmit"
+          />
+
+          <p
+            v-if="checklistBlocked"
+            role="status"
+            class="home-blocked-hint"
+          >
+            <AppIcon name="AlertTriangle" size="sm" variant="peach" class="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{{ t('home.checklistBlockedHint') }}</span>
+          </p>
+        </section>
+      </div>
+
+      <aside class="home-rail" aria-label="studio rail">
+        <!-- Quick access -->
+        <section class="studio-card home-rail-card" aria-labelledby="home-shortcuts-title">
+          <div class="mb-4 flex items-start gap-3">
+            <span class="home-rail-icon" aria-hidden="true">
+              <AppIcon name="Sparkles" size="sm" variant="pink" />
+            </span>
+            <div class="min-w-0">
+              <h2 id="home-shortcuts-title" class="home-rail-title">{{ t('home.shortcutTitle') }}</h2>
+              <p class="mt-1 text-xs leading-5 text-[color:var(--studio-muted)]">{{ t('home.shortcutDescription') }}</p>
+            </div>
           </div>
-          <h2 class="text-sm font-semibold text-slate-700">{{ t('home.startWorkflow') }}</h2>
-        </div>
-        <p class="mb-4 pl-10 text-xs leading-5 text-slate-400">{{ t('home.formIntro') }}</p>
-        <WorkflowStartForm
-          ref="startFormRef"
-          :initial-topic="prefilledTopic || undefined"
-          :initial-niche="prefilledNiche"
-          :is-loading="isStarting"
-          @account-change="handleAccountChange"
-          @submit="handleSubmit"
+          <div class="space-y-2">
+            <button type="button" class="home-quick-link group" @click="goToDashboard" :disabled="isStarting">
+              <span class="home-quick-icon"><AppIcon name="BarChart3" size="sm" variant="cyan" aria-hidden="true" /></span>
+              <span class="min-w-0 flex-1 truncate">{{ t('home.viewDashboard') }}</span>
+              <AppIcon name="ArrowRight" size="sm" variant="muted" class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+            </button>
+            <button type="button" class="home-quick-link group" @click="goToHistory" :disabled="isStarting">
+              <span class="home-quick-icon"><AppIcon name="History" size="sm" variant="cyan" aria-hidden="true" /></span>
+              <span class="min-w-0 flex-1 truncate">{{ t('home.history') }}</span>
+              <AppIcon name="ArrowRight" size="sm" variant="muted" class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+
+        <LearningRecommendationsPanel
+          :account-id="formConfig.accountId"
+          @apply-topic="applyRecommendedTopic"
         />
-        <p
-          v-if="checklistBlocked"
-          role="status"
-          class="mt-3 flex items-start gap-1.5 rounded-lg border border-amber-200/70 bg-amber-50/80 px-3 py-2 text-xs text-amber-700 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300 dark-explicit"
-        >
-          <AppIcon name="AlertTriangle" size="sm" variant="peach" class="mt-0.5 shrink-0" aria-hidden="true" />
-          <span>{{ t('home.checklistBlockedHint') }}</span>
-        </p>
-      </section>
 
-      <aside class="rounded-xl border border-slate-200/70 bg-white/80 p-4 shadow-sm md:rounded-2xl md:p-6 dark:border-slate-700/60 dark:bg-slate-900/70 dark-explicit" aria-labelledby="home-shortcuts-title">
-        <div class="mb-3 flex items-center gap-2">
-          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-50 dark:bg-cyan-950/50 dark-explicit">
-            <AppIcon name="Sparkles" size="sm" variant="cyan" aria-hidden="true" />
-          </div>
-          <div>
-            <h2 id="home-shortcuts-title" class="text-sm font-semibold text-slate-700">{{ t('home.shortcutTitle') }}</h2>
-            <p class="text-[11px] text-slate-400">{{ t('home.shortcutDescription') }}</p>
-          </div>
-        </div>
-        <div class="space-y-2">
-          <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-xl border border-cyan-100 bg-cyan-50/60 px-3 text-left transition hover:border-cyan-200 hover:bg-cyan-50 dark:border-cyan-500/25 dark:bg-cyan-950/30 dark:hover:border-cyan-400/40 dark:hover:bg-cyan-950/45 dark-explicit" @click="goToDashboard" :disabled="isStarting">
-            <AppIcon name="BarChart3" size="sm" variant="cyan" aria-hidden="true" />
-            <span class="min-w-0 flex-1 truncate text-xs font-semibold text-slate-700">{{ t('home.viewDashboard') }}</span>
-            <AppIcon name="ArrowRight" size="sm" variant="cyan" aria-hidden="true" />
-          </button>
-          <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-left transition hover:border-slate-300 hover:bg-white dark:border-slate-600/50 dark:bg-slate-800/60 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark-explicit" @click="goToHistory" :disabled="isStarting">
-            <AppIcon name="History" size="sm" variant="cyan" aria-hidden="true" />
-            <span class="min-w-0 flex-1 truncate text-xs font-semibold text-slate-700">{{ t('home.history') }}</span>
-            <AppIcon name="ArrowRight" size="sm" variant="cyan" aria-hidden="true" />
-          </button>
-        </div>
-      </aside>
-      </div>
-
-      <!-- Checklist + nav -->
-      <div class="flex flex-col gap-3 md:gap-4">
         <PreLaunchChecklist ref="checklistRef" />
-      </div>
+      </aside>
     </div>
 
     <!-- Confirmation Modal -->
@@ -291,6 +309,349 @@ const confirmStart = async () => {
       @confirm="confirmStart"
       @cancel="showConfirm = false"
     />
-
   </div>
 </template>
+
+<style scoped>
+.home-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 95rem;
+  margin-inline: auto;
+}
+
+.home-hero {
+  isolation: isolate;
+  padding: 0;
+}
+
+.home-hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 245, 230, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 245, 230, 0.055) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.9), transparent 70%);
+  mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.9), transparent 70%);
+  pointer-events: none;
+}
+
+.home-hero-glow {
+  position: absolute;
+  right: -8rem;
+  top: -12rem;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 107, 93, 0.26) 0%, rgba(255, 107, 93, 0.1) 38%, transparent 70%);
+  pointer-events: none;
+}
+
+.home-hero-body {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  padding: clamp(1.5rem, 3.4vw, 3rem);
+}
+
+.home-hero-eyebrow {
+  color: #ff988b;
+}
+
+.home-hero-title {
+  margin-top: 1.05rem;
+  color: var(--studio-stage-ink);
+  font-size: clamp(2.15rem, 4.8vw, 4.15rem);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.home-hero-subtitle {
+  margin-top: 1rem;
+  max-width: 38rem;
+  color: var(--studio-stage-muted);
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+
+.home-context {
+  align-self: end;
+  border: 1px solid rgba(255, 245, 230, 0.12);
+  border-radius: 20px;
+  background: rgba(255, 245, 230, 0.08);
+  padding: 1rem 1.05rem;
+}
+
+.home-context-icon {
+  display: inline-flex;
+  width: 2.45rem;
+  height: 2.45rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(255, 107, 93, 0.2);
+  color: #fff;
+}
+
+.home-context-label {
+  color: var(--studio-stage-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+}
+
+.home-context-name {
+  margin-top: 0.15rem;
+  color: var(--studio-stage-ink);
+  font-family: var(--studio-font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.home-context-niche {
+  color: var(--studio-stage-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.home-context-ready {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid rgba(255, 245, 230, 0.13);
+  border-radius: 999px;
+  color: #f4e9d9;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.home-hero-steps {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2.25rem;
+  margin: 0;
+  padding: 1rem clamp(1.5rem, 3.4vw, 3rem) 1.15rem;
+  border-top: 1px solid var(--studio-stage-line);
+  list-style: none;
+}
+
+.home-hero-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--studio-stage-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.home-hero-step-num {
+  color: #ff9a8d;
+  font-family: var(--studio-font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-hero-step-line {
+  width: 1.5rem;
+  height: 1px;
+  background: var(--studio-stage-line);
+}
+
+.home-topic-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.home-topic-icon {
+  display: inline-flex;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent);
+}
+
+.home-topic-text {
+  margin-top: 0.15rem;
+  color: var(--studio-ink);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.home-layout {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.home-main,
+.home-rail {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.home-start-panel {
+  padding: clamp(1.15rem, 2.4vw, 2rem);
+  scroll-margin-top: 1rem;
+}
+
+.home-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--studio-line);
+}
+
+.home-panel-desc {
+  margin-top: 0.4rem;
+  color: var(--studio-muted);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+.home-panel-seal {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--studio-accent);
+  color: #fff;
+  box-shadow: 0 16px 30px -18px rgba(190, 51, 45, 0.7);
+}
+
+.home-blocked-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  border: 1px solid rgba(181, 127, 44, 0.22);
+  border-radius: 12px;
+  background: var(--studio-gold-soft);
+  padding: 0.65rem 0.8rem;
+  color: var(--studio-gold-ink);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.home-rail-card {
+  padding: 1.15rem;
+}
+
+.home-rail-icon {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--studio-accent-soft);
+}
+
+.home-rail-title {
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.home-quick-link {
+  display: flex;
+  min-height: 3.25rem;
+  width: 100%;
+  align-items: center;
+  gap: 0.7rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 13px;
+  background: var(--studio-surface-soft);
+  padding: 0.45rem 0.75rem;
+  color: var(--studio-ink-soft);
+  font-size: 0.79rem;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.home-quick-link:hover {
+  transform: translateX(2px);
+  border-color: var(--studio-line-strong);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+}
+
+.home-quick-link:disabled {
+  opacity: 0.55;
+}
+
+.home-quick-icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--studio-pine-soft);
+}
+
+@media (min-width: 1280px) {
+  .home-layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+
+  .home-rail {
+    position: sticky;
+    top: 0.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-hero-body {
+    grid-template-columns: minmax(0, 1.5fr) minmax(20rem, 0.7fr);
+    align-items: end;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-hero-step-line {
+    display: none;
+  }
+
+  .home-hero-steps {
+    gap: 0.7rem 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-quick-link:hover {
+    transform: none;
+  }
+}
+</style>

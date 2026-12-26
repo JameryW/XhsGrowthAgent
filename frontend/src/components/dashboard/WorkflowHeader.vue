@@ -131,25 +131,54 @@ onUnmounted(() => {
        by the state hero directly above — this header used to repeat them
        (status badge, stage label, circular + mini progress bars). -->
   <div
-    class="rounded-xl p-3 md:px-4 md:py-3 relative overflow-hidden bg-white/90 backdrop-blur-sm border border-slate-200/50 shadow-sm dark-explicit dark:bg-slate-900/80 dark:border-slate-700/50"
+    class="workflow-identity relative flex flex-wrap items-center gap-x-3 gap-y-1.5 overflow-hidden"
     role="region"
     :aria-label="t('dashboard.header.status')"
   >
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-      <span class="px-2 py-1 rounded bg-teal-50 text-teal-600 text-xs uppercase tracking-wide font-medium dark-explicit dark:bg-teal-950/40 dark:text-teal-300">{{ t('dashboard.header.workflow') }}</span>
-      <span v-if="workflowStore.workflowState?.label" class="text-sm font-medium text-slate-700 truncate dark-explicit dark:text-slate-200">{{ workflowStore.workflowState.label }}</span>
-      <span v-else class="text-xs text-slate-400 truncate">{{ workflowStore.currentThreadId || '—' }}</span>
-      <span v-if="workflowStore.workflowState?.label && workflowStore.currentThreadId" class="text-[10px] text-slate-400 font-mono truncate">{{ workflowStore.currentThreadId.slice(-8) }}</span>
+    <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+      <span class="studio-chip !min-h-0 !px-2 !py-0.5 !text-[10px]">{{ t('dashboard.header.workflow') }}</span>
+      <span v-if="workflowStore.workflowState?.label" class="workflow-identity-name truncate">{{ workflowStore.workflowState.label }}</span>
+      <span v-else class="workflow-identity-name truncate">{{ workflowStore.currentThreadId || '—' }}</span>
+      <span v-if="workflowStore.workflowState?.label && workflowStore.currentThreadId" class="workflow-identity-id truncate">{{ workflowStore.currentThreadId.slice(-8) }}</span>
       <!-- Agent elapsed ticks every second — deliberately NOT an aria-live
            region, otherwise screen readers re-announce it on every tick. -->
-      <div v-if="runningAgentElapsedDisplay" class="flex items-center gap-1.5 text-xs text-slate-500">
+      <div v-if="runningAgentElapsedDisplay" class="workflow-identity-meta flex items-center gap-1.5">
         <AppIcon name="Clock" size="sm" variant="cyan" aria-hidden="true" />
         <span>{{ runningAgentElapsedDisplay }}</span>
       </div>
-      <div v-if="timeRemainingDisplay" class="flex items-center gap-1.5 text-xs text-slate-500">
+      <div v-if="timeRemainingDisplay" class="workflow-identity-meta flex items-center gap-1.5">
         <AppIcon name="Clock" size="sm" variant="cyan" aria-hidden="true" />
         <span>{{ timeRemainingDisplay }}</span>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.workflow-identity {
+  margin-inline: 0.2rem;
+  border-top: 1px solid var(--studio-line);
+  border-bottom: 1px solid var(--studio-line);
+  padding: 0.55rem 0.2rem;
+}
+
+.workflow-identity-name {
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.workflow-identity-id {
+  color: var(--studio-faint);
+  font-family: var(--studio-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.03em;
+}
+
+.workflow-identity-meta {
+  color: var(--studio-muted);
+  font-size: 0.72rem;
+}
+</style>

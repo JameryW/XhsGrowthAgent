@@ -93,8 +93,12 @@ export type PrefetchStartOptions = {
 }
 
 /**
- * Warm everything needed for a snappy /start navigation:
+ * Warm what is needed for a snappy /start navigation:
  * Home chunk, optional TUI/dashboard, accounts list, system health.
+ *
+ * Deep warm is intentionally opt-in (hover/focus or explicit callers): it
+ * pulls the heavy AgentTUI + downstream chunks, which should never compete
+ * with the page the user is currently interacting with.
  */
 export function prefetchStartWorkspace(options?: PrefetchStartOptions): Promise<void> {
   const deep = options?.deep === true
@@ -185,15 +189,18 @@ function scheduleIdle(cb: () => void, timeoutMs: number): void {
   }
 }
 
-/** Schedule start + nav warm-up when the browser is idle. */
+/**
+ * Idle warm-up deliberately stays tiny: only the Home route chunk is fetched.
+ * Previous versions also pulled TUI + dashboard + review/history here, which
+ * caused multi-MB background work right as users began interacting. Heavy
+ * destinations are warmed on hover/focus intent (Navbar) or explicit actions.
+ */
 export function scheduleIdleStartPrefetch(timeoutMs = 2500): void {
   if (typeof window === 'undefined') return
   scheduleIdle(() => {
-    void prefetchStartWorkspace({ deep: true, data: true })
-    // Second idle tick: warmer nav without competing with start path.
-    scheduleIdle(() => {
-      void prefetchWorkspaceNav()
-    }, timeoutMs)
+    // Use the route loader directly rather than the data-warm state machine:
+    // a lightweight Home warm must not mark accounts/health as already warmed.
+    void prefetchRouteChunk('home')
   }, timeoutMs)
 }
 

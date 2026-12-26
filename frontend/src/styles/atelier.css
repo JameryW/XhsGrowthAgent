@@ -1,0 +1,851 @@
+/* ==========================================================================
+   Atelier — the unified visual language for XHS Growth Studio
+   --------------------------------------------------------------------------
+   Warm paper canvas · graphite ink · cinnabar accent · editorial typography.
+   Loaded last from main.ts so it can refine the legacy glass layer without
+   rewriting every historic utility class. New components should compose the
+   `.studio-*` primitives below instead of adding more gradient/glass variants.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --studio-canvas: #f3eee5;
+  --studio-canvas-deep: #e9e2d5;
+  --studio-surface: #fffdf8;
+  --studio-surface-raised: #ffffff;
+  --studio-surface-soft: #f8f3ea;
+  --studio-surface-strong: #ece4d6;
+  --studio-ink: #211c17;
+  --studio-ink-soft: #4f463d;
+  --studio-muted: #786e63;
+  --studio-faint: #9a9084;
+  --studio-line: rgba(53, 40, 25, 0.1);
+  --studio-line-strong: rgba(53, 40, 25, 0.19);
+  --studio-accent: #df463d;
+  --studio-accent-strong: #bd332d;
+  --studio-accent-soft: #fbe6df;
+  --studio-accent-ink: #a22b25;
+  --studio-pine: #1e7d6c;
+  --studio-pine-soft: #e2f0ea;
+  --studio-pine-ink: #135e51;
+  --studio-gold: #b57f2c;
+  --studio-gold-soft: #f8ecd6;
+  --studio-gold-ink: #835a17;
+  --studio-stage: #191714;
+  --studio-stage-soft: #27221c;
+  --studio-stage-line: rgba(255, 245, 230, 0.13);
+  --studio-stage-ink: #fbf3e6;
+  --studio-stage-muted: #b8ab9a;
+  --studio-sidebar: #171512;
+  --studio-sidebar-raised: #22201c;
+  --studio-sidebar-line: rgba(255, 245, 230, 0.09);
+  --studio-sidebar-ink: #f8f0e4;
+  --studio-sidebar-muted: #a09788;
+  --studio-sidebar-faint: #766e62;
+  --studio-font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, "Times New Roman", serif;
+  --studio-font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --studio-shadow-sm: 0 1px 2px rgba(49, 35, 18, 0.04), 0 10px 26px -16px rgba(49, 35, 18, 0.2);
+  --studio-shadow-md: 0 2px 4px rgba(49, 35, 18, 0.04), 0 24px 50px -26px rgba(49, 35, 18, 0.32);
+  --studio-shadow-lg: 0 36px 80px -38px rgba(30, 20, 10, 0.48);
+  --theme-bg: #f3eee5;
+  --theme-surface: #fffdf8;
+  --theme-surface-strong: #ffffff;
+  --theme-border: rgba(53, 40, 25, 0.13);
+  --theme-ink: #211c17;
+  --theme-muted: #786e63;
+}
+
+html.dark {
+  color-scheme: dark;
+  --studio-canvas: #10110f;
+  --studio-canvas-deep: #0b0c0b;
+  --studio-surface: #1a1b18;
+  --studio-surface-raised: #20211d;
+  --studio-surface-soft: #22231e;
+  --studio-surface-strong: #2b2b24;
+  --studio-ink: #f6efe4;
+  --studio-ink-soft: #d3c9bb;
+  --studio-muted: #a59b8c;
+  --studio-faint: #7f766a;
+  --studio-line: rgba(246, 239, 228, 0.1);
+  --studio-line-strong: rgba(246, 239, 228, 0.19);
+  --studio-accent: #ff6b5d;
+  --studio-accent-strong: #ff8578;
+  --studio-accent-soft: rgba(223, 70, 61, 0.16);
+  --studio-accent-ink: #ff9a8e;
+  --studio-pine: #71c5b2;
+  --studio-pine-soft: rgba(30, 125, 108, 0.23);
+  --studio-pine-ink: #95dbcb;
+  --studio-gold: #e1b060;
+  --studio-gold-soft: rgba(181, 127, 44, 0.2);
+  --studio-gold-ink: #f1cd8e;
+  --studio-stage: #0a0b09;
+  --studio-stage-soft: #1c1d19;
+  --studio-stage-line: rgba(255, 245, 230, 0.11);
+  --studio-stage-ink: #fbf3e6;
+  --studio-stage-muted: #b2a796;
+  --studio-sidebar: #090a09;
+  --studio-sidebar-raised: #161714;
+  --studio-sidebar-line: rgba(255, 245, 230, 0.08);
+  --studio-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 16px 34px -20px rgba(0, 0, 0, 0.65);
+  --studio-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.28), 0 28px 56px -28px rgba(0, 0, 0, 0.78);
+  --studio-shadow-lg: 0 36px 86px -36px rgba(0, 0, 0, 0.86);
+  --theme-bg: #10110f;
+  --theme-surface: #1a1b18;
+  --theme-surface-strong: #20211d;
+  --theme-border: rgba(246, 239, 228, 0.15);
+  --theme-ink: #f6efe4;
+  --theme-muted: #a59b8c;
+  --tw-ring-offset-color: #10110f;
+}
+
+/* --------------------------------------------------------------------------
+   Canvas & typography
+   -------------------------------------------------------------------------- */
+html,
+body,
+#app {
+  background-color: var(--studio-canvas);
+  color: var(--studio-ink);
+}
+
+html {
+  font-family: var(--studio-font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--studio-font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04";
+  background-image: none;
+}
+
+html.dark,
+html.dark body,
+html.dark #app {
+  background-color: var(--studio-canvas);
+  color: var(--studio-ink);
+}
+
+::selection {
+  background: var(--studio-accent);
+  color: #fff9f2;
+}
+
+html.dark ::selection {
+  background: rgba(255, 107, 93, 0.36);
+  color: #fff5eb;
+}
+
+.liquid-mesh-bg {
+  background-color: var(--studio-canvas);
+  background-image:
+    radial-gradient(1100px 560px at 92% -8%, rgba(223, 70, 61, 0.1), transparent 64%),
+    radial-gradient(900px 560px at -8% 104%, rgba(30, 125, 108, 0.075), transparent 68%),
+    radial-gradient(rgba(50, 37, 21, 0.12) 0.7px, transparent 0.9px);
+  background-size: auto, auto, 22px 22px;
+  background-position: 0 0, 0 0, 0 0;
+}
+
+html.dark .liquid-mesh-bg {
+  background-color: var(--studio-canvas);
+  background-image:
+    radial-gradient(1100px 560px at 92% -8%, rgba(255, 107, 93, 0.1), transparent 64%),
+    radial-gradient(900px 560px at -8% 104%, rgba(113, 197, 178, 0.06), transparent 68%),
+    radial-gradient(rgba(246, 236, 220, 0.11) 0.7px, transparent 0.9px);
+  background-size: auto, auto, 22px 22px;
+  background-position: 0 0, 0 0, 0 0;
+}
+
+.liquid-mesh-bg::before,
+.liquid-mesh-bg::after,
+.liquid-mesh-bg > div {
+  display: none !important;
+}
+
+.app-main {
+  scrollbar-color: var(--studio-line-strong) transparent;
+}
+
+.app-main > .error-boundary-wrapper {
+  max-width: 95rem;
+}
+
+.app-page-content {
+  max-width: 95rem;
+}
+
+/* --------------------------------------------------------------------------
+   Editorial primitives
+   -------------------------------------------------------------------------- */
+.studio-display {
+  font-family: var(--studio-font-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.14;
+  color: var(--studio-ink);
+  text-wrap: balance;
+}
+
+.studio-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  color: var(--studio-accent);
+  font-family: var(--studio-font-sans);
+  font-size: 0.688rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.studio-eyebrow::before {
+  content: "";
+  width: 1.5rem;
+  height: 1px;
+  flex: none;
+  background: currentColor;
+  opacity: 0.72;
+}
+
+.studio-eyebrow-plain::before {
+  display: none;
+}
+
+.studio-section-title {
+  font-family: var(--studio-font-display);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.22;
+  color: var(--studio-ink);
+}
+
+.studio-lead {
+  color: var(--studio-muted);
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+
+.studio-rule {
+  height: 1px;
+  border: 0;
+  background: var(--studio-line);
+}
+
+.studio-label {
+  color: var(--studio-muted);
+  font-size: 0.688rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.studio-prose {
+  color: var(--studio-ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.85;
+}
+
+.studio-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* --------------------------------------------------------------------------
+   Surfaces
+   -------------------------------------------------------------------------- */
+.studio-card {
+  position: relative;
+  border: 1px solid var(--studio-line);
+  border-radius: 22px;
+  background: var(--studio-surface);
+  box-shadow: var(--studio-shadow-sm);
+  color: var(--studio-ink);
+}
+
+/* Off-screen workhorse cards opt out of paint/style work until needed.
+   `auto` remembers the rendered height, so scroll position stays stable. */
+.app-main .content-card-surface {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
+}
+
+.studio-card-soft {
+  position: relative;
+  border: 1px solid var(--studio-line);
+  border-radius: 18px;
+  background: var(--studio-surface-soft);
+  color: var(--studio-ink);
+}
+
+.studio-card-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--studio-stage-line);
+  border-radius: 28px;
+  background: var(--studio-stage);
+  color: var(--studio-stage-ink);
+  box-shadow: var(--studio-shadow-lg);
+}
+
+.studio-card-hover {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+}
+
+.studio-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: var(--studio-line-strong);
+}
+
+.studio-divider {
+  height: 1px;
+  border: 0;
+  background: var(--studio-line);
+}
+
+/* Refresh the legacy glass classes into quiet, paper-like surfaces. */
+.liquid-glass,
+.card {
+  background: var(--studio-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--studio-line);
+  border-radius: 22px;
+  box-shadow: var(--studio-shadow-sm);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+}
+
+.liquid-glass-hover:hover {
+  transform: translateY(-2px);
+  border-color: var(--studio-line-strong);
+}
+
+.liquid-glass-elevated {
+  background: var(--studio-surface-raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--studio-line);
+  box-shadow: var(--studio-shadow-md);
+}
+
+.liquid-glass-inset {
+  background: var(--studio-surface-soft);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--studio-line);
+  box-shadow: inset 0 1px 2px rgba(49, 35, 18, 0.035);
+}
+
+.liquid-glass-nav {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-line);
+  box-shadow: var(--studio-shadow-sm);
+}
+
+.liquid-glass-rose {
+  background: var(--studio-accent-soft);
+  border-color: rgba(223, 70, 61, 0.22);
+}
+
+.liquid-glass-teal {
+  background: var(--studio-pine-soft);
+  border-color: rgba(30, 125, 108, 0.22);
+}
+
+.liquid-glass-violet {
+  background: var(--studio-surface-soft);
+  border-color: var(--studio-line-strong);
+}
+
+.liquid-glass-amber {
+  background: var(--studio-gold-soft);
+  border-color: rgba(181, 127, 44, 0.24);
+}
+
+.liquid-glass-rose,
+.liquid-glass-teal,
+.liquid-glass-violet,
+.liquid-glass-amber {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--studio-shadow-sm);
+}
+
+html.dark .liquid-glass,
+html.dark .card,
+html.dark .liquid-glass-elevated,
+html.dark .liquid-glass-inset,
+html.dark .liquid-glass-nav {
+  background: var(--studio-surface) !important;
+  border-color: var(--studio-line) !important;
+  box-shadow: var(--studio-shadow-sm) !important;
+  color: var(--studio-ink);
+}
+
+html.dark .liquid-glass-inset,
+html.dark .liquid-glass-violet {
+  background: var(--studio-surface-soft) !important;
+}
+
+html.dark .liquid-glass-rose {
+  background: var(--studio-accent-soft) !important;
+  border-color: rgba(255, 107, 93, 0.25) !important;
+}
+
+html.dark .liquid-glass-teal {
+  background: var(--studio-pine-soft) !important;
+  border-color: rgba(113, 197, 178, 0.24) !important;
+}
+
+html.dark .liquid-glass-amber {
+  background: var(--studio-gold-soft) !important;
+  border-color: rgba(225, 176, 96, 0.24) !important;
+}
+
+html.dark .metric-card-surface,
+html.dark .content-card-surface {
+  background: var(--studio-surface) !important;
+  border-color: var(--studio-line) !important;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select,
+html.dark option {
+  color: var(--studio-ink);
+  background-color: var(--studio-surface-soft);
+  border-color: var(--studio-line-strong);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: var(--studio-faint);
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(246, 239, 228, 0.18);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(246, 239, 228, 0.3);
+}
+
+html.dark .shimmer-animation {
+  background: linear-gradient(90deg, var(--studio-surface-soft) 0%, var(--studio-surface-strong) 50%, var(--studio-surface-soft) 100%);
+  background-size: 200% 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Chips & badges
+   -------------------------------------------------------------------------- */
+.studio-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-surface-soft);
+  color: var(--studio-ink-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.studio-chip-accent {
+  border-color: rgba(223, 70, 61, 0.2);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+.studio-chip-pine {
+  border-color: rgba(30, 125, 108, 0.2);
+  background: var(--studio-pine-soft);
+  color: var(--studio-pine-ink);
+}
+
+.studio-chip-gold {
+  border-color: rgba(181, 127, 44, 0.22);
+  background: var(--studio-gold-soft);
+  color: var(--studio-gold-ink);
+}
+
+html.dark .studio-chip-accent {
+  color: var(--studio-accent-ink);
+}
+
+html.dark .studio-chip-pine {
+  color: var(--studio-pine-ink);
+}
+
+html.dark .studio-chip-gold {
+  color: var(--studio-gold-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+.studio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--studio-font-sans);
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.studio-btn:hover {
+  transform: translateY(-1px);
+}
+
+.studio-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.studio-btn:disabled,
+.studio-btn[aria-disabled="true"] {
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.studio-btn-primary {
+  background: var(--studio-accent);
+  color: #fffaf4;
+  box-shadow: 0 12px 24px -14px rgba(190, 51, 45, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.studio-btn-primary:hover {
+  background: var(--studio-accent-strong);
+  box-shadow: 0 16px 28px -14px rgba(190, 51, 45, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html.dark .studio-btn-primary {
+  color: #fffaf4;
+  background: #cf3d34;
+}
+
+html.dark .studio-btn-primary:hover {
+  background: #b8322a;
+}
+
+.studio-btn-pine {
+  background: #1e7d6c;
+  color: #fffaf4;
+  box-shadow: 0 12px 24px -14px rgba(16, 83, 72, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.studio-btn-pine:hover {
+  background: #166657;
+  box-shadow: 0 16px 28px -14px rgba(16, 83, 72, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.studio-btn-gold {
+  background: #9f6e26;
+  color: #fffaf4;
+  box-shadow: 0 12px 24px -14px rgba(118, 77, 20, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.studio-btn-gold:hover {
+  background: #85591b;
+}
+
+.studio-btn-ink {
+  background: var(--studio-ink);
+  color: var(--studio-canvas);
+}
+
+.studio-btn-ink:hover {
+  background: var(--studio-ink-soft);
+}
+
+html.dark .studio-btn-ink {
+  background: var(--studio-ink);
+  color: var(--studio-canvas);
+}
+
+.studio-btn-line {
+  border-color: var(--studio-line-strong);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+}
+
+.studio-btn-line:hover {
+  border-color: var(--studio-accent);
+  color: var(--studio-accent-ink);
+  background: var(--studio-surface);
+}
+
+.studio-btn-quiet {
+  color: var(--studio-muted);
+  background: transparent;
+}
+
+.studio-btn-quiet:hover {
+  color: var(--studio-ink);
+  background: var(--studio-surface-soft);
+}
+
+.studio-btn-stage {
+  background: var(--studio-stage-ink);
+  color: var(--studio-stage);
+}
+
+.studio-btn-stage:hover {
+  background: #ffffff;
+}
+
+.studio-btn-stage-line {
+  border-color: rgba(255, 245, 230, 0.24);
+  background: rgba(255, 245, 230, 0.07);
+  color: var(--studio-stage-ink);
+}
+
+.studio-btn-stage-line:hover {
+  background: rgba(255, 245, 230, 0.13);
+  border-color: rgba(255, 245, 230, 0.4);
+}
+
+.studio-btn-lg {
+  min-height: 3rem;
+  padding-inline: 1.4rem;
+  font-size: 0.88rem;
+}
+
+.studio-btn-sm {
+  min-height: 2.5rem;
+  padding-inline: 0.9rem;
+  font-size: 0.76rem;
+}
+
+/* --------------------------------------------------------------------------
+   Performance guardrails
+   The Atelier surfaces are opaque paper; backdrop blur adds GPU readback cost
+   for no visual benefit. Keep the utility names for legacy markup but make
+   them cheap no-ops globally. Modal scrims remain readable via their tint.
+   -------------------------------------------------------------------------- */
+.backdrop-blur,
+.backdrop-blur-sm,
+.backdrop-blur-md,
+.backdrop-blur-lg,
+.backdrop-blur-xl,
+.backdrop-blur-2xl,
+.backdrop-blur-3xl,
+.backdrop-blur-\[1px\] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Form controls
+   -------------------------------------------------------------------------- */
+.studio-field {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--studio-line-strong);
+  border-radius: 13px;
+  background-color: var(--studio-surface);
+  color: var(--studio-ink);
+  font-family: var(--studio-font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.55;
+  box-shadow: inset 0 1px 2px rgba(53, 40, 25, 0.035);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.studio-field::placeholder {
+  color: var(--studio-faint);
+  font-weight: 400;
+}
+
+.studio-field:hover {
+  border-color: rgba(53, 40, 25, 0.3);
+}
+
+html.dark .studio-field:hover {
+  border-color: rgba(246, 239, 228, 0.3);
+}
+
+.studio-field:focus {
+  outline: none;
+  border-color: var(--studio-accent);
+  background-color: var(--studio-surface-raised);
+  box-shadow: 0 0 0 3px var(--studio-accent-soft);
+}
+
+html.dark .studio-field,
+html.dark .studio-field:focus {
+  background-color: var(--studio-surface-soft);
+  color: var(--studio-ink);
+}
+
+html.dark .studio-field:focus {
+  background-color: var(--studio-surface-raised);
+}
+
+.studio-field:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* --------------------------------------------------------------------------
+   Page header primitive (shared across authenticated routes)
+   -------------------------------------------------------------------------- */
+.studio-page-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.3rem 0.15rem 1.35rem;
+  border-bottom: 1px solid var(--studio-line);
+}
+
+.studio-header-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.studio-header-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  flex: none;
+  margin-top: 0.2rem;
+  border-radius: 14px;
+  background: var(--page-tone, var(--studio-accent));
+  color: #fffaf2;
+  box-shadow: 0 12px 24px -14px var(--page-tone, var(--studio-accent));
+}
+
+.studio-header-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.studio-header-title {
+  margin: 0.25rem 0 0;
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: clamp(1.65rem, 2.8vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.studio-header-desc {
+  margin: 0.4rem 0 0;
+  max-width: 44rem;
+  color: var(--studio-muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.studio-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin-top: 0.65rem;
+  color: var(--studio-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.studio-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (min-width: 1024px) {
+  .studio-page-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .studio-header-actions {
+    flex: none;
+    justify-content: flex-end;
+    padding-bottom: 0.15rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Motion
+   -------------------------------------------------------------------------- */
+@keyframes studio-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.studio-rise {
+  animation: studio-rise 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--studio-delay, 0ms);
+}
+
+@keyframes studio-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.studio-rule-draw {
+  transform-origin: left center;
+  animation: studio-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--studio-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-rise,
+  .studio-rule-draw {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .studio-btn,
+  .studio-card-hover,
+  .liquid-glass-hover:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}

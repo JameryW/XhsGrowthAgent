@@ -6,11 +6,9 @@ import AppIcon from '@/components/AppIcon.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import TooltipHelper from '@/components/TooltipHelper.vue'
 import { ReplaySkeleton } from '@/components/skeletons'
-import AuroraBackground from '@/components/showcase/AuroraBackground.vue'
 import PublicReplayResult from '@/components/replay/PublicReplayResult.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { vReveal } from '@/directives/reveal'
-import { vSpotlight } from '@/directives/spotlight'
 import {
   getPublicFinalSummary,
   getPublicReplayCheckpoint,
@@ -686,7 +684,6 @@ watch(locale, () => {
 
 <template>
   <div class="dark-explicit replay-v2 min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50">
-    <AuroraBackground variant="teal" />
     <a href="#replay-results" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-modal focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white">{{ t('common.skipToContent') }}</a>
     <nav class="dark-explicit glass-panel relative z-sticky border-b border-slate-200/60 dark:border-slate-800/60">
       <div class="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 md:px-8">
@@ -732,7 +729,7 @@ watch(locale, () => {
           <div v-if="steps.length" class="replay-timeline relative mt-6">
             <div class="timeline-spine" aria-hidden="true"><div class="timeline-fill" :style="{ height: `${progressPercent}%` }" /></div>
             <ol class="space-y-3" :aria-label="t('replay.publicStepsLabel')">
-              <li v-for="(step, index) in steps" :key="step.public_id" v-reveal="(index % 6) * 50" class="relative"><span class="timeline-node" :class="step.public_id === selectedStepId ? 'timeline-node-active' : index < currentIndex ? 'timeline-node-done' : ''" aria-hidden="true">{{ index + 1 }}</span><button v-spotlight type="button" :data-step-id="step.public_id" class="dark-explicit w-full rounded-2xl border p-4 pl-5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500" :class="step.public_id === selectedStepId ? 'border-teal-500 bg-teal-50/80 shadow-lg shadow-teal-500/25 ring-1 ring-teal-400/50 dark:border-teal-300 dark:bg-teal-400/10' : 'border-slate-200/80 bg-white/60 hover:-translate-y-0.5 hover:border-teal-300 hover:bg-slate-50 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/40 dark:hover:border-teal-500/50 dark:hover:bg-slate-800/80'" :aria-current="step.public_id === selectedStepId ? 'step' : undefined" @click="selectStep(step)" @keydown="handleStepKeydown($event)"><p class="dark-explicit text-xs font-medium text-teal-700 dark:text-teal-200">{{ phaseLabel(step.phase) }}</p><p class="dark-explicit mt-1.5 line-clamp-2 text-sm font-semibold text-slate-900 dark:text-slate-50">{{ step.title || t('replay.publicStep', { step: step.step }) }}</p><p class="dark-explicit mt-1 line-clamp-2 text-sm leading-5 text-slate-500 dark:text-slate-400">{{ step.summary }}</p></button></li>
+              <li v-for="(step, index) in steps" :key="step.public_id" v-reveal="(index % 6) * 50" class="relative"><span class="timeline-node" :class="step.public_id === selectedStepId ? 'timeline-node-active' : index < currentIndex ? 'timeline-node-done' : ''" aria-hidden="true">{{ index + 1 }}</span><button type="button" :data-step-id="step.public_id" class="dark-explicit w-full rounded-2xl border p-4 pl-5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500" :class="step.public_id === selectedStepId ? 'border-teal-500 bg-teal-50/80 shadow-lg shadow-teal-500/25 ring-1 ring-teal-400/50 dark:border-teal-300 dark:bg-teal-400/10' : 'border-slate-200/80 bg-white/60 hover:-translate-y-0.5 hover:border-teal-300 hover:bg-slate-50 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/40 dark:hover:border-teal-500/50 dark:hover:bg-slate-800/80'" :aria-current="step.public_id === selectedStepId ? 'step' : undefined" @click="selectStep(step)" @keydown="handleStepKeydown($event)"><p class="dark-explicit text-xs font-medium text-teal-700 dark:text-teal-200">{{ phaseLabel(step.phase) }}</p><p class="dark-explicit mt-1.5 line-clamp-2 text-sm font-semibold text-slate-900 dark:text-slate-50">{{ step.title || t('replay.publicStep', { step: step.step }) }}</p><p class="dark-explicit mt-1 line-clamp-2 text-sm leading-5 text-slate-500 dark:text-slate-400">{{ step.summary }}</p></button></li>
             </ol>
           </div>
           <button v-if="canLoadMore" type="button" class="dark-explicit mt-4 min-h-11 w-full rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" :disabled="loadingMore" @click="loadMoreSteps">{{ loadingMore ? t('common.loadingState') : t('replay.publicLoadMore') }}</button>
@@ -941,5 +938,99 @@ watch(locale, () => {
   .replay-v2 a {
     transition-duration: 100ms !important;
   }
+}
+
+/* ── Atelier retheme (2026-12): keeps replay aligned with the editorial
+   showcase while leaving its step-selection logic and transitions intact. ── */
+.replay-v2 {
+  background-color: var(--studio-canvas) !important;
+  background-image:
+    radial-gradient(1100px 540px at 88% -6%, rgba(223, 70, 61, 0.09), transparent 64%),
+    radial-gradient(rgba(50, 37, 21, 0.12) 0.7px, transparent 0.9px) !important;
+  background-size: auto, 22px 22px !important;
+  color: var(--studio-ink) !important;
+}
+
+html.dark .replay-v2 {
+  background-image:
+    radial-gradient(1100px 540px at 88% -6%, rgba(255, 107, 93, 0.1), transparent 64%),
+    radial-gradient(rgba(246, 236, 220, 0.11) 0.7px, transparent 0.9px) !important;
+}
+
+.replay-v2 .aurora-bg {
+  display: none !important;
+}
+
+.replay-v2 > nav {
+  min-height: 4.5rem;
+  background: var(--studio-canvas) !important;
+  border-color: var(--studio-line) !important;
+  box-shadow: none !important;
+}
+
+.replay-v2 > nav :is(.bg-rose-600, .bg-rose-500) {
+  background: var(--studio-accent) !important;
+  color: #fffaf4 !important;
+  box-shadow: 0 12px 24px -14px rgba(190, 51, 45, 0.65) !important;
+}
+
+.replay-v2 > nav :is(.bg-rose-600, .bg-rose-500):hover {
+  background: var(--studio-accent-strong) !important;
+}
+
+.replay-v2 .glass-panel {
+  border: 1px solid var(--studio-line) !important;
+  border-radius: 22px;
+  background: var(--studio-surface) !important;
+  box-shadow: var(--studio-shadow-sm) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* The replay content is paper, not a neon marquee. Remove the continuously
+   animated conic beam and gradient CTA sweep from the public paint path. */
+.replay-v2 .border-beam::before,
+.replay-v2 .border-beam::after {
+  display: none !important;
+  animation: none !important;
+}
+
+.replay-v2 .animate-gradient-flow {
+  animation: none !important;
+  background-position: 50% 50% !important;
+}
+
+.replay-v2 main :is(h1, h2) {
+  color: var(--studio-ink) !important;
+  font-family: var(--studio-font-display);
+  letter-spacing: -0.025em;
+}
+
+.replay-v2 .timeline-spine {
+  background: var(--studio-line);
+}
+
+.replay-v2 .timeline-fill {
+  background: linear-gradient(180deg, var(--studio-accent), var(--studio-gold));
+  box-shadow: none;
+}
+
+.replay-v2 .timeline-node {
+  border-color: var(--studio-line-strong);
+  background: var(--studio-surface);
+  color: var(--studio-muted);
+}
+
+.replay-v2 .timeline-node-active {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent);
+  color: #fffaf4;
+  box-shadow: 0 12px 22px -14px rgba(190, 51, 45, 0.65);
+}
+
+.replay-v2 .timeline-node-done {
+  border-color: rgba(30, 125, 108, 0.35);
+  background: var(--studio-pine-soft);
+  color: var(--studio-pine-ink);
 }
 </style>

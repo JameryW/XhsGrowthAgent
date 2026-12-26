@@ -47,21 +47,6 @@ const emit = defineEmits<{
 const liveMessage = ref('')
 const { prefersReduced } = useReducedMotion()
 
-const activeClasses = {
-  violet:
-    'dark-explicit border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-500/40 dark:bg-violet-950/40 dark:text-violet-200 focus-visible:ring-violet-400/60',
-  amber:
-    'dark-explicit border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100 focus-visible:ring-amber-400/60',
-} as const
-
-const idleClasses =
-  'dark-explicit border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 focus-visible:ring-slate-400/50'
-
-const totalActiveClasses = {
-  violet: 'bg-violet-200/80 text-violet-800 dark:bg-violet-800/60 dark:text-violet-100',
-  amber: 'dark-explicit bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-100',
-} as const
-
 function chipTitle(chip: AccountScopeChip): string {
   const tpl = chip.isWorkspace ? props.titleForWorkspace : props.titleForBrowse
   if (tpl) return tpl.replace(/\{name\}/g, chip.name)
@@ -112,28 +97,20 @@ watch(
 
 <template>
   <div v-if="chips.length > 1" class="space-y-1">
-    <div
-      class="flex flex-col gap-2 sm:flex-row sm:items-center"
-      role="group"
-      :aria-label="label"
-    >
-      <span class="shrink-0 text-[10px] md:text-xs font-semibold uppercase tracking-wider text-slate-400">
-        {{ label }}
-      </span>
-      <!--
-        Mobile: single-row horizontal scroll so many accounts stay tappable.
-        Desktop: wrap as before.
-      -->
-      <div
-        class="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden"
-      >
+    <div class="account-scope" role="group" :aria-label="label">
+      <span class="account-scope-label">{{ label }}</span>
+      <!-- Mobile: single-row horizontal scroll; desktop: wrap. -->
+      <div class="account-scope-scroll">
         <button
           v-for="(acc, index) in chips"
           :id="`${idPrefix}-${acc.id}`"
           :key="acc.id"
           type="button"
-          class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2"
-          :class="acc.isViewing ? activeClasses[tone] : idleClasses"
+          class="account-chip"
+          :class="[
+            acc.isViewing ? 'account-chip-active' : '',
+            acc.isViewing && tone === 'amber' ? 'account-chip-amber' : '',
+          ]"
           :disabled="disabled"
           :aria-pressed="acc.isViewing"
           :aria-current="acc.isViewing ? 'true' : undefined"
@@ -147,19 +124,12 @@ watch(
           <span class="max-w-[10rem] truncate">{{ acc.name }}</span>
           <span
             v-if="typeof acc.total === 'number'"
-            class="rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums"
-            :class="acc.isViewing
-              ? totalActiveClasses[tone]
-              : acc.total > 0
-                ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-200'
-                : 'bg-slate-50 text-slate-400 dark:bg-slate-800/60 dark:text-slate-500'"
+            class="account-chip-count"
+            :class="acc.isViewing ? 'account-chip-count-active' : acc.total > 0 ? '' : 'opacity-55'"
           >
             {{ acc.total }}
           </span>
-          <span
-            v-if="acc.isWorkspace"
-            class="dark-explicit rounded-full bg-teal-50 px-1.5 py-0.5 text-[10px] font-semibold text-teal-700 dark:bg-teal-950/50 dark:text-teal-300"
-          >
+          <span v-if="acc.isWorkspace" class="account-workspace-badge">
             {{ workspaceBadgeLabel }}
           </span>
         </button>
@@ -168,3 +138,137 @@ watch(
     <p class="sr-only" aria-live="polite" aria-atomic="true">{{ liveMessage }}</p>
   </div>
 </template>
+
+<style scoped>
+.account-scope {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.account-scope-label {
+  flex: none;
+  color: var(--studio-muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.account-scope-scroll {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.account-scope-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.account-chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-surface);
+  padding: 0.35rem 0.8rem;
+  color: var(--studio-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.account-chip:hover:not(:disabled) {
+  border-color: var(--studio-line-strong);
+  color: var(--studio-ink);
+}
+
+.account-chip:disabled {
+  opacity: 0.6;
+}
+
+.account-chip-active {
+  border-color: var(--studio-ink);
+  background: var(--studio-ink);
+  color: var(--studio-canvas);
+}
+
+.account-chip-active:hover:not(:disabled) {
+  color: var(--studio-canvas);
+}
+
+.account-chip-amber {
+  border-color: var(--studio-gold);
+  background: var(--studio-gold-soft);
+  color: var(--studio-gold-ink);
+}
+
+.account-chip-amber:hover:not(:disabled) {
+  color: var(--studio-gold-ink);
+}
+
+.account-chip:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+
+.account-chip-count {
+  border-radius: 999px;
+  background: var(--studio-surface-soft);
+  padding: 0.1rem 0.42rem;
+  color: var(--studio-ink-soft);
+  font-size: 10px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.account-chip-count-active {
+  background: rgba(255, 253, 248, 0.16);
+  color: inherit;
+}
+
+.account-workspace-badge {
+  border-radius: 999px;
+  background: var(--studio-pine-soft);
+  padding: 0.1rem 0.45rem;
+  color: var(--studio-pine-ink);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.account-chip-active .account-workspace-badge {
+  background: rgba(255, 247, 236, 0.15);
+  color: inherit;
+}
+
+html.dark .account-chip-active .account-workspace-badge {
+  background: rgba(30, 125, 108, 0.14);
+  color: #145f52;
+}
+
+@media (min-width: 640px) {
+  .account-scope {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .account-scope-scroll {
+    flex-wrap: wrap;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+}
+</style>

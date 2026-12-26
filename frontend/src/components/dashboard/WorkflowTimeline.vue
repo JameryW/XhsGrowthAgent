@@ -402,18 +402,20 @@ onUnmounted(() => {
 <template>
   <div
     ref="regionEl"
-    class="bg-white/90 backdrop-blur-sm rounded-xl p-3 md:p-6 md:rounded-2xl border border-slate-200/50 shadow-sm dark-explicit dark:bg-slate-900/90 dark:border-slate-700/55 dark:shadow-slate-950/40"
+    class="timeline-card studio-card p-3 md:p-6"
     role="region"
     :aria-label="t('dashboard.timeline.title')"
     @keydown="handleKeyDown"
   >
-    <div class="flex items-center gap-2 mb-3 md:mb-5">
-      <AppIcon name="GitBranch" size="md" variant="cyan" aria-hidden="true" />
-      <span class="text-xs text-slate-500 uppercase tracking-wide font-medium">{{ t('dashboard.timeline.title') }}</span>
-      <span v-if="currentAgent" class="text-xs px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-600 border border-cyan-100 hidden sm:inline">
+    <div class="timeline-head flex items-center gap-2.5 mb-3 md:mb-5">
+      <span class="timeline-head-icon" aria-hidden="true">
+        <AppIcon name="GitBranch" size="sm" variant="cyan" />
+      </span>
+      <span class="timeline-title">{{ t('dashboard.timeline.title') }}</span>
+      <span v-if="currentAgent" class="studio-chip studio-chip-pine hidden sm:inline-flex">
         {{ currentAgent }}
       </span>
-      <span class="text-xs text-slate-400 ml-auto hidden sm:inline">{{ t('dashboard.timeline.keyboardHint') }}</span>
+      <span class="timeline-hint ml-auto hidden sm:inline">{{ t('dashboard.timeline.keyboardHint') }}</span>
     </div>
 
     <!-- Error banner -->
@@ -428,7 +430,7 @@ onUnmounted(() => {
     <div class="overflow-x-auto -mx-3 md:mx-0 scrollbar-thin">
       <div class="min-w-max md:min-w-0 px-1 md:px-4">
         <div class="relative py-4" aria-hidden="true">
-          <div data-testid="timeline-stage-line" class="absolute top-1/2 left-0 right-0 h-1 bg-slate-100 rounded-full dark-explicit dark:bg-slate-700/70" aria-hidden="true" />
+          <div data-testid="timeline-stage-line" class="timeline-stage-line absolute top-1/2 left-0 right-0 h-1 rounded-full" aria-hidden="true" />
         </div>
 
         <!-- Main phase nodes -->
@@ -466,11 +468,11 @@ onUnmounted(() => {
         >
           <div
             v-if="shouldExpandSubSteps(phase)"
-            class="mt-2 mx-1 md:mx-6 p-2.5 md:p-3 rounded-xl bg-slate-50/80 border border-slate-100 dark-explicit dark:bg-slate-800/60 dark:border-slate-700/50"
+            class="timeline-substeps mt-2 mx-1 md:mx-6 p-3 md:p-3.5 rounded-2xl"
           >
             <div class="flex items-center gap-1.5 mb-2">
               <AppIcon name="Layers" size="sm" variant="cyan" />
-              <span class="text-[11px] text-slate-500 font-medium uppercase tracking-wide">{{ substepSectionLabels[phase.phase] || phase.label }}</span>
+              <span class="timeline-substeps-label">{{ substepSectionLabels[phase.phase] || phase.label }}</span>
             </div>
             <div class="flex flex-wrap gap-2 md:gap-3 justify-center">
               <template v-for="(step, si) in phase.subSteps" :key="step.agent">
@@ -494,30 +496,20 @@ onUnmounted(() => {
                 >
                   <!-- Substep icon with gradient style (from PR #54) -->
                   <div
-                    class="w-7 h-7 md:w-9 md:h-9 rounded-lg flex items-center justify-center transition-all duration-200"
-                    :class="{
-                      'bg-gradient-to-br from-rose-400 to-amber-400 shadow-sm': getStatus(step.agent) === 'completed',
-                      'bg-gradient-to-br from-amber-300 to-amber-400 shadow-sm animate-pulse': getStatus(step.agent) === 'running',
-                      'bg-slate-100 border border-slate-200 dark-explicit dark:bg-slate-800 dark:border-slate-600': getStatus(step.agent) === 'pending',
-                      'bg-gradient-to-br from-rose-400 to-rose-500 shadow-sm': getStatus(step.agent) === 'error',
-                    }"
+                    class="substep-icon flex items-center justify-center"
+                    :class="`substep-icon-${getStatus(step.agent)}`"
                   >
                     <AppIcon
                       :name="getStatus(step.agent) === 'running' ? 'Loader2' : step.icon"
                       size="sm"
-                      :variant="getStatus(step.agent) === 'pending' ? 'cyan' : 'white'"
+                      :variant="getStatus(step.agent) === 'pending' ? 'muted' : getStatus(step.agent) === 'completed' ? 'cyan' : 'white'"
                       :animate="getStatus(step.agent) === 'running'"
                     />
                   </div>
                   <!-- Substep label -->
                   <span
-                    class="text-[10px] md:text-xs leading-tight text-center"
-                    :class="{
-                      'text-slate-800': getStatus(step.agent) === 'completed',
-                      'text-amber-600 font-semibold': getStatus(step.agent) === 'running',
-                      'text-slate-400': getStatus(step.agent) === 'pending',
-                      'text-rose-600 font-semibold': getStatus(step.agent) === 'error',
-                    }"
+                    class="substep-label text-[10px] md:text-xs leading-tight text-center"
+                    :class="`substep-label-${getStatus(step.agent)}`"
                   >{{ step.label }}</span>
                 </div>
               </template>
@@ -528,21 +520,21 @@ onUnmounted(() => {
     </div>
 
     <!-- Agent Timeline Details -->
-    <div v-if="hasTimelineData" class="mt-5 border-t border-slate-100 pt-4">
+    <div v-if="hasTimelineData" class="timeline-agents mt-5 pt-4">
       <button
         class="flex items-center justify-between w-full mb-3"
         @click="showTimelineDetails = !showTimelineDetails"
       >
         <div class="flex items-center gap-2">
-          <AppIcon name="Clock" size="sm" variant="cyan" />
-          <span class="text-xs text-slate-600 uppercase tracking-wide font-medium">
+          <AppIcon name="Clock" size="sm" variant="muted" />
+          <span class="timeline-agents-label">
             {{ t('dashboard.timeline.agentDetails') }}
           </span>
-          <span class="text-xs px-1.5 py-0.5 rounded bg-cyan-50 text-cyan-600 font-medium">
+          <span class="studio-chip !min-h-0 !px-1.5 !py-0.5 !text-[10px]">
             {{ agentTimeline.length }}
           </span>
         </div>
-        <AppIcon :name="showTimelineDetails ? 'ChevronUp' : 'ChevronDown'" size="sm" variant="cyan" />
+        <AppIcon :name="showTimelineDetails ? 'ChevronUp' : 'ChevronDown'" size="sm" variant="muted" />
       </button>
 
       <div v-if="showTimelineDetails" class="space-y-2">
@@ -578,6 +570,127 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.timeline-card {
+  padding: clamp(0.9rem, 2vw, 1.5rem);
+}
+
+.timeline-head-icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--studio-pine-soft);
+}
+
+.timeline-title {
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+.timeline-hint {
+  color: var(--studio-muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.timeline-stage-line {
+  background: var(--studio-line);
+}
+
+.timeline-substeps {
+  border: 1px solid var(--studio-line);
+  background: var(--studio-surface-soft);
+}
+
+.timeline-substeps-label {
+  color: var(--studio-muted);
+  font-size: 0.67rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.substep-icon {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 10px;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.substep-icon-completed {
+  border-color: rgba(30, 125, 108, 0.2);
+  background: var(--studio-pine-soft);
+}
+
+.substep-icon-running {
+  border-color: transparent;
+  background: var(--studio-accent);
+  box-shadow: 0 10px 18px -12px rgba(190, 51, 45, 0.65);
+}
+
+.substep-icon-pending {
+  background: var(--studio-surface);
+}
+
+.substep-icon-error {
+  border-color: transparent;
+  background: var(--studio-accent-strong);
+}
+
+.substep-label-completed {
+  color: var(--studio-ink);
+  font-weight: 600;
+}
+
+.substep-label-running {
+  color: var(--studio-accent-ink);
+  font-weight: 700;
+}
+
+.substep-label-pending {
+  color: var(--studio-faint);
+}
+
+.substep-label-error {
+  color: var(--studio-accent-ink);
+  font-weight: 700;
+}
+
+.timeline-agents {
+  border-top: 1px solid var(--studio-line);
+}
+
+.timeline-agents-label {
+  color: var(--studio-ink-soft);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .substep-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .substep-icon {
+    transition: none;
+  }
+}
+
 /* Expand/collapse transition for substep panel */
 .substep-expand-enter-active {
   transition: all 0.25s ease-out;

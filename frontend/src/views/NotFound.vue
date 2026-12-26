@@ -20,39 +20,121 @@ const goBack = () => {
 </script>
 
 <template>
-  <main class="relative flex min-h-[80vh] flex-col items-center justify-center overflow-hidden px-4 py-10" aria-labelledby="not-found-title">
-    <!-- Elegant gradient orbs -->
-    <div class="absolute top-1/3 left-1/3 w-[400px] h-[400px] rounded-full opacity-40 pointer-events-none" style="background: radial-gradient(circle, rgba(244,63,94,0.1) 0%, transparent 60%); filter: blur(80px);" />
-    <div class="absolute bottom-1/3 right-1/3 w-[350px] h-[350px] rounded-full opacity-30 pointer-events-none" style="background: radial-gradient(circle, rgba(20,184,166,0.08) 0%, transparent 60%); filter: blur(100px);" />
-
-    <div class="dark-explicit relative w-full max-w-lg overflow-hidden rounded-3xl border border-white/80 bg-white/75 p-8 text-center shadow-xl shadow-slate-200/60 backdrop-blur-xl md:p-10 dark:border-slate-700/60 dark:bg-slate-900/90 dark:shadow-slate-950/50">
-      <!-- Error icon -->
-      <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-rose-400 to-amber-400 flex items-center justify-center mx-auto mb-6 shadow-sm">
-        <AppIcon name="SearchX" size="xl" variant="white" :aria-label="t('notFound.title')" />
-      </div>
-
-      <!-- Error code -->
-      <h1 id="not-found-title" class="mb-3 text-4xl font-bold tracking-tight text-slate-800">{{ t('notFound.title') }}</h1>
-
-      <!-- Message -->
-      <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-rose-400">{{ t('notFound.label') }}</p>
-      <p class="text-sm text-slate-400 mb-8">{{ t('notFound.message') }}</p>
-
-      <!-- Navigation buttons -->
-      <div class="flex flex-wrap justify-center gap-3">
-        <NeonButton variant="cyan" size="lg" class="min-h-11" @click="goHome">
+  <main class="notfound-page" aria-labelledby="not-found-title">
+    <section class="notfound-card studio-card studio-rise">
+      <div class="notfound-grid" aria-hidden="true" />
+      <span class="notfound-watermark" aria-hidden="true">404</span>
+      <span class="notfound-mark" aria-hidden="true">
+        <AppIcon name="SearchX" size="lg" variant="white" />
+      </span>
+      <p class="studio-eyebrow notfound-eyebrow">{{ t('notFound.label') }}</p>
+      <h1 id="not-found-title" class="notfound-title studio-display">{{ t('notFound.title') }}</h1>
+      <p class="notfound-message">{{ t('notFound.message') }}</p>
+      <div class="notfound-actions">
+        <NeonButton variant="pink" size="md" @click="goHome">
           <span class="inline-flex items-center gap-2">
-            <AppIcon name="Home" size="md" variant="white" />
+            <AppIcon name="Home" size="sm" variant="white" aria-hidden="true" />
             <span>{{ t('notFound.backHome') }}</span>
           </span>
         </NeonButton>
-        <NeonButton variant="ghost" size="lg" class="min-h-11" @click="goBack">
+        <NeonButton variant="ghost" size="md" @click="goBack">
           <span class="inline-flex items-center gap-2">
-            <AppIcon name="ArrowLeft" size="md" variant="cyan" />
+            <AppIcon name="ArrowLeft" size="sm" variant="pink" aria-hidden="true" />
             <span>{{ t('notFound.backPrev') }}</span>
           </span>
         </NeonButton>
       </div>
-    </div>
+    </section>
   </main>
 </template>
+
+<style scoped>
+.notfound-page {
+  display: flex;
+  min-height: 80vh;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 0;
+}
+
+.notfound-card {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 39rem;
+  overflow: hidden;
+  border-radius: 28px;
+  padding: clamp(2rem, 5vw, 3.5rem);
+  text-align: center;
+}
+
+.notfound-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--studio-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--studio-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  opacity: 0.45;
+  -webkit-mask-image: radial-gradient(circle at 50% 40%, #000, transparent 78%);
+  mask-image: radial-gradient(circle at 50% 40%, #000, transparent 78%);
+}
+
+.notfound-watermark {
+  position: absolute;
+  left: 50%;
+  top: 0.1rem;
+  z-index: -2;
+  color: transparent;
+  font-family: var(--studio-font-display);
+  font-size: clamp(8rem, 24vw, 15rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  -webkit-text-stroke: 1px var(--studio-line-strong);
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+.notfound-mark {
+  display: inline-flex;
+  width: 3.2rem;
+  height: 3.2rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.2rem;
+  border-radius: 16px;
+  background: var(--studio-accent);
+  box-shadow: 0 18px 34px -18px rgba(190, 51, 45, 0.72);
+}
+
+.notfound-eyebrow {
+  justify-content: center;
+}
+
+.notfound-title {
+  margin-top: 0.55rem;
+  color: var(--studio-ink);
+  font-size: clamp(4rem, 12vw, 7rem);
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
+
+.notfound-message {
+  margin: 1rem auto 0;
+  max-width: 26rem;
+  color: var(--studio-muted);
+  font-size: 0.86rem;
+  line-height: 1.75;
+}
+
+.notfound-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+}
+</style>

@@ -772,3 +772,68 @@ Indentation and surrounding punctuation/labels stay `DIM` so structure stays sca
   {{ score == null || degraded ? '—' : score.toFixed(1) }}
 </span>
 ```
+
+## Atelier Design System (2026-12)
+
+The workspace and public pages share the warm-paper "Atelier" language defined in
+`frontend/src/styles/atelier.css`. New UI should compose its primitives instead
+of introducing new pastel gradients, neon glows or stacked glass surfaces.
+
+- **Tokens**: use `--studio-canvas`, `--studio-surface`, `--studio-surface-soft`,
+  `--studio-ink`, `--studio-muted`, `--studio-line`, `--studio-accent`
+  (cinnabar), `--studio-pine` and `--studio-gold`. They flip under `html.dark`;
+  avoid hard-coded light/dark hex values in new components.
+- **Primitives**: `.studio-card`, `.studio-card-soft`, `.studio-card-stage`,
+  `.studio-card-hover`, `.studio-chip` (+ `-accent`, `-pine`, `-gold`),
+  `.studio-btn` (+ `-primary`, `-pine`, `-ink`, `-line`, `-quiet`, `-stage`,
+  `-stage-line`), `.studio-field`, `.studio-eyebrow`, `.studio-display`,
+  `.studio-section-title`, `.studio-label`, `.studio-prose`.
+- **Page headers**: route views use `PageHeader` (`.studio-page-header`); new
+  pages must not hand-roll another gradient hero header.
+- **Dark-mode exception**: elements whose background is intentionally fixed
+  light (for example the public featured-case dossier) must pin their own
+  light token values on that scope. Otherwise inherited `--studio-*` values
+  flip with the page theme and break contrast.
+- **Legacy glass**: `.liquid-glass*` and `.card` are mapped to the Atelier
+  surface tokens. Do not add rules to the legacy remap block in `main.css` for
+  new components; theme them with tokens or explicit `dark:` classes.
+- **Mobile chrome**: authenticated mobile pages must not show the floating
+  `ThemeToggle` over route content. Theme switching lives in the sidebar
+  footer (tablet/desktop) and inside the MobileTabBar "More" menu (mobile).
+- **Buttons**: `NeonButton` keeps its legacy `transition-all duration-200`
+  compatibility classes because the Theme 3 acceptance test asserts them; the
+  visual transition itself is defined by `.studio-btn`.
+- **Visual QA**: `frontend/scripts/visual-qa.mjs` captures fixture-backed
+  screenshots (`--themes light,dark --viewport desktop|mobile|all`). Run it
+  against the Vite dev server after layout changes and check
+  `page overflow === 0` and zero console errors.
+
+### Performance guardrails (2026-12)
+
+The 0.19 CLS on authenticated routes came from the async Navbar arriving after
+first paint and pushing `#main-content` right by 272px. `App.vue` now renders a
+fixed-width `.app-sidebar-slot` before the async sidebar resolves. Never replace
+that slot with a bare `v-if="!isMobile"` Navbar.
+
+- **No large blur effects**: avoid `filter: blur(...)` on multi-rem decorative
+  glows and avoid `backdrop-filter` on scrolling/sticky chrome. Use layered
+  radial gradients and opaque paper surfaces instead. Legacy `backdrop-blur-*`
+  utilities are neutralised globally in `atelier.css`.
+- **No idle decorative loops on primary pages**: the public showcase capability
+  rail is static (horizontally scrollable on mobile); replay's border beam and
+  gradient sweep are disabled. Do not reintroduce always-running gradients,
+  marquees or conic border animations without profiling.
+- **Intent-driven prefetch only**: `scheduleIdleStartPrefetch` may warm only the
+  lightweight Home chunk. Do not eagerly import `AgentTUI.vue` (~425 KB + xterm
+  deps) or Dashboard from `Home`/`WorkflowStartForm` mount. TUI warms when the
+  user selects Free Creation; other destinations warm on hover/focus/pointerdown.
+- **CSS containment caveat**: `content-visibility: auto` is fine on below-fold
+  cards/charts (`case-card`, `history-row`, charts, analytics insights), but do
+  **not** put `contain: paint/layout` on the fixed `.liquid-mesh-bg` canvas — it
+  measurably regressed scrolling on Dashboard/Analytics in headless Chromium.
+- **Hover/paint cost**: cards transition `transform`/`border-color` only; avoid
+  animating `box-shadow` across large lists.
+- **Performance QA**: `frontend/scripts/perf-audit.mjs --base <preview-url> --tag <name>`
+  records CLS, load long tasks, scroll FPS, hover frame gaps, click-to-paint
+  latency, CDP task/style/layout time and theme-toggle cost against deterministic
+  fixtures. Compare production previews (`vite preview`) rather than only dev.

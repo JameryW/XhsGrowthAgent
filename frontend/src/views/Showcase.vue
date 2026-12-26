@@ -3,14 +3,10 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
-import AnimatedCounter from '@/components/AnimatedCounter.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import { ShowcaseSkeleton } from '@/components/skeletons'
-import AuroraBackground from '@/components/showcase/AuroraBackground.vue'
 import PublicReplayResult from '@/components/replay/PublicReplayResult.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
-import { vReveal } from '@/directives/reveal'
-import { vSpotlight } from '@/directives/spotlight'
 import { getPublicCase, listPublicCases } from '@/api/publicShowcase'
 import type { PublicCase, PublicCaseStatus, PublicWorkflowMode } from '@/types/publicShowcase'
 import { useAuthStore } from '@/stores/auth'
@@ -370,15 +366,6 @@ function modeLabel(mode: PublicWorkflowMode): string {
   return t(`showcase.mode.${mode}`)
 }
 
-function caseCardSpanClass(index: number, total: number): string {
-  // A lone card stretches the full row so its edges line up with the
-  // featured panel above instead of sitting in one grid column.
-  if (total === 1) return 'md:col-span-3'
-  // The double-width editorial accent only works when a sibling card fills
-  // the rest of its row; otherwise it leaves a dead column on the right.
-  return index % 5 === 0 && index + 1 < total ? 'md:col-span-2' : ''
-}
-
 function observeCaseCards() {
   if (typeof IntersectionObserver === 'undefined') return
   if (!impressionObserver) {
@@ -434,127 +421,213 @@ watch(filteredCases, async () => {
 </script>
 
 <template>
-  <div class="dark-explicit showcase-v2 min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50">
-    <AuroraBackground variant="rose" />
-    <a href="#cases" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-modal focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white">{{ t('common.skipToContent') }}</a>
-    <nav class="dark-explicit glass-panel relative z-sticky border-b border-slate-200/60 dark:border-slate-800/60">
-      <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-8">
-        <button type="button" class="flex min-h-11 items-center gap-3 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500" @click="router.push({ name: 'showcase' })">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-amber-400 shadow-lg shadow-rose-500/30"><AppIcon name="Rocket" size="sm" variant="white" aria-hidden="true" /></span>
-          <span>
-            <span class="block text-sm font-bold tracking-tight">{{ t('showcase.title') }}</span>
-            <span class="dark-explicit hidden text-xs text-slate-500 sm:block dark:text-slate-400">{{ t('showcase.navShowcase') }}</span>
+  <div class="showcase-v2 showcase-studio">
+    <a href="#cases" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-modal focus:rounded-lg focus:bg-[color:var(--studio-ink)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[color:var(--studio-canvas)]">{{ t('common.skipToContent') }}</a>
+
+    <!-- Top bar -->
+    <nav class="showcase-nav">
+      <div class="showcase-nav-inner">
+        <button type="button" class="showcase-brand group" @click="router.push({ name: 'showcase' })">
+          <span class="showcase-brand-mark" aria-hidden="true">
+            <AppIcon name="Rocket" size="sm" variant="white" />
+          </span>
+          <span class="min-w-0 text-left">
+            <span class="showcase-brand-name block">{{ t('showcase.title') }}</span>
+            <span class="showcase-brand-sub block">{{ t('showcase.navShowcase') }}</span>
           </span>
         </button>
         <div class="flex items-center gap-2">
-          <button type="button" class="min-h-11 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white shadow-lg shadow-rose-600/25 transition hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-xl hover:shadow-rose-600/30" @click="goCreate('nav')">{{ t('showcase.startCreating') }}</button>
-          <ThemeToggle class="shrink-0" />
+          <button type="button" class="studio-btn studio-btn-primary studio-btn-sm" @click="goCreate('nav')">
+            {{ t('showcase.startCreating') }}
+            <AppIcon name="ArrowRight" size="xs" variant="white" aria-hidden="true" />
+          </button>
+          <ThemeToggle />
         </div>
       </div>
     </nav>
 
-    <main id="main-content" class="relative z-sticky mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-14">
-      <section class="grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-14" aria-labelledby="showcase-title">
-        <div>
-          <p class="dark-explicit hero-enter inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50/90 px-3 py-1.5 text-xs font-semibold text-teal-700 shadow-sm dark:border-teal-400/20 dark:bg-teal-400/10 dark:text-teal-200" style="--enter-delay: 0ms">
-            <span class="relative flex h-2 w-2" aria-hidden="true"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-400 opacity-60" /><span class="relative inline-flex h-2 w-2 rounded-full bg-teal-500" /></span>
+    <main id="main-content" class="showcase-main">
+      <!-- Magazine cover hero -->
+      <section class="hero-stage studio-rise" aria-labelledby="showcase-title">
+        <span class="hero-stage-glow" aria-hidden="true" />
+        <span class="hero-stage-rule" aria-hidden="true" />
+        <div class="hero-copy">
+          <p class="hero-tag">
+            <span class="hero-tag-dot" aria-hidden="true" />
             {{ t('showcase.heroTagline') }}
           </p>
-          <h1 id="showcase-title" class="hero-enter mt-5 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl" style="--enter-delay: 90ms"><span class="text-gradient-brand">{{ t('showcase.heroTitle') }}</span></h1>
-          <p class="dark-explicit hero-enter mt-5 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300" style="--enter-delay: 180ms">{{ t('showcase.heroDesc') }}</p>
-          <div class="hero-enter mt-6 flex flex-wrap items-center gap-3" style="--enter-delay: 270ms">
-            <button type="button" class="inline-flex min-h-12 animate-gradient-flow items-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 via-rose-500 to-orange-500 bg-[length:180%_180%] px-5 text-sm font-semibold text-white shadow-lg shadow-rose-600/40 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-rose-600/50" @click="goCreate('hero')">{{ t('showcase.startCreating') }}<AppIcon name="ArrowRight" size="sm" aria-hidden="true" /></button>
-            <a href="#cases" class="dark-explicit inline-flex min-h-12 items-center rounded-xl px-4 text-sm font-medium text-slate-600 transition hover:bg-white dark:text-slate-300 dark:hover:bg-slate-900">{{ t('showcase.browseCases') }}</a>
+          <h1 id="showcase-title" class="hero-title studio-display">
+            <span class="hero-title-line">{{ t('showcase.heroTitleA') }}</span>
+            <span class="hero-title-line">{{ t('showcase.heroTitleB') }}</span>
+            <span class="hero-title-line hero-title-accent">{{ t('showcase.heroTitleC') }}</span>
+          </h1>
+          <p class="hero-desc">{{ t('showcase.heroDesc') }}</p>
+          <div class="hero-actions">
+            <button type="button" class="studio-btn studio-btn-primary studio-btn-lg" @click="goCreate('hero')">
+              {{ t('showcase.startCreating') }}
+              <AppIcon name="ArrowRight" size="sm" variant="white" aria-hidden="true" />
+            </button>
+            <a href="#cases" class="studio-btn studio-btn-stage-line studio-btn-lg">
+              {{ t('showcase.browseCases') }}
+              <AppIcon name="ArrowRight" size="sm" variant="white" class="rotate-90" aria-hidden="true" />
+            </a>
           </div>
-          <p class="dark-explicit hero-enter mt-4 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400" style="--enter-delay: 360ms"><AppIcon name="CheckCircle" size="xs" variant="cyan" aria-hidden="true" />{{ t('showcase.heroProof') }}</p>
+          <p class="hero-proof">
+            <AppIcon name="CheckCircle" size="xs" variant="cyan" aria-hidden="true" />
+            {{ t('showcase.heroProof') }}
+          </p>
         </div>
 
-        <div v-if="featuredCase" class="hero-enter relative" style="--enter-delay: 220ms">
-          <div class="dark-explicit hero-ghost hero-ghost-a rounded-3xl border border-rose-200/70 bg-white/70 dark:border-rose-400/15 dark:bg-slate-900/70" aria-hidden="true" />
-          <div class="dark-explicit hero-ghost hero-ghost-b rounded-3xl border border-teal-200/70 bg-white/80 dark:border-teal-400/15 dark:bg-slate-900/80" aria-hidden="true" />
-          <div class="animate-float-slow relative">
-            <div v-spotlight class="dark-explicit glow-border rounded-3xl border border-slate-200/80 bg-white/85 p-5 shadow-xl shadow-slate-900/5 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/85 md:p-6" data-case-public-id="hero-featured">
-              <div class="flex items-center justify-between gap-4">
-                <div>
-                  <p class="dark-explicit text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{{ t('showcase.featuredCaseBadge') }}</p>
-                  <p class="mt-2 text-xl font-semibold line-clamp-2">{{ caseDetail(featuredCase).title }}</p>
-                </div>
-                <AppIcon name="Sparkles" size="lg" variant="cyan" aria-hidden="true" />
+        <div v-if="featuredCase" class="hero-case-wrap">
+          <div class="hero-case-backplate" aria-hidden="true" />
+          <article class="hero-case-card" data-case-public-id="hero-featured">
+            <header class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="hero-case-index">01</span>
+                <span class="hero-case-label">{{ t('showcase.featuredCaseBadge') }}</span>
               </div>
-              <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                <span class="dark-explicit rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ modeLabel(featuredCase.workflow_mode) }}</span>
-                <span class="dark-explicit rounded-full px-2.5 py-1 font-medium" :class="featuredCase.status === 'completed' ? 'bg-emerald-50 dark-explicit text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-200' : featuredCase.status === 'attention' ? 'bg-amber-50 dark-explicit text-amber-700 dark:bg-amber-400/10 dark:text-amber-200' : 'bg-sky-50 dark-explicit text-sky-700 dark:bg-sky-400/10 dark:text-sky-200'">{{ statusLabel(featuredCase.status) }}</span>
-                <span class="dark-explicit text-slate-500 dark:text-slate-400">{{ t('showcase.caseUpdated', { date: formatDate(featuredCase.updated_at) }) }}</span>
-              </div>
-              <p v-if="caseDetail(featuredCase).result_preview.topic" class="dark-explicit mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-800/70 dark:text-slate-300"><span class="dark-explicit font-medium text-slate-800 dark:text-slate-100">{{ t('showcase.detail.topic') }}：</span>{{ caseDetail(featuredCase).result_preview.topic }}</p>
-              <a :href="replayHref(featuredCase.public_id)" class="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white shadow-lg shadow-rose-600/25 transition hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-xl hover:shadow-rose-600/30" @click.prevent="openFeaturedReplay(featuredCase.public_id)">{{ t('showcase.featuredOpenReplay') }}<AppIcon name="ArrowRight" size="sm" aria-hidden="true" /></a>
+              <AppIcon name="Sparkles" size="md" variant="pink" aria-hidden="true" />
+            </header>
+            <h2 class="hero-case-title">{{ caseDetail(featuredCase).title }}</h2>
+            <div class="hero-case-meta">
+              <span class="case-mode">{{ modeLabel(featuredCase.workflow_mode) }}</span>
+              <span
+                class="case-status"
+                :class="featuredCase.status === 'completed' ? 'case-status-complete' : featuredCase.status === 'attention' ? 'case-status-attention' : 'case-status-live'"
+              >{{ statusLabel(featuredCase.status) }}</span>
+              <span class="text-[11px] text-[color:var(--studio-muted)]">{{ t('showcase.caseUpdated', { date: formatDate(featuredCase.updated_at) }) }}</span>
             </div>
-          </div>
+            <p v-if="caseDetail(featuredCase).result_preview.topic" class="hero-case-topic">
+              <span>{{ t('showcase.detail.topic') }}</span>
+              <strong>{{ caseDetail(featuredCase).result_preview.topic }}</strong>
+            </p>
+            <div class="hero-case-track" aria-hidden="true">
+              <span v-for="n in 5" :key="n" :class="n <= 4 ? 'hero-case-track-on' : ''" />
+            </div>
+            <a
+              :href="replayHref(featuredCase.public_id)"
+              class="studio-btn studio-btn-ink w-full"
+              @click.prevent="openFeaturedReplay(featuredCase.public_id)"
+            >
+              {{ t('showcase.featuredOpenReplay') }}
+              <AppIcon name="ArrowRight" size="sm" variant="white" aria-hidden="true" />
+            </a>
+          </article>
         </div>
       </section>
 
-      <div v-reveal class="marquee mt-12" aria-hidden="true">
-        <div class="marquee-track">
-          <div v-for="half in 2" :key="half" class="flex shrink-0 items-center gap-3 pr-3">
-            <span v-for="badge in marqueeBadges" :key="`${half}-${badge}`" class="dark-explicit flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900 dark:text-slate-200"><span class="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-rose-500 to-orange-400" />{{ t(`replay.${badge}`) }}</span>
-          </div>
+      <!-- Capability index strip: static and horizontally scrollable on
+           narrow screens. No continuously animated marquee on the main paint
+           path, so idle GPU work stays at zero. -->
+      <div class="showcase-rail" aria-hidden="true">
+        <div class="rail-track">
+          <span v-for="(badge, index) in marqueeBadges" :key="badge" class="rail-item">
+            <span class="rail-index">{{ String(index + 1).padStart(2, '0') }}</span>
+            {{ t(`replay.${badge}`) }}
+          </span>
         </div>
       </div>
 
-      <section v-if="featuredCase" v-reveal class="mt-10" aria-labelledby="featured-heading">
-        <div class="border-beam rounded-3xl shadow-xl shadow-rose-900/10">
-          <div class="dark-explicit overflow-hidden rounded-3xl bg-white dark:bg-slate-900">
-            <div class="grid lg:grid-cols-[.82fr_1.18fr]">
-              <div class="featured-shine relative overflow-hidden bg-gradient-to-br from-rose-500 via-orange-400 to-amber-300 p-6 text-white md:p-8">
-                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-white/90">{{ t('showcase.featuredLabel') }}</p>
-                <h2 id="featured-heading" class="mt-4 text-2xl font-bold leading-tight md:text-3xl">{{ caseDetail(featuredCase).title }}</h2>
-                <p class="mt-3 text-sm leading-6 text-white/95">{{ caseDetail(featuredCase).summary }}</p>
-                <div class="mt-6 flex flex-wrap items-center gap-2 text-xs text-white/90">
-                  <span class="rounded-full bg-white/15 px-2.5 py-1">{{ statusLabel(featuredCase.status) }}</span>
-                  <span class="rounded-full bg-white/15 px-2.5 py-1">{{ modeLabel(featuredCase.workflow_mode) }}</span>
-                  <span>{{ t('showcase.caseUpdated', { date: formatDate(featuredCase.updated_at) }) }}</span>
-                </div>
-                <a :href="replayHref(featuredCase.public_id)" class="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-rose-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-rose-50 hover:shadow-xl" @click.prevent="openFeaturedReplay(featuredCase.public_id)">{{ t('showcase.caseReplay') }}<AppIcon name="ArrowRight" size="sm" aria-hidden="true" /></a>
-              </div>
-              <div class="p-6 md:p-8">
-                <div v-if="detailState[featuredCase.public_id] === 'loading'" class="space-y-4" aria-busy="true"><div class="dark-explicit h-5 w-2/3 animate-pulse rounded bg-slate-200 dark:bg-slate-800" /><div class="dark-explicit h-20 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" /></div>
-                <div v-else-if="detailState[featuredCase.public_id] === 'error'" class="dark-explicit flex flex-col items-center gap-3 rounded-xl bg-rose-50 p-6 text-center dark:bg-rose-400/10" role="alert"><p class="dark-explicit text-sm font-medium text-rose-700 dark:text-rose-200">{{ t('replay.publicDetailFailed') }}</p><button type="button" class="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white dark:bg-white dark:text-slate-900" @click="retryFeaturedDetail">{{ t('replay.detailRetry') }}</button></div>
-                <PublicReplayResult v-else :result="caseDetail(featuredCase).result || caseDetail(featuredCase).result_preview" compact />
-              </div>
+      <!-- Featured dossier -->
+      <section v-if="featuredCase" class="showcase-section" aria-labelledby="featured-heading">
+        <div class="section-heading-row">
+          <div>
+            <p class="studio-eyebrow">{{ t('showcase.featuredLabel') }}</p>
+            <h2 id="featured-heading" class="section-title mt-2">{{ caseDetail(featuredCase).title }}</h2>
+          </div>
+          <span class="section-index" aria-hidden="true">01</span>
+        </div>
+
+        <div class="featured-dossier studio-card">
+          <div class="featured-side">
+            <p class="featured-side-label">{{ t('showcase.resultEvidence') }}</p>
+            <h3 class="featured-side-title">{{ caseDetail(featuredCase).title }}</h3>
+            <p class="featured-side-copy">{{ caseDetail(featuredCase).summary }}</p>
+            <div class="featured-side-meta">
+              <span class="case-status case-status-complete">{{ statusLabel(featuredCase.status) }}</span>
+              <span class="case-mode">{{ modeLabel(featuredCase.workflow_mode) }}</span>
+              <span>{{ t('showcase.caseUpdated', { date: formatDate(featuredCase.updated_at) }) }}</span>
             </div>
+            <div class="featured-side-foot">
+              <a
+                :href="replayHref(featuredCase.public_id)"
+                class="studio-btn studio-btn-stage"
+                @click.prevent="openFeaturedReplay(featuredCase.public_id)"
+              >
+                {{ t('showcase.caseReplay') }}
+                <AppIcon name="ArrowRight" size="sm" variant="pink" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+          <div class="featured-result">
+            <div v-if="detailState[featuredCase.public_id] === 'loading'" class="space-y-4" aria-busy="true">
+              <div class="h-5 w-2/3 animate-pulse rounded-lg bg-[color:var(--studio-surface-soft)]" />
+              <div class="h-24 animate-pulse rounded-xl bg-[color:var(--studio-surface-soft)]" />
+            </div>
+            <div
+              v-else-if="detailState[featuredCase.public_id] === 'error'"
+              class="flex flex-col items-center gap-3 rounded-xl bg-[color:var(--studio-accent-soft)] p-6 text-center"
+              role="alert"
+            >
+              <p class="text-sm font-medium text-[color:var(--studio-accent-ink)]">{{ t('replay.publicDetailFailed') }}</p>
+              <button type="button" class="studio-btn studio-btn-ink studio-btn-sm" @click="retryFeaturedDetail">{{ t('replay.detailRetry') }}</button>
+            </div>
+            <PublicReplayResult v-else :result="caseDetail(featuredCase).result || caseDetail(featuredCase).result_preview" compact />
           </div>
         </div>
       </section>
 
-      <section id="cases" class="mt-16 scroll-mt-20" aria-labelledby="cases-heading">
-        <div v-reveal class="relative flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <span class="ghost-index ghost-index-rose" aria-hidden="true">01</span>
+      <!-- Case library -->
+      <section id="cases" class="showcase-section cases-section" aria-labelledby="cases-heading">
+        <div class="section-heading-row">
           <div>
-            <p class="dark-explicit text-xs font-semibold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-300">{{ t('showcase.sectionTitle') }}</p>
-            <h2 id="cases-heading" class="mt-2 text-2xl font-bold tracking-tight md:text-3xl">{{ t('showcase.evidenceTitle') }}</h2>
-            <i18n-t keypath="showcase.caseCount" tag="p" class="dark-explicit mt-2 text-sm text-slate-500 dark:text-slate-400">
-              <template #count><AnimatedCounter :value="resultCount" class="dark-explicit font-semibold text-teal-700 dark:text-teal-300" /></template>
+            <p class="studio-eyebrow">{{ t('showcase.sectionTitle') }}</p>
+            <h2 id="cases-heading" class="section-title mt-2">{{ t('showcase.evidenceTitle') }}</h2>
+            <i18n-t keypath="showcase.caseCount" tag="p" class="section-count">
+              <template #count><strong class="font-semibold text-[color:var(--studio-ink)]">{{ resultCount }}</strong></template>
             </i18n-t>
           </div>
+          <span class="section-index" aria-hidden="true">02</span>
         </div>
 
-        <div v-reveal class="glass-panel mt-6 rounded-2xl p-3 shadow-sm md:p-4">
-          <div class="flex flex-col gap-3">
-            <label v-if="showSearch" class="relative block"><span class="sr-only">{{ t('showcase.searchPlaceholder') }}</span><AppIcon name="Search" size="sm" variant="cyan" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" /><input v-model="searchInput" type="search" class="dark-explicit min-h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-800 outline-none ring-0 placeholder:text-slate-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" :placeholder="t('showcase.searchPlaceholder')" /></label>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" v-for="chip in statusChips" :key="chip.value" class="dark-explicit min-h-11 rounded-full px-4 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500" :class="statusFilter === chip.value ? 'bg-slate-900 dark-explicit text-white shadow-md shadow-slate-900/20 ring-2 ring-teal-400/40 dark:bg-white dark:text-slate-900' : 'border dark-explicit border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'" :aria-pressed="statusFilter === chip.value" @click="setStatusFilter(chip.value)">{{ chip.label }}</button>
-              <span class="ml-auto flex items-center gap-2">
-                <label class="sr-only" for="showcase-mode-filter">{{ t('showcase.filterMode') }}</label>
-                <select id="showcase-mode-filter" v-model="modeFilter" class="dark-explicit min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"><option value="all">{{ t('showcase.filterAll') }}</option><option value="trend">{{ t('showcase.filterTrend') }}</option><option value="brief">{{ t('showcase.filterBrief') }}</option></select>
-                <label class="sr-only" for="showcase-sort">{{ t('showcase.sortRecent') }}</label>
-                <select id="showcase-sort" v-model="sortKey" class="dark-explicit min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"><option value="recent">{{ t('showcase.sortRecent') }}</option><option value="title">{{ t('showcase.sortTitle') }}</option></select>
-              </span>
-            </div>
+        <div class="case-toolbar studio-card">
+          <label v-if="showSearch" class="case-search">
+            <span class="sr-only">{{ t('showcase.searchPlaceholder') }}</span>
+            <AppIcon name="Search" size="sm" variant="muted" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <input
+              v-model="searchInput"
+              type="search"
+              class="studio-field !pl-10"
+              :placeholder="t('showcase.searchPlaceholder')"
+            />
+          </label>
+          <div class="filter-chips">
+            <button
+              v-for="chip in statusChips"
+              :key="chip.value"
+              type="button"
+              class="filter-chip"
+              :class="statusFilter === chip.value ? 'filter-chip-active' : ''"
+              :aria-pressed="statusFilter === chip.value"
+              @click="setStatusFilter(chip.value)"
+            >{{ chip.label }}</button>
+          </div>
+          <div class="filter-selects">
+            <label class="sr-only" for="showcase-mode-filter">{{ t('showcase.filterMode') }}</label>
+            <select id="showcase-mode-filter" v-model="modeFilter" class="studio-field filter-select">
+              <option value="all">{{ t('showcase.filterAll') }}</option>
+              <option value="trend">{{ t('showcase.filterTrend') }}</option>
+              <option value="brief">{{ t('showcase.filterBrief') }}</option>
+            </select>
+            <label class="sr-only" for="showcase-sort">{{ t('showcase.sortRecent') }}</label>
+            <select id="showcase-sort" v-model="sortKey" class="studio-field filter-select">
+              <option value="recent">{{ t('showcase.sortRecent') }}</option>
+              <option value="title">{{ t('showcase.sortTitle') }}</option>
+            </select>
           </div>
         </div>
 
         <ShowcaseSkeleton v-if="loading && !loaded" class="mt-5" />
-        <!-- INF-01: shared presentational ErrorState (no store binding on public pages) -->
         <ErrorState
           v-else-if="loadError && !loaded"
           class="mt-5"
@@ -565,37 +638,67 @@ watch(filteredCases, async () => {
           hide-dismiss
           @retry="retryCases"
         />
-        <div v-else-if="loaded && !cases.length" class="dark-explicit mt-5 rounded-2xl border border-dashed border-slate-300 bg-white/70 p-8 text-center dark:border-slate-700 dark:bg-slate-900/70">
-          <AppIcon name="Layers" size="lg" variant="cyan" aria-hidden="true" />
-          <h3 class="mt-3 text-base font-semibold">{{ t('showcase.noPublicCases') }}</h3>
-          <p class="dark-explicit mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">{{ t('showcase.noPublicCasesDesc') }}</p>
-          <button type="button" class="mt-5 min-h-11 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700" @click="goCreate('empty')">{{ t('showcase.startCreating') }}</button>
+        <div v-else-if="loaded && !cases.length" class="case-empty studio-card">
+          <span class="case-empty-icon"><AppIcon name="Layers" size="lg" variant="pink" aria-hidden="true" /></span>
+          <h3 class="case-empty-title">{{ t('showcase.noPublicCases') }}</h3>
+          <p class="case-empty-copy">{{ t('showcase.noPublicCasesDesc') }}</p>
+          <button type="button" class="studio-btn studio-btn-primary" @click="goCreate('empty')">{{ t('showcase.startCreating') }}</button>
         </div>
-        <div v-else-if="loaded && !filteredCases.length" class="dark-explicit mt-5 rounded-2xl border border-dashed border-slate-300 bg-white/70 p-8 text-center dark:border-slate-700 dark:bg-slate-900/70">
-          <AppIcon name="SearchX" size="lg" variant="cyan" aria-hidden="true" />
-          <h3 class="mt-3 text-base font-semibold">{{ t('showcase.noResults') }}</h3>
-          <button type="button" class="dark-explicit mt-4 min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-medium dark:border-slate-700" @click="clearFilters">{{ t('showcase.resetFilters') }}</button>
+        <div v-else-if="loaded && !filteredCases.length" class="case-empty studio-card">
+          <span class="case-empty-icon"><AppIcon name="SearchX" size="lg" variant="pink" aria-hidden="true" /></span>
+          <h3 class="case-empty-title">{{ t('showcase.noResults') }}</h3>
+          <button type="button" class="studio-btn studio-btn-line mt-4" @click="clearFilters">{{ t('showcase.resetFilters') }}</button>
         </div>
-        <div v-else class="mt-5 grid gap-4 md:grid-cols-3">
-          <article v-for="(item, index) in filteredCases" :key="item.public_id" v-reveal="(index % 4) * 70" v-spotlight class="dark-explicit case-card glow-border group flex flex-col rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80" :class="caseCardSpanClass(index, filteredCases.length)" :data-case-public-id="item.public_id">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0"><span class="dark-explicit inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ modeLabel(item.workflow_mode) }}</span><h3 class="mt-3 line-clamp-2 text-lg font-semibold leading-snug">{{ caseDetail(item).title }}</h3></div>
-              <span class="dark-explicit shrink-0 rounded-full px-2.5 py-1 text-xs font-medium" :class="item.status === 'completed' ? 'bg-emerald-50 dark-explicit text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-200' : item.status === 'attention' ? 'bg-amber-50 dark-explicit text-amber-700 dark:bg-amber-400/10 dark:text-amber-200' : 'bg-sky-50 dark-explicit text-sky-700 dark:bg-sky-400/10 dark:text-sky-200'">{{ statusLabel(item.status) }}</span>
+        <div v-else class="case-grid">
+          <article
+            v-for="item in filteredCases"
+            :key="item.public_id"
+            class="case-card studio-card studio-card-hover"
+            :data-case-public-id="item.public_id"
+          >
+            <header class="case-card-top">
+              <span class="case-mode">{{ modeLabel(item.workflow_mode) }}</span>
+              <span
+                class="case-status"
+                :class="item.status === 'completed' ? 'case-status-complete' : item.status === 'attention' ? 'case-status-attention' : 'case-status-live'"
+              >{{ statusLabel(item.status) }}</span>
+            </header>
+            <h3 class="case-card-title">{{ caseDetail(item).title }}</h3>
+            <p class="case-card-summary">{{ caseDetail(item).summary }}</p>
+            <div v-if="caseDetail(item).result_preview.topic" class="case-topic">
+              <span class="case-topic-label">{{ t('showcase.detail.topic') }}</span>
+              <p class="case-topic-text">{{ caseDetail(item).result_preview.topic }}</p>
             </div>
-            <p class="dark-explicit mt-3 line-clamp-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ caseDetail(item).summary }}</p>
-            <div v-if="caseDetail(item).result_preview.topic" class="dark-explicit mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-800/70 dark:text-slate-300"><span class="dark-explicit font-medium text-slate-800 dark:text-slate-100">{{ t('showcase.detail.topic') }}：</span>{{ caseDetail(item).result_preview.topic }}</div>
-            <div class="mt-auto flex items-center justify-between gap-3 pt-5"><span class="dark-explicit text-xs text-slate-500 dark:text-slate-400">{{ t('showcase.caseUpdated', { date: formatDate(item.updated_at) }) }}</span><a :href="replayHref(item.public_id)" class="dark-explicit inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-400/10" @click.prevent="openReplay(item.public_id)">{{ t('showcase.caseReplay') }}<AppIcon name="ArrowRight" size="xs" class="transition group-hover:translate-x-0.5" aria-hidden="true" /></a></div>
+            <footer class="case-card-foot">
+              <span class="case-date">{{ t('showcase.caseUpdated', { date: formatDate(item.updated_at) }) }}</span>
+              <a
+                :href="replayHref(item.public_id)"
+                class="case-link"
+                @click.prevent="openReplay(item.public_id)"
+              >
+                {{ t('showcase.caseReplay') }}
+                <AppIcon name="ArrowRight" size="xs" variant="pink" class="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </a>
+            </footer>
           </article>
         </div>
-        <div v-if="loaded && cases.length" class="mt-5 flex flex-col items-center gap-3" aria-live="polite">
-          <button v-if="hasMoreCases" type="button" class="dark-explicit min-h-11 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-md disabled:cursor-wait disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800" :disabled="loadingMore" @click="loadMoreCases">
+
+        <div v-if="loaded && cases.length" class="mt-7 flex flex-col items-center gap-2.5" aria-live="polite">
+          <button
+            v-if="hasMoreCases"
+            type="button"
+            class="studio-btn studio-btn-line"
+            :disabled="loadingMore"
+            @click="loadMoreCases"
+          >
             {{ loadingMore ? t('common.loadingState') : t('showcase.loadMore') }}
+            <AppIcon name="ArrowRight" size="sm" variant="muted" class="rotate-90" aria-hidden="true" />
           </button>
-          <p v-if="hasMoreCases && loadMoreError" class="dark-explicit flex items-center gap-2 text-xs text-rose-600 dark:text-rose-300" role="alert">
+          <p v-if="hasMoreCases && loadMoreError" class="flex items-center gap-2 text-xs text-[color:var(--studio-accent-ink)]" role="alert">
             <span>{{ t('showcase.loadMoreFailed') }}</span>
             <button type="button" class="min-h-11 rounded-lg px-3 font-semibold underline" @click="loadMoreCases">{{ t('common.retry') }}</button>
           </p>
-          <p class="dark-explicit text-xs text-slate-500 dark:text-slate-400">
+          <p class="text-xs text-[color:var(--studio-muted)]">
             {{ hasMoreCases
               ? t('showcase.loadedCount', { loaded: cases.length, total: totalCases })
               : t('showcase.allLoaded', { total: totalCases }) }}
@@ -603,131 +706,1013 @@ watch(filteredCases, async () => {
         </div>
       </section>
 
-      <section v-reveal class="glass-panel relative mt-16 overflow-hidden rounded-3xl p-6 md:p-8" aria-labelledby="how-heading">
-        <span class="ghost-index ghost-index-teal" aria-hidden="true">02</span>
-        <div class="max-w-xl"><p class="dark-explicit text-xs font-semibold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-300">{{ t('showcase.howItWorks') }}</p><h2 id="how-heading" class="mt-2 text-2xl font-bold">{{ t('showcase.evidenceTitle') }}</h2></div>
-        <div class="mt-8 grid gap-5 md:grid-cols-3 md:pb-10">
-          <div v-for="(step, index) in ['scouting', 'creating', 'analyzing']" :key="step" v-reveal="index * 110">
-            <div class="dark-explicit how-step relative rounded-2xl border border-slate-200/70 bg-white/60 p-5 transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900/50" :class="index === 1 ? 'md:translate-y-5' : index === 2 ? 'md:translate-y-10' : ''">
-              <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-cyan-400 text-sm font-bold text-white shadow-md shadow-teal-500/25">0{{ index + 1 }}</span>
-              <h3 class="mt-4 text-base font-semibold">{{ t(`showcase.phase.${step}`) }}</h3>
-              <p class="dark-explicit mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{{ t(`showcase.steps.${step}`) }}</p>
-            </div>
+      <!-- Method -->
+      <section class="method-section studio-card" aria-labelledby="how-heading">
+        <div class="method-intro">
+          <p class="studio-eyebrow">{{ t('showcase.heroTagline') }}</p>
+          <h2 id="how-heading" class="method-title studio-display">{{ t('showcase.howItWorks') }}</h2>
+          <p class="method-copy">{{ t('showcase.evidenceDesc') }}</p>
+        </div>
+        <div class="method-steps">
+          <div v-for="(step, index) in ['scouting', 'creating', 'analyzing']" :key="step" class="method-step">
+            <span class="method-num">0{{ index + 1 }}</span>
+            <h3 class="method-step-title">{{ t(`showcase.phase.${step}`) }}</h3>
+            <p class="method-step-copy">{{ t(`showcase.steps.${step}`) }}</p>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="dark-explicit relative z-sticky border-t border-slate-200/70 px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">{{ t('showcase.footer') }}</footer>
+    <footer class="showcase-footer">
+      <span class="showcase-footer-mark" aria-hidden="true">✦</span>
+      <span>{{ t('showcase.footer') }}</span>
+    </footer>
   </div>
 </template>
 
 <style scoped>
-.showcase-v2 {
+.showcase-studio {
   position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--studio-canvas);
+  color: var(--studio-ink);
 }
 
-/* Staggered hero entrance — delay comes from the inline --enter-delay var. */
-.hero-enter {
-  opacity: 0;
-  animation: showcase-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--enter-delay, 0ms);
+.showcase-studio::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 54rem;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(52, 39, 24, 0.14) 0.7px, transparent 0.9px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 76%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 76%);
 }
 
-@keyframes showcase-rise {
-  from {
-    opacity: 0;
-    transform: translateY(26px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+html.dark .showcase-studio::before {
+  background-image: radial-gradient(rgba(246, 236, 220, 0.13) 0.7px, transparent 0.9px);
 }
 
-/* Light sweep across the featured-case gradient panel. */
-.featured-shine::after {
+/* Navigation */
+.showcase-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--studio-line);
+  background: var(--studio-canvas);
+}
+
+.showcase-nav-inner {
+  display: flex;
+  min-height: 4.5rem;
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+}
+
+.showcase-brand {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.showcase-brand-mark {
+  display: inline-flex;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--studio-accent);
+  box-shadow: 0 12px 24px -14px rgba(190, 51, 45, 0.75);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.showcase-brand:hover .showcase-brand-mark {
+  transform: rotate(-5deg) scale(1.04);
+}
+
+.showcase-brand-name {
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+
+.showcase-brand-sub {
+  color: var(--studio-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  line-height: 1.5;
+}
+
+.showcase-main {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 2.4rem) 1rem clamp(3rem, 6vw, 5rem);
+}
+
+.hero-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: clamp(2rem, 4vw, 4rem);
+  overflow: hidden;
+  border: 1px solid var(--studio-stage-line);
+  border-radius: clamp(24px, 3.5vw, 38px);
+  background: var(--studio-stage);
+  padding: clamp(1.5rem, 4.2vw, 3.75rem);
+  color: var(--studio-stage-ink);
+  box-shadow: var(--studio-shadow-lg);
+}
+
+.hero-stage::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.25) 48%, transparent 64%);
-  background-size: 260% 100%;
-  animation: shine-sweep 5.5s ease-in-out infinite;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 245, 230, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 245, 230, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.9), transparent 68%);
+  mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.9), transparent 68%);
+}
+
+.hero-stage::after {
+  content: '';
+  position: absolute;
+  right: -8rem;
+  bottom: -12rem;
+  z-index: -1;
+  width: 34rem;
+  height: 34rem;
+  border: 1px solid rgba(255, 245, 230, 0.08);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4rem rgba(255, 245, 230, 0.025), 0 0 0 8rem rgba(255, 245, 230, 0.018);
   pointer-events: none;
 }
 
-@keyframes shine-sweep {
-  0% {
-    background-position: 130% 0;
-  }
-  55%, 100% {
-    background-position: -70% 0;
-  }
-}
-
-/* Card deck behind the hero featured card — two offset ghost sheets. */
-.hero-ghost {
+.hero-stage-glow {
   position: absolute;
-  inset: 0;
+  right: -6rem;
+  top: -15rem;
+  z-index: -1;
+  width: 38rem;
+  height: 38rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 107, 93, 0.26) 0%, rgba(255, 107, 93, 0.1) 40%, transparent 70%);
   pointer-events: none;
 }
 
-.hero-ghost-a {
-  transform: rotate(-3.5deg) translate(-0.85rem, 0.6rem);
-}
-
-.hero-ghost-b {
-  transform: rotate(2.2deg) translate(0.85rem, -0.3rem);
-}
-
-/* Giant outlined section indices (editorial rhythm). */
-.ghost-index {
+.hero-stage-rule {
   position: absolute;
-  top: -2.5rem;
-  right: 0;
-  font-size: 5.5rem;
-  font-weight: 800;
+  left: clamp(1.5rem, 4.2vw, 3.75rem);
+  top: clamp(1.5rem, 4.2vw, 3.75rem);
+  width: 2.8rem;
+  height: 2px;
+  background: #ff7a6d;
+}
+
+.hero-copy {
+  min-width: 0;
+  padding-top: 1.5rem;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  color: #ffab9f;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  line-height: 1.5;
+}
+
+.hero-tag-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: none;
+  border-radius: 999px;
+  background: #ff7a6d;
+}
+
+.hero-tag-dot::after {
+  content: '';
+  position: absolute;
+  inset: -0.22rem;
+  border: 1px solid rgba(255, 122, 109, 0.4);
+  border-radius: inherit;
+}
+
+.hero-title {
+  margin-top: 1.25rem;
+  max-width: 42rem;
+  color: var(--studio-stage-ink);
+  font-size: clamp(2.35rem, 4.2vw, 4.1rem);
+  letter-spacing: -0.045em;
+  line-height: 1.14;
+}
+
+.hero-title-line {
+  display: block;
+}
+
+.hero-title-accent {
+  color: #ff9b8e;
+}
+
+.hero-desc {
+  margin-top: 1.35rem;
+  max-width: 34rem;
+  color: var(--studio-stage-muted);
+  font-size: 0.95rem;
+  line-height: 1.9;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.9rem;
+}
+
+.hero-proof {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 1.15rem;
+  color: var(--studio-stage-muted);
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+
+.hero-case-wrap {
+  position: relative;
+  min-width: 0;
+  max-width: 27rem;
+  width: 100%;
+  justify-self: center;
+}
+
+.hero-case-backplate {
+  position: absolute;
+  inset: 0.6rem -0.6rem -0.6rem 0.6rem;
+  border: 1px solid rgba(255, 245, 230, 0.2);
+  border-radius: 24px;
+  transform: rotate(2.6deg);
+  pointer-events: none;
+}
+
+.hero-case-card {
+  /* The dossier is a light paper artifact even when the public page uses the
+     dark canvas, so it pins the light token set for all of its children. */
+  --studio-canvas: #fbf4e8;
+  --studio-surface: #fbf4e8;
+  --studio-surface-soft: #f2e8d9;
+  --studio-ink: #241d17;
+  --studio-ink-soft: #4f463d;
+  --studio-muted: #7a6c5e;
+  --studio-faint: #948576;
+  --studio-line: rgba(53, 40, 25, 0.12);
+  --studio-line-strong: rgba(53, 40, 25, 0.22);
+  --studio-accent: #c94239;
+  --studio-accent-soft: #f8e1d8;
+  --studio-accent-ink: #9f2d27;
+  --studio-pine-soft: #e2eee7;
+  --studio-pine-ink: #1e6757;
+  --studio-gold-soft: #f4e4c9;
+  --studio-gold-ink: #7b551a;
+  position: relative;
+  border-radius: 24px;
+  background: #fbf4e8;
+  padding: clamp(1.15rem, 2.1vw, 1.65rem);
+  color: #241d17;
+  box-shadow: 0 32px 58px -26px rgba(0, 0, 0, 0.72);
+  transform: rotate(-0.9deg);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-case-wrap:hover .hero-case-card {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+.hero-case-index {
+  font-family: var(--studio-font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-style: italic;
   line-height: 1;
-  letter-spacing: -0.04em;
+  color: #bd3d35;
+}
+
+.hero-case-label {
+  color: #7c6d5e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.hero-case-title {
+  margin-top: 1.1rem;
+  color: #211a14;
+  font-family: var(--studio-font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.36;
+  text-wrap: balance;
+}
+
+.hero-case-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.hero-case-topic {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: 1.15rem;
+  border-left: 2px solid #d9564c;
+  border-radius: 0 10px 10px 0;
+  background: #f2e8d9;
+  padding: 0.6rem 0.75rem;
+  color: #645445;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.hero-case-topic span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+
+.hero-case-topic strong {
+  color: #2d231b;
+  font-weight: 650;
+}
+
+.hero-case-track {
+  display: flex;
+  gap: 0.35rem;
+  margin: 1.15rem 0 1.05rem;
+}
+
+.hero-case-track span {
+  height: 3px;
+  flex: 1;
+  border-radius: 999px;
+  background: #dfd0bb;
+}
+
+.hero-case-track .hero-case-track-on {
+  background: #c9483f;
+}
+
+/* Capability strip */
+.showcase-rail {
+  display: flex;
+  overflow-x: auto;
+  margin-top: 1.9rem;
+  border-top: 1px solid var(--studio-line);
+  border-bottom: 1px solid var(--studio-line);
+  padding: 0.85rem 0;
+  scrollbar-width: none;
+}
+
+.showcase-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail-track {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.rail-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0 1.35rem;
+  border-right: 1px solid var(--studio-line);
+  color: var(--studio-ink-soft);
+  font-family: var(--studio-font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rail-index {
+  color: var(--studio-accent);
+  font-family: var(--studio-font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* Shared section chrome */
+.showcase-section {
+  margin-top: clamp(3.5rem, 7vw, 6.2rem);
+  scroll-margin-top: 5.5rem;
+}
+
+.section-heading-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.section-title {
+  max-width: 44rem;
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+
+.section-count {
+  margin-top: 0.6rem;
+  color: var(--studio-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.section-index {
+  flex: none;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgb(244 63 94 / 0.2);
-  pointer-events: none;
+  font-family: var(--studio-font-display);
+  font-size: clamp(3rem, 6vw, 5rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  -webkit-text-stroke: 1px var(--studio-line-strong);
   user-select: none;
 }
 
-.ghost-index-teal {
-  top: 0.5rem;
-  right: 1rem;
-  -webkit-text-stroke-color: rgb(20 184 166 / 0.22);
+.case-mode {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-surface-soft);
+  padding: 0.2rem 0.55rem;
+  color: var(--studio-ink-soft);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
-.dark .ghost-index-rose {
-  -webkit-text-stroke-color: rgb(251 113 133 / 0.3);
+.case-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
-.dark .ghost-index-teal {
-  -webkit-text-stroke-color: rgb(45 212 191 / 0.3);
+.case-status::before {
+  content: '';
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.case-status-complete {
+  background: var(--studio-pine-soft);
+  color: var(--studio-pine-ink);
+}
+
+.case-status-live {
+  background: var(--studio-gold-soft);
+  color: var(--studio-gold-ink);
+}
+
+.case-status-attention {
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+/* Featured dossier */
+.featured-dossier {
+  display: grid;
+  overflow: hidden;
+  margin-top: 1.75rem;
+}
+
+.featured-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--studio-stage);
+  padding: clamp(1.5rem, 3.2vw, 2.5rem);
+  color: var(--studio-stage-ink);
+}
+
+.featured-side::after {
+  content: '✎';
+  position: absolute;
+  right: 1.7rem;
+  bottom: 1rem;
+  color: rgba(255, 245, 230, 0.08);
+  font-family: var(--studio-font-display);
+  font-size: 7rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.featured-side-label {
+  color: #ff9c8f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.featured-side-title {
+  margin-top: 0.9rem;
+  color: var(--studio-stage-ink);
+  font-family: var(--studio-font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.featured-side-copy {
+  margin-top: 0.85rem;
+  max-width: 30rem;
+  color: var(--studio-stage-muted);
+  font-size: 0.84rem;
+  line-height: 1.85;
+}
+
+.featured-side-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+  color: var(--studio-stage-muted);
+  font-size: 11px;
+}
+
+.featured-side-meta .case-mode {
+  border-color: rgba(255, 245, 230, 0.14);
+  background: rgba(255, 245, 230, 0.06);
+  color: #e9dece;
+}
+
+.featured-side-foot {
+  margin-top: auto;
+  padding-top: 2rem;
+}
+
+.featured-result {
+  min-width: 0;
+  background: var(--studio-surface);
+  padding: clamp(1.25rem, 3.2vw, 2.3rem);
+}
+
+/* Case library */
+.cases-section {
+  scroll-margin-top: 6rem;
+}
+
+.case-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.4rem;
+  border-radius: 18px;
+  padding: 0.8rem;
+}
+
+.case-search {
+  position: relative;
+  display: block;
+  min-width: 0;
+  flex: 1 1 15rem;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-surface);
+  padding: 0.35rem 0.95rem;
+  color: var(--studio-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.filter-chip:hover {
+  border-color: var(--studio-line-strong);
+  color: var(--studio-ink);
+}
+
+.filter-chip-active,
+.filter-chip-active:hover {
+  border-color: var(--studio-ink);
+  background: var(--studio-ink);
+  color: var(--studio-canvas);
+}
+
+.filter-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filter-select {
+  width: auto;
+  min-height: 2.75rem;
+  padding: 0.45rem 2rem 0.45rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+.case-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1.15rem;
+}
+
+.case-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 20px;
+  padding: clamp(1.1rem, 2vw, 1.5rem);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 310px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
+}
+
+.case-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--studio-line-strong);
+}
+
+.case-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.case-card-title {
+  margin-top: 1.05rem;
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: clamp(1.18rem, 1.8vw, 1.42rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.case-card-summary {
+  margin-top: 0.7rem;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  color: var(--studio-muted);
+  font-size: 0.82rem;
+  line-height: 1.85;
+}
+
+.case-topic {
+  margin-top: 1rem;
+  border-radius: 12px;
+  background: var(--studio-surface-soft);
+  padding: 0.65rem 0.75rem;
+}
+
+.case-topic-label {
+  display: block;
+  color: var(--studio-faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+}
+
+.case-topic-text {
+  margin-top: 0.1rem;
+  color: var(--studio-ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.case-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1.3rem;
+}
+
+.case-date {
+  color: var(--studio-faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.case-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0 0.35rem;
+  color: var(--studio-accent-ink);
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.4;
+  transition: gap 0.2s ease, color 0.2s ease;
+}
+
+.case-link:hover {
+  gap: 0.6rem;
+  color: var(--studio-accent);
+}
+
+.case-link :deep(svg) {
+  color: currentColor !important;
+}
+
+.case-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1.15rem;
+  border-style: dashed;
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+}
+
+.case-empty-icon {
+  display: inline-flex;
+  width: 3.35rem;
+  height: 3.35rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: var(--studio-accent-soft);
+}
+
+.case-empty-title {
+  margin-top: 0.9rem;
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.case-empty-copy {
+  max-width: 28rem;
+  margin: 0.4rem 0 1.1rem;
+  color: var(--studio-muted);
+  font-size: 0.82rem;
+  line-height: 1.75;
+}
+
+/* Method */
+.method-section {
+  display: grid;
+  gap: 2rem;
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  border-radius: 28px;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: var(--studio-surface);
+}
+
+.method-intro {
+  max-width: 31rem;
+}
+
+.method-title {
+  margin-top: 0.8rem;
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  letter-spacing: -0.04em;
+}
+
+.method-copy {
+  margin-top: 0.9rem;
+  color: var(--studio-muted);
+  font-size: 0.86rem;
+  line-height: 1.85;
+}
+
+.method-steps {
+  display: grid;
+  gap: 0;
+}
+
+.method-step {
+  position: relative;
+  border-top: 1px solid var(--studio-line);
+  padding: 1.15rem 0 1.15rem 3rem;
+}
+
+.method-step:last-child {
+  border-bottom: 1px solid var(--studio-line);
+}
+
+.method-num {
+  position: absolute;
+  left: 0;
+  top: 1.15rem;
+  color: var(--studio-accent);
+  font-family: var(--studio-font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.method-step-title {
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.method-step-copy {
+  margin-top: 0.3rem;
+  color: var(--studio-muted);
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+
+.showcase-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-top: 1px solid var(--studio-line);
+  padding: 2rem 1rem;
+  color: var(--studio-muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.showcase-footer-mark {
+  color: var(--studio-accent);
+  font-size: 1rem;
+}
+
+@media (min-width: 640px) {
+  .showcase-nav-inner {
+    padding-inline: 1.5rem;
+  }
+
+  .showcase-main {
+    padding-inline: 1.5rem;
+  }
+
+  .case-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .method-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .method-step,
+  .method-step:last-child {
+    border: 0;
+    border-top: 1px solid var(--studio-line);
+    padding: 1.15rem 0 0;
+  }
+
+  .method-num {
+    position: static;
+    display: block;
+    margin-bottom: 0.55rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .case-toolbar {
+    flex-direction: row;
+    align-items: center;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .filter-chips {
+    flex: none;
+  }
+
+  .filter-selects {
+    margin-left: auto;
+    flex: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .showcase-nav-inner {
+    padding-inline: 2rem;
+  }
+
+  .showcase-main {
+    padding-inline: 2rem;
+  }
+
+  .hero-stage {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    align-items: center;
+    min-height: 35rem;
+  }
+
+  .hero-case-wrap {
+    justify-self: end;
+  }
+
+  .featured-dossier {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+
+  .case-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .method-section {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-enter {
-    animation: none;
-    opacity: 1;
-  }
-
-  .featured-shine::after {
-    animation: none;
-  }
-
-  .showcase-v2 .animate-pulse,
-  .showcase-v2 .animate-ping,
-  .showcase-v2 .animate-float-slow {
-    animation: none !important;
-  }
-
-  .showcase-v2 button,
-  .showcase-v2 a {
-    transition-duration: 100ms !important;
+  .hero-case-card,
+  .hero-case-wrap:hover .hero-case-card,
+  .case-card:hover,
+  .showcase-brand:hover .showcase-brand-mark {
+    transform: none !important;
+    transition: none !important;
   }
 }
 </style>

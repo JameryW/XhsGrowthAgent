@@ -474,38 +474,34 @@ onUnmounted(() => {
 
       <!-- State-aware hero: the visual hierarchy starts with the current state. -->
       <section
-        class="relative overflow-hidden rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-slate-50 to-cyan-50/70 p-4 shadow-sm md:rounded-3xl md:p-6 dark-explicit dark:border-slate-700/60 dark:from-slate-900/95 dark:via-slate-900/90 dark:to-slate-950/95"
-        :class="{
-          'from-emerald-50/80 via-white to-cyan-50/60 dark:from-emerald-950/40 dark:via-slate-900/90 dark:to-cyan-950/30': dashboardHero.tone === 'emerald',
-          'from-rose-50/80 via-white to-amber-50/60 dark:from-rose-950/40 dark:via-slate-900/90 dark:to-amber-950/30': dashboardHero.tone === 'rose',
-          'from-violet-50/80 via-white to-cyan-50/60 dark:from-violet-950/40 dark:via-slate-900/90 dark:to-cyan-950/30': dashboardHero.tone === 'violet',
-          'from-amber-50/80 via-white to-rose-50/60 dark:from-amber-950/40 dark:via-slate-900/90 dark:to-rose-950/30': dashboardHero.tone === 'amber',
-          'from-cyan-50/80 via-white to-emerald-50/60 dark:from-cyan-950/40 dark:via-slate-900/90 dark:to-emerald-950/30': dashboardHero.tone === 'cyan',
-          'from-fuchsia-50/80 via-white to-amber-50/60 dark:from-fuchsia-950/40 dark:via-slate-900/90 dark:to-amber-950/30': dashboardHero.tone === 'pink',
-        }"
+        class="dash-hero studio-card"
+        :class="`dash-hero-${dashboardHero.tone}`"
         :aria-label="t('dashboard.hero.eyebrow')"
       >
-        <div class="pointer-events-none absolute -right-14 -top-16 h-40 w-40 rounded-full bg-white/70 blur-2xl dark-explicit dark:bg-slate-700/30" aria-hidden="true" />
-        <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div class="flex min-w-0 items-start gap-3 md:gap-4">
-            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70 md:h-14 md:w-14 dark-explicit dark:bg-slate-800 dark:ring-slate-600/60">
+        <span class="dash-hero-watermark" aria-hidden="true">{{ String(dashboardHero.progress).padStart(2, '0') }}</span>
+        <div class="dash-hero-top">
+          <div class="dash-hero-copy">
+            <div class="dash-hero-mark" aria-hidden="true">
               <AppIcon :name="dashboardHero.icon" size="lg" :variant="dashboardHero.tone === 'rose' ? 'pink' : dashboardHero.tone === 'violet' ? 'purple' : dashboardHero.tone === 'amber' ? 'peach' : 'cyan'" aria-hidden="true" />
             </div>
             <div class="min-w-0">
-              <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">{{ t('dashboard.hero.eyebrow') }}</p>
-              <h1 class="mt-1 text-xl font-bold tracking-tight text-slate-800 md:text-2xl">{{ dashboardHero.title }}</h1>
-              <p class="mt-1 max-w-2xl text-sm leading-5 text-slate-500">{{ dashboardHero.description }}</p>
+              <p class="studio-eyebrow studio-eyebrow-plain">{{ t('dashboard.hero.eyebrow') }}</p>
+              <h1 class="dash-hero-title studio-display">{{ dashboardHero.title }}</h1>
+              <p class="dash-hero-desc">{{ dashboardHero.description }}</p>
             </div>
           </div>
-          <div class="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end sm:gap-1">
-            <!-- Status pill flips only on state transitions — the one polite
-                 live region in the hero (progress % ticks stay silent). -->
-            <span class="rounded-full border border-white/90 bg-white/80 px-3 py-1 text-xs font-bold text-slate-600 shadow-sm dark-explicit dark:border-slate-600/70 dark:bg-slate-800/80" role="status">{{ dashboardHero.status }}</span>
-            <span class="text-xs font-semibold text-slate-400">{{ t('dashboard.hero.progressLabel', { percent: dashboardHero.progress }) }}</span>
-          </div>
+          <!-- Status pill flips only on state transitions — the one polite
+               live region in the hero (progress % ticks stay silent). -->
+          <span class="dash-hero-status studio-chip" role="status">
+            <span class="dash-hero-status-dot" aria-hidden="true" />
+            {{ dashboardHero.status }}
+          </span>
         </div>
-        <div class="relative mt-4 h-2 overflow-hidden rounded-full bg-white/80 ring-1 ring-slate-200/60 dark-explicit dark:bg-slate-800/80 dark:ring-slate-600/50" role="progressbar" :aria-valuenow="dashboardHero.progress" aria-valuemin="0" aria-valuemax="100" :aria-label="t('dashboard.header.progress')">
-          <div class="h-full rounded-full bg-gradient-to-r from-neon-pink via-neon-peach to-neon-cyan motion-safe:transition-[width] motion-safe:duration-500" :style="{ width: `${dashboardHero.progress}%` }" />
+        <div class="dash-hero-progress">
+          <div class="dash-hero-track" role="progressbar" :aria-valuenow="dashboardHero.progress" aria-valuemin="0" aria-valuemax="100" :aria-label="t('dashboard.header.progress')">
+            <div class="dash-hero-fill" :style="{ width: `${dashboardHero.progress}%` }" />
+          </div>
+          <span class="dash-hero-percent studio-num">{{ t('dashboard.hero.progressLabel', { percent: dashboardHero.progress }) }}</span>
         </div>
       </section>
 
@@ -513,16 +509,16 @@ onUnmounted(() => {
            without scrolling a long page. Reuses DB-04 anchors. -->
       <div
         v-if="todoChips.length"
-        class="flex flex-wrap items-center gap-2"
+        class="dash-todo-row flex flex-wrap items-center gap-2"
         role="navigation"
         :aria-label="t('dashboard.hero.todoLabel')"
       >
-        <span class="text-xs font-medium text-slate-500">{{ t('dashboard.hero.todoLabel') }}</span>
+        <span class="studio-label">{{ t('dashboard.hero.todoLabel') }}</span>
         <button
           v-for="chip in todoChips"
           :key="chip.anchor"
           type="button"
-          class="rounded-full border border-cyan-200/70 bg-cyan-50/80 px-3 py-1.5 text-xs font-medium text-cyan-700 transition hover:bg-cyan-100 active:scale-95 min-h-11 dark-explicit dark:border-cyan-500/30 dark:bg-cyan-950/40 dark:text-cyan-200"
+          class="dash-todo-chip"
           @click="scrollToPanel(chip.anchor)"
         >
           {{ chip.label }}
@@ -530,16 +526,17 @@ onUnmounted(() => {
       </div>
 
       <!-- One prominent next step prevents users from scanning the full timeline. -->
-      <div v-if="nextAction" class="flex flex-col items-stretch gap-3 rounded-xl border border-cyan-200/70 bg-gradient-to-r from-cyan-50/90 to-white p-3 md:flex-row md:items-center md:p-4 dark-explicit dark:border-cyan-500/30 dark:from-cyan-950/40 dark:to-slate-900/80">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-100 dark-explicit dark:bg-cyan-900/50">
-          <AppIcon :name="nextAction.icon" size="md" variant="cyan" aria-hidden="true" />
+      <div v-if="nextAction" class="dash-next studio-card flex flex-col items-stretch gap-3 md:flex-row md:items-center">
+        <div class="dash-next-icon flex shrink-0 items-center justify-center" aria-hidden="true">
+          <AppIcon :name="nextAction.icon" size="md" variant="white" />
         </div>
         <div class="min-w-0 flex-1">
-          <div class="text-sm font-semibold text-slate-700">{{ nextAction.title }}</div>
-          <p class="mt-0.5 text-xs text-slate-500">{{ nextAction.description }}</p>
+          <div class="dash-next-title">{{ nextAction.title }}</div>
+          <p class="dash-next-desc mt-0.5">{{ nextAction.description }}</p>
         </div>
-        <NeonButton variant="cyan" size="sm" class="min-h-11 shrink-0" @click="handleNextAction(nextAction)">
+        <NeonButton variant="pink" size="sm" class="min-h-11 shrink-0" @click="handleNextAction(nextAction)">
           {{ nextAction.label }}
+          <AppIcon name="ArrowRight" size="sm" variant="white" aria-hidden="true" />
         </NeonButton>
       </div>
 
@@ -722,3 +719,247 @@ onUnmounted(() => {
     />
   </div>
 </template>
+
+<style scoped>
+.dash-hero {
+  --dash-tone: var(--studio-accent);
+  overflow: hidden;
+  padding: clamp(1.15rem, 2.6vw, 2.1rem);
+  background: var(--studio-surface);
+}
+
+.dash-hero-emerald,
+.dash-hero-cyan {
+  --dash-tone: var(--studio-pine);
+}
+
+.dash-hero-violet,
+.dash-hero-pink {
+  --dash-tone: var(--studio-accent);
+}
+
+.dash-hero-amber {
+  --dash-tone: var(--studio-gold);
+}
+
+.dash-hero::before {
+  content: '';
+  position: absolute;
+  right: -3rem;
+  top: -5rem;
+  width: 24rem;
+  height: 24rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--studio-accent-soft), transparent 68%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.dash-hero-watermark {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2.4rem);
+  top: 50%;
+  color: transparent;
+  font-family: var(--studio-font-display);
+  font-size: clamp(4.8rem, 9vw, 8rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  -webkit-text-stroke: 1px var(--studio-line-strong);
+  transform: translateY(-56%);
+  user-select: none;
+  pointer-events: none;
+}
+
+.dash-hero-top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dash-hero-copy {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.dash-hero-mark {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.15rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 11px;
+  background: var(--studio-surface-soft);
+}
+
+.dash-hero-title {
+  margin-top: 0.3rem;
+  color: var(--studio-ink);
+  font-size: 1.4rem;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+
+.dash-hero-desc {
+  margin-top: 0.45rem;
+  max-width: 38rem;
+  color: var(--studio-muted);
+  font-size: 0.84rem;
+  line-height: 1.75;
+}
+
+.dash-hero-status {
+  align-self: flex-start;
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+  background: var(--studio-surface);
+}
+
+.dash-hero-status-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 999px;
+  background: var(--dash-tone);
+}
+
+.dash-hero-progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1.35rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--studio-line);
+}
+
+.dash-hero-track {
+  height: 0.45rem;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--studio-surface-soft);
+}
+
+.dash-hero-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--studio-accent), var(--studio-gold));
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dash-hero-percent {
+  flex: none;
+  color: var(--studio-ink-soft);
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.dash-todo-row {
+  padding-inline: 0.2rem;
+}
+
+.dash-todo-chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 1px solid rgba(223, 70, 61, 0.24);
+  border-radius: 999px;
+  background: var(--studio-accent-soft);
+  padding: 0.35rem 0.95rem;
+  color: var(--studio-accent-ink);
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.4;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.dash-todo-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--studio-accent);
+}
+
+.dash-next {
+  gap: 0.85rem;
+  border-color: var(--studio-stage-line);
+  border-radius: 20px;
+  background: var(--studio-stage);
+  padding: 0.9rem 1rem;
+  color: var(--studio-stage-ink);
+  box-shadow: var(--studio-shadow-md);
+}
+
+.dash-next-icon {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 12px;
+  background: rgba(255, 107, 93, 0.18);
+  color: #fff;
+}
+
+.dash-next-title {
+  color: var(--studio-stage-ink);
+  font-family: var(--studio-font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.dash-next-desc {
+  color: var(--studio-stage-muted);
+  font-size: 0.76rem;
+  line-height: 1.65;
+}
+
+@media (min-width: 640px) {
+  .dash-hero-top {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .dash-hero-status {
+    flex: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .dash-hero-mark {
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 16px;
+  }
+
+  .dash-hero-copy {
+    gap: 0.9rem;
+  }
+
+  .dash-hero-title {
+    font-size: clamp(1.6rem, 2.7vw, 2.25rem);
+  }
+
+  .dash-hero-progress {
+    margin-top: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-hero-fill,
+  .dash-todo-chip {
+    transition: none;
+  }
+
+  .dash-todo-chip:hover {
+    transform: none;
+  }
+}
+</style>

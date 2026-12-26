@@ -19,12 +19,34 @@ onMounted(() => themeStore.init())
 <template>
   <button
     type="button"
-    class="theme-toggle dark-explicit inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-200/70 bg-white/70 px-3 text-slate-600 shadow-sm transition-colors hover:bg-white hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/70 dark:border-slate-700/70 dark:bg-slate-900/65 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+    class="theme-toggle inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3"
     :aria-label="label"
     :title="label"
     @click="themeStore.toggle"
   >
-    <AppIcon :name="iconName" size="sm" variant="cyan" aria-hidden="true" />
+    <AppIcon :name="iconName" size="sm" variant="pink" aria-hidden="true" />
     <span class="sr-only">{{ label }}</span>
   </button>
 </template>
+
+<style scoped>
+.theme-toggle {
+  border: 1px solid var(--studio-line);
+  background: var(--studio-surface);
+  color: var(--studio-ink-soft);
+  box-shadow: var(--studio-shadow-sm);
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-1px);
+  border-color: var(--studio-line-strong);
+  background: var(--studio-surface-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle:hover {
+    transform: none;
+  }
+}
+</style>

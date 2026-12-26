@@ -24,31 +24,110 @@ const emit = defineEmits<{
 
 <template>
   <div
-    class="flex flex-col gap-2 sm:flex-row sm:items-center"
+    class="status-filter"
     role="group"
     :aria-label="label"
   >
-    <span class="shrink-0 text-[10px] md:text-xs font-semibold uppercase tracking-wider text-slate-400">
-      {{ label }}
-    </span>
-    <div
-      class="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden"
-    >
+    <span class="status-filter-label">{{ label }}</span>
+    <div class="status-filter-scroll">
       <button
         v-for="opt in options"
         :key="String(opt.value)"
         type="button"
-        class="dark-explicit inline-flex min-h-11 shrink-0 items-center rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/30 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900"
-        :class="modelValue === opt.value
-          ? 'border-slate-400 bg-slate-100 text-slate-800 ring-1 ring-slate-400/50 dark:border-slate-500 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-500/50'
-          : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'"
+        class="status-filter-chip"
+        :class="modelValue === opt.value ? 'status-filter-chip-active' : ''"
         :aria-pressed="modelValue === opt.value"
         @click="emit('update:modelValue', opt.value)"
       >
-        <AppIcon v-if="modelValue === opt.value" name="Check" size="xs" class="mr-1" aria-hidden="true" />
+        <AppIcon v-if="modelValue === opt.value" name="Check" size="xs" variant="white" aria-hidden="true" />
         {{ opt.label }}
-        <span class="ml-1 tabular-nums opacity-70">{{ opt.count }}</span>
+        <span class="status-filter-count studio-num">{{ opt.count }}</span>
       </button>
     </div>
   </div>
 </template>
+
+<style scoped>
+.status-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.status-filter-label {
+  flex: none;
+  color: var(--studio-muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.status-filter-scroll {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.status-filter-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.status-filter-chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-surface);
+  padding: 0.3rem 0.85rem;
+  color: var(--studio-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.status-filter-chip:hover {
+  border-color: var(--studio-line-strong);
+  color: var(--studio-ink);
+}
+
+.status-filter-chip-active,
+.status-filter-chip-active:hover {
+  border-color: var(--studio-ink);
+  background: var(--studio-ink);
+  color: var(--studio-canvas);
+}
+
+.status-filter-chip:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+
+.status-filter-count {
+  opacity: 0.62;
+}
+
+@media (min-width: 640px) {
+  .status-filter {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .status-filter-scroll {
+    flex-wrap: wrap;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+}
+</style>

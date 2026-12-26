@@ -26,104 +26,189 @@ const emit = defineEmits<{
   click: []
 }>()
 
-// Badge type definition
-interface BadgeConfig {
-  show: boolean
-  icon?: string
-  color?: string
-  animate?: boolean
-}
+const clickableClass = computed(() => (props.clickable ? 'cursor-pointer' : ''))
 
-// Pre-defined status styles - refined light theme
-const statusStyles: Record<string, {
-  shape: string
-  iconVariant: 'pink' | 'cyan' | 'purple' | 'peach' | 'white'
-  animate: boolean
-  labelClass: string
-  badge: BadgeConfig
-}> = {
-  completed: {
-    shape: 'bg-gradient-to-br from-emerald-400 to-emerald-500 shadow-sm',
-    iconVariant: 'white',
-    animate: false,
-    labelClass: 'text-slate-800',
-    badge: { show: true, icon: 'Check', color: 'text-emerald-600', animate: false },
-  },
-  running: {
-    shape: 'bg-gradient-to-br from-teal-300 to-teal-400 shadow-sm',
-    iconVariant: 'white',
-    animate: true,
-    labelClass: 'text-teal-600 font-semibold',
-    badge: { show: true, icon: 'Clock', color: 'text-teal-500', animate: true },
-  },
-  pending: {
-    shape: 'bg-slate-100 border border-slate-200 dark-explicit dark:bg-slate-800 dark:border-slate-600',
-    iconVariant: 'cyan',
-    animate: false,
-    labelClass: 'text-slate-400',
-    badge: { show: false },
-  },
-  error: {
-    shape: 'bg-gradient-to-br from-rose-400 to-rose-500 shadow-sm',
-    iconVariant: 'white',
-    animate: false,
-    labelClass: 'text-rose-600 font-semibold',
-    badge: { show: true, icon: 'AlertTriangle', color: 'text-rose-500', animate: true },
-  },
-}
-
-const currentStyle = computed(() => statusStyles[props.status])
-
-const focusClass = computed(() => {
-  if (props.selected) {
-    return 'ring-2 ring-violet-400 ring-offset-2 ring-offset-white scale-110 shadow-lg shadow-violet-200'
-  }
-  if (props.focused) {
-    return 'ring-2 ring-teal-400 ring-offset-2 ring-offset-white scale-105'
-  }
-  return ''
+const iconVariantValue = computed(() => {
+  if (props.status === 'completed') return 'cyan' as const
+  if (props.status === 'pending') return 'muted' as const
+  return 'white' as const
 })
 
-const clickableClass = computed(() => {
-  return props.clickable ? 'cursor-pointer' : ''
+const badgeText = computed(() => {
+  if (props.status === 'completed') return t('workflowNode.completed')
+  if (props.status === 'error') return t('workflowNode.error')
+  return t('workflowNode.running')
 })
 </script>
 
 <template>
   <div
-    class="text-center group relative outline-none"
-    :class="clickableClass"
+    class="workflow-node group relative text-center outline-none"
+    :class="[clickableClass, props.focused && 'workflow-node-focused', props.selected && 'workflow-node-selected']"
     :tabindex="props.tabindex"
     :aria-label="($attrs['aria-label'] as string | undefined)"
     :aria-describedby="($attrs['aria-describedby'] as string | undefined)"
     @click="props.clickable && emit('click')"
   >
-    <!-- Node shape -->
-    <div :class="[
-      'w-10 h-10 md:w-16 md:h-16 rounded-lg md:rounded-xl flex items-center justify-center mx-auto transition-all duration-300 ease-out group-hover:scale-105',
-      currentStyle.shape,
-      focusClass,
-    ]">
+    <div class="node-shape" :class="`node-shape-${props.status}`">
       <AppIcon
         :name="props.status === 'running' ? 'Loader2' : props.icon"
         size="lg"
-        :variant="currentStyle.iconVariant"
-        :animate="currentStyle.animate"
+        :variant="iconVariantValue"
+        :animate="props.status === 'running'"
         :aria-label="props.label"
       />
     </div>
 
-    <!-- Label -->
-    <div :class="['mt-1 md:mt-2 text-[10px] md:text-xs font-medium transition-colors duration-200 leading-tight', currentStyle.labelClass]">
+    <div class="node-label" :class="`node-label-${props.status}`">
       {{ props.label }}
     </div>
 
-    <!-- Status badge -->
-    <div v-if="currentStyle.badge.show && currentStyle.badge.icon" class="mt-0.5 md:mt-1.5 flex items-center justify-center gap-0.5 md:gap-1">
-      <AppIcon :name="currentStyle.badge.icon" size="sm" :variant="props.status === 'completed' ? 'cyan' : 'peach'" :animate="currentStyle.badge.animate" />
-      <span v-if="currentStyle.badge.color" :class="['text-[10px] md:text-xs', currentStyle.badge.color]">
-        {{ props.status === 'completed' ? t('workflowNode.completed') : props.status === 'error' ? t('workflowNode.error') : t('workflowNode.running') }}
-      </span>
+    <div v-if="props.status !== 'pending'" class="node-badge" :class="`node-badge-${props.status}`">
+      <AppIcon
+        :name="props.status === 'completed' ? 'Check' : props.status === 'error' ? 'AlertTriangle' : 'Clock'"
+        size="xs"
+        :variant="props.status === 'completed' ? 'cyan' : props.status === 'error' ? 'pink' : 'peach'"
+        :animate="props.status === 'running'"
+        aria-hidden="true"
+      />
+      <span>{{ badgeText }}</span>
     </div>
   </div>
 </template>
+
+<style scoped>
+.workflow-node {
+  min-width: 0;
+}
+
+.workflow-node:focus-visible .node-shape {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 3px;
+}
+
+.node-shape {
+  display: flex;
+  width: 2.6rem;
+  height: 2.6rem;
+  align-items: center;
+  justify-content: center;
+  margin-inline: auto;
+  border: 1px solid var(--studio-line);
+  border-radius: 14px;
+  background: var(--studio-surface-soft);
+  color: var(--studio-muted);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.node-shape-completed {
+  border-color: rgba(30, 125, 108, 0.22);
+  background: var(--studio-pine-soft);
+  box-shadow: 0 10px 20px -16px rgba(20, 91, 77, 0.55);
+}
+
+.node-shape-running {
+  border-color: transparent;
+  background: var(--studio-accent);
+  box-shadow: 0 14px 26px -14px rgba(190, 51, 45, 0.72), 0 0 0 4px var(--studio-accent-soft);
+}
+
+.node-shape-pending {
+  background: var(--studio-surface-soft);
+}
+
+.node-shape-error {
+  border-color: transparent;
+  background: #b5342d;
+  box-shadow: 0 14px 26px -14px rgba(181, 52, 45, 0.65);
+}
+
+.workflow-node-focus .node-shape {
+  box-shadow: 0 0 0 3px var(--studio-accent-soft);
+}
+
+.workflow-node-selected .node-shape {
+  outline: 2px solid var(--studio-gold);
+  outline-offset: 2px;
+}
+
+.node-label {
+  margin-top: 0.55rem;
+  color: var(--studio-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: color 0.2s ease;
+}
+
+.node-label-completed {
+  color: var(--studio-ink);
+}
+
+.node-label-running {
+  color: var(--studio-accent-ink);
+  font-weight: 700;
+}
+
+.node-label-error {
+  color: var(--studio-accent-ink);
+  font-weight: 700;
+}
+
+.node-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.node-badge-completed {
+  color: var(--studio-pine-ink);
+}
+
+.node-badge-running {
+  color: var(--studio-gold-ink);
+}
+
+.node-badge-error {
+  color: var(--studio-accent-ink);
+}
+
+@media (min-width: 768px) {
+  .node-shape {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 17px;
+  }
+
+  .node-label {
+    margin-top: 0.7rem;
+    font-size: 0.8rem;
+  }
+
+  .node-badge {
+    margin-top: 0.35rem;
+    font-size: 0.7rem;
+  }
+}
+
+@media (hover: hover) {
+  .workflow-node:hover .node-shape {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node-shape {
+    transition: none;
+  }
+
+  .workflow-node:hover .node-shape {
+    transform: none;
+  }
+}
+</style>

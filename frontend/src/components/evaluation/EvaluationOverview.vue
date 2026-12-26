@@ -315,7 +315,7 @@ function formatDataAsOf(value: string | null | undefined): string {
   position: absolute;
   border-radius: 9999px;
   pointer-events: none;
-  filter: blur(48px);
+  opacity: 0.55;
 }
 
 .ov-blob-a {
@@ -347,7 +347,6 @@ function formatDataAsOf(value: string | null | undefined): string {
   border: 1px solid rgb(226 232 240 / 0.9);
   background: rgb(255 255 255 / 0.8);
   padding: 0.875rem 1rem;
-  backdrop-filter: blur(8px);
 }
 
 .dark .ov-card {

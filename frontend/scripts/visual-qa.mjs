@@ -1,0 +1,335 @@
+#!/usr/bin/env node
+/**
+ * Visual QA harness for the authenticated workspace and public pages.
+ *
+ * It launches Playwright against a running Vite server and serves deterministic
+ * API fixtures in the browser so design changes can be reviewed without a live
+ * backend account. Research-only tool: does not mutate application data.
+ *
+ * Usage:
+ *   node scripts/visual-qa.mjs [--base http://127.0.0.1:3000] [--out DIR]
+ *                              [--themes light,dark] [--pages showcase,home,...]
+ *                              [--viewport desktop|mobile|all] [--tag baseline]
+ */
+import { chromium } from 'playwright-core'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
+const args = process.argv.slice(2)
+function arg(name, fallback) {
+  const index = args.indexOf(`--${name}`)
+  return index >= 0 && args[index + 1] ? args[index + 1] : fallback
+}
+const BASE = arg('base', 'http://127.0.0.1:3000')
+const OUT = resolve(arg('out', resolve(__dirname, '../../.trellis/tasks/12-26-frontend-visual-refresh/research')))
+const TAG = arg('tag', 'current')
+const THEMES = arg('themes', 'light').split(',')
+const VIEWPORTS = arg('viewport', 'desktop')
+const PAGE_FILTER = arg('pages', 'all')
+const SCROLL_Y = Number(arg('scroll', '0'))
+
+const USER = { id: 'user-lumi', username: 'lumi.studio' }
+const ACCOUNTS = [
+  { id: 'acc_lumi', name: '暖屿生活 LUMI', is_active: true, niche: '家居', niche_source: 'manual', created_at: '2026-10-08T09:00:00Z', updated_at: '2026-12-22T08:00:00Z' },
+  { id: 'acc_mori', name: '森系手记 MORI', is_active: false, niche: '美妆', niche_source: 'manual', created_at: '2026-11-02T09:00:00Z', updated_at: '2026-12-20T08:00:00Z' },
+  { id: 'acc_weekend', name: '周末去哪里', is_active: false, niche: '旅行', niche_source: 'manual', created_at: '2026-11-19T09:00:00Z', updated_at: '2026-12-18T08:00:00Z' },
+]
+
+const THREAD = 'thread-lumi-winter-20261226'
+const WORKFLOWS = [
+  { thread_id: THREAD, account_id: 'acc_lumi', phase: 'reviewing', status: 'awaiting_review', dry_run: false, auto_publish: false, progress_percent: 72, workflow_mode: 'trend', label: '冬日治愈系客厅 · 趋势创作', showcase_visibility: 'private', created_at: '2026-12-26T02:10:00Z', updated_at: '2026-12-26T03:42:00Z', error: null },
+  { thread_id: 'thread-lumi-coffee-20261223', account_id: 'acc_lumi', phase: 'completed', status: 'completed', dry_run: false, auto_publish: false, progress_percent: 100, workflow_mode: 'trend', label: '一人食咖啡角 · 爆款复盘', showcase_visibility: 'public', showcase_public_id: 'public-lumi-home-coffee', created_at: '2026-12-23T04:20:00Z', updated_at: '2026-12-24T09:15:00Z', error: null },
+  { thread_id: 'thread-lumi-flagrance-20261221', account_id: 'acc_lumi', phase: 'creating', status: 'running', dry_run: true, auto_publish: false, progress_percent: 46, workflow_mode: 'brief', label: '冬日香氛礼盒 · 品牌 Brief', showcase_visibility: 'private', created_at: '2026-12-21T06:20:00Z', updated_at: '2026-12-21T06:49:00Z', error: null },
+  { thread_id: 'thread-lumi-renovation-20261218', account_id: 'acc_lumi', phase: 'error', status: 'error', dry_run: false, auto_publish: false, progress_percent: 55, workflow_mode: 'brief', label: '旧房改造避坑指南', showcase_visibility: 'private', created_at: '2026-12-18T02:10:00Z', updated_at: '2026-12-18T02:46:00Z', error: '平台授权已过期，请重新登录小红书账号后继续。' },
+]
+
+const COPY_TITLE = '把冬天过成一首慢歌｜5 个低成本居家仪式感'
+const WORKFLOW_STATE = {
+  thread_id: THREAD,
+  account_id: 'acc_lumi',
+  label: '冬日治愈系客厅 · 趋势创作',
+  phase: 'reviewing',
+  status: 'awaiting_review',
+  current_agent: 'review_gate',
+  progress_percent: 72,
+  workflow_mode: 'trend',
+  next_steps: ['review_gate'],
+  created_at: '2026-12-26T02:10:00Z',
+  updated_at: '2026-12-26T03:42:00Z',
+  agent_timeline: [
+    { agent: 'trend_scout', started_at: '2026-12-26T02:10:02Z', completed_at: '2026-12-26T02:10:41Z', duration_seconds: 39, status: 'success' },
+    { agent: 'content_strategist', started_at: '2026-12-26T02:10:41Z', completed_at: '2026-12-26T02:11:28Z', duration_seconds: 47, status: 'success' },
+    { agent: 'copywriter', started_at: '2026-12-26T02:11:28Z', completed_at: '2026-12-26T02:12:55Z', duration_seconds: 87, status: 'success' },
+    { agent: 'visual_designer', started_at: '2026-12-26T02:12:55Z', completed_at: '2026-12-26T02:13:51Z', duration_seconds: 56, status: 'success' },
+  ],
+  trend_data: {
+    hot_topics: [
+      { topic: '冬日宅家仪式感', heat_score: 92, heat_percentage: 92, growth_rate: 31, related_keywords: ['氛围感', '宅家', '治愈'] },
+      { topic: '低成本软装改造', heat_score: 86, heat_percentage: 86, growth_rate: 18, related_keywords: ['软装', '出租屋改造'] },
+      { topic: '暖冬居家好物', heat_score: 78, heat_percentage: 78, growth_rate: 12, related_keywords: ['取暖', '家居好物'] },
+    ],
+    trending_keywords: ['冬日宅家', '氛围感客厅', '低成本改造', '治愈系', '独居生活'],
+    niche_opportunities: [
+      { topic: '独居女生的冬日客厅', potential_score: 89, audience_match: '25-34 岁都市独居女性', entry_barrier: 'low' },
+      { topic: '百元暖冬软装清单', potential_score: 84, audience_match: '租房改造人群', entry_barrier: 'medium' },
+    ],
+  },
+  content_plan: {
+    selected_topic: '低成本打造冬日治愈系客厅',
+    content_angle: '用 5 个不费力的小改变，把出租屋的客厅变成愿意待上一整天的暖冬角落。',
+    content_type: 'note',
+    target_audience: '25-34 岁重视生活品质的都市女性',
+    key_points: ['暖光源是氛围的第一步', '用织物和木色叠加温度', '留白比堆满更有呼吸感', '预算控制在 500 元以内'],
+    suggested_timing: '周五 20:00-22:00',
+    hashtags: ['#家居好物', '#冬日居家', '#氛围感客厅', '#出租屋改造', '#生活仪式感'],
+    urgency: 'trending',
+  },
+  copy_content: {
+    title_candidates: [COPY_TITLE, '出租屋也能很温暖｜冬日客厅改造清单', '花小钱办大事的 5 个居家小心思'],
+    selected_title: COPY_TITLE,
+    body_text: '下班回家，把大灯关掉的那一刻，我才觉得冬天真的开始了。\n\n最近没有买什么大件，只是把客厅重新整理了一遍：沙发旁加了一盏暖光落地灯，茶几换成藤编托盘，毯子从柜子里拿出来搭在沙发扶手上。很神奇，同样的房间，好像突然有了温度。\n\n分享这 5 个花费不高、但幸福感很具体的小改变：\n\n01 把冷白光换成 2700K 的暖光，角落立刻松弛下来。\n02 沙发区用“毯子 + 抱枕 + 地毯”做三层柔软叠加。\n03 给杂物一个好看的家，藤编和玻璃是永远不会出错的材质。\n04 留一面墙不要挂满，给视线一点呼吸感。\n05 点上木质调香薰，让气味成为回家的信号。\n\n家不需要很大，也不需要很贵。愿你这个冬天，也有一个让自己想早点回去的角落。',
+    hashtags: ['#家居好物', '#冬日居家', '#氛围感客厅', '#出租屋改造', '#生活仪式感'],
+    cta: '你冬天最喜欢宅在家里的哪个角落？评论区和我聊聊吧。',
+    emoji_usage: ['🍂', '☕', '🕯️'],
+    tone: 'friendly',
+  },
+  visual_plan: {
+    cover_prompt: '暖调胶片感的冬日客厅一角，2700K 暖光、奶油色针织毯、原木茶几与一杯热咖啡，画面留白，日系杂志构图',
+    image_count: 4,
+    image_prompts: ['封面：暖光客厅全景，低机位', '细节：针织毯与陶杯', '对比：开灯前后氛围'],
+    layout_style: '暖调杂志拼贴',
+    color_palette: ['#C96F4A', '#F3E6D3', '#5F6F52'],
+    font_suggestion: '宋体标题 + 细黑体正文',
+    brand_elements: ['手写感标注', '细边框留白'],
+  },
+  content_versions: [
+    { version_id: 'v1', title: COPY_TITLE, tone: 'friendly', word_count: 386, score: 88 },
+  ],
+  optimization_analysis: {
+    gaps: ['开头的场景感可以更强', '缺少具体的预算数字'],
+    suggestions: ['补充 500 元预算分配', '封面使用前三秒对比图'],
+    viral_patterns: ['数字清单式标题', '第一人称场景开头'],
+  },
+}
+
+const PUBLIC_CASES = [
+  {
+    public_id: 'public-lumi-home-coffee', title: '一个人的咖啡角，也可以是家里最治愈的 1㎡', summary: '从趋势洞察到成稿发布，完整呈现 AI 如何把“独居生活”的模糊灵感，推演为一篇可执行、可复盘的居家内容。', status: 'completed', phase: 'completed', workflow_mode: 'brief', created_at: '2026-12-20T06:00:00Z', updated_at: '2026-12-24T09:15:00Z', featured: true, featured_rank: 1, replay_available: true, key_step_count: 8, has_final_summary: true, has_publish_result: true,
+    result_preview: { topic: '出租屋咖啡角改造', summary: '不拆不改，用一盏灯、一块木板和一只喜欢的杯子，在客厅边缘搭出属于自己的晨间咖啡角。', title: '1㎡ 咖啡角｜租房党的低成本晨间仪式', hashtags: ['#出租屋改造', '#咖啡角', '#独居生活', '#家居好物'], key_points: ['先确定动线与插座位置', '用同色系收纳减少视觉噪音', '灯光优先于昂贵器具'] },
+    result: { title: '1㎡ 咖啡角｜租房党的低成本晨间仪式', topic: '出租屋咖啡角改造', summary: '不拆不改，用一盏灯、一块木板和一只喜欢的杯子，在客厅边缘搭出属于自己的晨间咖啡角。', hashtags: ['#出租屋改造', '#咖啡角', '#独居生活', '#家居好物'], key_points: ['先确定动线与插座位置', '用同色系收纳减少视觉噪音', '灯光优先于昂贵器具'], target_audience: '22-32 岁租房独居青年', visual: { layout: '暖调杂志拼贴', image_count: 5, palette: ['#B86B4B', '#F3E6D3', '#566650'] }, publish: { status: 'published', published_at: '2026-12-24T10:00:00Z' }, metrics: { views: 128400, likes: 6840, collects: 5320, comments: 386, shares: 419, engagement_rate: 0.083 }, prediction: { estimated_reach: 96000, estimated_engagement: 7600, viral_probability: 0.78, confidence: 0.86, pmf_score: 82, verdict: '值得投入' } },
+  },
+  {
+    public_id: 'public-winter-living', title: '把 500 元花在刀刃上：出租屋暖冬改造', summary: '围绕“冬日宅家”热点，拆解受众情绪、内容角度与发布节奏，最终产出 3 版标题与 5 个可拍画面。', status: 'completed', phase: 'completed', workflow_mode: 'trend', created_at: '2026-12-15T07:20:00Z', updated_at: '2026-12-18T11:00:00Z', featured: false, replay_available: true, key_step_count: 7,
+    result_preview: { topic: '500 元暖冬软装清单', summary: '从 36 个上升话题里选出“低成本氛围感”，用预算清单切入，兼顾收藏价值与讨论度。', hashtags: ['#低成本改造', '#冬日居家', '#租房生活'], key_points: ['预算有限时先改光', '织物决定空间温度'] },
+  },
+  {
+    public_id: 'public-morning-light', title: '早晨 7 点的光，如何拍出松弛感', summary: '同一扇窗，在三个时间段的光线分析与封面构图实验。', status: 'in_progress', phase: 'reviewing', workflow_mode: 'trend', created_at: '2026-12-22T01:20:00Z', updated_at: '2026-12-25T08:00:00Z', featured: false, replay_available: true, key_step_count: 5,
+    result_preview: { topic: '自然光摄影技巧', summary: '正在人工审核阶段，保留了趋势判断与完整的视觉方案。', hashtags: ['#自然光摄影', '#居家拍照'] },
+  },
+  {
+    public_id: 'public-fragrance-gift', title: '一份冬日香氛礼盒，如何讲出“被记得”的故事', summary: '从品牌 Brief 解析到场景化种草，展示商业内容如何在卖点与真实体验之间取得平衡。', status: 'completed', phase: 'completed', workflow_mode: 'brief', created_at: '2026-12-10T08:00:00Z', updated_at: '2026-12-13T09:45:00Z', featured: false, replay_available: true, key_step_count: 8,
+    result_preview: { topic: '冬日香氛礼盒', summary: '把香调翻译成三个具体的记忆场景：雨后的木质书桌、刚晒过的毛毯、冬夜的热红酒。', hashtags: ['#香氛推荐', '#冬日礼物', '#生活仪式感'] },
+  },
+]
+
+const ANALYTICS_POSTS = [
+  { id: 'n1', title: COPY_TITLE, published_at: '2026-12-24T10:00:00Z', views: 128400, likes: 6840, collects: 5320, comments: 386, shares: 419, engagement_rate: 0.083, source: 'creator_center' },
+  { id: 'n2', title: '1㎡ 咖啡角｜租房党的晨间仪式', published_at: '2026-12-19T10:00:00Z', views: 92400, likes: 4480, collects: 3910, comments: 247, shares: 288, engagement_rate: 0.079, source: 'creator_center' },
+  { id: 'n3', title: '不扔东西的家，也可以很干净', published_at: '2026-12-14T10:00:00Z', views: 73100, likes: 3210, collects: 2470, comments: 165, shares: 141, engagement_rate: 0.071, source: 'creator_center' },
+]
+const ANALYTICS_DASHBOARD = {
+  report: {
+    account_id: 'acc_lumi', period: 'weekly', generated_at: '2026-12-26T04:00:00Z', data_as_of: '2026-12-26T04:00:00Z', snapshot_id: 'snap_visual_qa', engagement_rate_unit: 'fraction',
+    report: '本周居家内容表现稳步走高。“冬日宅家”选题带来的收藏和评论显著高于账号均值，建议延续暖调、清单式的内容结构。',
+    metrics: { total_posts: 12, total_engagement: 24200, avg_engagement_rate: 0.078, best_post_title: COPY_TITLE, trend_topics: ['冬日宅家仪式感', '低成本软装改造', '暖冬居家好物'] },
+    insights: [
+      { type: 'trend', message: '“冬日宅家仪式感”热度周环比上升 31%，仍处于内容供给的上升期。' },
+      { type: 'opportunity', message: '预算清单类笔记的收藏率高出账号均值 22%，适合做系列化内容。' },
+      { type: 'warning', message: '晚间 21 点后的发布互动偏低，建议把发布时间提前到 20 点。' },
+    ],
+    link_stats: { workflow_count: 12, linked_count: 9, link_rate: 0.75 },
+  },
+  performance: { account_id: 'acc_lumi', posts: ANALYTICS_POSTS, total: ANALYTICS_POSTS.length, engagement_rate_unit: 'fraction', data_as_of: '2026-12-26T04:00:00Z', snapshot_id: 'snap_visual_qa' },
+  costs: { total_cost_usd: 46.8, period_cost_usd: 12.6, period: 'weekly', today_cost_usd: 2.1, budget_remaining_usd: 53.2, by_model: { 'deepseek-v4.1-flash': 12.6 }, circuit_open: false, updated_at: '2026-12-26T04:00:00Z' },
+  period_summary: {
+    period: 'weekly', data_as_of: '2026-12-26T04:00:00Z', snapshot_id: 'snap_visual_qa', engagement_rate_unit: 'fraction',
+    current: { posts: 4, views: 386000, likes: 18400, comments: 1640, collects: 12800, shares: 980, engagement: 33820, avg_engagement_rate: 0.078 },
+    previous: { posts: 3, views: 294000, likes: 13200, comments: 1190, collects: 9100, shares: 710, engagement: 24200, avg_engagement_rate: 0.071 },
+  },
+  account_id: 'acc_lumi', data_as_of: '2026-12-26T04:00:00Z', snapshot_id: 'snap_visual_qa', engagement_rate_unit: 'fraction',
+}
+
+function ok(data) {
+  return { success: true, data, error: null, timestamp: new Date().toISOString(), request_id: 'visual-qa' }
+}
+
+const unknownPaths = new Set()
+function apiFixture(path, method = 'GET') {
+  const p = path.replace(/^\/api/, '')
+  if (p === '/auth/validate') return { valid: true, user: USER, expires_at: '2027-01-01T00:00:00Z' }
+  if (p === '/auth/me') return { user: USER }
+  if (p === '/accounts') return ACCOUNTS
+  if (p === '/accounts/active') return ACCOUNTS[0]
+  if (/^\/accounts\/[^/]+\/login\/status$/.test(p)) return { account_id: 'acc_lumi', status: 'logged_in', is_logged_in: true }
+  if (p === '/workflow/list') return { workflows: WORKFLOWS, total: WORKFLOWS.length, limit: 50, offset: 0 }
+  if (p === '/workflow/account-totals') return { totals: { acc_lumi: 4, acc_mori: 2, acc_weekend: 1 }, status: null }
+  if (p.startsWith('/workflow/status/')) return WORKFLOW_STATE
+  if (p.startsWith('/workflow/workspace/')) return { thread_id: THREAD, snapshot: null, artifacts: [], updated_at: WORKFLOW_STATE.updated_at }
+  if (p.startsWith('/workflow/history/')) return { thread_id: THREAD, checkpoints: [], has_more: false }
+  if (p.startsWith('/analytics/dashboard/')) return ANALYTICS_DASHBOARD
+  if (p.startsWith('/analytics/creator-stats/') && p.endsWith('/notes')) return { account_id: 'acc_lumi', items: [], total: 0, limit: 50, next_cursor: null, data_as_of: '2026-12-26T04:00:00Z', snapshot_id: 'snap_visual_qa', engagement_rate_unit: 'fraction' }
+  if (p.startsWith('/analytics/creator-stats/') && p.endsWith('/suggestions')) return { suggestions: [] }
+  if (p.startsWith('/analytics/creator-stats/') && p.endsWith('/quality')) return { quality: null }
+  if (p.startsWith('/analytics/creator-stats/')) return { account_id: 'acc_lumi', fans: 48200, total: 12, notes: [], data_as_of: '2026-12-26T04:00:00Z', fetched_at: '2026-12-26T04:00:00Z', snapshot_id: 'snap_visual_qa', engagement_rate_unit: 'fraction' }
+  if (p === '/analytics/performance/acc_lumi') return { posts: ANALYTICS_DASHBOARD.posts, total: 3, period: 'weekly' }
+  if (p === '/analytics/costs') return { total_cost: 46.8, currency: 'CNY', breakdown: [] }
+  if (p.startsWith('/analytics/learning-recommendations/')) return { recommendations: [], generated_at: null }
+  if (p === '/evaluation/list') return { items: [], total: 0, limit: 20, offset: 0 }
+  if (p === '/evaluation/trend') return { points: [], period: 'monthly' }
+  if (p.startsWith('/public/showcase/cases/')) {
+    const id = decodeURIComponent(p.split('/').pop())
+    return PUBLIC_CASES.find(c => c.public_id === id) || PUBLIC_CASES[0]
+  }
+  if (p === '/public/showcase/cases') return { cases: PUBLIC_CASES, total: PUBLIC_CASES.length, limit: 20, offset: 0, featured_public_id: PUBLIC_CASES[0].public_id }
+  if (p.startsWith('/public/replays/') && p.endsWith('/final-summary')) {
+    return { public_id: p.split('/')[3], status: 'completed', result: PUBLIC_CASES[0].result, stable: true }
+  }
+  if (p.startsWith('/public/replays/') && p.endsWith('/manifest')) {
+    return { public_id: p.split('/')[3], view: 'key', steps: [], offset: 0, limit: 20, total_steps: 0, key_step_count: 0, technical_step_count: 0, has_more: false, technical_steps_available: false, workflow: PUBLIC_CASES[0] }
+  }
+  if (p.startsWith('/public/replays/')) return { public_id: p.split('/')[3], view: 'key', steps: [], offset: 0, limit: 20, total_steps: 0, key_step_count: 0, technical_step_count: 0, has_more: false, technical_steps_available: false, workflow: PUBLIC_CASES[0] }
+  if (p === '/system/health') {
+    return {
+      status: 'ok',
+      version: '0.1.0-visual-qa',
+      timestamp: '2026-12-26T04:00:00Z',
+      active_account: { id: 'acc_lumi', name: '暖屿生活 LUMI' },
+      checks: {
+        llm_providers: { status: 'ok', message: 'Gateway ready', providers: { magpie: { status: 'ok', configured: true, preview: null } } },
+        ripple_cas: { status: 'disabled', configured: false, message: 'Optional module', reason: 'disabled' },
+        database: { status: 'ok', mode: 'postgres', message: 'Connected' },
+        memory_store: { status: 'ok', backend: 'postgres', semantic_index: true, message: 'Ready' },
+      },
+    }
+  }
+  if (p === '/system/niche-compliance') return { is_high_risk: false }
+  if (p.startsWith('/system/risk-gates')) return { risk_gates: { active: [], active_count: 0 }, active: [], cdp_sessions: [], policy: null }
+  if (p === '/public/telemetry') return { accepted: true }
+  if (p === '/system-config') return { config: {}, schema: [] }
+  if (p === '/console-users') return [{ id: USER.id, username: USER.username, created_at: '2026-10-01T09:00:00Z', is_current: true }]
+  if (p === '/review/pending/anything' || p.startsWith('/review/pending/')) return { thread_id: THREAD, phase: 'reviewing', content: {} }
+  unknownPaths.add(method + ' ' + p)
+  return null
+}
+
+const PAGES = {
+  showcase: { route: '/', auth: false, wait: 1800, full: true },
+  replay: { route: '/replay/public-lumi-home-coffee', auth: false, wait: 1800, full: true },
+  login: { route: '/login', auth: false, wait: 900, full: true },
+  notfound: { route: '/this-page-does-not-exist', auth: false, wait: 800, full: true },
+  home: { route: '/start', auth: true, wait: 1500, full: true },
+  dashboard: { route: `/dashboard/${THREAD}`, auth: true, wait: 2000, full: true, activeThread: THREAD },
+  history: { route: '/history', auth: true, wait: 1700, full: true },
+  analytics: { route: '/analytics', auth: true, wait: 2200, full: true },
+  evaluation: { route: '/evaluation', auth: true, wait: 1700, full: true },
+  review: { route: `/review/${THREAD}`, auth: true, wait: 1700, full: true, activeThread: THREAD },
+  settings: { route: '/settings', auth: true, wait: 1500, full: true },
+  help: { route: '/help', auth: true, wait: 1000, full: true },
+}
+
+const VIEWPORTS_MAP = {
+  desktop: { width: 1440, height: 1000, deviceScaleFactor: 1 },
+  mobile: { width: 390, height: 844, deviceScaleFactor: 1 },
+}
+
+async function run() {
+  await mkdir(OUT, { recursive: true })
+  const browser = await chromium.launch({ channel: 'chrome', headless: true })
+  const report = []
+  try {
+    for (const [vpName, viewport] of Object.entries(VIEWPORTS_MAP)) {
+      if (VIEWPORTS !== 'all' && VIEWPORTS !== vpName) continue
+      for (const theme of THEMES) {
+        const context = await browser.newContext({ viewport, deviceScaleFactor: viewport.deviceScaleFactor, colorScheme: theme, locale: 'zh-CN' })
+        for (const [name, def] of Object.entries(PAGES)) {
+          if (PAGE_FILTER !== 'all' && !PAGE_FILTER.split(',').includes(name)) continue
+          if (vpName === 'mobile' && !['showcase', 'home', 'dashboard'].includes(name) && PAGE_FILTER === 'all') continue
+          const page = await context.newPage()
+          const consoleErrors = []
+          page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text().slice(0, 240)) })
+          page.on('pageerror', err => consoleErrors.push('PAGEERROR ' + err.message.slice(0, 240)))
+          // Keep the realtime channel open in fixture mode so the connection
+          // pill does not cover screenshots while reviewing layout.
+          if (def.auth && typeof page.routeWebSocket === 'function') {
+            await page.routeWebSocket('**/ws', (ws) => {
+              ws.onMessage(() => {})
+            })
+          }
+          await page.addInitScript(({ theme: nextTheme, auth, user, threadId, activeThread }) => {
+            localStorage.setItem('xhs-theme-mode', nextTheme)
+            localStorage.setItem('xhs_growth_onboarding', JSON.stringify({ has_completed_onboarding: true, skipped: true }))
+            if (auth) {
+              localStorage.setItem('auth_token', 'visual-qa-session')
+              localStorage.setItem('auth_user', JSON.stringify(user))
+            } else {
+              localStorage.removeItem('auth_token')
+              localStorage.removeItem('auth_user')
+            }
+            if (activeThread) {
+              localStorage.setItem('activeThreadId', activeThread)
+              localStorage.setItem('openTabIds', JSON.stringify([activeThread]))
+              localStorage.setItem('tabLabels', JSON.stringify({ [activeThread]: '冬日治愈系客厅' }))
+            }
+          }, { theme, auth: def.auth, user: USER, threadId: THREAD, activeThread: def.activeThread || null })
+          await page.route('**/*', async (route) => {
+            const url = new URL(route.request().url())
+            if (url.origin !== BASE) return route.abort()
+            if (url.pathname.startsWith('/api/')) {
+              const data = apiFixture(url.pathname, route.request().method())
+              return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ok(data)) })
+            }
+            return route.continue()
+          })
+          let failure = null
+          try {
+            await page.goto(BASE + def.route, { waitUntil: 'domcontentloaded', timeout: 30000 })
+            await page.waitForTimeout(def.wait)
+            if (SCROLL_Y > 0) {
+              await page.evaluate((y) => {
+                const main = document.getElementById('main-content')
+                if (main && main.scrollHeight > main.clientHeight + 4) main.scrollTo(0, y)
+                else window.scrollTo(0, y)
+              }, SCROLL_Y)
+              await page.waitForTimeout(350)
+            }
+            const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+            const file = resolve(OUT, `${TAG}-${name}-${theme}${vpName === 'desktop' ? '' : `-${vpName}`}${SCROLL_Y > 0 ? `-s${SCROLL_Y}` : ''}.png`)
+            await page.screenshot({ path: file, fullPage: def.full })
+            report.push({ name, theme, viewport: vpName, route: def.route, file, overflow, title: await page.title(), charCount: (await page.locator('body').innerText()).length, consoleErrors: consoleErrors.slice(0, 6) })
+            console.log(`✓ ${name} ${theme} ${vpName} overflow=${overflow} errors=${consoleErrors.length}`)
+          } catch (error) {
+            failure = String(error)
+            console.error(`✗ ${name} ${theme} ${vpName}: ${failure}`)
+            report.push({ name, theme, viewport: vpName, error: failure })
+          }
+          await page.close()
+        }
+        await context.close()
+      }
+    }
+  } finally {
+    await browser.close()
+  }
+  await writeFile(resolve(OUT, `${TAG}-report.json`), JSON.stringify({ base: BASE, unknownPaths: [...unknownPaths], report }, null, 2))
+  console.log(`Report: ${resolve(OUT, `${TAG}-report.json`)}`)
+  if (unknownPaths.size) console.log('Unmocked API paths:', [...unknownPaths].join(', '))
+}
+
+const isMainModule = Boolean(process.argv[1]) && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+if (isMainModule) {
+  run().catch(error => { console.error(error); process.exitCode = 1 })
+}
+
+export { BASE, USER, THREAD, PAGES, apiFixture, ok }

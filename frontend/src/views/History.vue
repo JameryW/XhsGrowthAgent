@@ -886,7 +886,6 @@ const isEmpty = computed(
 )
 
 const modeLabel = (mode: string) => mode === 'brief' ? t('home.briefMode') : t('home.trendMode')
-const modeColor = (mode: string) => mode === 'brief' ? 'bg-pink-50 text-pink-600 border-pink-100' : 'bg-cyan-50 text-cyan-600 border-cyan-100'
 </script>
 
 <template>
@@ -966,13 +965,13 @@ const modeColor = (mode: string) => mode === 'brief' ? 'bg-pink-50 text-pink-600
       </template>
     </AccountViewNotice>
 
-    <div class="dark-explicit flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/70 p-1 dark:border-slate-700 dark:bg-slate-900/60" role="tablist" :aria-label="t('history.tabsLabel')">
+    <div class="history-tabs" role="tablist" :aria-label="t('history.tabsLabel')">
       <button
         type="button"
         role="tab"
         data-testid="history-tab-workflows"
-        class="dark-explicit min-h-11 shrink-0 rounded-lg px-4 text-sm font-medium transition-colors"
-        :class="activeHistoryTab === 'workflows' ? 'bg-white text-slate-800 shadow-sm dark:bg-slate-800 dark:text-slate-100' : 'text-slate-500 hover:bg-white/70 dark:text-slate-400 dark:hover:bg-slate-800/60'"
+        class="history-tab"
+        :class="activeHistoryTab === 'workflows' ? 'history-tab-active' : ''"
         :aria-selected="activeHistoryTab === 'workflows'"
         @click="setHistoryTab('workflows')"
       >
@@ -982,8 +981,8 @@ const modeColor = (mode: string) => mode === 'brief' ? 'bg-pink-50 text-pink-600
         type="button"
         role="tab"
         data-testid="history-tab-free-drafts"
-        class="dark-explicit min-h-11 shrink-0 rounded-lg px-4 text-sm font-medium transition-colors"
-        :class="activeHistoryTab === 'free-drafts' ? 'bg-white text-violet-700 shadow-sm dark:bg-slate-800 dark:text-violet-200' : 'text-slate-500 hover:bg-white/70 dark:text-slate-400 dark:hover:bg-slate-800/60'"
+        class="history-tab"
+        :class="activeHistoryTab === 'free-drafts' ? 'history-tab-active' : ''"
         :aria-selected="activeHistoryTab === 'free-drafts'"
         @click="setHistoryTab('free-drafts')"
       >
@@ -1132,127 +1131,113 @@ const modeColor = (mode: string) => mode === 'brief' ? 'bg-pink-50 text-pink-600
       <article
         v-for="wf in displayedWorkflows"
         :key="wf.thread_id"
-        class="rounded-xl p-3 md:p-4 liquid-glass liquid-glass-hover hover:border-slate-300 transition-all duration-200"
+        class="history-row studio-card studio-card-hover"
         :aria-labelledby="`history-workflow-${wf.thread_id}`"
       >
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-2">
-          <div class="flex items-center gap-2 md:gap-3 flex-1 min-w-0">
-            <span :class="[statusColor(wf.status), 'w-2.5 h-2.5 md:w-3 md:h-3 rounded-full flex-shrink-0']" />
-
-            <div class="flex-1 min-w-0 overflow-hidden">
-              <div class="flex items-center gap-1.5 md:gap-2 flex-wrap min-w-0">
-                <span :id="`history-workflow-${wf.thread_id}`" class="text-xs md:text-sm font-medium text-slate-700 truncate">{{ wf.label || wf.thread_id.slice(-8) }}</span>
-                <span class="text-[10px] md:text-xs font-mono text-slate-400 hidden sm:inline truncate">{{ wf.thread_id }}</span>
-                <span v-if="wf.dry_run" class="dark-explicit text-[10px] md:text-xs px-1 md:px-1.5 py-0.5 rounded bg-teal-50 text-teal-600 border border-teal-100 dark:bg-teal-950/45 dark:text-teal-300 dark:border-teal-500/30">
-                  {{ t('history.dryRun') }}
-                </span>
-                <span v-else class="dark-explicit text-[10px] md:text-xs px-1 md:px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-100 dark:bg-rose-950/45 dark:text-rose-300 dark:border-rose-500/30">
-                  {{ t('history.live') }}
-                </span>
-                <span v-if="wf.workflow_mode" class="text-[10px] md:text-xs px-1 md:px-1.5 py-0.5 rounded border"
-                  :class="modeColor(wf.workflow_mode)">
-                  {{ modeLabel(wf.workflow_mode) }}
-                </span>
-                <span
-                  class="dark-explicit text-[10px] md:text-xs px-1 md:px-1.5 py-0.5 rounded border"
-                  :class="wf.showcase_visibility === 'public'
-                    ? 'bg-teal-50 text-teal-600 border-teal-100 dark:bg-teal-950/45 dark:text-teal-300 dark:border-teal-500/30'
-                    : wf.showcase_visibility === 'unlisted'
-                      ? 'bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-950/45 dark:text-amber-300 dark:border-amber-500/30'
-                      : 'bg-slate-50 text-slate-400 border-slate-200 dark:bg-slate-800/60 dark:text-slate-400 dark:border-slate-700'"
-                >
-                  {{ showcaseVisibilityLabel(wf) }}
-                </span>
-              </div>
-              <div class="flex items-center gap-2 md:gap-3 mt-0.5 md:mt-1 text-[10px] md:text-xs text-slate-400">
-                <span>{{ phaseLabel(wf.phase) }}</span>
-                <span class="sm:hidden">{{ wf.progress_percent }}%</span>
-                <span v-if="statusLabel(wf.status) !== phaseLabel(wf.phase)">{{ statusLabel(wf.status) }}</span>
-                <span>{{ formatDate(wf.created_at) }}</span>
-              </div>
+        <div class="history-row-main">
+          <span :class="[statusColor(wf.status), 'history-row-dot']" aria-hidden="true" />
+          <div class="min-w-0 flex-1">
+            <div class="history-row-titleline">
+              <h3 :id="`history-workflow-${wf.thread_id}`" class="history-row-title">{{ wf.label || wf.thread_id.slice(-8) }}</h3>
+              <span class="history-tag" :class="wf.dry_run ? 'history-tag-pine' : 'history-tag-accent'">
+                {{ wf.dry_run ? t('history.dryRun') : t('history.live') }}
+              </span>
+              <span v-if="wf.workflow_mode" class="history-tag">{{ modeLabel(wf.workflow_mode) }}</span>
+              <span
+                class="history-tag"
+                :class="wf.showcase_visibility === 'public' ? 'history-tag-pine' : wf.showcase_visibility === 'unlisted' ? 'history-tag-gold' : ''"
+              >
+                {{ showcaseVisibilityLabel(wf) }}
+              </span>
             </div>
-          </div>
-
-          <div class="flex items-center gap-2 md:gap-3 flex-shrink-0 flex-wrap">
-            <div class="w-16 md:w-20 hidden sm:block">
-              <div class="dark-explicit h-1 md:h-1.5 rounded-full bg-slate-100 overflow-hidden dark:bg-slate-800">
-                <div
-                  class="h-full rounded-full bg-gradient-to-r from-rose-400 to-teal-400 transition-all"
-                  :style="{ width: `${wf.progress_percent}%` }"
-                />
-              </div>
-              <span class="text-[10px] md:text-xs text-slate-400 mt-0.5 block text-right">{{ wf.progress_percent }}%</span>
-            </div>
-
-            <div class="flex items-center gap-1.5 md:gap-2">
-              <NeonButton
-                v-if="wf.status === 'running'"
-                variant="cyan"
-                size="sm"
-                class="min-h-11"
-                :loading="isRowActionPending(wf.thread_id, 'resume')"
-                :disabled="!!pendingRowAction"
-                @click.stop="resumeWorkflow(wf.thread_id)"
-              >
-                {{ t('history.resume') }}
-              </NeonButton>
-              <NeonButton
-                v-else
-                variant="ghost"
-                size="sm"
-                class="min-h-11"
-                :loading="isRowActionPending(wf.thread_id, 'view')"
-                :disabled="!!pendingRowAction"
-                @click.stop="viewWorkflow(wf.thread_id)"
-              >
-                {{ t('history.view') }}
-              </NeonButton>
-              <NeonButton
-                v-if="wf.status !== 'running'"
-                variant="cyan"
-                size="sm"
-                class="min-h-11"
-                :loading="isRowActionPending(wf.thread_id, 'replay')"
-                :disabled="!!pendingRowAction"
-                @click.stop="replayWorkflow(wf.thread_id)"
-              >
-                {{ t('history.replay') }}
-              </NeonButton>
-              <NeonButton
-                v-if="isShowcaseLinkable(wf)"
-                variant="cyan"
-                size="sm"
-                class="min-h-11"
-                :aria-label="t('history.showcaseOpenPublic')"
-                @click.stop="openPublicShowcase(wf)"
-              >
-                <AppIcon name="ExternalLink" size="sm" variant="white" />
-                <span class="hidden md:inline">{{ t('history.showcaseOpenPublic') }}</span>
-              </NeonButton>
-              <NeonButton
-                variant="ghost"
-                size="sm"
-                class="min-h-11"
-                :aria-label="t('history.showcaseManage')"
-                @click.stop="openShowcaseSettings(wf)"
-              >
-                <AppIcon name="Eye" size="sm" variant="cyan" />
-                <span class="hidden md:inline">{{ t('history.showcaseManage') }}</span>
-              </NeonButton>
-              <button
-                v-if="wf.status !== 'running'"
-                @click.stop="requestDelete(wf.thread_id)"
-                class="min-h-11 min-w-11 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors"
-                :aria-label="t('history.delete')"
-              >
-                <AppIcon name="Trash2" size="sm" variant="pink" />
-              </button>
+            <div class="history-row-meta">
+              <span class="font-semibold text-[color:var(--studio-ink-soft)]">{{ statusLabel(wf.status) }}</span>
+              <span v-if="statusLabel(wf.status) !== phaseLabel(wf.phase)" aria-hidden="true">·</span>
+              <span v-if="statusLabel(wf.status) !== phaseLabel(wf.phase)">{{ phaseLabel(wf.phase) }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ formatDate(wf.created_at) }}</span>
+              <span class="history-row-id hidden lg:inline">{{ wf.thread_id }}</span>
             </div>
           </div>
         </div>
 
-        <div v-if="wf.error" class="mt-1.5 md:mt-2 p-1.5 md:p-2 rounded liquid-glass-rose text-[10px] md:text-xs text-rose-600">
-          {{ wf.error }}
+        <div class="history-row-side">
+          <div class="history-row-progress">
+            <div class="history-progress-track">
+              <div class="history-progress-fill" :style="{ width: `${wf.progress_percent}%` }" />
+            </div>
+            <span class="history-progress-value studio-num">{{ wf.progress_percent }}%</span>
+          </div>
+
+          <div class="history-row-actions">
+            <NeonButton
+              v-if="wf.status === 'running'"
+              variant="cyan"
+              size="sm"
+              class="min-h-11"
+              :loading="isRowActionPending(wf.thread_id, 'resume')"
+              :disabled="!!pendingRowAction"
+              @click.stop="resumeWorkflow(wf.thread_id)"
+            >
+              {{ t('history.resume') }}
+            </NeonButton>
+            <NeonButton
+              v-else
+              variant="ghost"
+              size="sm"
+              class="min-h-11"
+              :loading="isRowActionPending(wf.thread_id, 'view')"
+              :disabled="!!pendingRowAction"
+              @click.stop="viewWorkflow(wf.thread_id)"
+            >
+              {{ t('history.view') }}
+            </NeonButton>
+            <NeonButton
+              v-if="wf.status !== 'running'"
+              variant="ghost"
+              size="sm"
+              class="min-h-11"
+              :loading="isRowActionPending(wf.thread_id, 'replay')"
+              :disabled="!!pendingRowAction"
+              @click.stop="replayWorkflow(wf.thread_id)"
+            >
+              {{ t('history.replay') }}
+            </NeonButton>
+            <NeonButton
+              v-if="isShowcaseLinkable(wf)"
+              variant="ghost"
+              size="sm"
+              class="min-h-11"
+              :aria-label="t('history.showcaseOpenPublic')"
+              @click.stop="openPublicShowcase(wf)"
+            >
+              <AppIcon name="ExternalLink" size="sm" variant="muted" />
+              <span class="hidden md:inline">{{ t('history.showcaseOpenPublic') }}</span>
+            </NeonButton>
+            <NeonButton
+              variant="ghost"
+              size="sm"
+              class="min-h-11"
+              :aria-label="t('history.showcaseManage')"
+              @click.stop="openShowcaseSettings(wf)"
+            >
+              <AppIcon name="Eye" size="sm" variant="muted" />
+              <span class="hidden md:inline">{{ t('history.showcaseManage') }}</span>
+            </NeonButton>
+            <button
+              v-if="wf.status !== 'running'"
+              @click.stop="requestDelete(wf.thread_id)"
+              class="history-delete"
+              :aria-label="t('history.delete')"
+            >
+              <AppIcon name="Trash2" size="sm" variant="pink" />
+            </button>
+          </div>
+        </div>
+
+        <div v-if="wf.error" class="history-row-error">
+          <AppIcon name="AlertTriangle" size="sm" variant="pink" class="shrink-0" aria-hidden="true" />
+          <span>{{ wf.error }}</span>
         </div>
       </article>
     </div>
@@ -1392,3 +1377,237 @@ const modeColor = (mode: string) => mode === 'brief' ? 'bg-pink-50 text-pink-600
     </template>
   </div>
 </template>
+
+<style scoped>
+.history-tabs {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--studio-line);
+  border-radius: 14px;
+  background: var(--studio-surface-soft);
+  padding: 0.25rem;
+}
+
+.history-tab {
+  min-height: 2.75rem;
+  flex: none;
+  border-radius: 10px;
+  padding: 0.4rem 1.05rem;
+  color: var(--studio-muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.4;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.history-tab:hover {
+  color: var(--studio-ink);
+}
+
+.history-tab-active,
+.history-tab-active:hover {
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  box-shadow: var(--studio-shadow-sm);
+}
+
+.history-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1rem;
+  border-radius: 18px;
+  padding: 0.9rem 1rem;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 92px;
+}
+
+.history-row-main {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 20rem;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.history-row-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  margin-top: 0.45rem;
+  border-radius: 999px;
+  box-shadow: 0 0 0 4px var(--studio-surface-soft);
+}
+
+.history-row-titleline {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+}
+
+.history-row-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-surface-soft);
+  padding: 0.12rem 0.5rem;
+  color: var(--studio-muted);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.history-tag-accent {
+  border-color: rgba(223, 70, 61, 0.2);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+.history-tag-pine {
+  border-color: rgba(30, 125, 108, 0.2);
+  background: var(--studio-pine-soft);
+  color: var(--studio-pine-ink);
+}
+
+.history-tag-gold {
+  border-color: rgba(181, 127, 44, 0.22);
+  background: var(--studio-gold-soft);
+  color: var(--studio-gold-ink);
+}
+
+.history-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.3rem;
+  color: var(--studio-muted);
+  font-size: 0.7rem;
+  line-height: 1.55;
+}
+
+.history-row-id {
+  color: var(--studio-faint);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.01em;
+}
+
+.history-row-side {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.history-row-progress {
+  display: flex;
+  min-width: 6.5rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.history-progress-track {
+  width: 4.8rem;
+  height: 0.3rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--studio-surface-soft);
+}
+
+.history-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--studio-accent), var(--studio-gold));
+}
+
+.history-progress-value {
+  min-width: 2rem;
+  color: var(--studio-ink-soft);
+  font-size: 0.68rem;
+  font-weight: 650;
+  text-align: right;
+}
+
+.history-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.history-delete {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--studio-muted);
+  transition: background-color 0.2s ease;
+}
+
+.history-delete:hover {
+  background: var(--studio-accent-soft);
+}
+
+.history-row-error {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: flex-start;
+  gap: 0.45rem;
+  border: 1px solid rgba(223, 70, 61, 0.18);
+  border-radius: 11px;
+  background: var(--studio-accent-soft);
+  padding: 0.55rem 0.75rem;
+  color: var(--studio-accent-ink);
+  font-size: 0.72rem;
+  line-height: 1.65;
+}
+
+@media (min-width: 1100px) {
+  .history-row {
+    padding: 0.9rem 1.1rem;
+  }
+
+  .history-row-main {
+    flex: 1 1 24rem;
+  }
+
+  .history-row-side {
+    flex: none;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-tab,
+  .history-delete {
+    transition: none;
+  }
+}
+</style>

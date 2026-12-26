@@ -111,7 +111,8 @@ watch(
   ([authenticated, immersive]) => {
     if (authenticated && !immersive) {
       realtimeStore.connect()
-      // Idle-warm /start so「开始创作」is instant after the first paint settles.
+      // Idle-warm only the lightweight /start chunk. Heavy destinations stay
+      // intent-driven so background downloads never compete with interaction.
       scheduleIdleStartPrefetch(2500)
     } else {
       realtimeStore.disconnect()
@@ -176,17 +177,18 @@ const handleErrorBoundaryRefresh = () => {
          bar's search button on mobile. On mobile the toggle docks to the left
          so it cannot cover the ConnectionStatus pill or toast close button. -->
     <Toast />
-    <ThemeToggle v-if="!isImmersivePage && route.name !== 'tui' && (!showChrome || isMobile)" class="fixed left-3 right-auto top-3 z-chrome md:left-auto md:right-3" />
+    <ThemeToggle v-if="!isImmersivePage && route.name !== 'tui' && !showChrome" class="fixed right-3 top-3 z-chrome" />
 
     <!-- Authenticated chrome -->
     <template v-if="showChrome">
       <ConnectionStatus />
 
-      <!-- Keyboard shortcuts help -->
-      <KeyboardShortcutsHelp :is-open="showShortcutsHelp" @close="handleCloseShortcutsHelp" />
+      <!-- Keyboard shortcuts help is mounted on demand; no chunk work while closed. -->
+      <KeyboardShortcutsHelp v-if="showShortcutsHelp" :is-open="showShortcutsHelp" @close="handleCloseShortcutsHelp" />
 
       <!-- Onboarding tour -->
       <OnboardingTour
+        v-if="isOnboardingActive"
         :is-active="isOnboardingActive"
         :current-step="onboardingCurrentStep"
         @next="handleOnboardingNext"
@@ -194,11 +196,19 @@ const handleErrorBoundaryRefresh = () => {
         @complete="handleOnboardingComplete"
       />
 
-      <!-- Offline recovery bar (above navbar) — WS 连通驱动，非 navigator.onLine -->
-      <OfflineRecovery :is-online="isBackendOnline" />
+      <!-- Offline recovery bar (above navbar) — WS 连通驱动，非 navigator.onLine；
+           only loaded when the socket actually drops. -->
+      <OfflineRecovery v-if="realtimeStore.connectionStatus === 'disconnected'" :is-online="isBackendOnline" />
 
-      <!-- 左侧导航 (hidden on mobile) -->
-      <Navbar v-if="!isMobile" />
+      <!-- 左侧导航 (hidden on mobile)。侧栏槽位先占位，避免异步导航到达时把
+           主内容整体右推造成 CLS；Navbar 加载完成后无缝替换占位区域。 -->
+      <div
+        v-if="!isMobile"
+        class="app-sidebar-slot"
+        :class="isTablet ? 'app-sidebar-slot--tablet' : ''"
+      >
+        <Navbar />
+      </div>
 
       <!-- 底部 Tab Bar (mobile only) -->
       <MobileTabBar v-if="isMobile" />
@@ -255,5 +265,19 @@ const handleErrorBoundaryRefresh = () => {
 .slide-fade-leave-to {
   transform: translateY(-10px);
   opacity: 0;
+}
+
+/* Reserve the sidebar's exact footprint while its async chunk resolves.
+   Without this slot the flex main region jumps from x=0 to x=272px after
+   hydration, producing a 0.19 CLS on every authenticated route. */
+.app-sidebar-slot {
+  display: flex;
+  width: 272px;
+  flex: none;
+  align-self: stretch;
+}
+
+.app-sidebar-slot--tablet {
+  width: 82px;
 }
 </style>

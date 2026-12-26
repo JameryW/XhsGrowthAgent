@@ -8,7 +8,7 @@
     <!-- Keep public first paint independent of third-party font availability;
          main.css provides an Inter/system fallback stack. -->
     <meta name="description" content="AI驱动的自动化小红书内容创作平台">
-    <meta name="theme-color" content="#f43f5e">
+    <meta name="theme-color" content="#f3eee5">
     <title>小红书增长引擎</title>
     <script>
       (() => {
@@ -18,7 +18,7 @@
           document.documentElement.classList.toggle('dark', dark)
           document.documentElement.dataset.theme = dark ? 'dark' : 'light'
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b1120' : '#f43f5e')
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#10110f' : '#f3eee5')
         } catch (_) {
           // Ignore storage and media-query restrictions; Vue applies the default theme.
         }

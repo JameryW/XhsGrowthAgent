@@ -142,109 +142,70 @@ defineExpose({ readiness })
 </script>
 
 <template>
-  <div class="rounded-xl liquid-glass overflow-hidden">
-    <!-- Header -->
-    <div class="px-3 py-2.5 md:px-4 md:py-3 border-b border-slate-100">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-teal-400 flex items-center justify-center">
-            <AppIcon name="ClipboardCheck" size="sm" variant="white" />
-          </div>
-          <div>
-            <h3 class="text-sm font-semibold text-slate-700">{{ t('checklist.title') }}</h3>
-            <p class="text-xs text-slate-400">{{ t('checklist.subtitle') }}</p>
-          </div>
+  <div class="studio-card checklist-card overflow-hidden">
+    <div class="checklist-head">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <span class="checklist-icon" aria-hidden="true">
+          <AppIcon name="ClipboardCheck" size="sm" variant="cyan" />
+        </span>
+        <div class="min-w-0">
+          <h3 class="checklist-title">{{ t('checklist.title') }}</h3>
+          <p class="checklist-subtitle">{{ t('checklist.subtitle') }}</p>
         </div>
+      </div>
 
-        <!-- Readiness badge -->
-        <div v-if="!isLoading" class="flex items-center gap-2">
-          <span
-            v-if="readiness.status === 'full'"
-            class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-xs font-medium border border-emerald-100"
-          >
-            {{ t('checklist.readyFull') }}
-          </span>
-          <span
-            v-else-if="readiness.status === 'blocked'"
-            class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-medium border border-rose-100"
-          >
-            {{ t('checklist.blocked') }}
-          </span>
-        </div>
+      <div v-if="!isLoading" class="flex shrink-0 items-center gap-2">
+        <span v-if="readiness.status === 'full'" class="studio-chip studio-chip-pine">
+          {{ t('checklist.readyFull') }}
+        </span>
+        <span v-else-if="readiness.status === 'blocked'" class="studio-chip studio-chip-accent">
+          {{ t('checklist.blocked') }}
+        </span>
       </div>
     </div>
 
-    <!-- Loading state -->
-    <div v-if="isLoading" class="p-4 space-y-3">
-      <div v-for="i in 4" :key="i" class="h-12 rounded-lg bg-slate-100 animate-pulse dark:bg-slate-800 dark-explicit" />
+    <!-- Loading -->
+    <div v-if="isLoading" class="space-y-2.5 p-4" aria-busy="true">
+      <div v-for="i in 3" :key="i" class="h-11 animate-pulse rounded-xl bg-[color:var(--studio-surface-soft)]" />
     </div>
 
-    <!-- Error state -->
+    <!-- Error -->
     <div v-else-if="error" class="p-4">
-      <div class="rounded-lg p-3 liquid-glass-rose liquid-glass-hover">
-        <div class="flex items-center gap-2 mb-1">
-          <AppIcon name="WifiOff" size="sm" variant="pink" />
-          <span class="text-sm font-medium text-rose-700">{{ t('checklist.apiError') }}</span>
+      <div class="rounded-xl border border-[rgba(223,70,61,0.22)] bg-[color:var(--studio-accent-soft)] p-3">
+        <div class="mb-1 flex items-center gap-2">
+          <AppIcon name="WifiOff" size="sm" variant="pink" aria-hidden="true" />
+          <span class="text-sm font-medium text-[color:var(--studio-accent-ink)]">{{ t('checklist.apiError') }}</span>
         </div>
-        <p class="text-xs text-rose-600">{{ error }}</p>
+        <p class="text-xs leading-5 text-[color:var(--studio-accent-ink)]">{{ error }}</p>
         <NeonButton variant="ghost" size="sm" class="mt-2" @click="fetchHealth({ fresh: true })">
-          <AppIcon name="RefreshCw" size="sm" variant="pink" />
-          <span class="ml-1">{{ t('common.retry') }}</span>
+          <AppIcon name="RefreshCw" size="sm" variant="pink" aria-hidden="true" />
+          <span>{{ t('common.retry') }}</span>
         </NeonButton>
       </div>
     </div>
 
     <!-- Checklist items -->
-    <div v-else class="grid grid-cols-1 gap-0 sm:grid-cols-2">
-      <div
-        v-for="(item, idx) in checklistItems"
-        :key="item.id"
-        class="border-slate-100 px-3 py-2 md:px-4 md:py-2.5 hover:bg-slate-50/50 transition-colors dark:border-slate-700/50 dark:hover:bg-slate-800/70 dark-explicit"
-        :class="{
-          'border-b': idx < checklistItems.length - 1,
-          'sm:border-b-0': idx >= checklistItems.length - 2,
-          'sm:border-r': idx % 2 === 0
-        }"
-      >
-        <div class="flex items-start gap-2">
-          <!-- Status icon -->
-          <div class="mt-0.5 shrink-0">
-            <AppIcon
-              :name="statusIcon(item.status)"
-              size="sm"
-              :class="statusColor(item.status)"
-            />
-          </div>
-
-          <!-- Content -->
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5 mb-0.5">
-              <span class="text-xs font-medium text-slate-700 truncate">{{ item.label }}</span>
-              <span
-                v-if="item.required"
-                class="px-1 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-500 shrink-0"
-              >
+    <div v-else class="divide-y divide-[color:var(--studio-line)]">
+      <div v-for="item in checklistItems" :key="item.id" class="checklist-item">
+        <div class="flex items-start gap-2.5">
+          <span class="checklist-status" :class="statusColor(item.status)">
+            <AppIcon :name="statusIcon(item.status)" size="sm" aria-hidden="true" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="mb-0.5 flex flex-wrap items-center gap-1.5">
+              <span class="truncate text-xs font-semibold text-[color:var(--studio-ink)]">{{ item.label }}</span>
+              <span v-if="item.required" class="studio-chip studio-chip-accent !min-h-0 !px-1.5 !py-0.5 !text-[10px]">
                 {{ t('checklist.required') }}
               </span>
-              <span
-                v-else
-                class="px-1 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-500 shrink-0 dark:bg-slate-800 dark:text-slate-400 dark-explicit"
-              >
+              <span v-else class="studio-chip !min-h-0 !px-1.5 !py-0.5 !text-[10px]">
                 {{ t('checklist.optional') }}
               </span>
             </div>
-
-            <p class="text-[10px] text-slate-400 leading-tight">{{ item.impact }}</p>
-
-            <!-- Fix guide -->
-            <div
-              v-if="item.fixGuide && item.status !== 'ok'"
-              class="mt-1.5 p-1.5 rounded text-[10px] border"
-              :class="statusBg(item.status)"
-            >
-              <div class="flex items-start gap-1">
-                <AppIcon name="Lightbulb" size="sm" variant="peach" class="mt-0.5 shrink-0" />
-                <span class="text-slate-600 leading-tight">{{ item.fixGuide }}</span>
+            <p class="text-[10.5px] leading-4 text-[color:var(--studio-muted)]">{{ item.impact }}</p>
+            <div v-if="item.fixGuide && item.status !== 'ok'" class="mt-2 rounded-lg border p-2 text-[10.5px] leading-4" :class="statusBg(item.status)">
+              <div class="flex items-start gap-1.5">
+                <AppIcon name="Lightbulb" size="sm" variant="peach" class="mt-0.5 shrink-0" aria-hidden="true" />
+                <span class="text-[color:var(--studio-ink-soft)]">{{ item.fixGuide }}</span>
               </div>
             </div>
           </div>
@@ -252,24 +213,90 @@ defineExpose({ readiness })
       </div>
     </div>
 
-    <!-- Summary & Actions -->
-    <div v-if="!isLoading && !error" class="px-3 py-2.5 md:px-4 md:py-3 liquid-glass-inset border-t border-white/10">
-      <!-- Action buttons -->
-      <div class="flex items-center justify-between">
-        <button
-          type="button"
-          @click="fetchHealth({ fresh: true })"
-          class="text-xs text-slate-400 hover:text-slate-600 transition-colors flex items-center gap-1"
-        >
-          <AppIcon name="RefreshCw" size="sm" variant="cyan" />
-          {{ t('checklist.refresh') }}
-        </button>
-
-        <div class="flex items-center gap-2 text-xs text-slate-400">
-          <span>{{ checklistItems.filter(i => i.status === 'ok').length }}/{{ checklistItems.length }}</span>
-          <span>{{ t('checklist.ready') }}</span>
-        </div>
-      </div>
+    <div v-if="!isLoading && !error" class="checklist-foot">
+      <button type="button" class="checklist-refresh" @click="fetchHealth({ fresh: true })">
+        <AppIcon name="RefreshCw" size="sm" variant="muted" aria-hidden="true" />
+        {{ t('checklist.refresh') }}
+      </button>
+      <span class="studio-num text-[11px] text-[color:var(--studio-muted)]">
+        {{ checklistItems.filter(i => i.status === 'ok').length }}/{{ checklistItems.length }} · {{ t('checklist.ready') }}
+      </span>
     </div>
   </div>
 </template>
+
+<style scoped>
+.checklist-card {
+  overflow: hidden;
+}
+
+.checklist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--studio-line);
+  padding: 0.85rem 1rem;
+}
+
+.checklist-icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--studio-pine-soft);
+}
+
+.checklist-title {
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.checklist-subtitle {
+  margin-top: 0.15rem;
+  color: var(--studio-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.checklist-item {
+  padding: 0.75rem 1rem;
+}
+
+.checklist-status {
+  display: inline-flex;
+  margin-top: 0.05rem;
+  flex: none;
+}
+
+.checklist-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--studio-line);
+  background: var(--studio-surface-soft);
+  padding: 0.4rem 0.75rem 0.4rem 1rem;
+}
+
+.checklist-refresh {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--studio-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.checklist-refresh:hover {
+  color: var(--studio-ink);
+}
+</style>

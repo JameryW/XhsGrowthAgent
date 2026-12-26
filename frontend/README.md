@@ -1,6 +1,7 @@
 # XHS Growth Agent Frontend
 
-Vue 3 前端，采用赛博朋克设计主题。
+Vue 3 前端，采用「暖纸杂志 × 墨色工作室」设计主题（Atelier）：
+暖象牙纸画布、墨色侧栏、朱砂红 / 松石绿 / 琥珀语义色与衬线展示标题。
 
 ## 技术栈
 
@@ -79,11 +80,23 @@ frontend/
 
 ## 设计主题
 
-赛博朋克风格:
-- **霓虹色彩**: cyan (#00FFFF), magenta (#FF00FF)
-- **深色背景**: #0a0a0f, #1a1a2e
-- **发光效果**: neon glow shadows
-- **网格背景**: CSS grid patterns
+统一设计令牌位于 `src/styles/atelier.css`，可复用的组件原语以 `.studio-*` 命名：
+
+- **画布**: 暖象牙纸色 `#f3eee5`（暗色 `#10110f`），带轻点阵纹理
+- **语义色**: 朱砂红 `#df463d`、松石绿 `#1e7d6c`、琥珀 `#b57f2c`
+- **字体**: 大标题 / 关键数字使用 `--studio-font-display` 衬线展示字体，正文使用 Inter / 系统中文无衬线
+- **容器**: `.studio-card`（纸感描边卡片）、`.studio-card-stage`（墨色舞台）、`.studio-chip`、`.studio-btn`、`.studio-field`
+- **页面头部**: `PageHeader` 输出 `.studio-page-header`
+- **动效**: 统一支持 `prefers-reduced-motion`，不新增巨型流体光斑或彩虹描边
+
+可选的视觉 QA 脚本 `scripts/visual-qa.mjs` 使用浏览器端 API fixtures 截取亮暗主题与移动视口预览，不写业务数据。
+
+## 性能约定
+
+- 路由预取遵循「用户意图优先」：`AgentTUI` 等重路由只在选择自由创作、悬停/聚焦导航项或明确操作时加载；空闲预取仅预热轻量 Start 页面。
+- 避免大面积 `filter: blur()` / `backdrop-filter`，用径向渐变与不透明纸面替代；全局旧 `backdrop-blur-*` 工具类已被 Atelier 样式中和。
+- 异步导航栏渲染前先占位，防止首屏 CLS；屏幕外卡片和图表使用 `content-visibility: auto`。
+- 可用 `node scripts/perf-audit.mjs --base http://127.0.0.1:4174 --tag local` 对生产预览进行交互与滚动性能采样（需先启动 `npm run dev` 或 `vite preview`）。
 
 ## 测试
 

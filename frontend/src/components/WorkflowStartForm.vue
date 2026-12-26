@@ -160,8 +160,8 @@ function goToAccountSettings() {
 }
 
 onMounted(() => {
-  // Warm free-mode assets early — TUI chunk is ~500KB; omp cold start up to 60s.
-  prefetchAgentTuiChunk()
+  // TUI is warmed only when the user actually selects Free Creation (watch
+  // below); eager loads here competed with the initial paint for ~500KB.
   void loadAccounts()
 })
 
@@ -338,26 +338,29 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
 </script>
 
 <template>
-  <div class="space-y-6">
-    <!-- A compact progress cue keeps the form oriented on both desktop and mobile. -->
-    <div class="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 dark-explicit dark:border-slate-700/60 dark:bg-slate-900/70" role="list" :aria-label="t('home.formIntro')">
-      <div v-for="(step, index) in [t('home.stepConfigure'), t('home.stepReview'), t('home.stepCreate')]" :key="step" class="flex min-w-0 flex-1 items-center gap-2" role="listitem">
-        <span :class="[
-          'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold dark-explicit',
-          index === 0 ? 'bg-neon-pink text-white shadow-neon-pink-sm' : 'bg-white text-slate-400 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:ring-slate-600'
-        ]">{{ index + 1 }}</span>
-        <span :class="['truncate text-[11px] font-semibold', index === 0 ? 'text-slate-700' : 'text-slate-400']">{{ step }}</span>
-        <span v-if="index < 2" class="h-px min-w-2 flex-1 bg-slate-200" aria-hidden="true" />
+  <div class="start-form">
+    <!-- Compact orientation cue -->
+    <div class="start-steps" role="list" :aria-label="t('home.formIntro')">
+      <div
+        v-for="(step, index) in [t('home.stepConfigure'), t('home.stepReview'), t('home.stepCreate')]"
+        :key="step"
+        class="start-step"
+        :class="index === 0 ? 'start-step-active' : ''"
+        role="listitem"
+      >
+        <span class="start-step-num">{{ index + 1 }}</span>
+        <span class="start-step-label">{{ step }}</span>
+        <span v-if="index < 2" class="start-step-line" aria-hidden="true" />
       </div>
     </div>
 
-    <!-- Workflow Mode Selector -->
-    <div>
-      <label class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">
-        <AppIcon name="Workflow" size="sm" variant="pink" />
+    <!-- Creation mode -->
+    <div class="form-field">
+      <span class="field-label">
+        <AppIcon name="Workflow" size="sm" variant="pink" aria-hidden="true" />
         {{ t('home.form.workflowMode') }}
-      </label>
-      <div class="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3" role="radiogroup" :aria-label="t('home.form.workflowMode')">
+      </span>
+      <div class="mode-grid" role="radiogroup" :aria-label="t('home.form.workflowMode')">
         <button
           v-for="m in modes"
           :key="m.value"
@@ -367,26 +370,17 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
           :aria-checked="workflowMode === m.value"
           :aria-label="`${t(m.labelKey)}: ${t(modeDescriptionKeys[m.value])}`"
           :class="[
-            'relative flex min-h-[112px] flex-col items-center gap-1.5 rounded-xl border-2 p-3 text-center',
-            'transition-all duration-300 ease-out cursor-pointer select-none',
-            workflowMode === m.value
-              ? 'border-neon-pink/50 bg-gradient-to-br from-neon-pink/10 to-neon-peach/5 shadow-neon-pink-sm'
-              : 'border-slate-100 bg-white hover:border-slate-200 hover:bg-slate-50 hover:shadow-sm dark-explicit dark:border-slate-700/55 dark:bg-slate-900/80 dark:hover:border-slate-600 dark:hover:bg-slate-800/80'
+            'mode-card min-h-[112px]',
+            workflowMode === m.value ? 'mode-card-active' : '',
           ]"
         >
-          <span v-if="m.value === 'trend'" class="absolute right-2 top-2 rounded-full bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-neon-pinkDark">
-            {{ t('home.modeRecommended') }}
+          <span v-if="m.value === 'trend'" class="mode-recommended">{{ t('home.modeRecommended') }}</span>
+          <span class="mode-icon" aria-hidden="true">
+            <AppIcon :name="m.icon" size="md" :variant="workflowMode === m.value ? 'pink' : 'muted'" />
           </span>
-          <AppIcon
-            :name="m.icon"
-            size="md"
-            :variant="workflowMode === m.value ? 'pink' : 'cyan'"
-          />
-          <span :class="['text-sm font-semibold', workflowMode === m.value ? 'text-neon-pinkDark' : 'text-slate-500']">
-            {{ t(m.labelKey) }}
-          </span>
-          <span class="line-clamp-2 text-[10px] leading-4 text-slate-400">{{ t(modeDescriptionKeys[m.value]) }}</span>
-          <span v-if="workflowMode === m.value" class="mt-auto inline-flex items-center gap-1 text-[10px] font-semibold text-neon-pinkDark">
+          <span class="mode-title">{{ t(m.labelKey) }}</span>
+          <span class="mode-desc">{{ t(modeDescriptionKeys[m.value]) }}</span>
+          <span v-if="workflowMode === m.value" class="mode-selected">
             <AppIcon name="Check" size="xs" variant="pink" aria-hidden="true" />
             {{ t('home.selectedMode', { mode: selectedModeLabel }) }}
           </span>
@@ -394,15 +388,15 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
       </div>
     </div>
 
-    <!-- Free mode help text (only in free mode) -->
-    <div v-if="workflowMode === 'free'" class="space-y-4 rounded-2xl border border-violet-200/70 bg-gradient-to-br from-violet-50/80 via-white to-cyan-50/70 p-4 dark-explicit dark:border-violet-500/25 dark:from-violet-950/30 dark:via-slate-900/80 dark:to-cyan-950/25">
+    <!-- Free creation hand-off -->
+    <div v-if="workflowMode === 'free'" class="free-panel">
       <div class="flex items-start gap-3">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-400 to-cyan-400 shadow-sm">
-          <AppIcon name="MessageSquare" size="sm" variant="white" aria-hidden="true" />
-        </div>
+        <span class="free-panel-icon" aria-hidden="true">
+          <AppIcon name="MessageSquare" size="sm" variant="white" />
+        </span>
         <div class="min-w-0">
-          <label for="start-free-goal" class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ t('home.form.freeGoalLabel') }}</label>
-          <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{{ t('home.form.freeGoalHelp') }}</p>
+          <label for="start-free-goal" class="free-title">{{ t('home.form.freeGoalLabel') }}</label>
+          <p class="field-help mt-1">{{ t('home.form.freeGoalHelp') }}</p>
         </div>
       </div>
 
@@ -411,35 +405,35 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
         v-model="freeGoal"
         rows="4"
         maxlength="2000"
-        class="w-full resize-y rounded-xl border-2 border-violet-100 bg-white/85 px-4 py-3 text-sm font-medium text-slate-700 transition-all duration-300 ease-out placeholder:font-normal placeholder:text-slate-300 focus:border-violet-300 focus:bg-white focus:outline-none focus:shadow-[0_0_0_3px_rgba(167,139,250,.14)] dark:border-violet-500/25 dark:bg-slate-900/70 dark:text-slate-200 dark:placeholder:text-slate-500 dark:focus:border-violet-400/60 dark:focus:bg-slate-900"
+        class="studio-field free-textarea"
         :placeholder="t('home.form.freeGoalPlaceholder')"
-        :aria-describedby="'start-free-goal-help'"
+        aria-describedby="start-free-goal-help"
       />
-      <div class="-mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] leading-5 text-slate-400">
+      <div class="-mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[color:var(--studio-muted)]">
         <p id="start-free-goal-help">{{ t('home.form.freeGoalCarryHint') }}</p>
-        <span class="shrink-0 tabular-nums" aria-live="polite">{{ freeGoal.length }}/2000</span>
+        <span class="studio-num shrink-0" aria-live="polite">{{ freeGoal.length }}/2000</span>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-200/60 bg-white/60 px-3 py-2 text-xs dark:border-violet-500/20 dark:bg-slate-900/55">
+      <div class="free-context">
         <div class="flex min-w-0 items-center gap-2">
           <AppIcon name="UserCheck" size="xs" variant="cyan" aria-hidden="true" />
-          <span class="shrink-0 text-slate-400">{{ t('home.currentContext') }}</span>
-          <span class="truncate font-semibold text-slate-700 dark:text-slate-200">{{ selectedAccount?.name || t('home.accountPending') }}</span>
+          <span class="shrink-0 text-[11px] text-[color:var(--studio-muted)]">{{ t('home.currentContext') }}</span>
+          <span class="truncate text-xs font-semibold text-[color:var(--studio-ink)]">{{ selectedAccount?.name || t('home.accountPending') }}</span>
         </div>
-        <span v-if="selectedAccount" class="shrink-0 rounded-full bg-cyan-50 px-2 py-1 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-200">
+        <span v-if="selectedAccount" class="studio-chip studio-chip-pine">
           {{ t('home.accountNiche', { niche: selectedAccount.niche || niche }) }}
         </span>
-        <span v-else class="shrink-0 text-[10px] font-semibold text-amber-600 dark:text-amber-300">{{ t('home.noAccountSelected') }}</span>
+        <span v-else class="studio-chip studio-chip-gold">{{ t('home.noAccountSelected') }}</span>
       </div>
 
       <div>
-        <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-violet-500 dark:text-violet-300">{{ t('home.form.freePromptExamplesTitle') }}</p>
+        <p class="field-label mb-2.5">{{ t('home.form.freePromptExamplesTitle') }}</p>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="example in freePromptExamples"
             :key="example.key"
             type="button"
-            class="inline-flex min-h-11 items-center gap-2 rounded-full border border-violet-200/80 bg-white/80 px-3 text-xs font-semibold text-violet-700 transition hover:-translate-y-0.5 hover:border-violet-300 hover:bg-white dark:border-violet-500/30 dark:bg-slate-900/70 dark:text-violet-200 dark:hover:border-violet-400/60"
+            class="prompt-chip"
             @click="useFreePrompt(example.key)"
           >
             <AppIcon :name="example.icon" size="xs" variant="purple" aria-hidden="true" />
@@ -448,368 +442,818 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
         </div>
       </div>
 
-      <div class="border-t border-violet-200/60 pt-3 dark:border-violet-500/20">
-        <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">{{ t('home.form.freePathTitle') }}</p>
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="list" :aria-label="t('home.form.freePathTitle')">
-          <div v-for="(step, index) in freeCreationSteps" :key="step.key" class="flex min-w-0 items-center gap-2" role="listitem">
-            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-violet-600 ring-1 ring-violet-200 dark:bg-slate-900 dark:text-violet-300 dark:ring-violet-500/30">
+      <div class="border-t border-[color:var(--studio-line)] pt-3">
+        <p class="field-label mb-2.5">{{ t('home.form.freePathTitle') }}</p>
+        <div class="free-path" role="list" :aria-label="t('home.form.freePathTitle')">
+          <div v-for="(step, index) in freeCreationSteps" :key="step.key" class="free-path-step" role="listitem">
+            <span class="free-path-num">
               <AppIcon :name="step.icon" size="xs" variant="purple" aria-hidden="true" />
             </span>
-            <span class="min-w-0 truncate text-[11px] font-semibold text-slate-600 dark:text-slate-300">{{ t(`home.form.freePath.${step.key}`) }}</span>
-            <span v-if="index < freeCreationSteps.length - 1" class="hidden h-px min-w-2 flex-1 bg-violet-200 sm:block dark:bg-violet-500/25" aria-hidden="true" />
+            <span class="min-w-0 truncate text-[11px] font-semibold text-[color:var(--studio-ink-soft)]">{{ t(`home.form.freePath.${step.key}`) }}</span>
+            <span v-if="index < freeCreationSteps.length - 1" class="hidden h-px min-w-2 flex-1 bg-[color:var(--studio-line)] sm:block" aria-hidden="true" />
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Account ID -->
-    <div class="group">
-      <label for="start-account" class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-400 mb-2">
-        <AppIcon name="Lock" size="sm" variant="cyan" />
+    <!-- Account -->
+    <div class="form-field">
+      <label for="start-account" class="field-label">
+        <AppIcon name="Lock" size="sm" variant="cyan" aria-hidden="true" />
         {{ t('home.form.accountId') }}
       </label>
-      <!-- Accounts failed to load: explicit error + recovery, never a silent 'default' pseudo-account. -->
-      <div v-if="accountsLoadFailed" role="alert" class="flex items-start gap-2 rounded-xl border-2 border-rose-100 bg-rose-50/60 p-3 dark-explicit dark:border-rose-500/25 dark:bg-rose-950/30">
-        <AppIcon name="WifiOff" size="sm" variant="pink" class="mt-0.5 shrink-0" />
+
+      <div v-if="accountsLoadFailed" role="alert" class="account-alert">
+        <AppIcon name="WifiOff" size="sm" variant="pink" class="mt-0.5 shrink-0" aria-hidden="true" />
         <div class="min-w-0 flex-1">
-          <p class="text-xs font-medium text-rose-600 dark-explicit dark:text-rose-300">{{ t('home.form.accountsUnavailable') }}</p>
+          <p class="text-xs font-medium">{{ t('home.form.accountsUnavailable') }}</p>
           <div class="mt-2 flex flex-wrap gap-2">
-            <button type="button" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark-explicit dark:border-rose-500/30 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950/40" @click="retryLoadAccounts">
+            <button type="button" class="prompt-chip" @click="retryLoadAccounts">
               <AppIcon name="RefreshCw" size="xs" variant="pink" aria-hidden="true" />
               {{ t('common.retry') }}
             </button>
-            <button type="button" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 dark-explicit dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800" @click="goToAccountSettings">
+            <button type="button" class="prompt-chip" @click="goToAccountSettings">
               <AppIcon name="Settings" size="xs" variant="cyan" aria-hidden="true" />
               {{ t('home.form.manageAccounts') }}
             </button>
           </div>
         </div>
       </div>
-      <!-- Loaded fine but no account exists yet: guide to account management. -->
-      <div v-else-if="hasNoAccounts" class="flex items-start gap-2 rounded-xl border-2 border-slate-100 bg-slate-50/50 p-3 dark-explicit dark:border-slate-700/55 dark:bg-slate-900/70">
-        <AppIcon name="Info" size="sm" variant="cyan" class="mt-0.5 shrink-0" />
+
+      <div v-else-if="hasNoAccounts" class="account-alert account-alert-neutral">
+        <AppIcon name="Info" size="sm" variant="cyan" class="mt-0.5 shrink-0" aria-hidden="true" />
         <div class="min-w-0 flex-1">
-          <p class="text-xs font-medium text-slate-500 dark-explicit dark:text-slate-400">{{ t('home.form.noAccounts') }}</p>
-          <button type="button" class="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 dark-explicit dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800" @click="goToAccountSettings">
+          <p class="text-xs font-medium">{{ t('home.form.noAccounts') }}</p>
+          <button type="button" class="prompt-chip mt-2" @click="goToAccountSettings">
             <AppIcon name="Settings" size="xs" variant="cyan" aria-hidden="true" />
             {{ t('home.form.manageAccounts') }}
           </button>
         </div>
       </div>
+
       <template v-else>
         <div class="relative">
           <select
             id="start-account"
             v-model="accountId"
-            class="w-full pl-4 pr-10 py-3 rounded-xl border-2 border-slate-100 bg-slate-50/50 text-sm text-slate-700 font-medium
-                   transition-all duration-300 ease-out appearance-none dark-explicit dark:border-slate-700/55 dark:bg-slate-900/70 dark:text-slate-200
-                   focus:outline-none focus:border-neon-pink/40 focus:bg-white focus:shadow-neon-pink-sm dark:focus:bg-slate-900"
+            class="studio-field account-select"
+            :aria-busy="!accountsLoaded"
           >
             <option value="" disabled>{{ t('home.form.accountIdPlaceholder') }}</option>
             <option v-for="acc in accountsStore.accountOptions" :key="acc.id" :value="acc.id">
               {{ acc.name }}{{ acc.isActive ? ` (${t('settings.active')})` : '' }}
             </option>
           </select>
-          <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-            <AppIcon name="ChevronDown" size="sm" variant="cyan" />
-          </div>
-          <div class="absolute inset-0 rounded-xl bg-gradient-to-r from-neon-pink/5 to-neon-cyan/5 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none" />
+          <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" aria-hidden="true">
+            <AppIcon name="ChevronDown" size="sm" variant="muted" />
+          </span>
         </div>
-        <p class="text-xs text-slate-400 mt-1.5 pl-1">{{ t('home.form.accountIdHelp') }}</p>
+        <p class="field-help">{{ t('home.form.accountIdHelp') }}</p>
       </template>
     </div>
 
-    <!-- Topic (optional, trend mode only) -->
-    <div v-if="workflowMode === 'trend'" class="group">
-      <label for="start-topic" class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-400 mb-2">
-        <AppIcon name="Sparkles" size="sm" variant="purple" />
+    <!-- Topic (trend) -->
+    <div v-if="workflowMode === 'trend'" class="form-field">
+      <label for="start-topic" class="field-label">
+        <AppIcon name="Sparkles" size="sm" variant="purple" aria-hidden="true" />
         {{ t('home.form.topic') }}
-        <span class="text-[10px] font-normal tracking-normal normal-case text-slate-300 bg-slate-100 px-1.5 py-0.5 rounded-full dark-explicit dark:bg-slate-800 dark:text-slate-400">{{ t('common.optional') }}</span>
+        <span class="optional-tag">{{ t('common.optional') }}</span>
       </label>
-      <div class="relative">
-        <input
-          id="start-topic"
-          v-model="topic"
-          type="text"
-          class="w-full pl-4 pr-4 py-3 rounded-xl border-2 border-slate-100 bg-slate-50/50 text-sm text-slate-700 font-medium
-                 transition-all duration-300 ease-out dark-explicit dark:border-slate-700/55 dark:bg-slate-900/70 dark:text-slate-200
-                 focus:outline-none focus:border-neon-purple/40 focus:bg-white focus:shadow-neon-purple-sm dark:focus:bg-slate-900
-                 placeholder:text-slate-300 placeholder:font-normal dark:placeholder:text-slate-500"
-          :placeholder="t('home.form.topicPlaceholder')"
+      <input
+        id="start-topic"
+        v-model="topic"
+        type="text"
+        class="studio-field"
+        :placeholder="t('home.form.topicPlaceholder')"
+      />
+      <p class="field-help">{{ t('home.form.topicHelp') }}</p>
+    </div>
+
+    <!-- Brief (brief) -->
+    <div v-if="workflowMode === 'brief'" class="form-field">
+      <div class="brief-upload-shell">
+        <BriefFileUpload
+          :is-uploading="workflowStore.isBriefUploading"
+          :uploaded-text="workflowStore.briefUploadedText"
+          :source-type="workflowStore.briefSourceType"
+          :thread-id="workflowStore.currentThreadId || ''"
+          :pending-file-name="pendingPdfName"
+          @upload="onBriefPdfUpload"
+          @confirm="onBriefPdfConfirm"
+          @clear="onBriefPdfClear"
         />
       </div>
-      <p class="text-xs text-slate-400 mt-1.5 pl-1">{{ t('home.form.topicHelp') }}</p>
-    </div>
 
-    <!-- Brief input (brief mode only) -->
-    <div v-if="workflowMode === 'brief'" class="space-y-4">
-      <!-- PDF upload -->
-      <BriefFileUpload
-        :is-uploading="workflowStore.isBriefUploading"
-        :uploaded-text="workflowStore.briefUploadedText"
-        :source-type="workflowStore.briefSourceType"
-        :thread-id="workflowStore.currentThreadId || ''"
-        :pending-file-name="pendingPdfName"
-        @upload="onBriefPdfUpload"
-        @confirm="onBriefPdfConfirm"
-        @clear="onBriefPdfClear"
-      />
-
-      <!-- Divider between upload and text input -->
-      <div class="flex items-center gap-3 py-1">
-        <div class="flex-1 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
-        <span class="text-xs text-slate-400 font-medium">{{ t('brief.orText') }}</span>
-        <div class="flex-1 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+      <div class="form-divider">
+        <span class="h-px flex-1 bg-[color:var(--studio-line)]" />
+        <span class="text-[11px] font-medium text-[color:var(--studio-muted)]">{{ t('brief.orText') }}</span>
+        <span class="h-px flex-1 bg-[color:var(--studio-line)]" />
       </div>
 
-      <!-- Text input (disabled when PDF is uploaded) -->
-      <div class="group">
-        <label for="start-brief-text" class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-400 mb-2">
-          <AppIcon name="FileText" size="sm" variant="pink" />
-          {{ t('home.form.briefText') }}
-        </label>
-        <div class="relative">
-          <textarea
-            id="start-brief-text"
-            v-model="briefText"
-            rows="6"
-            :disabled="hasPdfUpload"
-            :class="[
-              'w-full pl-4 pr-4 py-3 rounded-xl border-2 text-sm text-slate-700 font-medium dark-explicit',
-              'transition-all duration-300 ease-out resize-y',
-              hasPdfUpload
-                ? 'border-slate-100 bg-slate-100/50 text-slate-400 cursor-not-allowed dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-500'
-                : 'bg-slate-50/50 border-slate-100 focus:outline-none focus:border-neon-pink/40 focus:bg-white focus:shadow-neon-pink-sm placeholder:text-slate-300 placeholder:font-normal dark:bg-slate-900/70 dark:border-slate-700/55 dark:focus:bg-slate-900 dark:placeholder:text-slate-500'
-            ]"
-            :placeholder="hasPdfUpload ? t('brief.textDisabledByPdf') : t('home.form.briefTextPlaceholder')"
-          />
-        </div>
-        <p class="text-xs text-slate-400 mt-1.5 pl-1">{{ t('home.form.briefTextHelp') }}</p>
-      </div>
-    </div>
-
-    <!-- Divider (hidden in free mode) -->
-    <div v-if="workflowMode !== 'free'" class="flex items-center gap-3 py-1">
-      <div class="flex-1 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
-    </div>
-
-    <!-- Niche / Track (hidden in free mode) -->
-    <div v-if="workflowMode !== 'free'">
-      <label class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">
-        <AppIcon name="Compass" size="sm" variant="pink" />
-        {{ t('home.form.niche') }}
+      <label for="start-brief-text" class="field-label">
+        <AppIcon name="FileText" size="sm" variant="pink" aria-hidden="true" />
+        {{ t('home.form.briefText') }}
       </label>
-      <div class="flex flex-wrap gap-2">
+      <textarea
+        id="start-brief-text"
+        v-model="briefText"
+        rows="6"
+        :disabled="hasPdfUpload"
+        class="studio-field resize-y"
+        :placeholder="hasPdfUpload ? t('brief.textDisabledByPdf') : t('home.form.briefTextPlaceholder')"
+      />
+      <p class="field-help">{{ t('home.form.briefTextHelp') }}</p>
+    </div>
+
+    <div v-if="workflowMode !== 'free'" class="form-divider">
+      <span class="h-px flex-1 bg-[color:var(--studio-line)]" />
+    </div>
+
+    <!-- Niche -->
+    <div v-if="workflowMode !== 'free'" class="form-field">
+      <span class="field-label">
+        <AppIcon name="Compass" size="sm" variant="pink" aria-hidden="true" />
+        {{ t('home.form.niche') }}
+      </span>
+      <div class="niche-grid">
         <button
           v-for="n in availableNiches"
           :key="n.value"
+          type="button"
+          :class="['niche-chip', niche === n.value ? 'niche-chip-active' : '']"
+          :aria-pressed="niche === n.value"
           @click="selectNiche(n.value)"
-          :class="[
-            'group/chip relative flex min-h-11 items-center gap-2 px-3.5 py-2 rounded-full border-2 text-sm font-medium',
-            'transition-all duration-300 ease-out cursor-pointer select-none',
-            niche === n.value
-              ? 'border-neon-pink/50 bg-gradient-to-r from-neon-pink/10 to-neon-peach/10 text-neon-pinkDark shadow-neon-pink-sm scale-[1.02] dark:text-rose-400'
-              : 'border-slate-100 bg-white text-slate-500 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-700 hover:shadow-sm hover:-translate-y-0.5 dark-explicit dark:border-slate-700/55 dark:bg-slate-900/80 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200'
-          ]"
         >
-          <AppIcon
-            :name="n.icon"
-            size="sm"
-            :variant="niche === n.value ? 'pink' : 'cyan'"
-          />
-          <span class="text-xs font-semibold whitespace-nowrap">
+          <AppIcon :name="n.icon" size="sm" :variant="niche === n.value ? 'pink' : 'muted'" aria-hidden="true" />
+          <span class="whitespace-nowrap text-xs font-semibold">
             {{ n.key === 'custom' ? n.value : t(`home.form.niches.${n.key}`) }}
           </span>
-          <div
-            v-if="niche === n.value"
-            class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-neon-pink animate-pulse-glow"
-          />
+          <AppIcon v-if="niche === n.value" name="Check" size="xs" variant="pink" aria-hidden="true" />
         </button>
       </div>
-      <p v-if="isUsingBoundNiche" class="text-xs text-violet-500 mt-2 pl-1">
+      <p v-if="isUsingBoundNiche" class="field-help text-[color:var(--studio-pine-ink)]">
         {{ t('home.form.nicheBound', { niche }) }}
       </p>
-      <p v-else class="text-xs text-slate-400 mt-2 pl-1">{{ t('home.form.nicheHelp') }}</p>
-      <div
-        v-if="nicheCompliance?.is_high_risk"
-        role="status"
-        class="mt-3 rounded-lg border border-amber-200/80 bg-amber-50/90 px-3 py-2.5 text-xs leading-5 text-amber-800 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200 dark-explicit"
-      >
+      <p v-else class="field-help">{{ t('home.form.nicheHelp') }}</p>
+      <div v-if="nicheCompliance?.is_high_risk" role="status" class="risk-notice">
         <p class="font-semibold">{{ t('home.form.nicheHighRiskTitle') }}</p>
         <p class="mt-1">{{ t('home.form.nicheHighRiskLexicon') }}</p>
-        <p v-if="nicheCompliance.qualification_hint" class="mt-1">
-          {{ nicheCompliance.qualification_hint }}
-        </p>
+        <p v-if="nicheCompliance.qualification_hint" class="mt-1">{{ nicheCompliance.qualification_hint }}</p>
       </div>
     </div>
 
-    <!-- Advanced settings stay collapsed until the user needs them. -->
+    <!-- Advanced options -->
     <button
       v-if="workflowMode !== 'free'"
       type="button"
-      class="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/60 px-4 text-left text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-white dark-explicit dark:border-slate-700/55 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800"
+      class="advanced-toggle"
       :aria-expanded="showAdvancedOptions"
       @click="showAdvancedOptions = !showAdvancedOptions"
     >
       <span class="inline-flex items-center gap-2">
-        <AppIcon name="Settings2" size="sm" variant="cyan" />
+        <AppIcon name="Settings2" size="sm" variant="muted" aria-hidden="true" />
         {{ showAdvancedOptions ? t('home.form.advancedOptionsHide') : t('home.form.advancedOptions') }}
       </span>
-      <AppIcon :name="showAdvancedOptions ? 'ChevronUp' : 'ChevronDown'" size="sm" variant="cyan" />
+      <AppIcon :name="showAdvancedOptions ? 'ChevronUp' : 'ChevronDown'" size="sm" variant="muted" aria-hidden="true" />
     </button>
 
-    <!-- Divider (hidden in free mode; follows phase block) -->
-    <div v-if="workflowMode !== 'free' && showAdvancedOptions" class="flex items-center gap-3 py-1">
-      <div class="flex-1 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
-    </div>
-
-    <!-- Starting Phase (trend mode only) -->
-    <div v-if="workflowMode === 'trend' && showAdvancedOptions">
-      <label class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">
-        <AppIcon name="GitBranch" size="sm" variant="purple" />
+    <!-- Starting phase (trend, advanced) -->
+    <div v-if="workflowMode === 'trend' && showAdvancedOptions" class="advanced-panel">
+      <span class="field-label">
+        <AppIcon name="GitBranch" size="sm" variant="purple" aria-hidden="true" />
         {{ t('home.form.startPhase') }}
-      </label>
-      <div class="grid grid-cols-4 gap-2">
+      </span>
+      <div class="phase-grid">
         <button
           v-for="(p, idx) in phases"
           :key="p.value"
+          type="button"
+          :class="['phase-card', phase === p.value ? 'phase-card-active' : '']"
+          :aria-pressed="phase === p.value"
           @click="phase = p.value"
-          :class="[
-            'relative flex flex-col items-center gap-1.5 p-2.5 rounded-xl border-2 text-center',
-            'transition-all duration-300 ease-out cursor-pointer select-none',
-            phase === p.value
-              ? 'border-neon-pink/50 bg-gradient-to-br from-neon-pink/10 to-neon-peach/5 shadow-neon-pink-sm'
-              : 'border-slate-100 bg-white hover:border-slate-200 hover:bg-slate-50 hover:shadow-sm dark-explicit dark:border-slate-700/55 dark:bg-slate-900/80 dark:hover:border-slate-600 dark:hover:bg-slate-800/80'
-          ]"
         >
-          <div :class="[
-            'flex items-center justify-center w-6 h-6 rounded-full border-2 shrink-0',
-            'transition-all duration-300',
-            phase === p.value
-              ? 'border-neon-pink bg-neon-pink'
-              : 'border-slate-200 bg-white dark-explicit dark:border-slate-600 dark:bg-slate-800'
-          ]">
-            <AppIcon
-              v-if="phase === p.value"
-              :name="p.icon"
-              size="sm"
-              variant="white"
-            />
-            <span
-              v-else
-              class="text-[9px] font-bold text-slate-400"
-            >{{ idx + 1 }}</span>
-          </div>
-          <span :class="[
-            'text-[11px] font-semibold leading-tight',
-            phase === p.value ? 'text-neon-pinkDark' : 'text-slate-500'
-          ]">
-            {{ t(`home.form.phases.${p.key}.label`) }}
-          </span>
+          <span class="phase-num">{{ idx + 1 }}</span>
+          <span class="text-[11px] font-semibold leading-tight">{{ t(`home.form.phases.${p.key}.label`) }}</span>
         </button>
       </div>
     </div>
 
-    <!-- Divider (hidden in free mode) -->
-    <div v-if="workflowMode !== 'free' && showAdvancedOptions" class="flex items-center gap-3 py-1">
-      <div class="flex-1 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
-    </div>
-
-    <!-- Options (hidden in free mode) -->
-    <div v-if="workflowMode !== 'free' && showAdvancedOptions">
-      <label class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-400 mb-2">
-        <AppIcon name="Settings" size="sm" variant="cyan" />
+    <!-- Run options (advanced) -->
+    <div v-if="workflowMode !== 'free' && showAdvancedOptions" class="advanced-panel">
+      <span class="field-label">
+        <AppIcon name="Settings" size="sm" variant="muted" aria-hidden="true" />
         {{ t('home.form.options') }}
-      </label>
-
-      <div class="grid grid-cols-2 gap-2.5">
-        <!-- Dry Run toggle -->
-        <div class="flex items-center justify-between p-3 rounded-xl border-2 border-slate-100 bg-white
-                      hover:border-slate-200 hover:shadow-sm transition-all duration-300 group/opt dark-explicit dark:border-slate-700/55 dark:bg-slate-900/80 dark:hover:border-slate-600">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="flex items-center justify-center w-7 h-7 rounded-lg bg-teal-50 group-hover/opt:bg-teal-100 transition-colors shrink-0 dark-explicit dark:bg-teal-950/50 dark:group-hover/opt:bg-teal-900/50">
-              <AppIcon name="FlaskConical" size="sm" variant="cyan" />
-            </div>
-            <span class="text-xs font-semibold text-slate-700 truncate">{{ t('home.form.dryRun') }}</span>
+      </span>
+      <div class="options-grid">
+        <div class="option-card">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="option-icon"><AppIcon name="FlaskConical" size="sm" variant="cyan" aria-hidden="true" /></span>
+            <span class="truncate text-xs font-semibold text-[color:var(--studio-ink)]">{{ t('home.form.dryRun') }}</span>
           </div>
           <button
             type="button"
-            @click="dryRun = !dryRun"
-            class="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center"
+            class="switch-button"
             role="switch"
             :aria-checked="dryRun"
             :aria-label="t('home.form.dryRun')"
+            @click="dryRun = !dryRun"
           >
-            <span
-              :class="[
-                'relative block w-10 h-6 rounded-full transition-all duration-300 ease-out',
-                dryRun
-                  ? 'bg-gradient-to-r from-teal-400 to-teal-500 shadow-neon-cyan-sm'
-                  : 'bg-slate-200'
-              ]"
-            >
-              <span
-                :class="[
-                  'absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow-md transition-all duration-300 ease-out',
-                  dryRun ? 'translate-x-4' : 'translate-x-0'
-                ]"
-              />
+            <span :class="['switch-track', dryRun ? 'switch-track-on' : '']">
+              <span :class="['switch-thumb', dryRun ? 'translate-x-4' : 'translate-x-0']" />
             </span>
           </button>
         </div>
-
-        <!-- Auto Publish toggle -->
-        <div class="flex items-center justify-between p-3 rounded-xl border-2 border-slate-100 bg-white
-                      hover:border-slate-200 hover:shadow-sm transition-all duration-300 group/opt dark-explicit dark:border-slate-700/55 dark:bg-slate-900/80 dark:hover:border-slate-600">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="flex items-center justify-center w-7 h-7 rounded-lg bg-rose-50 group-hover/opt:bg-rose-100 transition-colors shrink-0 dark-explicit dark:bg-rose-950/50 dark:group-hover/opt:bg-rose-900/50">
-              <AppIcon name="Upload" size="sm" variant="pink" />
-            </div>
-            <span class="text-xs font-semibold text-slate-700 truncate">{{ t('home.form.autoPublish') }}</span>
+        <div class="option-card">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="option-icon option-icon-gold"><AppIcon name="Upload" size="sm" variant="peach" aria-hidden="true" /></span>
+            <span class="truncate text-xs font-semibold text-[color:var(--studio-ink)]">{{ t('home.form.autoPublish') }}</span>
           </div>
           <button
             type="button"
-            @click="autoPublish = !autoPublish"
-            class="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center"
+            class="switch-button"
             role="switch"
             :aria-checked="autoPublish"
             :aria-label="t('home.form.autoPublish')"
+            @click="autoPublish = !autoPublish"
           >
-            <span
-              :class="[
-                'relative block w-10 h-6 rounded-full transition-all duration-300 ease-out',
-                autoPublish
-                  ? 'bg-gradient-to-r from-neon-pink to-neon-peach shadow-neon-pink-sm'
-                  : 'bg-slate-200'
-              ]"
-            >
-              <span
-                :class="[
-                  'absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow-md transition-all duration-300 ease-out',
-                  autoPublish ? 'translate-x-4' : 'translate-x-0'
-                ]"
-              />
+            <span :class="['switch-track', autoPublish ? 'switch-track-on' : '']">
+              <span :class="['switch-thumb', autoPublish ? 'translate-x-4' : 'translate-x-0']" />
             </span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Submit button (moved from Home into form) -->
-    <div class="pt-1">
+    <!-- Primary submit -->
+    <div class="form-submit">
       <NeonButton
         variant="pink"
         size="md"
-        class="w-full max-w-xs mx-auto group/btn"
+        class="start-submit group/btn w-full"
         :loading="props.isLoading"
         :aria-label="submitLabel"
         @click="emit('submit')"
       >
-        <span class="inline-flex items-center gap-2 transition-transform duration-200 group-hover/btn:translate-x-1">
-          <AppIcon name="Rocket" size="sm" variant="white" aria-hidden="true" />
+        <span class="inline-flex items-center gap-2">
+          <AppIcon :name="workflowMode === 'free' ? 'Terminal' : 'Rocket'" size="sm" variant="white" aria-hidden="true" />
           <span class="font-semibold">{{ submitLabel }}</span>
+          <AppIcon name="ArrowRight" size="sm" variant="white" class="ml-2 transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true" />
         </span>
       </NeonButton>
     </div>
   </div>
 </template>
+
+<style scoped>
+.start-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.65rem;
+}
+
+.start-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 14px;
+  background: var(--studio-surface-soft);
+  padding: 0.65rem 0.85rem;
+}
+
+.start-step {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--studio-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.start-step-num {
+  display: inline-flex;
+  width: 1.45rem;
+  height: 1.45rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--studio-line-strong);
+  border-radius: 999px;
+  background: var(--studio-surface);
+  color: var(--studio-muted);
+  font-family: var(--studio-font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.start-step-active {
+  color: var(--studio-ink);
+}
+
+.start-step-active .start-step-num {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent);
+  color: #fffaf4;
+}
+
+.start-step-label {
+  white-space: nowrap;
+}
+
+.start-step-line {
+  height: 1px;
+  min-width: 0.75rem;
+  flex: 1;
+  background: var(--studio-line);
+}
+
+.form-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--studio-ink-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.field-help {
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: 0.72rem;
+  line-height: 1.65;
+}
+
+.optional-tag {
+  margin-left: 0.1rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-surface-soft);
+  padding: 0.05rem 0.5rem;
+  color: var(--studio-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+}
+
+.mode-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 16px;
+  background: var(--studio-surface-soft);
+  padding: 0.95rem 0.9rem;
+  color: var(--studio-ink-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mode-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--studio-line-strong);
+  background: var(--studio-surface);
+  box-shadow: var(--studio-shadow-sm);
+}
+
+.mode-card-active,
+.mode-card-active:hover {
+  border-color: var(--studio-accent);
+  background: linear-gradient(150deg, var(--studio-accent-soft), var(--studio-surface) 80%);
+  box-shadow: 0 14px 28px -22px rgba(190, 51, 45, 0.6);
+}
+
+.mode-recommended {
+  position: absolute;
+  right: 0.55rem;
+  top: 0.55rem;
+  border: 1px solid rgba(223, 70, 61, 0.2);
+  border-radius: 999px;
+  background: var(--studio-accent-soft);
+  padding: 0.1rem 0.4rem;
+  color: var(--studio-accent-ink);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+}
+
+.mode-icon {
+  display: inline-flex;
+  width: 2.15rem;
+  height: 2.15rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--studio-line);
+  border-radius: 11px;
+  background: var(--studio-surface);
+}
+
+.mode-card-active .mode-icon {
+  border-color: rgba(223, 70, 61, 0.22);
+  background: var(--studio-surface);
+}
+
+.mode-title {
+  margin-top: 0.2rem;
+  color: var(--studio-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.mode-desc {
+  color: var(--studio-muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.mode-selected {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: 0.2rem;
+  color: var(--studio-accent-ink);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.free-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 18px;
+  background: var(--studio-surface-soft);
+  padding: 1rem;
+}
+
+.free-panel-icon {
+  display: inline-flex;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: #7d6492;
+  color: #fff;
+}
+
+.free-title {
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.free-textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.free-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 12px;
+  background: var(--studio-surface);
+  padding: 0.55rem 0.7rem;
+}
+
+.prompt-chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-surface);
+  padding: 0.4rem 0.8rem;
+  color: var(--studio-ink-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.prompt-chip:hover {
+  border-color: var(--studio-line-strong);
+  background: var(--studio-surface-raised);
+  color: var(--studio-ink);
+}
+
+.free-path {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 0.5rem;
+}
+
+.free-path-step {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.free-path-num {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-surface);
+}
+
+.account-select {
+  padding-right: 2.6rem;
+  appearance: none;
+}
+
+.account-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border: 1px solid rgba(223, 70, 61, 0.22);
+  border-radius: 14px;
+  background: var(--studio-accent-soft);
+  padding: 0.8rem;
+  color: var(--studio-accent-ink);
+}
+
+.account-alert-neutral {
+  border-color: var(--studio-line);
+  background: var(--studio-surface-soft);
+  color: var(--studio-ink-soft);
+}
+
+.brief-upload-shell {
+  border-radius: 14px;
+  background: var(--studio-surface-soft);
+  padding: 0.15rem;
+}
+
+.form-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.niche-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.niche-chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-surface);
+  padding: 0.35rem 0.7rem;
+  color: var(--studio-muted);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.niche-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--studio-line-strong);
+  color: var(--studio-ink);
+}
+
+.niche-chip-active,
+.niche-chip-active:hover {
+  border-color: rgba(223, 70, 61, 0.35);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+.risk-notice {
+  border: 1px solid rgba(181, 127, 44, 0.25);
+  border-radius: 12px;
+  background: var(--studio-gold-soft);
+  padding: 0.65rem 0.75rem;
+  color: var(--studio-gold-ink);
+  font-size: 0.72rem;
+  line-height: 1.65;
+}
+
+.advanced-toggle {
+  display: flex;
+  min-height: 2.85rem;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px dashed var(--studio-line-strong);
+  border-radius: 13px;
+  background: transparent;
+  padding: 0.4rem 0.85rem;
+  color: var(--studio-ink-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.advanced-toggle:hover {
+  border-color: var(--studio-accent);
+  background: var(--studio-surface-soft);
+}
+
+.advanced-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 16px;
+  background: var(--studio-surface-soft);
+  padding: 0.95rem;
+}
+
+.phase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.phase-card {
+  display: flex;
+  min-height: 2.85rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 11px;
+  background: var(--studio-surface);
+  padding: 0.45rem 0.6rem;
+  color: var(--studio-muted);
+  text-align: left;
+}
+
+.phase-card-active {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+.phase-num {
+  display: inline-flex;
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-surface-soft);
+  font-family: var(--studio-font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+}
+
+.option-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  border: 1px solid var(--studio-line);
+  border-radius: 12px;
+  background: var(--studio-surface);
+  padding: 0.6rem 0.7rem;
+}
+
+.option-icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--studio-pine-soft);
+}
+
+.option-icon-gold {
+  background: var(--studio-gold-soft);
+}
+
+.switch-button {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.switch-track {
+  position: relative;
+  display: block;
+  width: 2.55rem;
+  height: 1.45rem;
+  border-radius: 999px;
+  background: var(--studio-line-strong);
+  transition: background-color 0.2s ease;
+}
+
+.switch-track-on {
+  background: var(--studio-accent);
+}
+
+.switch-thumb {
+  position: absolute;
+  left: 0.15rem;
+  top: 0.15rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: #fffdf8;
+  box-shadow: 0 2px 5px rgba(40, 25, 10, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.form-submit {
+  padding-top: 0.2rem;
+}
+
+.start-submit {
+  min-height: 3.15rem;
+  font-size: 0.88rem;
+}
+
+@media (min-width: 560px) {
+  .mode-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .options-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) {
+  .free-path {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .phase-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-card,
+  .niche-chip,
+  .switch-track,
+  .switch-thumb {
+    transition: none;
+  }
+
+  .mode-card:hover,
+  .niche-chip:hover {
+    transform: none;
+  }
+}
+</style>
