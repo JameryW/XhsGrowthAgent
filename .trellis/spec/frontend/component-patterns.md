@@ -970,6 +970,21 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     inherit the stagger delay. `v-spotlight::before` is a fixed radial-gradient
     sprite translated by `--sx/--sy` offsets written by the directive relative
     to the card centre; pointermove must not repaint a background gradient.
+  - **Pointer-reactive hero glow**: `v-pointer-glow` (`directives/pointerGlow.ts`)
+    is attached to Showcase `.hero-stage` and Home `.home-hero`; its
+    `.pointer-glow-layer` span is a pre-painted 34rem radial-gradient pearl
+    behind hero text (`z-index:-1` Showcase; `z-index:0` Home below the relative
+    body). On fine-pointer non-reduced-motion environments it writes centre-
+    relative `--pgx/--pgy` from a rAF-throttled `pointermove` and toggles
+    `.pointer-glow-active` on enter/leave (CSS changes only `opacity` on
+    leave and `translate3d` + `will-change:transform` while active). No
+    reactive Vue state per move; no gradient/background-position repaint.
+    Coarse pointers, touch and `prefers-reduced-motion` return before adding
+    any listener; cleanup cancels pending rAF and removes listeners/classes.
+    Do not attach `v-spotlight` directly to `.hero-stage` (its `::before`
+    already paints the grid); use the dedicated layer. Unit coverage in
+    `MotionPrimitives.spec.ts` asserts relative offsets, leave state and
+    coarse/reduced skip.
   - **Reduced motion**: every new keyframe needs a
     `prefers-reduced-motion: reduce` escape that disables the animation and
     restores the visible state; `vReveal` skips its hidden state and
@@ -984,7 +999,9 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     samples. Values fluctuate with host load; take repeated samples before
     calling a regression. A runtime Playwright probe confirmed all four
     Showcase and Home background auras plus all four inner hero glows change
-    transforms/opacity over time, mobile reports
+    transforms/opacity over time, and the pointer glow follows the mouse
+    (`--pgx/--pgy`, opacity 1 on enter; `--pgx/--pgy` change; opacity 0 and
+    class removed on leave; touch reports no activation/variables), mobile reports
     `animation-name:none` / `will-change:auto`, and the public grain pseudo
     animates on desktop.
 - **Intent-driven prefetch only**: `scheduleIdleStartPrefetch` may warm only the

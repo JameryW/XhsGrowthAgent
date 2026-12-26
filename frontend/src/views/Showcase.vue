@@ -9,6 +9,7 @@ import { ShowcaseSkeleton } from '@/components/skeletons'
 import PublicReplayResult from '@/components/replay/PublicReplayResult.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { vMotionPause } from '@/directives/motionPause'
+import { vPointerGlow } from '@/directives/pointerGlow'
 import { vReveal } from '@/directives/reveal'
 import { vSpotlight } from '@/directives/spotlight'
 import { getPublicCase, listPublicCases } from '@/api/publicShowcase'
@@ -464,7 +465,8 @@ watch(filteredCases, async () => {
 
     <main id="main-content" class="showcase-main">
       <!-- Magazine cover hero -->
-      <section v-motion-pause class="hero-stage studio-rise" aria-labelledby="showcase-title">
+      <section v-motion-pause v-pointer-glow class="hero-stage studio-rise" aria-labelledby="showcase-title">
+        <span class="pointer-glow-layer hero-pointer-glow" aria-hidden="true" />
         <span class="hero-stage-glow" aria-hidden="true" />
         <span class="hero-stage-glow hero-stage-glow-gold" aria-hidden="true" />
         <span class="hero-stage-glow hero-stage-glow-pine" aria-hidden="true" />
@@ -1103,6 +1105,37 @@ html.dark .showcase-studio::after {
   height: 34rem;
   background: radial-gradient(circle, rgba(201, 167, 227, 0.18), rgba(141, 115, 166, 0.05) 44%, transparent 72%);
   animation: hero-glow-plum 30s ease-in-out infinite;
+}
+
+/* Fine-pointer ambient pearl that follows the cursor inside the hero. The
+   directive only writes --pgx/--pgy; the pre-painted gradient moves via
+   translate3d on the compositor. Touch/reduced-motion never activate it. */
+.hero-stage .pointer-glow-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 34rem;
+  height: 34rem;
+  margin: -17rem 0 0 -17rem;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 232, 0.14),
+    rgba(247, 123, 111, 0.085) 28%,
+    rgba(239, 195, 112, 0.055) 44%,
+    rgba(123, 213, 196, 0.045) 58%,
+    transparent 72%
+  );
+  opacity: 0;
+  transform: translate3d(var(--pgx, 0px), var(--pgy, 0px), 0);
+  transition: opacity 0.45s ease;
+}
+
+.hero-stage.pointer-glow-active .pointer-glow-layer {
+  opacity: 1;
+  will-change: transform;
 }
 
 .hero-stage-rule {

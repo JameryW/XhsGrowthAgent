@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
 import { vMotionPause } from '@/directives/motionPause'
+import { vPointerGlow } from '@/directives/pointerGlow'
 import { vReveal } from '@/directives/reveal'
 import { vSpotlight } from '@/directives/spotlight'
 
@@ -138,5 +139,52 @@ describe('vSpotlight compositor offsets', () => {
     expect(el.style.getPropertyValue('--sx')).toBe('-70px')
     expect(el.style.getPropertyValue('--sy')).toBe('-10px')
     wrapper.unmount()
+  })
+})
+
+describe('vPointerGlow compositor offsets', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('tracks a fine pointer relative to the hero centre and fades on leave', async () => {
+    stubMatchMedia({ reduced: false, coarse: false })
+    const wrapper = mount(defineComponent({
+      directives: { pointerGlow: vPointerGlow },
+      template: '<section v-pointer-glow data-test="target" />',
+    }))
+    const el = wrapper.find('[data-test="target"]').element as HTMLElement
+    vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+      left: 100, top: 50, width: 200, height: 100, right: 300, bottom: 150, x: 100, y: 50, toJSON: () => ({}),
+    })
+    el.dispatchEvent(new MouseEvent('pointerenter', { clientX: 160, clientY: 110 }))
+    el.dispatchEvent(new MouseEvent('pointermove', { clientX: 170, clientY: 120 }))
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    expect(el.classList.contains('pointer-glow-active')).toBe(true)
+    expect(el.style.getPropertyValue('--pgx')).toBe('-30px')
+    expect(el.style.getPropertyValue('--pgy')).toBe('20px')
+    el.dispatchEvent(new MouseEvent('pointerleave'))
+    expect(el.classList.contains('pointer-glow-active')).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('installs no glow behaviour for coarse pointers or reduced motion', async () => {
+    for (const flags of [{ coarse: true }, { reduced: true }]) {
+      vi.restoreAllMocks()
+      stubMatchMedia(flags)
+      const wrapper = mount(defineComponent({
+        directives: { pointerGlow: vPointerGlow },
+        template: '<section v-pointer-glow data-test="target" />',
+      }))
+      const el = wrapper.find('[data-test="target"]').element as HTMLElement
+      el.dispatchEvent(new MouseEvent('pointerenter', { clientX: 160, clientY: 110 }))
+      el.dispatchEvent(new MouseEvent('pointermove', { clientX: 170, clientY: 120 }))
+      await new Promise(resolve => requestAnimationFrame(resolve))
+      expect(el.classList.contains('pointer-glow-active')).toBe(false)
+      expect(el.style.getPropertyValue('--pgx')).toBe('')
+      wrapper.unmount()
+    }
   })
 })

@@ -2,6 +2,7 @@
 import { useRouter, useRoute } from 'vue-router'
 import { ref, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { vPointerGlow } from '@/directives/pointerGlow'
 import AppIcon from '@/components/AppIcon.vue'
 import PreLaunchChecklist from '@/components/PreLaunchChecklist.vue'
 import WorkflowStartForm from '@/components/WorkflowStartForm.vue'
@@ -167,7 +168,8 @@ const confirmStart = async () => {
 <template>
   <div class="home-page home-studio">
     <!-- Editorial studio cover -->
-    <section v-motion-pause class="home-hero studio-card-stage studio-rise" aria-labelledby="home-welcome-title">
+    <section v-motion-pause v-pointer-glow class="home-hero studio-card-stage studio-rise" aria-labelledby="home-welcome-title">
+      <span class="pointer-glow-layer home-pointer-glow" aria-hidden="true" />
       <div class="home-hero-grid" aria-hidden="true" />
       <div class="home-hero-glow" aria-hidden="true" />
       <div class="home-hero-glow home-hero-glow-gold" aria-hidden="true" />
@@ -385,6 +387,34 @@ const confirmStart = async () => {
   height: 34rem;
   background: radial-gradient(circle, rgba(201, 167, 227, 0.18), rgba(141, 115, 166, 0.05) 44%, transparent 72%);
   animation: home-glow-plum 29s ease-in-out infinite;
+}
+
+.home-hero .pointer-glow-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: 34rem;
+  height: 34rem;
+  margin: -17rem 0 0 -17rem;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 232, 0.14),
+    rgba(247, 123, 111, 0.085) 28%,
+    rgba(239, 195, 112, 0.055) 44%,
+    rgba(123, 213, 196, 0.045) 58%,
+    transparent 72%
+  );
+  opacity: 0;
+  transform: translate3d(var(--pgx, 0px), var(--pgy, 0px), 0);
+  transition: opacity 0.45s ease;
+}
+
+.home-hero.pointer-glow-active .pointer-glow-layer {
+  opacity: 1;
+  will-change: transform;
 }
 
 .home-enter {
