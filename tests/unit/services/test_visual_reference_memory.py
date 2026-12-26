@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 from langgraph.store.memory import InMemoryStore
 
+from backend.services import local_clip
 from backend.services.visual_reference_memory import (
     MAX_REFERENCES,
     SCOPE_MEMORY_ENV,
@@ -106,3 +107,68 @@ async def test_references_are_deduped_and_capped(monkeypatch: pytest.MonkeyPatch
 
 def test_empty_reference_list_formats_to_empty() -> None:
     assert format_visual_references([]) == ""
+
+
+@pytest.mark.asyncio
+async def test_local_clip_embeddings_rank_semantically(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(SCOPE_MEMORY_ENV, "1")
+    monkeypatch.setenv(local_clip.LOCAL_CLIP_ENV, "1")
+    store = InMemoryStore()
+
+    async def fake_embed(texts: list[str]) -> list[list[float]]:
+        out: list[list[float]] = []
+        for text in texts:
+            if text == "雪山" or "高原公路" in text:
+                out.append([1.0, 0.0])
+            else:
+                out.append([0.0, 1.0])
+        return out
+
+    monkeypatch.setattr(local_clip, "aembed_texts", fake_embed)
+    await record_visual_reference(
+        store,
+        "acc",
+        _plan(cover="高原公路封面"),
+        scene="travel",
+        topic="远方",
+    )
+    await record_visual_reference(
+        store,
+        "acc",
+        _plan(cover="雪山蓝色封面"),
+        scene="travel",
+        topic="雪山",
+    )
+
+    hits = await recall_visual_references(store, "acc", scene="travel", query="雪山")
+
+    assert [hit["topic"] for hit in hits] == ["远方", "雪山"]
+    assert all(isinstance(hit.get("embedding"), list) for hit in hits)
+
+
+@pytest.mark.asyncio
+async def test_local_clip_failure_falls_back_to_token_recall(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(SCOPE_MEMORY_ENV, "1")
+    monkeypatch.setenv(local_clip.LOCAL_CLIP_ENV, "1")
+    store = InMemoryStore()
+
+    async def broken_embed(_texts: list[str]) -> list[list[float]]:
+        raise RuntimeError("model unavailable")
+
+    monkeypatch.setattr(local_clip, "aembed_texts", broken_embed)
+    entry = await record_visual_reference(
+        store,
+        "acc",
+        _plan(cover="川西自驾封面"),
+        scene="travel",
+        topic="川西 7 天自驾攻略",
+    )
+    hits = await recall_visual_references(store, "acc", scene="travel", query="川西 7 天自驾攻略")
+
+    assert entry is not None
+    assert "embedding" not in entry
+    assert [hit["topic"] for hit in hits] == ["川西 7 天自驾攻略"]

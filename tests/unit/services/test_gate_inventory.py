@@ -47,6 +47,7 @@ _NON_GATE_ENVS = frozenset(
         "XHS_EPIC_MEMORY",
         "XHS_RULE_REANCHOR",
         "XHS_SCOPE_MEMORY",
+        "XHS_LOCAL_CLIP",
         "XHS_INTENT_FLOW",
     }
 )
