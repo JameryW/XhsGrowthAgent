@@ -867,13 +867,30 @@ that slot with a bare `v-if="!isMobile"` Navbar.
   `opacity`). Do not remove motion purely to save paint; instead apply the
   patterns below and verify with `perf-audit.mjs`.
   - **Ambient loops**: only Showcase hero glow/backplate/tag ring + capability
-    marquee, Home hero glow/ready ring, Dashboard hero aura/status ring/progress
+    marquee, the fixed Showcase paper atmosphere (below), Home hero glow/ready
+    ring, Dashboard hero aura/status ring/progress
     sheen, and a WorkflowNode running ring. Each page wraps its animated owner
     with `v-motion-pause` (toggles `.motion-paused`, CSS sets
     `animation-play-state: paused` when offscreen). The marquee pauses on hover;
     desktop uses two identical `.rail-copy` tracks with a `translate3d(-50%)`
     keyframe, mobile/reduced-motion removes the duplicate and uses native
     horizontal scroll. No `filter`/`backdrop-filter` on these layers.
+  - **Paper atmosphere**: `.showcase-atmosphere` is a `position: fixed` layer
+    behind the isolated `.showcase-studio` (`z-index:-2`): layered watercolour
+    radial washes, three `showcase-aura-*` radial-gradient fields drifting via
+    `translate3d`/`opacity`, two `showcase-engraving-*` repeating conic/radial
+    sun-ring ornaments rotating via `transform`, and a masked dot `::after`.
+    `.showcase-studio::after` adds one static contour ornament over the case
+    library half. Below `640px` the aura/engraving animations stop (static
+    layers remain) and the secondary bottom ornaments hide; reduced motion
+    stops all of them. Never put `filter`/`blur` on these layers.
+  - **Authenticated canvas**: `.app-shell { isolation: isolate }` is required so
+    the fixed `z-index:-1` `.liquid-mesh-bg` paints above `#app`'s opaque
+    background and below content; removing it silently hides the whole
+    atmosphere. `.app-shell-home` (route name `home`) layers stronger
+    cinnabar/saffron/pine washes, two static engraved ornaments and slightly
+    stronger dots for the signed-in Start screen; other routes keep the calmer
+    paper wash with lower dot alpha.
   - **Hover elevation**: `.studio-card-hover::after` is a transparent overlay
     containing only the larger shadow; its `opacity` fades in on hover/focus.
     `.studio-btn::after` is a clipped light sweep moved by `translate3d` +
@@ -889,11 +906,12 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     `prefers-reduced-motion: reduce` escape that disables the animation and
     restores the visible state; `vReveal` skips its hidden state and
     `vSpotlight` stays inert for coarse pointers/reduced motion.
-  - **Reference numbers (production preview, 1440×1000)**: Showcase 164.9 fps
-    scroll / 12.1 ms max hover gap, Home 163.4 fps, Dashboard 165.1 fps,
-    History 166.2 fps / 14.3 ms hover, Analytics 165.9 fps, Review 155.9 fps;
-    card-pointer stress averaged 6.1 ms/frame. Values fluctuate with host load,
-    so take repeated samples before calling a regression.
+  - **Reference numbers after atmosphere (production preview, 1440×1000)**:
+    Showcase 161.7 fps scroll / 12.0 ms max hover gap / CLS 0, Home 165.1 fps,
+    Dashboard 165.1 fps, History 165.1 fps, Analytics 166.1 fps, full expanded
+    Review 121.0 fps; theme toggles 17–37 ms light→dark / 12–23 ms dark→light.
+    Values fluctuate with host load, so take repeated samples before calling a
+    regression.
 - **Intent-driven prefetch only**: `scheduleIdleStartPrefetch` may warm only the
   lightweight Home chunk. Do not eagerly import `AgentTUI.vue` (~425 KB + xterm
   deps) or Dashboard from `Home`/`WorkflowStartForm` mount. TUI warms when the

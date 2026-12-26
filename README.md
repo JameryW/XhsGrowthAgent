@@ -30,7 +30,7 @@ The public deployment has two read-only surfaces for inspecting the product befo
 
 The `Start creating` entry point is an authenticated workspace. The public pages demonstrate the product and its outputs; creating, running, reviewing, or publishing your own workflow requires login and configured credentials.
 
-Both public surfaces and the signed-in workspace share the **Atelier** interface: warm ivory paper, graphite ink, cinnabar / pine / saffron semantic accents, serif display typography, and a consistent warm palette in both light and dark themes. Motion is part of that language — editorial entrance reveals, ambient glow drift, capability-strip marquee, button sheen, card elevation, and pointer spotlighting — implemented with compositor-friendly `transform` / `opacity` animation that pauses decorative loops offscreen and degrades cleanly under `prefers-reduced-motion`. See the [frontend README](./frontend/README.md) for tokens, motion rules, and measured performance.
+Both public surfaces and the signed-in workspace share the **Atelier** interface: warm ivory paper, graphite ink, cinnabar / pine / saffron semantic accents, serif display typography, and a consistent warm palette in both light and dark themes. The public Showcase and authenticated Start page layer watercolour washes, a fine dot grid, and engraved sun-ring ornaments beneath their cards, with slow compositor-only drift on desktop. Motion is part of that language — editorial entrance reveals, ambient glow drift, capability-strip marquee, button sheen, card elevation, and pointer spotlighting — implemented with compositor-friendly `transform` / `opacity` animation that pauses decorative loops offscreen and degrades cleanly under `prefers-reduced-motion`. See the [frontend README](./frontend/README.md) for tokens, motion rules, and measured performance.
 
 ### Product tour at a glance
 
@@ -189,7 +189,8 @@ The public Showcase and Replay are safe-to-browse entry points. The private work
 
 ### Frontend experience and performance
 
-- **One Atelier visual language** — `.studio-card`, `.studio-btn`, `.studio-field`, `.studio-chip`, `.studio-eyebrow` and related primitives in `frontend/src/styles/atelier.css` cover public pages, creation, dashboard, review, history, analytics, evaluation, settings, and help. Tailwind's stock color scales and `white`/`black` are remapped onto the warm Atelier scales in `tailwind.config.js`; the legacy dark-mode remap in `main.css` has also been converted to warm equivalents so old child nodes no longer leak navy or indigo blocks in dark mode.
+- **One Atelier visual language** — `.studio-card`, `.studio-btn`, `.studio-field`, `.studio-chip`, `.studio-eyebrow` and related primitives in `frontend/src/styles/atelier.css` cover public pages, creation, dashboard, review, history, analytics, evaluation, settings, and help. Tailwind's stock color scales and `white`/`black` are remapped onto the warm Atelier scales in `tailwind.config.js`; the legacy dark-mode remap in `main.css` has also been converted to warm equivalents so old child nodes no longer leak navy or indigo blocks in dark mode. `.app-shell { isolation: isolate }` keeps the fixed warm-paper mesh visible above `#app` while remaining behind content.
+- **Paper atmosphere** — Showcase uses a fixed warm-paper backdrop with cinnabar / saffron / pine watercolour washes, a dot grid, three very slow drifting aura fields and two counter-rotating engraved sun rings (static on mobile/reduced motion). The signed-in Start page uses a calmer but still layered watercolour-and-engraving variant; other workspace routes keep the quieter paper wash and lowered dot strength.
 - **Motion system** — hero lines rise in sequence, ambient glow drifts, the Showcase capability rail runs as a seamless transform marquee on desktop (native horizontal scroll on mobile/reduced motion; pauses on hover/offscreen), primary buttons carry a clipped sheen sweep, cards raise with an opacity-faded shadow layer, the Showcase pointer spotlight moves a fixed radial sprite with `translate3d`, below-fold marketing cards use one-shot `v-reveal`, and active workflow nodes pulse. Every continuous effect is `transform`/`opacity`; no large `filter: blur()`, `backdrop-filter`, animated gradients, or box-shadow transitions are used.
 - **Motion accessibility** — `v-motion-pause` pauses ambient loops when their owner leaves the viewport; all keyframes have `prefers-reduced-motion: reduce` fallbacks; `v-reveal` skips hidden states, `v-spotlight` stays inert for coarse pointers/reduced motion, and `AnimatedCounter` jumps to its final value.
 - **Rendering guardrails** — async Navbar reserves `.app-sidebar-slot` before paint (Home/Dashboard CLS `0`); route chunks load on user intent (TUI is warmed only when Free Creation is chosen); offscreen cards, charts, insights, and `.content-card-surface` use `content-visibility: auto`; decorative motion is kept out of replay's evidence panels.
@@ -197,12 +198,12 @@ The public Showcase and Replay are safe-to-browse entry points. The private work
 
 | Page | Average scroll | Max hover frame gap | Theme toggle (light→dark / dark→light) | CLS |
 | --- | ---: | ---: | ---: | ---: |
-| Public Showcase | 164.8 FPS | 12.2 ms | — | 0 |
-| Start Creating | 165.1 FPS | 24.1 ms | 29.7 / 15.2 ms | 0 |
-| Dashboard | 165.0 FPS | 6.5 ms | 18.7 / 12.2 ms | 0 |
-| History | 165.9 FPS | 6.6 ms | 13.1 / 12.3 ms | 0.003 |
-| Analytics | 164.4 FPS | 6.8 ms | 40.1 / 22.1 ms | 0.002 |
-| Review (complete expanded fixture) | 124–126 FPS | — | 17.2 / 11.8 ms | 0.003 |
+| Public Showcase | 161.7 FPS | 12.0 ms | — | 0 |
+| Start Creating | 165.1 FPS | 18.2 ms | 28.9 / 17.1 ms | 0 |
+| Dashboard | 165.1 FPS | 6.5 ms | 18.0 / 11.8 ms | 0 |
+| History | 165.1 FPS | 13.4 ms | 17.0 / 12.2 ms | 0.003 |
+| Analytics | 166.1 FPS | 6.7 ms | 37.4 / 23.4 ms | 0.002 |
+| Review (complete expanded fixture) | 121.0 FPS | — | 18.2 / 12.2 ms | 0.003 |
 
   Headless timings vary with host load; repeat samples before calling a regression. Detailed methodology and commands live in the [frontend README](./frontend/README.md).
 

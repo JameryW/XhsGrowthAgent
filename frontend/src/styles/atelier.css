@@ -144,7 +144,7 @@ html.dark ::selection {
   background-image:
     radial-gradient(1100px 560px at 92% -8%, rgba(223, 70, 61, 0.1), transparent 64%),
     radial-gradient(900px 560px at -8% 104%, rgba(30, 125, 108, 0.075), transparent 68%),
-    radial-gradient(rgba(50, 37, 21, 0.12) 0.7px, transparent 0.9px);
+    radial-gradient(rgba(50, 37, 21, 0.085) 0.7px, transparent 0.9px);
   background-size: auto, auto, 22px 22px;
   background-position: 0 0, 0 0, 0 0;
 }
@@ -154,7 +154,7 @@ html.dark .liquid-mesh-bg {
   background-image:
     radial-gradient(1100px 560px at 92% -8%, rgba(255, 107, 93, 0.1), transparent 64%),
     radial-gradient(900px 560px at -8% 104%, rgba(113, 197, 178, 0.06), transparent 68%),
-    radial-gradient(rgba(246, 236, 220, 0.11) 0.7px, transparent 0.9px);
+    radial-gradient(rgba(246, 236, 220, 0.085) 0.7px, transparent 0.9px);
   background-size: auto, auto, 22px 22px;
   background-position: 0 0, 0 0, 0 0;
 }
@@ -163,6 +163,74 @@ html.dark .liquid-mesh-bg {
 .liquid-mesh-bg::after,
 .liquid-mesh-bg > div {
   display: none !important;
+}
+
+/* The signed-in Start page is the first thing users see after login: give it
+   the same warm-paper atmosphere as the public Showcase — watercolour washes
+   in cinnabar / saffron / pine plus two engraved sun-ring ornaments behind
+   the content. Static gradients only; the other workspace routes keep the
+   quieter paper wash so data-dense screens stay calm. */
+/* Own stacking context: without it the fixed z-index:-1 mesh paints behind
+   #app's opaque background and the whole atmosphere is invisible. */
+.app-shell {
+  isolation: isolate;
+}
+
+.app-shell-home .liquid-mesh-bg {
+  background-image:
+    radial-gradient(66rem 46rem at 98% -8%, rgba(255, 169, 141, 0.36), transparent 62%),
+    radial-gradient(46rem 38rem at 14% 2%, rgba(247, 211, 148, 0.32), transparent 66%),
+    radial-gradient(56rem 44rem at 102% 88%, rgba(149, 205, 189, 0.28), transparent 68%),
+    radial-gradient(46rem 38rem at 28% 102%, rgba(224, 168, 118, 0.22), transparent 70%),
+    radial-gradient(rgba(50, 37, 21, 0.15) 0.7px, transparent 0.9px);
+  background-size: auto, auto, auto, auto, 22px 22px;
+}
+
+html.dark .app-shell-home .liquid-mesh-bg {
+  background-image:
+    radial-gradient(66rem 46rem at 98% -8%, rgba(255, 107, 93, 0.2), transparent 62%),
+    radial-gradient(46rem 38rem at 14% 2%, rgba(224, 168, 74, 0.12), transparent 66%),
+    radial-gradient(56rem 44rem at 102% 88%, rgba(103, 181, 162, 0.14), transparent 68%),
+    radial-gradient(46rem 38rem at 28% 102%, rgba(141, 115, 166, 0.12), transparent 70%),
+    radial-gradient(rgba(246, 236, 220, 0.1) 0.7px, transparent 0.9px);
+  background-size: auto, auto, auto, auto, 22px 22px;
+}
+
+.app-shell-home .liquid-mesh-bg::before,
+.app-shell-home .liquid-mesh-bg::after {
+  content: '';
+  display: block !important;
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background-image:
+    repeating-conic-gradient(from 0deg, rgba(112, 80, 45, 0.18) 0deg 0.5deg, transparent 0.5deg 7deg),
+    repeating-radial-gradient(circle, transparent 0 2.05rem, rgba(112, 80, 45, 0.09) 2.05rem 2.1rem);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 32%, #000 39% 67%, transparent 75%);
+  mask-image: radial-gradient(circle, transparent 0 32%, #000 39% 67%, transparent 75%);
+}
+
+.app-shell-home .liquid-mesh-bg::before {
+  right: -14rem;
+  top: -18rem;
+  width: 58rem;
+  height: 58rem;
+  opacity: 0.68;
+}
+
+.app-shell-home .liquid-mesh-bg::after {
+  right: -12rem;
+  bottom: -16rem;
+  width: 44rem;
+  height: 44rem;
+  opacity: 0.5;
+}
+
+html.dark .app-shell-home .liquid-mesh-bg::before,
+html.dark .app-shell-home .liquid-mesh-bg::after {
+  background-image:
+    repeating-conic-gradient(from 0deg, rgba(246, 226, 194, 0.12) 0deg 0.5deg, transparent 0.5deg 7deg),
+    repeating-radial-gradient(circle, transparent 0 2.05rem, rgba(246, 226, 194, 0.06) 2.05rem 2.1rem);
 }
 
 .app-main {

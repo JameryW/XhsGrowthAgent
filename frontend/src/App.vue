@@ -158,7 +158,10 @@ const handleErrorBoundaryRefresh = () => {
 </script>
 
 <template>
-  <div class="app-shell h-screen h-dvh min-w-0 flex relative overflow-hidden">
+  <div
+    class="app-shell h-screen h-dvh min-w-0 flex relative overflow-hidden"
+    :class="{ 'app-shell-home': route.name === 'home' }"
+  >
     <!-- Liquid glass background mesh (hidden on showcase — it has its own) -->
     <div v-if="!isImmersivePage" class="liquid-mesh-bg">
       <div class="mesh-drift-3 absolute w-[55vw] h-[55vw] top-[30%] left-[30%] rounded-full" style="background: radial-gradient(circle, rgba(139,92,246,0.20) 0%, transparent 60%);" />

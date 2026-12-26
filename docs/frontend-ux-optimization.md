@@ -95,4 +95,6 @@ owner/运营验收和 Lighthouse/截图归档仍待发布方补齐。
 - 前端全量 **94 个测试文件 / 874 个测试通过**，`type-check`、生产构建与 `i18n:check`（2542 keys）通过。
 - `visual-qa.mjs` 已覆盖公开 Showcase / Replay、开始创作、仪表盘、历史记录与自由草稿、数据分析、质量评估、审核展开态、设置全部分栏（含系统配置、公开页监控、安全门禁、台账成熟度、验收看板）及帮助中心；亮暗桌面与移动端全部 0 横向溢出、0 控制台错误。
 - 设置页移动端分栏切换/深链会自动将激活分栏居中；验收与公开页监控表格在窄屏保留可横向滚动的 `role="region"` 区域，验收表 `min-w-[640px]` 避免列被压成多行短词。验收状态（`pending` / `in_progress` / `signed_pass`）与发布拒绝原因（如 `human_refusal`、`interlock_incomplete`、`completion_incomplete`）均已完成双语翻译。
-- 生产预览性能（fixture 数据，1440×1000 headless Chromium）：Showcase 164.8 FPS、开始创作 165.1 FPS、仪表盘 165.0 FPS、历史 165.9 FPS、数据分析 164.4 FPS、完整展开审核页 124–126 FPS；开始创作与仪表盘 CLS 为 0，所有被测页面无超过 20 ms 的滚动帧。最新动效规范、阈值与测量表见 [前端说明](../frontend/README.md)。
+- 首页纸感背景：公开 Showcase 的固定 `.showcase-atmosphere` 由水彩洗色底、三团缓慢漂移光场（`showcase-aura-*`）、两枚反向旋转雕版日芒环与遮罩点阵组成；移动端与减少动态效果用户保留静态层次但停止动画。`.showcase-studio` 需 `isolation:isolate` 才能让 `z-index:-2` 的氛围层处在内容之后、页面底色之上。
+- 登录后画布：`.app-shell { isolation:isolate }` 让原本被 `#app` 背景遮挡的固定 `.liquid-mesh-bg` 真正可见；`app-shell-home` 为开始创作页加强水彩洗色、静态日芒环与纸纹，其余数据页面保持更轻的纸纹与较低点阵透明度。
+- 背景增强后生产预览性能（fixture 数据，1440×1000 headless Chromium）：Showcase 161.7 FPS（悬停最大帧间隔 12.0 ms）、开始创作 165.1 FPS、仪表盘 165.1 FPS、历史 165.1 FPS、数据分析 166.1 FPS、完整展开审核页 121.0 FPS；Showcase / 开始创作 / 仪表盘 CLS 为 0，所有被测页面无超过 20 ms 的滚动帧。最新动效规范、阈值与测量表见 [前端说明](../frontend/README.md)。
