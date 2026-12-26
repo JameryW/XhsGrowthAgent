@@ -91,6 +91,9 @@ class ReviewDecision(BaseModel):
     # them keep the exact pre-existing behaviour.
     expected_account_id: str = ""
     expected_review_etag: str = ""
+    # Ledger #108: optional task/context pair from the pending-review payload.
+    expected_task_id: str = ""
+    expected_context_id: str = ""
 
 
 class RippleDecision(BaseModel):
@@ -184,8 +187,11 @@ async def get_pending_review(
         long_article = evaluate_long_article(values)
         surface_print = evaluate_surface_print(values)
         from backend.services.collision_guard import evaluate_matrix_collisions
+        from backend.services.interrupt_identity import review_interrupt_context
         from backend.services.streaming_memory import scan_pulse_memory
         from backend.services.workspace_snapshot import snapshot_from_values
+
+        interrupt_context = review_interrupt_context(thread_id=thread_id, state=values)
 
         memory_interventions = await scan_pulse_memory(values, getattr(graph, "store", None))
         matrix_collision = await evaluate_matrix_collisions(values, getattr(graph, "store", None))
@@ -197,6 +203,7 @@ async def get_pending_review(
             "version_history": values.get("content_versions", []),
             "review_etag": review_etag,
             "account_id": str(values.get("account_id") or ""),
+            "interrupt_context": interrupt_context,
             "workspace_snapshot": snapshot_from_values(values),
         }
         if gap_hints.checked:
@@ -275,6 +282,34 @@ async def submit_review(
     current_review_etag = compute_review_etag(
         thread_id, checkpoint_ns, content_hash(publish_content_body(values))
     )
+    from backend.services.interrupt_identity import review_interrupt_context
+
+    current_context = review_interrupt_context(thread_id=thread_id, state=values)
+    if decision.expected_task_id and decision.expected_task_id != current_context["task_id"]:
+        raise APIError(
+            ErrorCode.REVIEW_DECISION_INVALID,
+            "Review decision rejected: interrupt task context mismatch",
+            details={
+                "code": "interrupt_context_mismatch",
+                "expected_task_id": decision.expected_task_id,
+                "current_task_id": current_context["task_id"],
+            },
+            status_code=409,
+        )
+    if (
+        decision.expected_context_id
+        and decision.expected_context_id != current_context["context_id"]
+    ):
+        raise APIError(
+            ErrorCode.REVIEW_DECISION_INVALID,
+            "Review decision rejected: interrupt context mismatch",
+            details={
+                "code": "interrupt_context_mismatch",
+                "expected_context_id": decision.expected_context_id,
+                "current_context_id": current_context["context_id"],
+            },
+            status_code=409,
+        )
     try:
         assert_account_binding(decision.expected_account_id, bound_account_id)
         assert_review_etag(decision.expected_review_etag, current_review_etag)
@@ -330,6 +365,8 @@ async def submit_review(
                 "decision": decision.decision.value,
                 "account_id": bound_account_id,
                 "user_id": str(user.get("id") or ""),
+                "task_id": current_context["task_id"],
+                "context_id": current_context["context_id"],
                 "dry_run": bool(
                     decision.publish_options.dry_run
                     if decision.decision == "approved" and decision.publish_options

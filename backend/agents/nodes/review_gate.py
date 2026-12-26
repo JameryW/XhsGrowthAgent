@@ -9,6 +9,7 @@ from langgraph.store.base import BaseStore
 from langgraph.types import interrupt
 
 from backend.agents.nodes._base import NodeResult, _check_cancelled
+from backend.services.interrupt_identity import review_interrupt_context
 from backend.services.streaming_memory import scan_pulse_memory
 from backend.state.enums import ContentStatus, WorkflowPhase
 from backend.state.schema import XHSGrowthState
@@ -183,6 +184,10 @@ async def review_gate_node(state: XHSGrowthState, *, store: BaseStore) -> dict[s
     # 非自动放行 — 暂停等人工审核。gate 字段供 derive_status 识别 awaiting_review。
     interrupt_payload: dict[str, Any] = {
         "gate": "review",
+        "interrupt_context": review_interrupt_context(
+            thread_id=str(state.get("thread_id") or state.get("session_id") or ""),
+            state=state,
+        ),
         "review_summary": {
             "title": (state.get("copy_content") or {}).get("selected_title", ""),
             "has_images": bool((state.get("visual_plan") or {}).get("image_paths")),

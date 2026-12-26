@@ -36,7 +36,7 @@ export interface GuardFailure {
 /** The optional guard fields a review decision may carry. */
 export type ReviewGuardFields = Pick<
   ReviewDecisionRequest,
-  'expected_review_etag' | 'expected_account_id'
+  'expected_review_etag' | 'expected_account_id' | 'expected_task_id' | 'expected_context_id'
 >
 
 function asText(value: unknown): string {
@@ -61,6 +61,11 @@ export function buildReviewGuard(pending: PendingReview | null | undefined): Rev
   if (etag) fields.expected_review_etag = etag
   const accountId = asText(pending.account_id)
   if (accountId) fields.expected_account_id = accountId
+  const context = asRecord(pending.interrupt_context)
+  const taskId = asText(context.task_id)
+  if (taskId) fields.expected_task_id = taskId
+  const contextId = asText(context.context_id)
+  if (contextId) fields.expected_context_id = contextId
   return fields
 }
 

@@ -59,6 +59,17 @@ describe('buildReviewGuard', () => {
       expected_review_etag: 'etag-1',
     })
   })
+
+  it('echoes the interrupt task/context pair when present', () => {
+    expect(
+      buildReviewGuard(
+        pending({ interrupt_context: { task_id: 't1', context_id: 'ctx-1' } }),
+      ),
+    ).toEqual({
+      expected_task_id: 't1',
+      expected_context_id: 'ctx-1',
+    })
+  })
 })
 
 describe('guardFailure', () => {

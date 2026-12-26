@@ -143,6 +143,11 @@ export interface MatrixCollisionReport {
   findings: MatrixCollisionFinding[]
 }
 
+export interface InterruptContext {
+  task_id: string
+  context_id: string
+}
+
 export interface PendingReview {
   status: ReviewStatus
   content_plan?: ContentPlan
@@ -169,6 +174,8 @@ export interface PendingReview {
   tool_evidence?: Record<string, ToolEvidenceEntry>
   /** Ledger #38/#106: read-only cross-account matrix collision preview. */
   matrix_collision?: MatrixCollisionReport
+  /** Ledger #108: task/context pair for this interrupt. */
+  interrupt_context?: InterruptContext
 }
 
 // Version history response
@@ -209,6 +216,9 @@ export interface ReviewDecisionRequest {
    * client already decided or the draft changed underneath this page.
    */
   expected_review_etag?: string
+  /** Ledger #108: optional task/context pair echoed from the pending review. */
+  expected_task_id?: string
+  expected_context_id?: string
 }
 
 // Review submit response
