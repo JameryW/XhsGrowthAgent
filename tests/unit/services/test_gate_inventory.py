@@ -42,6 +42,7 @@ _NON_GATE_ENVS = frozenset(
         "XHS_CONFLICT_CLAIMS",
         "XHS_MOSAIC_BUDGET",
         "XHS_GEO_MATRIX",
+        "XHS_FORK_ISOLATION",
         "XHS_INTENT_FLOW",
     }
 )
