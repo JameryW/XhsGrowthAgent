@@ -125,4 +125,33 @@ describe('SafetyGatesPanel', () => {
     expect(wrapper.text()).toContain('已开启 2 / 3')
     expect(wrapper.find('[data-test="safety-gates-summary"]').exists()).toBe(true)
   })
+
+  it('translates canonical publish-gate refusal reasons instead of leaking raw keys', async () => {
+    mockedGetSafetyGates.mockResolvedValueOnce({
+      ...SNAPSHOT,
+      recent_refusals: {
+        window_hours: 24,
+        total: 4,
+        counts: {
+          human_refusal: 1,
+          interlock_incomplete: 1,
+          completion_incomplete: 1,
+          claim_challenge_unresolved: 1,
+        },
+      },
+    })
+
+    const wrapper = mountPanel()
+    await flushPromises()
+    const refusals = wrapper.find('[data-test="safety-gates-refusals"]').text()
+
+    expect(refusals).not.toContain('human_refusal')
+    expect(refusals).not.toContain('interlock_incomplete')
+    expect(refusals).not.toContain('completion_incomplete')
+    expect(refusals).not.toContain('claim_challenge_unresolved')
+    expect(refusals).toMatch(/人工拒绝|Declined by human/i)
+    expect(refusals).toMatch(/联锁未满足|interlock incomplete/i)
+    expect(refusals).toMatch(/交付物不完整|Incomplete deliverables/i)
+    expect(refusals).toMatch(/未证实的价格|Unsupported price/i)
+  })
 })

@@ -168,6 +168,153 @@ const FREE_DRAFTS = [
     image_paths: [], niche: '美妆', content_angle: '将香调转译为三段真实的生活记忆。', target_audience: '25-35 岁重视仪式感的都市女性',
   },
 ]
+const SYSTEM_CONFIG_FIXTURE = {
+  groups: [
+    { id: 'llm_providers', keys: ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'DEEPSEEK_API_KEY', 'DASHSCOPE_API_KEY', 'XIAOMIMIMO_API_KEY'] },
+    { id: 'ripple_cas', keys: ['RIPPLE_BASE_URL', 'RIPPLE_API_TOKEN', 'RIPPLE_ENABLED', 'RIPPLE_LLM_MODEL_PLATFORM', 'RIPPLE_LLM_MODEL_NAME', 'RIPPLE_LLM_API_KEY', 'RIPPLE_LLM_URL', 'RIPPLE_MAX_WAVES', 'RIPPLE_ENSEMBLE_RUNS', 'RIPPLE_SIMULATION_HORIZON', 'RIPPLE_LATE_RECHECK_TIMEOUT'] },
+    { id: 'search_embedding', keys: ['TAVILY_API_KEY', 'XHS_EMBED_MODEL', 'XHS_EMBED_BASE_URL'] },
+  ],
+  items: [
+    { key_name: 'ANTHROPIC_API_KEY', masked_value: '', is_set: false, is_param: false, updated_at: '' },
+    { key_name: 'OPENAI_API_KEY', masked_value: '', is_set: false, is_param: false, updated_at: '' },
+    { key_name: 'DEEPSEEK_API_KEY', masked_value: 'sk-••••••••3f9a', is_set: true, is_param: false, updated_at: '2026-12-20T10:00:00Z' },
+    { key_name: 'DASHSCOPE_API_KEY', masked_value: '', is_set: false, is_param: false, updated_at: '' },
+    { key_name: 'XIAOMIMIMO_API_KEY', masked_value: '', is_set: false, is_param: false, updated_at: '' },
+    { key_name: 'RIPPLE_BASE_URL', masked_value: 'http://ripple-service:8080', is_set: true, is_param: false, updated_at: '2026-12-22T08:00:00Z' },
+    { key_name: 'RIPPLE_API_TOKEN', masked_value: 'tok-••••••••c21d', is_set: true, is_param: false, updated_at: '2026-12-22T08:00:00Z' },
+    { key_name: 'RIPPLE_ENABLED', masked_value: 'true', is_set: true, is_param: true, updated_at: '2026-12-22T08:00:00Z' },
+    { key_name: 'RIPPLE_LLM_MODEL_PLATFORM', masked_value: 'magpie', is_set: true, is_param: false, updated_at: '2026-12-22T08:00:00Z' },
+    { key_name: 'RIPPLE_LLM_MODEL_NAME', masked_value: 'magpie-deepseek-v4.1-flash', is_set: true, is_param: false, updated_at: '2026-12-22T08:00:00Z' },
+    { key_name: 'RIPPLE_LLM_API_KEY', masked_value: 'mg-••••••••41ae', is_set: true, is_param: false, updated_at: '2026-12-22T08:00:00Z' },
+    { key_name: 'RIPPLE_LLM_URL', masked_value: 'http://magpie:3425/v1', is_set: true, is_param: false, updated_at: '2026-12-22T08:00:00Z' },
+    { key_name: 'RIPPLE_MAX_WAVES', masked_value: '4', is_set: true, is_param: true, updated_at: '2026-12-22T08:00:00Z' },
+    { key_name: 'RIPPLE_ENSEMBLE_RUNS', masked_value: '', is_set: false, is_param: true, updated_at: '' },
+    { key_name: 'RIPPLE_SIMULATION_HORIZON', masked_value: '24h', is_set: true, is_param: true, updated_at: '2026-12-22T08:00:00Z' },
+    { key_name: 'RIPPLE_LATE_RECHECK_TIMEOUT', masked_value: '', is_set: false, is_param: true, updated_at: '' },
+    { key_name: 'TAVILY_API_KEY', masked_value: 'tvly-••••••••8be2', is_set: true, is_param: false, updated_at: '2026-12-20T10:05:00Z' },
+    { key_name: 'XHS_EMBED_MODEL', masked_value: 'local:BAAI/bge-small-zh-v1.5', is_set: true, is_param: false, updated_at: '2026-12-20T10:05:00Z' },
+    { key_name: 'XHS_EMBED_BASE_URL', masked_value: '', is_set: false, is_param: false, updated_at: '' },
+  ],
+}
+
+const PUBLIC_TELEMETRY_FIXTURE = {
+  days: 7,
+  events: [
+    { event_name: 'replay_first_result_visible', viewport: 'mobile', source: null, status: null, mode: 'key', phase: null, error_type: null, view_mode: 'key', event_count: 86, measured_count: 84, p50_duration_ms: 112, p75_duration_ms: 218, cached: false },
+    { event_name: 'replay_first_result_visible', viewport: 'mobile', source: null, status: null, mode: 'key', phase: null, error_type: null, view_mode: 'key', event_count: 41, measured_count: 41, p50_duration_ms: 48, p75_duration_ms: 76, cached: true },
+    { event_name: 'replay_select_to_render', viewport: 'mobile', source: null, status: null, mode: 'key', phase: null, error_type: null, view_mode: 'key', event_count: 54, measured_count: 52, p50_duration_ms: 18, p75_duration_ms: 39, cached: true },
+    { event_name: 'replay_select_to_render', viewport: 'desktop', source: null, status: null, mode: 'key', phase: null, error_type: null, view_mode: 'key', event_count: 33, measured_count: 33, p50_duration_ms: 14, p75_duration_ms: 27, cached: false },
+    { event_name: 'showcase_view', viewport: 'mobile', source: 'showcase', status: null, mode: null, phase: null, error_type: null, view_mode: null, event_count: 174, measured_count: 0, p50_duration_ms: null, p75_duration_ms: null, cached: null },
+    { event_name: 'replay_first_result_visible', viewport: 'desktop', source: null, status: null, mode: 'key', phase: null, error_type: null, view_mode: 'key', event_count: 12, measured_count: 12, p50_duration_ms: 184, p75_duration_ms: 396, cached: false },
+  ],
+}
+
+const SAFETY_GATES_FIXTURE = {
+  gates: [
+    { key: 'jev_gate', env: 'XHS_JEV_GATE', category: 'publish', description: 'JevAct 发布决策门', enabled: true },
+    { key: 'claim_audit', env: 'XHS_CLAIM_AUDIT', category: 'publish', description: '共识声明挑战', enabled: true },
+    { key: 'reply_guard', env: 'XHS_REPLY_GUARD', category: 'dm', description: '私信回复护栏', enabled: true },
+    { key: 'engagement_gate', env: 'XHS_ENGAGEMENT_GATE', category: 'dm', description: '互动频率护栏', enabled: false },
+  ],
+  total: 4,
+  enabled: 3,
+  recent_refusals: { window_hours: 24, total: 5, counts: { jev_gate_blocked: 2, claim_challenge_unresolved: 1, interlock_incomplete: 1, completion_incomplete: 1 } },
+  generated_at: '2026-12-26T10:46:33+00:00',
+}
+
+const MATURITY_FIXTURE = {
+  landed: [
+    { layer: 'layer1', scheme: '#41', module: 'backend.services.state_compaction' },
+    { layer: 'layer2', scheme: '#43', module: 'backend.services.jev_gate' },
+    { layer: 'layer5', scheme: '#55', module: 'backend.memory.chain' },
+  ],
+  landed_count: 3,
+  planned_count: 6,
+  scheme_gaps: ['layer1:#19', 'layer2:#10', 'layer3:#46', 'layer4:#52'],
+  scorecard: {
+    layers: [
+      { layer: 'layer1', landed: ['#41'], total: 2, ratio: 0.5, gates: [] },
+      { layer: 'layer2', landed: ['#43'], total: 2, ratio: 0.5, gates: [] },
+      { layer: 'layer5', landed: ['#55'], total: 2, ratio: 0.5, gates: [] },
+    ],
+    overall_ratio: 0.5,
+    gaps: ['layer1:#19', 'layer2:#10', 'layer3:#46'],
+    gates_passed: false,
+    next_actions: ['补齐指标实测'],
+  },
+  gates_measured: true,
+  gates_total: 4,
+  measured_gates: [
+    { layer: 'layer1', metric: 'compaction_ratio', value: 0.38, passed: true },
+    { layer: 'layer2', metric: 'db_size_reduction', value: 0.12, passed: false },
+  ],
+  note: '只统计已有生产接缝的 scheme；运行期质量指标尚未全部接入。',
+  missing_modules: [],
+  generated_at: '2026-12-26T10:21:46+00:00',
+}
+
+const ACCEPTANCE_FIXTURE = {
+  ok: true,
+  version: 1,
+  source_doc: 'docs/acceptance/signoff-request-2026-09-22.md',
+  chase_checklist: 'docs/acceptance/signoff-chase-checklist.md',
+  disclaimer: 'waived_risk_accepted means residual risk was accepted — it is NOT a pass. CI green must never count as signoff.',
+  updated_at: '2026-12-20',
+  replaces_human_signoff: false,
+  waiver: { recorded_at: '2026-09-22', summary: 'Risk accepted; waived_risk_accepted ≠ passed.', replaces_signoff: false, next_global_review_at: '2027-01-14' },
+  gates: [
+    { id: 'G1', title: '三档走查', task: 't', owner_role: 'release owner', status: 'passed', conclusion: '三档流程实测通过', signed_by: 'release owner', signed_at: '2026-12-18', next_review_at: '2027-03-01', chase_action: '', is_passed: true, is_waived: false },
+    { id: 'G2', title: '严格空态', task: 't', owner_role: '发布方', status: 'waived_risk_accepted', conclusion: '', signed_by: '', signed_at: '', next_review_at: '2027-01-14', chase_action: '空态复审', is_passed: false, is_waived: true },
+    { id: 'G3', title: '发布权限复核', task: 't', owner_role: 'release owner', status: 'pending', conclusion: '', signed_by: '', signed_at: '', next_review_at: '', chase_action: '补齐人工签收', is_passed: false, is_waived: false },
+  ],
+}
+
+const PENDING_REVIEW_FIXTURE = {
+  thread_id: THREAD,
+  phase: 'reviewing',
+  status: 'awaiting_review',
+  account_id: 'acc_lumi',
+  review_etag: 'visual-qa-review-etag',
+  copy_content: {
+    title_candidates: ['冬夜客厅的一盏灯，治愈了我整个星期', '不买新家具，只换一盏灯：出租屋冬夜改造'],
+    selected_title: '冬夜客厅的一盏灯，治愈了我整个星期',
+    body_text: '关掉大灯，只留沙发旁的一盏落地灯。房间里突然安静下来，连窗外的风都变得温柔了。\n\n最近重新布置了客厅的一角，没有买新家具，只是把灯光换成了 2700K 暖光，把夏天收起来的毯子重新搭回沙发扶手上。晚上坐在这里看书或者发呆，都觉得这一天有了一个柔软的句号。\n\n分享几个不花什么钱、但能明显提升冬夜幸福感的小细节：一盏低色温落地灯、一条克重足够的盖毯、以及一个可以随手放热饮的小边几。',
+    hashtags: ['#冬日居家', '#氛围感', '#独居生活'],
+    cta: '你冬夜最喜欢待在家里哪个角落？评论区聊聊。',
+    emoji_usage: ['🌙', '✨'],
+    tone: 'friendly',
+  },
+  visual_plan: {
+    cover_prompt: '暖调胶片质感：冬夜客厅一角，落地灯在米色墙面投下柔软光晕，沙发搭着粗针织毯子，边几上放一杯热茶。',
+    image_count: 3,
+    image_prompts: ['封面：暖光客厅全景', '细节：毯子纹理与灯罩', '收尾：热饮与翻开的书'],
+    layout_style: '左图右文 · 暖调居家',
+    color_palette: ['#8C4A32', '#E8D5B5', '#2F3A32', '#D97C62'],
+    font_suggestion: '思源宋体标题 + 苹方正文',
+    brand_elements: [],
+  },
+  content_plan: {
+    selected_topic: '低成本打造冬日治愈系客厅',
+    content_angle: '不买新家具，只用灯光与织物的触感，把出租屋客厅变成下班后的充电角落。',
+    content_type: 'note',
+    target_audience: '22-35 岁城市独居女性',
+    key_points: ['2700K 暖光比大灯更能让人放松', '针织盖毯同时解决触感与视觉温度', '小边几让热饮和书有固定落点'],
+    suggested_timing: '周四至周六 20:30-22:00',
+    hashtags: ['#冬日居家', '#氛围感', '#独居生活'],
+    urgency: 'medium',
+    intent_branch: '低成本软装改造',
+  },
+  evaluation_result: {
+    overall_score: 88.5,
+    dimensions: [],
+    decision: 'approved',
+    revision_hints: ['把预算清单前置到第二段', '结尾可增加一个互动问题'],
+    bias_warning: '',
+    summary: '场景感强，结构清晰，开头可以更快进入画面。',
+    status: 'ready',
+  },
+}
+
 const ANALYTICS_DASHBOARD = {
   report: {
     account_id: 'acc_lumi', period: 'weekly', generated_at: '2026-12-26T04:00:00Z', data_as_of: '2026-12-26T04:00:00Z', snapshot_id: 'snap_visual_qa', engagement_rate_unit: 'fraction',
@@ -252,9 +399,32 @@ function apiFixture(path, method = 'GET') {
   if (p === '/system/niche-compliance') return { is_high_risk: false }
   if (p.startsWith('/system/risk-gates')) return { risk_gates: { active: [], active_count: 0 }, active: [], cdp_sessions: [], policy: null }
   if (p === '/public/telemetry') return { accepted: true }
-  if (p === '/system-config') return { config: {}, schema: [] }
+  if (p === '/system-config') return SYSTEM_CONFIG_FIXTURE
+  if (p === '/public/admin/telemetry/summary') return PUBLIC_TELEMETRY_FIXTURE
+  if (p === '/system/safety-gates') return SAFETY_GATES_FIXTURE
+  if (p === '/system/maturity') return MATURITY_FIXTURE
+  if (p === '/system/acceptance-signoff') return ACCEPTANCE_FIXTURE
   if (p === '/console-users') return [{ id: USER.id, username: USER.username, created_at: '2026-10-01T09:00:00Z', is_current: true }]
-  if (p === '/review/pending/anything' || p.startsWith('/review/pending/')) return { thread_id: THREAD, phase: 'reviewing', content: {} }
+  if (p === '/review/pending/anything' || p.startsWith('/review/pending/')) return PENDING_REVIEW_FIXTURE
+  if (p.startsWith('/memory/facts/')) {
+    return {
+      account_id: 'acc_lumi',
+      facts: [
+        { fact_id: 'fact-warm-home', text: '偏好暖调居家场景与低饱和胶片质感', kind: 'preference', source: 'visual_qa', evidence_count: 3 },
+        { fact_id: 'fact-gentle-title', text: '标题避免夸张数字，优先具体生活细节', kind: 'style', source: 'note_review', evidence_count: 2 },
+      ],
+      reasoning: { instructions: [], activated: ['fact-warm-home', 'fact-gentle-title'], masked: ['fact-retired-price'] },
+      fact_count: 2,
+      history: [
+        { fact_id: 'fact-warm-home', text: '偏好暖调居家场景与低饱和胶片质感', kind: 'preference', source: 'visual_qa', evidence_count: 3 },
+        { fact_id: 'fact-gentle-title', text: '标题避免夸张数字，优先具体生活细节', kind: 'style', source: 'note_review', evidence_count: 2 },
+        { fact_id: 'fact-retired-price', text: '旧版预算表述，已由新事实替代', kind: 'preference', source: 'visual_qa', evidence_count: 1 },
+      ],
+    }
+  }
+  if (p.startsWith('/evaluation/result/')) {
+    return { thread_id: THREAD, has_evaluation: true, evaluation_result: PENDING_REVIEW_FIXTURE.evaluation_result }
+  }
   unknownPaths.add(method + ' ' + p)
   return null
 }

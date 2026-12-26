@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/AppIcon.vue'
@@ -29,6 +29,7 @@ const TABS: { id: TabId; labelKey: string; icon: string; descKey: string }[] = [
 ]
 
 const activeTab = ref<TabId>('xhs-accounts')
+const tabsNavRef = ref<HTMLElement | null>(null)
 
 function syncFromRoute() {
   const q = route.query.tab
@@ -37,8 +38,30 @@ function syncFromRoute() {
   }
 }
 
-onMounted(syncFromRoute)
+onMounted(() => {
+  syncFromRoute()
+  void centerActiveTab('auto')
+})
 watch(() => route.query.tab, syncFromRoute)
+watch(activeTab, () => {
+  void centerActiveTab()
+})
+
+/** On mobile the tabs form a horizontal scroller; deep links to later tabs
+ *  (telemetry, safety gates, acceptance) must reveal the selected tab. */
+async function centerActiveTab(behavior: ScrollBehavior = 'smooth') {
+  await nextTick()
+  const nav = tabsNavRef.value
+  if (!nav || nav.scrollWidth <= nav.clientWidth + 1 || typeof nav.scrollTo !== 'function') return
+  const active = nav.querySelector<HTMLElement>('.settings-tab-active')
+  if (!active) return
+  const navRect = nav.getBoundingClientRect()
+  const tabRect = active.getBoundingClientRect()
+  const delta = (tabRect.left + tabRect.width / 2) - (navRect.left + navRect.width / 2)
+  const reduced = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  nav.scrollTo({ left: Math.max(0, nav.scrollLeft + delta), behavior: reduced ? 'auto' : behavior })
+}
 
 function selectTab(id: TabId) {
   activeTab.value = id
@@ -62,7 +85,7 @@ const currentTab = computed(() => TABS.find(t => t.id === activeTab.value)!)
     <div class="settings-layout flex flex-col gap-4 sm:flex-row sm:gap-6">
       <!-- Sidebar -->
       <aside class="settings-aside w-full shrink-0 sm:w-60">
-        <nav class="settings-tabs" :aria-label="t('settings.title')">
+        <nav ref="tabsNavRef" class="settings-tabs" :aria-label="t('settings.title')">
           <button
             v-for="tab in TABS"
             :key="tab.id"

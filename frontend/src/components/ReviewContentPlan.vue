@@ -15,36 +15,92 @@ const visible = computed(() => Boolean(props.plan?.selected_topic))
 <template>
   <div
     v-if="visible"
-    class="rounded-lg border border-slate-200/80 bg-slate-50/60 p-3 text-xs dark:border-slate-600/40 dark:bg-slate-900/30"
+    class="review-plan-card"
     data-test="review-content-plan"
     role="note"
   >
-    <div class="mb-1.5 font-semibold text-slate-700 dark:text-slate-200">
+    <div class="review-plan-title">
       {{ t('review.contentPlan.title') }}
     </div>
-    <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300">
-      <dt class="font-medium text-slate-500 dark:text-slate-400">{{ t('review.contentPlan.topic') }}</dt>
+    <dl class="review-plan-grid">
+      <dt>{{ t('review.contentPlan.topic') }}</dt>
       <dd>{{ plan?.selected_topic }}</dd>
-      <dt class="font-medium text-slate-500 dark:text-slate-400">{{ t('review.contentPlan.angle') }}</dt>
+      <dt>{{ t('review.contentPlan.angle') }}</dt>
       <dd>{{ plan?.content_angle }}</dd>
-      <dt class="font-medium text-slate-500 dark:text-slate-400">{{ t('review.contentPlan.audience') }}</dt>
+      <dt>{{ t('review.contentPlan.audience') }}</dt>
       <dd>{{ plan?.target_audience }}</dd>
       <template v-if="plan?.suggested_timing">
-        <dt class="font-medium text-slate-500 dark:text-slate-400">{{ t('review.contentPlan.timing') }}</dt>
+        <dt>{{ t('review.contentPlan.timing') }}</dt>
         <dd>{{ plan.suggested_timing }}</dd>
       </template>
       <template v-if="plan?.hashtags?.length">
-        <dt class="font-medium text-slate-500 dark:text-slate-400">{{ t('review.contentPlan.hashtags') }}</dt>
+        <dt>{{ t('review.contentPlan.hashtags') }}</dt>
         <dd>{{ plan.hashtags.join(' ') }}</dd>
       </template>
     </dl>
-    <div v-if="plan?.key_points?.length" class="mt-1.5">
-      <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+    <div v-if="plan?.key_points?.length" class="review-plan-points">
+      <div class="review-plan-points-label">
         {{ t('review.contentPlan.keyPoints') }}
       </div>
-      <ul class="mt-0.5 list-disc space-y-0.5 pl-4 text-[11px] text-slate-600 dark:text-slate-300">
+      <ul>
         <li v-for="(point, index) in plan.key_points" :key="index">{{ point }}</li>
       </ul>
     </div>
   </div>
 </template>
+
+<style scoped>
+.review-plan-card {
+  border: 1px solid var(--studio-line);
+  border-radius: 16px;
+  background: var(--studio-surface-soft);
+  padding: 0.85rem 1rem;
+  color: var(--studio-ink-soft);
+}
+
+.review-plan-title {
+  margin-bottom: 0.45rem;
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.review-plan-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.28rem 0.85rem;
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.65;
+}
+
+.review-plan-grid dt {
+  color: var(--studio-muted);
+  font-weight: 600;
+}
+
+.review-plan-grid dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.review-plan-points {
+  margin-top: 0.5rem;
+}
+
+.review-plan-points-label {
+  color: var(--studio-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.review-plan-points ul {
+  margin: 0.15rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.7rem;
+  line-height: 1.7;
+  list-style: disc;
+}
+</style>

@@ -1603,7 +1603,7 @@ const handleCancelConfirm = () => {
                           <span class="text-2xl font-extrabold leading-none" :class="scoreClass(getEvaluation(wf.thread_id)!.overall_score, getEvaluationThresholds(wf.thread_id))">
                             {{ getEvaluation(wf.thread_id)!.overall_score?.toFixed(1) }}
                           </span>
-                          <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-medium dark:bg-slate-800 dark:text-slate-400">{{ t('review.evaluation.forReference') }}</span>
+                          <span class="dark-explicit text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-medium dark:bg-slate-800 dark:text-slate-400">{{ t('review.evaluation.forReference') }}</span>
                         </div>
                         <div
                           class="inline-flex self-start px-2 py-0.5 rounded-full text-[10px] font-semibold"
@@ -1664,10 +1664,10 @@ const handleCancelConfirm = () => {
                     </div>
 
                     <!-- Revision hints -->
-                    <div v-if="getEvaluation(wf.thread_id)!.revision_hints?.length" class="rounded-md p-2.5 bg-violet-50/50 border border-violet-200">
-                      <div class="text-[10px] font-semibold text-violet-700 mb-1">{{ t('review.evaluation.hintsTitle') }}</div>
+                    <div v-if="getEvaluation(wf.thread_id)!.revision_hints?.length" class="dark-explicit rounded-md p-2.5 bg-amber-50/70 border border-amber-200/80 dark:border-amber-400/25 dark:bg-amber-950/30">
+                      <div class="dark-explicit text-[10px] font-semibold text-amber-800 dark:text-amber-200 mb-1">{{ t('review.evaluation.hintsTitle') }}</div>
                       <ul class="pl-3 space-y-0.5">
-                        <li v-for="(h, i) in getEvaluation(wf.thread_id)!.revision_hints" :key="i" class="text-[10px] text-slate-600 leading-relaxed">{{ h }}</li>
+                        <li v-for="(h, i) in getEvaluation(wf.thread_id)!.revision_hints" :key="i" class="dark-explicit text-[10px] text-amber-900/80 dark:text-amber-100/80 leading-relaxed">{{ h }}</li>
                       </ul>
                     </div>
                   </div>
@@ -1854,7 +1854,7 @@ const handleCancelConfirm = () => {
                 >
                   {{ getEvaluation(wf.thread_id)!.overall_score == null ? '—' : getEvaluation(wf.thread_id)!.overall_score?.toFixed(1) }}
                 </span>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-medium dark:bg-slate-800 dark:text-slate-400">{{ t('review.evaluation.forReference') }}</span>
+                <span class="dark-explicit text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-medium dark:bg-slate-800 dark:text-slate-400">{{ t('review.evaluation.forReference') }}</span>
               </div>
               <div
                 class="inline-flex self-start px-2 py-0.5 rounded-full text-[10px] font-semibold"

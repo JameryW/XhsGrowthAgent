@@ -802,7 +802,30 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   flip with the page theme and break contrast.
 - **Legacy glass**: `.liquid-glass*` and `.card` are mapped to the Atelier
   surface tokens. Do not add rules to the legacy remap block in `main.css` for
-  new components; theme them with tokens or explicit `dark:` classes.
+  new components; theme them with tokens or explicit `dark:` classes. The
+  legacy dark remap's hard-coded cool slate/teal/violet/rose literals were
+  converted to the warm Atelier equivalents (matching the Tailwind palette
+  remap) so old child nodes without `dark-explicit` no longer turn navy/indigo
+  in dark mode; use `--studio-*` variables for any new rule.
+- **Settings tabs**: the mobile tab list is a horizontal scroller. `Settings.vue`
+  centres the active tab on mount and when `activeTab` changes so deep links
+  such as `?tab=acceptance` or telemetry never open with the selected tab
+  hidden offscreen. Keep `tabsNavRef` on the `<nav>` and `.settings-tab-active`
+  on the selected button when adding tabs.
+- **Settings data tables**: acceptance signoff uses
+  `table.min-w-[640px]` inside a keyboard-focusable (`tabindex="0"`,
+  `role="region"`) overflow-x container so the 5 columns stay readable on
+  mobile; telemetry uses the same focusable region pattern for its 579px-wide
+  breakdown table. Gate statuses are normalized (`trim().toLowerCase()`) and
+  include `pending` / `in_progress` / `signed_pass`, and canonical publish
+  refusal reasons (`human_refusal`, `interlock_incomplete`,
+  `completion_incomplete`, etc.) must have zh/en copy rather than raw keys.
+- **Expanded Review panels**: read-only helper surfaces either opt out of the
+  legacy remap via `dark-explicit` on coloured nodes or use Atelier token
+  primitives (`ReviewContentPlan` → `.review-plan-card`, `ReviewIntentBranch`
+  → `.review-intent-chip`, revision hints → saffron callout). When adding data
+  to the pending-review fixture, keep this dark-mode check: no navy/indigo
+  blocks should remain in the expanded panel.
 - **Mobile chrome**: authenticated mobile pages must not show the floating
   `ThemeToggle` over route content. Theme switching lives in the sidebar
   footer (tablet/desktop) and inside the MobileTabBar "More" menu (mobile).

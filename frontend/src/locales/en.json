@@ -2287,8 +2287,8 @@
     }
   },
   "settings": {
-    "title": "Account & API Key Management",
-    "subtitle": "Manage XHS accounts and API key configuration",
+    "title": "Studio & System Settings",
+    "subtitle": "Manage XHS accounts, global keys, public-page monitoring, and release gates",
     "accounts": "Account List",
     "accountNamePlaceholder": "Account name",
     "addAccount": "Add",
@@ -2354,9 +2354,12 @@
         "conclusion": "Conclusion"
       },
       "status": {
+        "pending": "Pending",
+        "in_progress": "In progress",
         "pending_human_signoff": "Pending human signoff",
         "passed": "Passed",
         "approved": "Approved",
+        "signed_pass": "Signed off",
         "rejected": "Rejected",
         "failed": "Failed",
         "waived": "Waived (risk accepted)",
@@ -2542,7 +2545,11 @@
         "claim_challenge_unresolved": "Unsupported price/policy claim",
         "matrix_collision": "Matrix collision",
         "publish_interlock": "Publish interlock",
-        "commercial_disclosure_required": "Missing commercial disclosure"
+        "commercial_disclosure_required": "Missing commercial disclosure",
+        "human_refusal": "Declined by human reviewer",
+        "unrecognised_decision": "Unrecognised review decision",
+        "interlock_incomplete": "Publish interlock incomplete",
+        "completion_incomplete": "Incomplete deliverables"
       }
     },
     "maturity": {

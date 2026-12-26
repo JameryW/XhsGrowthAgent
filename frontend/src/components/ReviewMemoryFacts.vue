@@ -81,7 +81,7 @@ const maskedFacts = computed(() => {
 <template>
   <details
     v-if="visible"
-    class="rounded-lg border border-emerald-200/80 bg-emerald-50/60 p-3 text-xs dark:border-emerald-500/30 dark:bg-emerald-950/30"
+    class="dark-explicit rounded-lg border border-emerald-200/80 bg-emerald-50/60 p-3 text-xs dark:border-emerald-500/30 dark:bg-emerald-950/30"
     data-test="review-memory-facts"
     role="note"
   >

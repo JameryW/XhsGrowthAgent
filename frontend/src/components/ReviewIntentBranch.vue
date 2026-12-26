@@ -19,7 +19,7 @@ const label = computed(() => {
 <template>
   <span
     v-if="visible"
-    class="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-950/30 dark:text-indigo-200"
+    class="review-intent-chip"
     data-test="review-intent-branch"
     role="note"
     :title="t('review.intentBranch.hint')"
@@ -27,3 +27,18 @@ const label = computed(() => {
     {{ t('review.intentBranch.title') }}：{{ label }}
   </span>
 </template>
+
+<style scoped>
+.review-intent-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(181, 127, 44, 0.22);
+  border-radius: 999px;
+  background: var(--studio-gold-soft);
+  padding: 0.15rem 0.55rem;
+  color: var(--studio-gold-ink);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+</style>

@@ -174,9 +174,15 @@ onUnmounted(() => abortController?.abort())
           <h3 class="dark-explicit text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ t('settings.publicTelemetry.breakdown') }}</h3>
         </div>
         <div v-if="!visibleRows.length" class="px-4 py-10 text-center text-sm text-slate-400">{{ t('settings.publicTelemetry.empty') }}</div>
-        <div v-else class="overflow-x-auto">
+        <div
+          v-else
+          class="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500/50"
+          tabindex="0"
+          role="region"
+          :aria-label="t('settings.publicTelemetry.breakdown')"
+        >
           <table class="min-w-full text-left text-sm">
-            <thead class="dark-explicit bg-slate-50/80 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+            <thead class="dark-explicit bg-slate-50/80 text-xs text-slate-500 [&>tr>th]:whitespace-nowrap dark:bg-slate-800/60 dark:text-slate-400">
               <tr>
                 <th class="px-4 py-3 font-medium">{{ t('settings.publicTelemetry.event') }}</th>
                 <th class="px-4 py-3 font-medium">{{ t('settings.publicTelemetry.dimensions') }}</th>

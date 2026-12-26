@@ -126,4 +126,40 @@ describe('AcceptanceSignoffPanel', () => {
     expect(badge.attributes('data-waived')).toBe('true')
     expect(badge.classes().join(' ')).not.toContain('bg-emerald')
   })
+
+  it('translates pending/signed_pass statuses and exposes a scrollable table region', async () => {
+    mockedGetAcceptanceSignoff.mockResolvedValueOnce({
+      ok: true,
+      disclaimer: 'mirror only',
+      gates: [
+        {
+          id: 'G3', title: '发布权限复核', owner_role: 'release owner', status: 'pending',
+          conclusion: '', signed_by: '', signed_at: '', next_review_at: '',
+        },
+        {
+          id: 'G4', title: '签字通过示例', owner_role: 'release owner', status: 'signed_pass',
+          conclusion: '已签收', signed_by: 'owner', signed_at: '2026-12-20', next_review_at: '',
+        },
+      ],
+      replaces_human_signoff: false,
+    })
+    const wrapper = mount(AcceptanceSignoffPanel, {
+      global: { stubs: { AppIcon: { template: '<span />' } } },
+    })
+    await flushPromises()
+
+    const pending = wrapper.find('[data-status="pending"]')
+    expect(pending.text()).not.toBe('pending')
+    expect(pending.text()).toMatch(/待处理|Pending/i)
+    expect(pending.text()).not.toMatch(/通过|Passed/i)
+
+    const signed = wrapper.find('[data-status="signed_pass"]')
+    expect(signed.attributes('data-passed')).toBe('true')
+    expect(signed.classes().join(' ')).toContain('bg-emerald')
+    expect(signed.text()).not.toBe('signed_pass')
+
+    const region = wrapper.find('[role="region"]')
+    expect(region.attributes('tabindex')).toBe('0')
+    expect(wrapper.find('table').classes()).toContain('min-w-[640px]')
+  })
 })

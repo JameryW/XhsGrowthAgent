@@ -28,7 +28,8 @@ onMounted(async () => {
 })
 
 function isWaivedStatus(status: string): boolean {
-  return status === 'waived_risk_accepted' || status === 'waived'
+  const normalized = status.trim().toLowerCase()
+  return normalized === 'waived_risk_accepted' || normalized === 'waived'
 }
 
 function isWaivedGate(gate: AcceptanceSignoffGate): boolean {
@@ -41,11 +42,12 @@ function isPassedGate(gate: AcceptanceSignoffGate): boolean {
   // Waived must never render as success / passed (even if status string is odd).
   if (isWaivedGate(gate)) return false
   if (typeof gate.is_passed === 'boolean') return gate.is_passed
-  return gate.status === 'passed' || gate.status === 'approved'
+  return ['passed', 'approved', 'signed_pass'].includes(gate.status.trim().toLowerCase())
 }
 
 function statusLabel(status: string): string {
-  const key = `settings.acceptance.status.${status}`
+  const normalized = status.trim().toLowerCase()
+  const key = `settings.acceptance.status.${normalized}`
   const translated = t(key)
   return translated === key ? status : translated
 }
@@ -54,7 +56,8 @@ function statusClass(gate: AcceptanceSignoffGate): string {
   if (isPassedGate(gate)) {
     return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200'
   }
-  if (gate.status === 'rejected' || gate.status === 'failed') {
+  const normalized = gate.status.trim().toLowerCase()
+  if (normalized === 'rejected' || normalized === 'failed') {
     return 'bg-rose-100 text-rose-800 dark:bg-rose-400/15 dark:text-rose-200'
   }
   if (isWaivedGate(gate)) {
@@ -126,10 +129,16 @@ const nextGlobalReview = computed(() => {
       <div v-else-if="loadError" class="py-8 text-center text-xs text-rose-600">
         {{ t('settings.acceptance.loadFailed') }}
       </div>
-      <div v-else class="overflow-x-auto">
-        <table class="min-w-full text-left text-xs">
+      <div
+        v-else
+        class="overflow-x-auto rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/40"
+        tabindex="0"
+        role="region"
+        :aria-label="t('settings.acceptance.title')"
+      >
+        <table class="w-full min-w-[640px] text-left text-xs">
           <thead>
-            <tr class="border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-400 dark:border-slate-700 dark-explicit">
+            <tr class="border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-400 dark:border-slate-700 dark-explicit [&>th]:whitespace-nowrap">
               <th class="px-2 py-2 font-semibold">{{ t('settings.acceptance.cols.gate') }}</th>
               <th class="px-2 py-2 font-semibold">{{ t('settings.acceptance.cols.status') }}</th>
               <th class="px-2 py-2 font-semibold">{{ t('settings.acceptance.cols.owner') }}</th>
@@ -161,8 +170,8 @@ const nextGlobalReview = computed(() => {
                   {{ statusLabel(gate.status) }}
                 </span>
               </td>
-              <td class="px-2 py-3 align-top text-slate-600">{{ gate.owner_role }}</td>
-              <td class="px-2 py-3 align-top text-slate-600">
+              <td class="whitespace-nowrap px-2 py-3 align-top text-slate-600">{{ gate.owner_role }}</td>
+              <td class="whitespace-nowrap px-2 py-3 align-top text-slate-600">
                 {{ gate.next_review_at || t('settings.acceptance.nextReviewPlaceholder') }}
               </td>
               <td class="px-2 py-3 align-top text-slate-500">{{ gateConclusion(gate) }}</td>
