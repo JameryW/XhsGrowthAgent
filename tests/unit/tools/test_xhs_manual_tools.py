@@ -97,6 +97,7 @@ class _Row:
     content = "how much?"
     like_count = 3
     created_at = "2026-10-19"
+    is_reply = ""
 
 
 class TestTheModerationQueueRefusesToSayEmpty:
@@ -143,3 +144,22 @@ class TestTheModerationQueueRefusesToSayEmpty:
                 "created_at": "2026-10-19",
             }
         ]
+
+    async def test_thread_context_is_opt_in(self, resolve, monkeypatch) -> None:
+        monkeypatch.setenv("XHS_AFFTOM", "1")
+        root = _Row()
+        reply = _Row()
+        reply.comment_id = "c2"
+        reply.user_name = "b"
+        reply.content = "谢谢，请问多少钱？"
+        reply.is_reply = "c1"
+        resolve(_Client(rows=[root, reply]))
+
+        rows = await fetch_pending_comments.coroutine(post_id="p1")
+
+        for row in rows:
+            context = row["thread_context"]
+            assert context["root_comment_id"] == "c1"
+            assert context["participants"] == ["b", "someone"]
+            assert "gratitude" in context["affect_cues"]
+            assert "price" in context["affect_cues"]

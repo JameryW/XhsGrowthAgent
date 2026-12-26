@@ -576,7 +576,7 @@ async def fetch_pending_comments(
         require_readable(client, "fetch_pending_comments")
         comments = await client.get_comments(post_id=post_id, limit=limit)
 
-        return [
+        rows = [
             {
                 "comment_id": c.comment_id,
                 "post_id": c.post_id,
@@ -588,6 +588,31 @@ async def fetch_pending_comments(
             }
             for c in comments
         ]
+        from backend.services.affective_threads import (
+            affective_thread_enabled,
+            build_thread_contexts,
+        )
+
+        if not affective_thread_enabled():
+            return rows
+        contexts = build_thread_contexts(
+            [
+                {
+                    "comment_id": c.comment_id,
+                    "user_name": c.user_name,
+                    "content": c.content,
+                    "reply_to": c.is_reply,
+                }
+                for c in comments
+            ]
+        )
+        enriched: list[dict[str, Any]] = []
+        for row, comment in zip(rows, comments, strict=True):
+            context = contexts.get(comment.comment_id)
+            if context is not None:
+                row["thread_context"] = context
+            enriched.append(row)
+        return enriched
 
     finally:
         await client.close()
