@@ -53,7 +53,7 @@ Start with the overview, then use the detailed panels to inspect each surface. E
   <img src="docs/assets/readme/live-home.png" alt="Framed Public XHS Growth Agent Showcase hero panel" width="100%">
 </p>
 
-*Captured from the live public deployment on 2026-12-26. The Atelier landing pairs an editorial serif hero and paper dossier card with a capability rail that pauses on hover and offscreen.*
+*Captured from the live public deployment on 2026-12-26 in its default dark theme. The homepage offers only a dark/light toggle (no follow-system state), pairs the editorial serif hero and paper dossier card with the layered warm-paper atmosphere, and pauses the capability rail on hover/offscreen.*
 
 ### Workflow Replay
 
@@ -61,7 +61,7 @@ Start with the overview, then use the detailed panels to inspect each surface. E
   <img src="docs/assets/readme/live-replay.png" alt="Framed Public XHS Growth Agent Workflow Replay introduction panel" width="100%">
 </p>
 
-*Captured from the live public deployment on 2026-12-26. The replay keeps key decisions and generated outputs inspectable in the same warm-paper Atelier language.*
+*Captured from the live public deployment on 2026-12-26 in the dark theme carried over from the homepage. The replay keeps key decisions and generated outputs inspectable in the same warm-paper Atelier language.*
 
 The public sample demonstrates:
 
@@ -72,7 +72,7 @@ The public sample demonstrates:
 
 ### Authenticated workspace feature panels
 
-The signed-in workspace adds account-scoped creation and growth operations on top of the public case viewer. The workspace panels below are captured on 2026-12-26 with deterministic local QA fixtures — account names, KPI values, posts, and drafts are fictional sample data, and no private workspace data is shipped. Each image shows a complete Atelier interface region in its current visual language.
+The signed-in workspace adds account-scoped creation and growth operations on top of the public case viewer. The workspace panels below are captured on 2026-12-26 with deterministic local QA fixtures, starting from the homepage's default dark theme — account names, KPI values, posts, and drafts are fictional sample data, and no private workspace data is shipped. Each image shows a complete Atelier interface region in its current visual language.
 
 <p align="center">
   <img src="docs/assets/readme/authenticated-create.png" alt="Framed redacted authenticated Start Creating panel showing three creation modes and quick entry points" width="100%">
