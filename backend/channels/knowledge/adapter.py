@@ -7,6 +7,7 @@ be imported into either vault without vendor lock-in.  Writes stay local.
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import Mapping
 from typing import Any
@@ -26,12 +27,36 @@ class KnowledgeVaultAdapter(LocalBundleChannelAdapter):
     """Markdown knowledge card exporter for Notion / Obsidian vaults."""
 
     def __init__(self, platform: ChannelPlatform = "obsidian") -> None:
-        if platform not in {"notion", "obsidian"}:
+        if platform not in {"notion", "obsidian", "github"}:
             raise ValueError(
-                f"KnowledgeVaultAdapter only supports 'notion' or 'obsidian', got {platform}"
+                "KnowledgeVaultAdapter only supports 'notion', 'obsidian' or 'github', "
+                f"got {platform}"
             )
         super().__init__(platform)
         self.format_kind = f"{platform}_knowledge_note"
+
+    async def read_signals(self, binding_id: str, query: Mapping[str, Any]) -> list[dict[str, Any]]:
+        """Read markdown notes from an explicitly configured local directory.
+
+        ``source_dir`` (or ``vault_dir``) must be present in the query; the
+        import route builds it from the owner-scoped channel binding config.
+        This adapter never scans implicit user directories or follows symlinks.
+        """
+        _ = binding_id
+        source_dir = str(query.get("source_dir") or query.get("vault_dir") or "").strip()
+        if not source_dir:
+            return []
+        try:
+            max_files = int(query.get("max_files", 50))
+        except (TypeError, ValueError):
+            max_files = 50
+        from backend.channels.knowledge.reader import scan_local_markdown
+
+        return await asyncio.to_thread(
+            scan_local_markdown,
+            source_dir,
+            max_files=max_files,
+        )
 
     async def adapt_preview(
         self,
@@ -84,6 +109,16 @@ class KnowledgeVaultAdapter(LocalBundleChannelAdapter):
                     "## 返回链接",
                     "",
                     "[[Personal Brain]] · [[Canonical Assets]]",
+                    "",
+                ]
+            )
+        elif self.platform == "github":
+            lines.extend(
+                [
+                    "## GitHub 归档提示",
+                    "",
+                    "将本文件放入仓库 `docs/knowledge/` 目录；frontmatter 保留 "
+                    "asset_id 与 evidence_ids，便于文档站点或 Actions 反向追溯。",
                     "",
                 ]
             )

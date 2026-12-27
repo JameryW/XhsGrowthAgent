@@ -59,5 +59,6 @@ def get_default_channel_registry() -> ChannelRegistry:
         reg.register(VideoChannelAdapter())
         reg.register(KnowledgeVaultAdapter("notion"))
         reg.register(KnowledgeVaultAdapter("obsidian"))
+        reg.register(KnowledgeVaultAdapter("github"))
         _DEFAULT_REGISTRY = reg
     return _DEFAULT_REGISTRY

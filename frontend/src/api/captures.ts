@@ -1,7 +1,14 @@
 import client from './client'
 import type { CreatorModel, EvidenceProposal } from './creatorAgent'
 
-export type CaptureSourceKind = 'note' | 'url' | 'conversation' | 'reflection' | 'code' | 'rss'
+export type CaptureSourceKind =
+  | 'note'
+  | 'url'
+  | 'conversation'
+  | 'reflection'
+  | 'code'
+  | 'rss'
+  | 'vault'
 export type CaptureStatus = 'inbox' | 'distilled' | 'archived'
 
 export interface DistilledCard {

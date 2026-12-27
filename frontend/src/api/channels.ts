@@ -5,6 +5,15 @@ export interface ChannelAdapterInfo {
   capabilities: string[]
 }
 
+export interface KnowledgeImportResult {
+  channel_id: string
+  platform: string
+  scanned: number
+  created: number
+  skipped_existing: number
+  capture_ids: string[]
+}
+
 export interface CanonicalAsset {
   asset_id: string
   person_id: string
@@ -103,4 +112,13 @@ export async function publishDistributionRun(
 
 export async function reconcileDistributionRun(runId: string): Promise<ChannelDistributionRun> {
   return client.post(`/channels/runs/${encodeURIComponent(runId)}/reconcile`)
+}
+
+export async function importKnowledgeFromChannel(
+  channelId: string,
+  limit = 50,
+): Promise<KnowledgeImportResult> {
+  return client.post(`/channels/bindings/${encodeURIComponent(channelId)}/import-knowledge`, {
+    limit,
+  })
 }

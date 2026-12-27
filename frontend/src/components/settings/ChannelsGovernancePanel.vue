@@ -21,6 +21,7 @@ import {
   type QuotaUsage,
   type ScheduledJob,
 } from '@/api/scheduler'
+import { importKnowledgeFromChannel, type KnowledgeImportResult } from '@/api/channels'
 
 const { t } = useI18n()
 const toastStore = useToastStore()
@@ -33,12 +34,28 @@ const newPlatform = ref('own_site')
 const newAccountRef = ref('')
 const newChannelName = ref('')
 const newExportDir = ref('')
+const newSourceDir = ref('')
+const importingChannelId = ref<string | null>(null)
+const importResults = ref<Record<string, KnowledgeImportResult>>({})
 
 const jobs = ref<ScheduledJob[]>([])
 const quota = ref<QuotaPolicy | null>(null)
 const usage = ref<QuotaUsage | null>(null)
 
-const platformOptions = ['xhs', 'own_site', 'newsletter', 'wechat_mp', 'jike', 'x']
+const platformOptions = [
+  'xhs',
+  'own_site',
+  'newsletter',
+  'wechat_mp',
+  'jike',
+  'x',
+  'podcast',
+  'video',
+  'notion',
+  'obsidian',
+  'github',
+]
+const knowledgePlatforms = new Set(['notion', 'obsidian', 'github'])
 
 async function loadAll() {
   const [idRes, jobRes, quotaRes] = await Promise.allSettled([
@@ -72,6 +89,7 @@ async function handleBindChannel() {
   if (!newAccountRef.value.trim()) return
   const config: Record<string, unknown> = {}
   if (newExportDir.value.trim()) config.export_dir = newExportDir.value.trim()
+  if (newSourceDir.value.trim()) config.source_dir = newSourceDir.value.trim()
   await bindChannel({
     platform: newPlatform.value,
     account_ref: newAccountRef.value.trim(),
@@ -82,6 +100,7 @@ async function handleBindChannel() {
   newAccountRef.value = ''
   newChannelName.value = ''
   newExportDir.value = ''
+  newSourceDir.value = ''
   toastStore.success(t('governance.channelBound'))
   await loadAll()
 }
@@ -89,6 +108,22 @@ async function handleBindChannel() {
 async function handleUnbind(channelId: string) {
   await unbindChannel(channelId)
   await loadAll()
+}
+
+async function handleImportKnowledge(channel: ChannelBinding) {
+  importingChannelId.value = channel.channel_id
+  try {
+    const result = await importKnowledgeFromChannel(channel.channel_id)
+    importResults.value = { ...importResults.value, [channel.channel_id]: result }
+    toastStore.success(
+      t('governance.knowledgeImported', {
+        created: result.created,
+        skipped: result.skipped_existing,
+      }),
+    )
+  } finally {
+    importingChannelId.value = null
+  }
 }
 
 async function handleSaveQuotas() {
@@ -146,19 +181,39 @@ onMounted(() => {
             <span class="font-medium text-[var(--studio-ink)]">{{ ch.display_name }}</span>
             <span class="text-xs text-[var(--studio-muted)]">{{ ch.account_ref }}</span>
           </div>
-          <button type="button" class="studio-btn studio-btn-quiet studio-btn-sm" @click="handleUnbind(ch.channel_id)">
-            <AppIcon name="Trash2" size="xs" variant="muted" />
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              v-if="knowledgePlatforms.has(ch.platform)"
+              type="button"
+              class="studio-btn studio-btn-pine studio-btn-sm"
+              :disabled="importingChannelId === ch.channel_id"
+              @click="handleImportKnowledge(ch)"
+            >
+              <AppIcon name="Database" size="xs" variant="white" />
+              <span>{{ importingChannelId === ch.channel_id ? t('governance.importingKnowledge') : t('governance.importKnowledgeBtn') }}</span>
+            </button>
+            <button type="button" class="studio-btn studio-btn-quiet studio-btn-sm" @click="handleUnbind(ch.channel_id)">
+              <AppIcon name="Trash2" size="xs" variant="muted" />
+            </button>
+          </div>
+          <div v-if="importResults[ch.channel_id]" class="w-full text-xs text-[var(--studio-muted)]">
+            {{ t('governance.knowledgeImportSummary', {
+              scanned: importResults[ch.channel_id].scanned,
+              created: importResults[ch.channel_id].created,
+              skipped: importResults[ch.channel_id].skipped_existing,
+            }) }}
+          </div>
         </div>
       </div>
 
-      <div class="grid gap-2 sm:grid-cols-4">
+      <div class="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
         <select v-model="newPlatform" class="gov-input">
           <option v-for="p in platformOptions" :key="p" :value="p">{{ p }}</option>
         </select>
         <input v-model="newAccountRef" class="gov-input" :placeholder="t('governance.accountRef')" />
         <input v-model="newChannelName" class="gov-input" :placeholder="t('governance.channelName')" />
         <input v-model="newExportDir" class="gov-input" :placeholder="t('governance.exportDir')" />
+        <input v-model="newSourceDir" class="gov-input" :placeholder="t('governance.sourceDir')" />
       </div>
       <button
         type="button"

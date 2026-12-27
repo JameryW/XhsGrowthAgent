@@ -72,6 +72,10 @@ class PublishRunRequest(BaseModel):
     dry_run: bool = True
 
 
+class KnowledgeImportRequest(BaseModel):
+    limit: int = Field(default=50, ge=1, le=200)
+
+
 def _not_found(label: str, rid: str) -> APIError:
     return APIError(
         code=ErrorCode.WORKFLOW_NOT_FOUND,
@@ -85,6 +89,29 @@ def _not_found(label: str, rid: str) -> APIError:
 async def list_adapters() -> ApiResponse[list[dict[str, object]]]:
     """List registered ChannelAdapter plugins and capabilities."""
     return success(data=get_default_channel_registry().list_adapters())
+
+
+@router.post("/bindings/{channel_id}/import-knowledge")
+async def import_channel_knowledge(
+    channel_id: str,
+    request: KnowledgeImportRequest,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Read configured local Markdown into vault captures (unverified external evidence)."""
+    from backend.services.knowledge_import import import_channel_signals
+
+    owner = str(user["id"]).strip()
+    try:
+        result = await import_channel_signals(
+            owner_user_id=owner,
+            channel_id=channel_id,
+            limit=request.limit,
+        )
+    except ValueError as exc:
+        raise ValidationError("channel_id", str(exc)) from exc
+    if result is None:
+        raise _not_found("channel_binding", channel_id)
+    return success(data=result)
 
 
 @router.get("/assets")

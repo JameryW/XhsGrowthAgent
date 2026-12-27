@@ -32,6 +32,7 @@ ChannelPlatform = Literal[
     "video",
     "notion",
     "obsidian",
+    "github",
 ]
 
 

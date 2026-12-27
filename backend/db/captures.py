@@ -39,6 +39,7 @@ class CaptureSourceKind(StrEnum):
     REFLECTION = "reflection"
     CODE = "code"
     RSS = "rss"
+    VAULT = "vault"
 
 
 class CaptureStatus(StrEnum):

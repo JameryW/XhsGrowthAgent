@@ -47,6 +47,7 @@ EXTERNAL_SOURCE_KINDS: frozenset[CaptureSourceKind] = frozenset(
         CaptureSourceKind.RSS,
         CaptureSourceKind.CONVERSATION,
         CaptureSourceKind.CODE,
+        CaptureSourceKind.VAULT,
     }
 )
 
