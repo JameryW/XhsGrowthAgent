@@ -53,7 +53,7 @@ Start with the overview, then use the detailed panels to inspect each surface. E
   <img src="docs/assets/readme/live-home.png" alt="Framed Public XHS Growth Agent Showcase hero panel" width="100%">
 </p>
 
-*Captured from the live public deployment on 2026-12-26 in its default dark theme. The homepage offers only a dark/light toggle (no follow-system state), pairs the editorial serif hero and paper dossier card with the layered warm-paper atmosphere, and pauses the capability rail on hover/offscreen.*
+*Captured from the live public deployment on 2026-12-27 in its default dark theme. The homepage offers only a dark/light toggle (no follow-system state), pairs the editorial serif hero and pearl-blush dossier card with the aurora-ink atmosphere, switches between Chinese and English from the header, and pauses the capability rail on hover/offscreen.*
 
 Below the hero, the Showcase is also a product tour in its own right:
 
@@ -81,7 +81,7 @@ The landing page keeps its dark/light binary control, and all new copy is availa
   <img src="docs/assets/readme/live-replay.png" alt="Framed Public XHS Growth Agent Workflow Replay introduction panel" width="100%">
 </p>
 
-*Captured from the live public deployment on 2026-12-26 in the dark theme carried over from the homepage. The replay keeps key decisions and generated outputs inspectable in the same warm-paper Atelier language.*
+*Captured from the live public deployment on 2026-12-27 in the dark theme. The replay keeps key decisions and generated outputs inspectable in the same pearl-ivory / aubergine-ink Atelier language, with language and theme controls in the header.*
 
 The public sample demonstrates:
 
@@ -92,7 +92,7 @@ The public sample demonstrates:
 
 ### Authenticated workspace feature panels
 
-The signed-in workspace adds account-scoped creation and growth operations on top of the public case viewer. The workspace panels below are captured on 2026-12-26 with deterministic local QA fixtures, starting from the homepage's default dark theme — account names, KPI values, posts, and drafts are fictional sample data, and no private workspace data is shipped. Each image shows a complete Atelier interface region in its current visual language.
+The signed-in workspace adds account-scoped creation and growth operations on top of the public case viewer. The workspace panels below are captured on 2026-12-27 with deterministic local QA fixtures, starting from the homepage's default dark theme — account names, KPI values, posts, and drafts are fictional sample data, and no private workspace data is shipped. Each image shows a complete Atelier interface region in its current visual language.
 
 <p align="center">
   <img src="docs/assets/readme/authenticated-create.png" alt="Framed redacted authenticated Start Creating panel showing three creation modes and quick entry points" width="100%">
@@ -209,7 +209,7 @@ The public Showcase and Replay are safe-to-browse entry points. The private work
 
 ### Frontend experience and performance
 
-- **One Atelier visual language** — `.studio-card`, `.studio-btn`, `.studio-field`, `.studio-chip`, `.studio-eyebrow` and related primitives in `frontend/src/styles/atelier.css` cover public pages, creation, dashboard, review, history, analytics, evaluation, settings, and help. Tailwind's stock color scales and `white`/`black` are remapped onto the warm Atelier scales in `tailwind.config.js`; the legacy dark-mode remap in `main.css` has also been converted to warm equivalents so old child nodes no longer leak navy or indigo blocks in dark mode. `#app` is transparent so the fixed warm-paper mesh shows above `html/body` while negative z-index keeps it behind content (do not add `isolation` to `.app-shell`, which would trap the mobile tab bar beneath teleported scrims).
+- **One Atelier visual language** — `.studio-card`, `.studio-btn`, `.studio-field`, `.studio-chip`, `.studio-eyebrow` and related primitives in `frontend/src/styles/atelier.css` cover public pages, creation, dashboard, review, history, analytics, evaluation, settings, and help. Tailwind's stock color scales and `white`/`black` are remapped onto the pearl/aubergine Atelier scales in `tailwind.config.js`; the legacy dark-mode remap in `main.css` has also been converted to matching equivalents so old child nodes no longer leak navy or indigo blocks in dark mode. `#app` is transparent so the fixed pearl-paper mesh shows above `html/body` while negative z-index keeps it behind content (do not add `isolation` to `.app-shell`, which would trap the mobile tab bar beneath teleported scrims).
 - **Paper atmosphere** — Showcase and the signed-in Start page use a pearl-blush ivory / aubergine-ink paper base with four soft animated color fields — coral, saffron, teal and plum — drifting over 22–32 s with modest `translate3d`, opacity and ≤1.04 scale changes; the public canvas also carries a 28 s slow grain translate and faint **static** concentric contour rings (never spinning sunbursts). Inside the dark editorial heroes, a second cluster of four aurora glows (coral + gold + pine + plum, 20–30 s) shifts color across the main panels themselves, and cards carry a fine inset top highlight for tactile depth. On fine-pointer desktops, `v-pointer-glow` adds one rAF-throttled, compositor-translated multi-color pearl that softly follows the cursor within each Hero and fades on leave; coarse pointers, touch and reduced-motion install no listeners. All of it uses `transform` / `opacity` only, adding life and color without saturated brown washes; mobile and reduced-motion keep the four-color static layers but stop all drift and glow loops. Other workspace routes keep the quieter static mesh.
 - **Workspace ambience** — every workspace `PageHeader` carries a soft halo in its own semantic tone that drifts gently over 26 s; the halo pauses offscreen via `v-motion-pause` and stays static on mobile/reduced-motion. The dashboard hero pairs its tone-tinted main aura with a complementary 24 s teal/plum glow, so dense pages inherit colour and motion without adding layers behind their reading content.
 - **Homepage theme** — both homepage surfaces (public Showcase `/` and signed-in Start `/start`) offer only dark/light switching and default to dark when no explicit light/dark choice exists; a stored `system` preference is promoted to explicit dark on these routes. Other pages retain the three-state light → dark → system control. The early boot script in `index.html` applies dark before first paint, and the choice persists through `xhs-theme-mode`.
