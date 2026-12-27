@@ -791,8 +791,12 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   `#10110f` / `#0a0b09`. Light tokens: canvas `#faf6f4`, deep `#f1e9e6`,
   surface `#fffdfc`, raised `#ffffff`, soft `#fcf8f6`, strong `#f1e8e5`,
   ink `#282127`, ink-soft `#584d54`, muted `#776b72`, faint `#95878f`, line
-  `rgba(64,44,55,.11)`; stage `#302a35` (soft `#423a49`), sidebar `#2a252f`
-  (raised `#3b3443`). Dark tokens: canvas `#211e26`, deep `#19161d`, surface
+  `rgba(64,44,55,.11)`; base stage `#302a35` (soft `#423a49`) is reserved
+  for dark-stage primitives and small inverse controls in light mode; light
+  Home / Showcase / Login heroes and Showcase `.featured-side` / Dashboard
+  `.dash-next` override it with pearl pastel gradients (see light-mode budget
+  below). Light sidebar tokens are pearl `#fbf5f4` (raised `#fffdfc`, line
+  `rgba(64,44,55,.11)`, ink `#282127`, muted `#5f535b`, faint `#74666e`). Dark tokens: canvas `#211e26`, deep `#19161d`, surface
   `#2d2932`, raised `#39343f`, soft `#332e39`, strong `#443d49`, ink `#fbf3f7`,
   ink-soft `#e4d8e0`, muted `#c9bac5`, faint `#a595a3`, line
   `rgba(252,240,247,.14)`; stage `#34303a`, sidebar `#1c1921`, lines brighter.
@@ -812,6 +816,23 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   4.73:1, accent/canvas 4.57:1; dark ink/canvas 15.07:1, muted/canvas 8.85:1,
   muted/surface 7.67:1; dark coral/gold/plum/ocean on canvas
   7.14/10.62/8.75/10.51:1. Default dark + binary home theme remain unchanged.
+- **Light-mode dark-area budget (2026-12-27 final)**: user feedback was
+  "亮色模式下，暗部太多了". Light mode must never show a full dark sidebar,
+  dark hero, dark login brand stage or dark next-action banner. Root
+  `--studio-sidebar*` is pearl in `:root`; dark values live only under
+  `html.dark`. `Navbar.vue` carries a complete `html:not(.dark)` block for the
+  old hard-coded white alpha fills/icons/language hover. Home `.home-hero`,
+  Showcase `.hero-stage` + `.featured-side`, Login `.login-stage` and
+  Dashboard `.dash-next` override their backgrounds with pearl/pastel washes
+  and local stage ink vars (`--studio-stage-ink/-muted/-line` → ink/muted/line),
+  plus accent-ink labels, light borders, soft shadows and readable icons
+  (white-variant AppIcons inside pale tiles need a scoped color override).
+  Light `.studio-btn-ink` is plum `#7f5b98` / hover plum-ink with white text;
+  account active pills are accent-soft, status filters pine-soft, Replay
+  `button.bg-slate-900` accent-soft; Showcase active filter chips accent-soft.
+  Every change is gated with `html:not(.dark)`; verify dark screenshots still
+  show the aubergine stage/sidebar. Never fix a light-mode contrast bug by
+  darkening the whole surface; choose a tinted light semantic surface first.
 - **Palette-wide compatibility**: `tailwind.config.js` remaps Tailwind's stock
   scales (`slate/gray`, `rose/red/pink`, `violet/purple/fuchsia/indigo`,
   `teal/cyan/emerald/green/sky/blue`, `amber/orange/yellow`) and `white/black`

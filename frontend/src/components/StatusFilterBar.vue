@@ -117,6 +117,13 @@ const emit = defineEmits<{
   opacity: 0.62;
 }
 
+html:not(.dark) .status-filter-chip-active,
+html:not(.dark) .status-filter-chip-active:hover {
+  border-color: rgba(21, 125, 112, 0.28);
+  background: var(--studio-pine-soft);
+  color: var(--studio-pine-ink);
+}
+
 @media (min-width: 640px) {
   .status-filter {
     flex-direction: row;

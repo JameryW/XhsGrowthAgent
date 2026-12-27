@@ -1037,4 +1037,17 @@ html.dark .replay-v2 {
   background: var(--studio-pine-soft);
   color: var(--studio-pine-ink);
 }
+
+/* Light theme selects a view with a soft cinnabar pill rather than a dark
+   slate block; the dark theme keeps its original high-contrast selection. */
+html:not(.dark) .replay-v2 button.bg-slate-900 {
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+  box-shadow: inset 0 0 0 1px rgba(207, 57, 49, 0.24);
+}
+
+html:not(.dark) .replay-v2 button.bg-slate-900:hover {
+  background: #fbe0dc;
+  color: var(--studio-accent-ink);
+}
 </style>

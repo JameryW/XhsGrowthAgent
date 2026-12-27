@@ -1045,6 +1045,28 @@ onUnmounted(() => {
   line-height: 1.65;
 }
 
+html:not(.dark) .dash-next {
+  border-color: rgba(207, 57, 49, 0.16);
+  background:
+    radial-gradient(20rem 12rem at 96% 10%, rgba(243, 202, 128, 0.17), transparent 68%),
+    linear-gradient(135deg, #fff8f6 0%, #fdf2ed 55%, #f8f2fb 100%);
+  color: var(--studio-ink);
+  box-shadow: 0 20px 38px -28px rgba(104, 72, 98, 0.38);
+}
+
+html:not(.dark) .dash-next-icon {
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .dash-next-title {
+  color: var(--studio-ink);
+}
+
+html:not(.dark) .dash-next-desc {
+  color: var(--studio-ink-soft);
+}
+
 @media (min-width: 640px) {
   .dash-hero-top {
     flex-direction: row;

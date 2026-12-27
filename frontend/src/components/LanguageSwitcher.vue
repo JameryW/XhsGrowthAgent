@@ -153,6 +153,10 @@ function toggleLanguage() {
   background: rgba(255, 249, 240, 0.07);
 }
 
+html:not(.dark) .language-switcher--sidebar .lang-option:hover {
+  background: rgba(127, 91, 152, 0.075);
+}
+
 .language-switcher--sidebar .lang-option[aria-pressed="true"] {
   color: var(--studio-pine-ink);
   background: rgba(135, 220, 204, 0.15);

@@ -462,4 +462,49 @@ function safeRedirect(raw: unknown): string {
     border-radius: 22px;
   }
 }
+
+/* Light theme: the brand cover shares the pearl-paper hero language instead
+   of leaving a dark half-panel on an otherwise bright sign-in page. */
+html:not(.dark) .login-shell {
+  border-color: rgba(127, 91, 152, 0.14);
+  box-shadow: 0 34px 74px -42px rgba(104, 72, 98, 0.32);
+}
+
+html:not(.dark) .login-stage {
+  --studio-stage-ink: var(--studio-ink);
+  --studio-stage-muted: var(--studio-muted);
+  background:
+    radial-gradient(24rem 22rem at 8% 104%, rgba(135, 220, 204, 0.15), transparent 68%),
+    linear-gradient(145deg, #fffdfc 0%, #fff4f2 46%, #f4f0fa 100%);
+  color: var(--studio-ink);
+}
+
+html:not(.dark) .login-stage-grid {
+  background-image:
+    linear-gradient(rgba(64, 44, 55, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(64, 44, 55, 0.07) 1px, transparent 1px);
+}
+
+html:not(.dark) .login-stage-glow {
+  background:
+    radial-gradient(circle at 26% 78%, rgba(255, 137, 124, 0.22), transparent 45%),
+    radial-gradient(circle at 80% 16%, rgba(207, 167, 236, 0.19), transparent 48%),
+    radial-gradient(circle at 82% 86%, rgba(135, 220, 204, 0.16), transparent 48%);
+}
+
+html:not(.dark) .login-stage::after {
+  color: rgba(127, 91, 152, 0.075);
+}
+
+html:not(.dark) .login-stage-eyebrow {
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .login-stage-rule {
+  background: var(--studio-line-strong);
+}
+
+html:not(.dark) .login-stage-mark {
+  box-shadow: 0 14px 28px -16px rgba(207, 57, 49, 0.55);
+}
 </style>

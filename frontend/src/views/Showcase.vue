@@ -1325,28 +1325,28 @@ html.dark .showcase-studio::after {
 .hero-case-card {
   /* The dossier is a light paper artifact even when the public page uses the
      dark canvas, so it pins the light token set for all of its children. */
-  --studio-canvas: #fffaf7;
-  --studio-surface: #fffaf7;
-  --studio-surface-soft: #f8eee9;
-  --studio-ink: #241d17;
-  --studio-ink-soft: #4f463d;
-  --studio-muted: #7a6c5e;
-  --studio-faint: #948576;
+  --studio-canvas: #fffdfc;
+  --studio-surface: #fffdfc;
+  --studio-surface-soft: #fcf8f6;
+  --studio-ink: #282127;
+  --studio-ink-soft: #584d54;
+  --studio-muted: #776b72;
+  --studio-faint: #95878f;
   --studio-line: rgba(64, 44, 55, 0.12);
   --studio-line-strong: rgba(64, 44, 55, 0.22);
-  --studio-accent: #c94239;
-  --studio-accent-soft: #f8e1d8;
-  --studio-accent-ink: #9f2d27;
-  --studio-pine-soft: #e2eee7;
-  --studio-pine-ink: #1e6757;
-  --studio-gold-soft: #f4e4c9;
-  --studio-gold-ink: #7b551a;
+  --studio-accent: #cf3931;
+  --studio-accent-soft: #fde8e5;
+  --studio-accent-ink: #a22b25;
+  --studio-pine-soft: #e2f4ef;
+  --studio-pine-ink: #0f6558;
+  --studio-gold-soft: #fcf0d9;
+  --studio-gold-ink: #825712;
   position: relative;
   border-radius: 24px;
-  background: #fffaf7;
+  background: #fffdfc;
   padding: clamp(1.15rem, 2.1vw, 1.65rem);
-  color: #241d17;
-  box-shadow: 0 30px 54px -26px rgba(30, 18, 9, 0.42);
+  color: #282127;
+  box-shadow: 0 30px 54px -26px rgba(72, 42, 58, 0.32);
   transform: rotate(-0.9deg);
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -2399,5 +2399,164 @@ html.dark .showcase-studio::after {
   .rail-copy:last-child {
     display: none;
   }
+}
+
+/* Light theme: the editorial cover is a bright pearl sheet with pastel light
+   fields. Dark mode keeps the full aubergine stage untouched. */
+html:not(.dark) .hero-stage {
+  --studio-stage-ink: var(--studio-ink);
+  --studio-stage-muted: var(--studio-muted);
+  --studio-stage-line: var(--studio-line);
+  border-color: rgba(127, 91, 152, 0.16);
+  background:
+    radial-gradient(32rem 26rem at 95% -10%, rgba(255, 137, 124, 0.17), transparent 70%),
+    radial-gradient(26rem 22rem at 5% 108%, rgba(135, 220, 204, 0.14), transparent 70%),
+    linear-gradient(135deg, #fffdfc 0%, #fff7f4 48%, #f7f2fb 100%);
+  color: var(--studio-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 32px 58px -40px rgba(104, 72, 98, 0.42);
+}
+
+html:not(.dark) .hero-stage::before {
+  background-image:
+    linear-gradient(rgba(64, 44, 55, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(64, 44, 55, 0.07) 1px, transparent 1px);
+}
+
+html:not(.dark) .hero-stage::after {
+  border-color: rgba(127, 91, 152, 0.11);
+  box-shadow: 0 0 0 4rem rgba(127, 91, 152, 0.04), 0 0 0 8rem rgba(127, 91, 152, 0.026);
+}
+
+html:not(.dark) .hero-stage-glow {
+  background: radial-gradient(circle, rgba(255, 137, 124, 0.2) 0%, rgba(255, 137, 124, 0.075) 40%, transparent 70%);
+}
+
+html:not(.dark) .hero-stage-glow-gold {
+  background: radial-gradient(circle, rgba(243, 202, 128, 0.21), rgba(224, 168, 74, 0.055) 44%, transparent 72%);
+}
+
+html:not(.dark) .hero-stage-glow-pine {
+  background: radial-gradient(circle, rgba(135, 220, 204, 0.2), rgba(21, 125, 112, 0.055) 44%, transparent 72%);
+}
+
+html:not(.dark) .hero-stage-glow-plum {
+  background: radial-gradient(circle, rgba(207, 167, 236, 0.2), rgba(127, 91, 152, 0.05) 44%, transparent 72%);
+}
+
+html:not(.dark) .hero-stage .pointer-glow-layer {
+  background: radial-gradient(
+    circle,
+    rgba(255, 137, 124, 0.18),
+    rgba(243, 202, 128, 0.14) 28%,
+    rgba(135, 220, 204, 0.11) 45%,
+    rgba(207, 167, 236, 0.08) 60%,
+    transparent 74%
+  );
+}
+
+html:not(.dark) .hero-stage-rule {
+  background: var(--studio-accent);
+}
+
+html:not(.dark) .hero-tag {
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .hero-tag-dot {
+  background: var(--studio-accent);
+}
+
+html:not(.dark) .hero-tag-dot::after {
+  border-color: rgba(207, 57, 49, 0.36);
+}
+
+html:not(.dark) .hero-title-accent {
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .hero-desc {
+  color: var(--studio-ink-soft);
+}
+
+html:not(.dark) .hero-proof {
+  color: var(--studio-muted);
+}
+
+html:not(.dark) .hero-proof :deep(svg) {
+  color: var(--studio-pine) !important;
+}
+
+html:not(.dark) .hero-actions .studio-btn-stage-line {
+  border-color: var(--studio-line-strong);
+  background: rgba(255, 253, 252, 0.78);
+  color: var(--studio-ink);
+}
+
+html:not(.dark) .hero-actions .studio-btn-stage-line:hover {
+  border-color: var(--studio-accent);
+  background: #ffffff;
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .hero-actions .studio-btn-stage-line :deep(svg) {
+  color: currentColor !important;
+}
+
+html:not(.dark) .hero-case-backplate {
+  border-color: rgba(127, 91, 152, 0.18);
+}
+
+html:not(.dark) .filter-chip-active,
+html:not(.dark) .filter-chip-active:hover {
+  border-color: rgba(207, 57, 49, 0.32);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .featured-side {
+  --studio-stage-ink: var(--studio-ink);
+  --studio-stage-muted: var(--studio-muted);
+  border-right: 1px solid var(--studio-line);
+  background:
+    radial-gradient(20rem 18rem at 100% 100%, rgba(207, 167, 236, 0.16), transparent 70%),
+    linear-gradient(140deg, #fff8f5 0%, #fdf1ed 48%, #f8f2fb 100%);
+  color: var(--studio-ink);
+}
+
+html:not(.dark) .featured-side::after {
+  color: rgba(127, 91, 152, 0.07);
+}
+
+html:not(.dark) .featured-side-label {
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .featured-side-title {
+  color: var(--studio-ink);
+}
+
+html:not(.dark) .featured-side-copy,
+html:not(.dark) .featured-side-meta {
+  color: var(--studio-ink-soft);
+}
+
+html:not(.dark) .featured-side-meta .case-mode {
+  border-color: var(--studio-line);
+  background: rgba(255, 253, 252, 0.72);
+  color: var(--studio-ink-soft);
+}
+
+html:not(.dark) .featured-side-foot .studio-btn-stage {
+  background: var(--studio-accent-fill);
+  color: #fffaf4;
+  box-shadow: 0 12px 24px -16px rgba(203, 67, 57, 0.55);
+}
+
+html:not(.dark) .featured-side-foot .studio-btn-stage:hover {
+  background: var(--studio-accent-fill-hover);
+}
+
+html:not(.dark) .featured-side-foot .studio-btn-stage :deep(svg) {
+  color: #fffaf4 !important;
 }
 </style>

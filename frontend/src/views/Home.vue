@@ -815,4 +815,98 @@ const confirmStart = async () => {
     opacity: 0 !important;
   }
 }
+
+/* Light theme: the cover becomes a luminous pearl sheet rather than a dark
+   slab. Dark mode keeps the original aubergine stage and four aurora glows. */
+html:not(.dark) .home-hero {
+  --studio-stage-ink: var(--studio-ink);
+  --studio-stage-muted: var(--studio-muted);
+  --studio-stage-line: var(--studio-line);
+  border-color: rgba(127, 91, 152, 0.15);
+  background:
+    radial-gradient(32rem 26rem at 96% -12%, rgba(255, 137, 124, 0.18), transparent 70%),
+    radial-gradient(28rem 24rem at 2% 108%, rgba(135, 220, 204, 0.15), transparent 70%),
+    linear-gradient(135deg, #fffdfc 0%, #fff7f4 48%, #f7f2fb 100%);
+  color: var(--studio-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 28px 52px -38px rgba(104, 72, 98, 0.34);
+}
+
+html:not(.dark) .home-hero-grid {
+  background-image:
+    linear-gradient(rgba(64, 44, 55, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(64, 44, 55, 0.075) 1px, transparent 1px);
+}
+
+html:not(.dark) .home-hero-glow {
+  background: radial-gradient(circle, rgba(255, 137, 124, 0.2) 0%, rgba(255, 137, 124, 0.075) 38%, transparent 70%);
+}
+
+html:not(.dark) .home-hero-glow-gold {
+  background: radial-gradient(circle, rgba(243, 202, 128, 0.21), rgba(224, 168, 74, 0.055) 44%, transparent 72%);
+}
+
+html:not(.dark) .home-hero-glow-pine {
+  background: radial-gradient(circle, rgba(135, 220, 204, 0.21), rgba(21, 125, 112, 0.055) 44%, transparent 72%);
+}
+
+html:not(.dark) .home-hero-glow-plum {
+  background: radial-gradient(circle, rgba(207, 167, 236, 0.2), rgba(127, 91, 152, 0.05) 44%, transparent 72%);
+}
+
+html:not(.dark) .home-hero-eyebrow {
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .home-hero-subtitle {
+  color: var(--studio-ink-soft);
+}
+
+html:not(.dark) .home-context {
+  border-color: var(--studio-line);
+  background: rgba(255, 253, 252, 0.74);
+  box-shadow: 0 16px 30px -24px rgba(104, 72, 98, 0.35);
+}
+
+html:not(.dark) .home-context-icon {
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .home-context-icon :deep(svg) {
+  color: var(--studio-accent-ink) !important;
+}
+
+html:not(.dark) .home-context-label,
+html:not(.dark) .home-context-niche {
+  color: var(--studio-muted);
+}
+
+html:not(.dark) .home-context-name {
+  color: var(--studio-ink);
+}
+
+html:not(.dark) .home-context-ready {
+  border-color: rgba(21, 125, 112, 0.2);
+  background: rgba(255, 253, 252, 0.58);
+  color: var(--studio-pine-ink);
+}
+
+html:not(.dark) .home-context-ready > span:first-child::after {
+  background: rgba(21, 125, 112, 0.34);
+}
+
+html:not(.dark) .home-hero .pointer-glow-layer {
+  background: radial-gradient(
+    circle,
+    rgba(255, 137, 124, 0.18),
+    rgba(243, 202, 128, 0.14) 28%,
+    rgba(135, 220, 204, 0.11) 45%,
+    rgba(207, 167, 236, 0.08) 60%,
+    transparent 74%
+  );
+}
+
+html:not(.dark) .home-hero-step-num {
+  color: var(--studio-accent);
+}
 </style>

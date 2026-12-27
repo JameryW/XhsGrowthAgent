@@ -1,7 +1,7 @@
 # XHS Growth Agent Frontend
 
 小红书增长引擎的 Vue 3 前端，同时承载**公开只读产品展示**与**登录后的创作运营工作区**。
-界面统一采用 **Atelier（珠光纸 × 茄墨工作室）** 设计语言：带一丝粉调的珠光象牙纸画布、低彩度茄紫墨色编辑舞台与侧栏、朱砂红 / 松石绿 / 琥珀 / 梅紫 / 海青语义色与衬线展示标题；亮色与暗色共享一套 Token 与组件原语。暗色不再使用近黑画布，也避免高浓度棕色。
+界面统一采用 **Atelier（珠光纸 × 茄墨工作室）** 设计语言：带一丝粉调的珠光象牙纸画布、朱砂红 / 松石绿 / 琥珀 / 梅紫 / 海青语义色与衬线展示标题；亮色模式以珠光浅色侧栏、柔光粉彩 Hero 与明亮纸面为主，深墨只用于小面积图标、关键文字与紧凑按钮；暗色模式保持茄墨舞台与茄墨侧栏。亮色与暗色共享一套 Token 与组件原语，都不再使用近黑画布，也避免高浓度棕色。
 
 ![XHS Growth Agent Atelier 产品导览](../../docs/assets/readme/product-tour-overview.png)
 
@@ -97,7 +97,7 @@ frontend/
 
 - **画布**：珠光象牙纸 `#faf6f4`（亮色）/ 提亮茄墨炭 `#211e26`（暗色），带细腻点阵纸纹。
 - **墨色与表面**：`--studio-ink`（`#282127` / `#fbf3f7`）、`--studio-surface`（`#fffdfc` / `#2d2932`）、`--studio-surface-raised`（`#ffffff` / `#39343f`）、`--studio-surface-soft`（`#fcf8f6` / `#332e39`）、`--studio-surface-strong`（`#f1e8e5` / `#443d49`）。暗色是低彩度茄紫墨炭，比旧石墨多一丝梅紫底调，棕味显著降低，表面层级更清晰。
-- **编辑舞台与侧栏**：浅色模式 `--studio-stage: #302a35`、`--studio-sidebar: #2a252f`；暗色模式 `--studio-stage: #34303a`、`--studio-sidebar: #1c1921`。强调色调整为朱砂 `#cf3931` / `#ff897c`、松石 `#157d70` / `#87dccc`、琥珀 `#b17a23` / `#f3ca80`、梅紫 `#7f5b98` / `#d3b0ec`、海青 `#1f758c` / `#8edaf0`（亮 / 暗）。浅色弱化文字在珠光纸上的对比度 4.73:1，暗色弱化文字在表面上的对比度 7.67:1，关键正文 14.62:1 / 15.07:1，填充主按钮白字 4.77:1（WCAG AA）。
+- **编辑舞台与侧栏**：`--studio-stage` 基值保留深茄墨 `#302a35` / `#34303a`，但亮色模式不再让大面积舞台变暗：Home、Showcase、Login 的 Hero 与 Showcase `.featured-side` 全部覆盖为珠光粉彩浅色渐变，Dashboard `.dash-next` 改为暖珊瑚 → 薄雾梅紫的浅色行动横幅。亮色 `--studio-sidebar: #fbf5f4`、raised `#fffdfc`、ink `#282127`、muted `#5f535b`、faint `#74666e`；侧栏只在暗色模式才切换为茄墨 `#1c1921`。强调色调整为朱砂 `#cf3931` / `#ff897c`、松石 `#157d70` / `#87dccc`、琥珀 `#b17a23` / `#f3ca80`、梅紫 `#7f5b98` / `#d3b0ec`、海青 `#1f758c` / `#8edaf0`（亮 / 暗）。浅色珠光纸上的墨色正文 14.62:1、弱化文字 4.73:1、侧栏次要文字 6.77:1、侧栏弱提示 4.87:1；浅色 Hero 的墨色 14.86:1、强调墨 6.83:1；亮色 `studio-btn-ink` 改为梅紫底 `#7f5b98` + 白字 5.28:1。暗色对比度保持原值；亮 / 暗填充主按钮白字均为 4.77:1。
 - **语义色**：朱砂红 `#df463d` / `#f57b6f`、松石绿 `#167d70` / `#7bd5c4`、琥珀 `#b47b24` / `#efc370`、梅紫 `#826398` / `#c9a7e3`（依次为亮色 / 暗色；主行动、完成与数据、提示与修订、图表与辅助区分）。填充主按钮使用 `--studio-accent-fill`（`#cb4339` / `#cf3d34`）确保白字达到 AA。
 - **字体**：标题与关键数字使用 `--studio-font-display`（Noto Serif SC / 宋体回退栈），正文与控件使用 `--studio-font-sans`（Inter / Noto Sans SC / 系统中文无衬线）。
 
@@ -136,6 +136,8 @@ frontend/
 - **离屏暂停**：`v-motion-pause` 在装饰动画离开视口时切换 `.motion-paused` 并暂停 CSS 动画；切换标签页由浏览器节流。
 - **减少动态效果**：所有新增 keyframes 均配套 `@media (prefers-reduced-motion: reduce)`；`v-reveal` 直接显示、`v-spotlight` 对粗指针/减少动态效果保持惰性，`AnimatedCounter` 直接跳到最终值。
 - **性能红线**：循环与悬停动画只驱动 `transform` / `opacity`；不恢复大面积 blur、`backdrop-filter`、渐变色位移动画、常驻 box-shadow 过渡或 conic border beam。展示页回放的 `border-beam` / `gradient-flow` 保持关闭，审核队列待审圆点保持静态。
+
+- **亮色减暗（2026-12-27 最终）**：用户反馈「亮色模式下，暗部太多了」，因此将亮色的大面积深色逐一改为纸面与彩色浅表面，暗色模式保持原样。亮色根级 `--studio-sidebar*` 切换为珠光纸侧栏（`#fbf5f4` / raised `#fffdfc` / ink `#282127`），Navbar 的白色蒙层、深色硬编码、图标与语言按钮 hover 全部有 `html:not(.dark)` 覆盖；Home Hero、Showcase `.hero-stage` 与 `.featured-side`、Login `.login-stage`、Dashboard `.dash-next` 均使用珠光浅渐变 + 浅色文字/阴影变量，并保留四色光场与 pointer-glow。亮色 `.studio-btn-ink` 从深墨改为梅紫主色；AccountScopeBar 选中账号改珊瑚浅底、StatusFilterBar 选中态改松石浅底、Showcase / Replay 活动筛选改珊瑚浅底；`.studio-card-stage` 深色基 token 只保留给暗色和反白控件，不在亮色形成整块暗区。所有 `html:not(.dark)` 覆盖在暗色下不生效，回归截图确认暗色 Home / Dashboard / Analytics / Review / Settings 等保持茄墨舞台与暗色侧栏。侧栏正文 / 次要 / 弱提示对比度 14.56 / 6.77 / 4.87:1；浅色 Hero 墨色 14.86:1、色墨 6.83:1、次墨 7.63:1；亮色梅紫主按钮白字 5.28:1。
 
 ## 性能约定与实测
 

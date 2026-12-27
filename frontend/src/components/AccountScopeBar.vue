@@ -258,6 +258,26 @@ html.dark .account-chip-active .account-workspace-badge {
   color: #145f52;
 }
 
+html:not(.dark) .account-chip-active:not(.account-chip-amber) {
+  border-color: rgba(207, 57, 49, 0.32);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .account-chip-active:not(.account-chip-amber):hover:not(:disabled) {
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .account-chip-active:not(.account-chip-amber) .account-chip-count {
+  background: rgba(255, 253, 252, 0.68);
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .account-chip-active:not(.account-chip-amber) .account-workspace-badge {
+  background: var(--studio-pine-soft);
+  color: var(--studio-pine-ink);
+}
+
 @media (min-width: 640px) {
   .account-scope {
     flex-direction: row;

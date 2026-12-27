@@ -880,6 +880,144 @@ watch(
   }
 }
 
+/* Light theme uses a pearl paper sidebar instead of a large dark slab.
+   Dark mode keeps the aubergine-ink chrome above unchanged. */
+html:not(.dark) .app-sidebar {
+  background: linear-gradient(180deg, var(--studio-sidebar) 0%, #f8f0f1 100%);
+  color: var(--studio-sidebar-ink);
+  box-shadow: 10px 0 34px -28px rgba(72, 42, 58, 0.3);
+}
+
+html:not(.dark) .sidebar-ambient {
+  background:
+    radial-gradient(230px 220px at 0% 0%, rgba(255, 137, 124, 0.18), transparent 72%),
+    radial-gradient(240px 260px at 100% 100%, rgba(135, 220, 204, 0.17), transparent 72%);
+}
+
+html:not(.dark) .sidebar-logo {
+  box-shadow: 0 12px 24px -16px rgba(207, 57, 49, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+html:not(.dark) .sidebar-status-icon {
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .sidebar-current {
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .sidebar-nav-item:hover {
+  background: rgba(127, 91, 152, 0.065);
+}
+
+html:not(.dark) .sidebar-nav-active,
+html:not(.dark) .sidebar-nav-active:hover {
+  border-color: rgba(127, 91, 152, 0.18);
+  background: var(--studio-sidebar-raised);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 26px -22px rgba(104, 72, 98, 0.42);
+}
+
+html:not(.dark) .sidebar-nav-marker {
+  background: var(--studio-accent);
+}
+
+html:not(.dark) .sidebar-icon {
+  background: rgba(64, 44, 55, 0.055);
+}
+
+html:not(.dark) .sidebar-nav-item:hover .sidebar-icon {
+  background: rgba(127, 91, 152, 0.09);
+}
+
+html:not(.dark) .sidebar-nav-active .sidebar-icon {
+  background: var(--studio-accent-soft);
+}
+
+html:not(.dark) .sidebar-nav-label {
+  color: var(--studio-sidebar-ink);
+}
+
+html:not(.dark) .sidebar-nav-hint {
+  color: var(--studio-sidebar-faint);
+}
+
+html:not(.dark) .sidebar-nav-active .sidebar-nav-hint {
+  color: var(--studio-sidebar-muted);
+}
+
+html:not(.dark) .sidebar-nav-item :deep(.text-slate-400),
+html:not(.dark) .sidebar-nav-item :deep(.dark\:text-slate-500) {
+  color: var(--studio-sidebar-muted);
+}
+
+html:not(.dark) .sidebar-avatar {
+  border: 1px solid rgba(127, 91, 152, 0.16);
+  background: linear-gradient(145deg, #f9e7e2, #ead2da);
+  color: #6a3b47;
+}
+
+html:not(.dark) .sidebar-utils {
+  background: rgba(255, 253, 252, 0.72);
+}
+
+html:not(.dark) .sidebar-utils :deep(.theme-toggle:hover) {
+  background: rgba(127, 91, 152, 0.08);
+}
+
+html:not(.dark) .sidebar-utils :deep(.theme-toggle svg) {
+  color: var(--studio-sidebar-muted) !important;
+}
+
+html:not(.dark) .sidebar-utils :deep(.flex.items-center.gap-1 > button:hover) {
+  background: rgba(127, 91, 152, 0.08) !important;
+  color: var(--studio-sidebar-ink) !important;
+}
+
+html:not(.dark) .sidebar-utils :deep(.flex.items-center.gap-1 > button.bg-teal-500) {
+  background: var(--studio-accent-soft) !important;
+  color: var(--studio-accent-ink) !important;
+}
+
+html:not(.dark) .sidebar-reconnect {
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .sidebar-reconnect:hover {
+  background: var(--studio-accent-soft);
+}
+
+html:not(.dark) .sidebar-link:hover {
+  background: rgba(127, 91, 152, 0.07);
+  color: var(--studio-sidebar-ink);
+}
+
+html:not(.dark) .sidebar-link-danger:hover {
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .sidebar-link :deep(svg) {
+  color: var(--studio-sidebar-muted) !important;
+}
+
+html:not(.dark) .sidebar-link-danger:hover :deep(svg) {
+  color: var(--studio-accent-ink) !important;
+}
+
+html:not(.dark) .sidebar-help :deep(button:hover) {
+  background: rgba(127, 91, 152, 0.08) !important;
+}
+
+html:not(.dark) .sidebar-help :deep(button),
+html:not(.dark) .sidebar-help :deep(button svg),
+html:not(.dark) .sidebar-tablet-btn,
+html:not(.dark) .sidebar-tablet-help :deep(button),
+html:not(.dark) .sidebar-tablet-help :deep(button svg),
+html:not(.dark) .sidebar-tablet-btn :deep(svg) {
+  color: var(--studio-sidebar-muted) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar-nav-item,
   .sidebar-nav-label,
