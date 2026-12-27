@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from backend.creator_agent.models import CreatorModel, CreatorModelDefinition
+from backend.creator_agent.models import (
+    CreatorModel,
+    CreatorModelDefinition,
+    ModelRevisionSource,
+)
 from backend.creator_agent.repository import CreatorAgentRepository
 
 
@@ -19,11 +23,19 @@ class CreatorModelStore:
         definition: CreatorModelDefinition,
         *,
         expected_revision: int,
+        source: ModelRevisionSource = ModelRevisionSource.CREATOR_EDIT,
     ) -> CreatorModel:
+        if source is ModelRevisionSource.CREATOR_EDIT:
+            return await self._repository.save_model(
+                account_id.strip(),
+                definition,
+                expected_revision=expected_revision,
+            )
         return await self._repository.save_model(
             account_id.strip(),
             definition,
             expected_revision=expected_revision,
+            source=source,
         )
 
 

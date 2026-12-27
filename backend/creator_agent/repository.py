@@ -27,6 +27,7 @@ from backend.creator_agent.models import (
     LearningSignalStatus,
     ModelRevision,
     ModelRevisionPage,
+    ModelRevisionSource,
     RelationshipMemory,
     UserFeedback,
 )
@@ -299,6 +300,7 @@ class CreatorAgentRepository(Protocol):
         definition: CreatorModelDefinition,
         *,
         expected_revision: int,
+        source: ModelRevisionSource = ModelRevisionSource.CREATOR_EDIT,
     ) -> CreatorModel: ...
 
     async def list_model_revisions(

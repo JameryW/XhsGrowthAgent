@@ -213,3 +213,24 @@ async def adopt_my_capture_proposal(
     if result is None:
         raise _not_found(capture_id)
     return success(data=result)
+
+
+@router.post("/{capture_id}/canonical-asset")
+async def create_my_capture_canonical_asset(
+    capture_id: str,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Seed a CanonicalAsset from one owned distilled Capture knowledge card."""
+    from backend.api.errors import ValidationError
+    from backend.services.capture_to_asset import create_canonical_asset_from_capture
+
+    try:
+        asset = await create_canonical_asset_from_capture(
+            owner_user_id=str(user["id"]).strip(),
+            capture_id=capture_id,
+        )
+    except ValueError as exc:
+        raise ValidationError("capture_id", str(exc)) from exc
+    if asset is None:
+        raise _not_found(capture_id)
+    return success(data=asset.model_dump(mode="json"))

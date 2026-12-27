@@ -9,6 +9,7 @@ from backend.creator_agent import (
     CreatorModelStore,
     Evidence,
     EvidenceSource,
+    ModelRevisionSource,
 )
 from backend.creator_agent.repository import (
     CreatorModelMissingError,
@@ -79,6 +80,8 @@ async def test_adopt_distilled_capture_creates_new_revision_and_is_idempotent() 
     assert [ev.evidence_id for ev in current.evidence] == evidence_ids
     page = await ca_repo_db.DurableCreatorAgentRepository().list_model_revisions("acc-1", limit=10)
     assert [rev.revision for rev in page.items] == [2, 1]
+    assert page.items[0].source is ModelRevisionSource.PROPOSAL_ADOPTION
+    assert page.items[1].source is ModelRevisionSource.CREATOR_EDIT
     old = await ca_repo_db.DurableCreatorAgentRepository().get_model_revision("acc-1", 1)
     assert old is not None and old.revision == 1
     assert [ev.evidence_id for ev in old.model.evidence] == ["ev_base"]

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/AppIcon.vue'
 import { useToastStore } from '@/stores'
 import {
+  createCanonicalAssetFromCapture,
   createCapture,
   deleteCapture,
   distillCapture,
@@ -22,6 +23,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'copy-proposal', proposal: EvidenceProposal): void
   (e: 'adopt-proposal', captureId: string): void
+  (e: 'asset-created', assetId: string): void
 }>()
 
 const { t } = useI18n()
@@ -32,6 +34,7 @@ const statusFilter = ref<'all' | CaptureStatus>('all')
 const isLoading = ref(false)
 const isSaving = ref(false)
 const distillingId = ref<string | null>(null)
+const creatingAssetId = ref<string | null>(null)
 const lastProposals = ref<Record<string, EvidenceProposal>>({})
 
 const newTitle = ref('')
@@ -123,6 +126,17 @@ function handleCopyProposal(item: CaptureItem) {
 function handleAdoptProposal(item: CaptureItem) {
   if (!props.accountId || props.adoptingId === item.capture_id) return
   emit('adopt-proposal', item.capture_id)
+}
+
+async function handleCreateAsset(item: CaptureItem) {
+  creatingAssetId.value = item.capture_id
+  try {
+    const asset = await createCanonicalAssetFromCapture(item.capture_id)
+    toastStore.success(t('capture.assetCreatedToast'))
+    emit('asset-created', asset.asset_id)
+  } finally {
+    creatingAssetId.value = null
+  }
 }
 
 onMounted(() => {
@@ -235,6 +249,16 @@ onMounted(() => {
         >
           <AppIcon name="Check" size="xs" variant="white" />
           <span>{{ adoptingId === item.capture_id ? t('capture.adoptingBtn') : t('capture.adoptBtn') }}</span>
+        </button>
+        <button
+          v-if="item.status === 'distilled'"
+          type="button"
+          class="studio-btn studio-btn-line studio-btn-sm"
+          :disabled="creatingAssetId === item.capture_id"
+          @click="handleCreateAsset(item)"
+        >
+          <AppIcon name="Sparkles" size="xs" variant="muted" />
+          <span>{{ creatingAssetId === item.capture_id ? t('capture.creatingAssetBtn') : t('capture.createAssetBtn') }}</span>
         </button>
       </div>
     </div>

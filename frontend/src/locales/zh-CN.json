@@ -3291,6 +3291,9 @@
     "adoptAlready": "该提案已采纳，无需新建 revision",
     "adoptNeedsModel": "请先创建 PersonalModel 版本，再采纳提案",
     "adoptFailed": "采纳提案失败",
+    "createAssetBtn": "生成思想母本",
+    "creatingAssetBtn": "生成中...",
+    "assetCreatedToast": "已从知识卡生成 CanonicalAsset 思想母本",
     "distilledCardTitle": "已蒸馏知识卡",
     "empty": "当前筛选下暂无捕获条目",
     "filter": {

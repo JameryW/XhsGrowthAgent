@@ -189,6 +189,7 @@ class ModelRevisionSource(StrEnum):
     CREATOR_EDIT = "creator_edit"
     LEARNING_REVIEW = "learning_review"
     IMPORTED_HISTORY = "imported_history"
+    PROPOSAL_ADOPTION = "proposal_adoption"
 
 
 class ContentObservationKind(StrEnum):

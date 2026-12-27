@@ -1,5 +1,6 @@
 import client from './client'
 import type { CreatorModel, EvidenceProposal } from './creatorAgent'
+import type { CanonicalAsset } from './channels'
 
 export type CaptureSourceKind =
   | 'note'
@@ -103,4 +104,10 @@ export async function adoptCaptureProposal(
     account_id: accountId,
     expected_revision: expectedRevision,
   })
+}
+
+export async function createCanonicalAssetFromCapture(
+  captureId: string,
+): Promise<CanonicalAsset> {
+  return client.post(`/captures/${encodeURIComponent(captureId)}/canonical-asset`)
 }

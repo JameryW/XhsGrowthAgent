@@ -451,6 +451,19 @@ class ChannelAdapter(Protocol):
   - `list_captures` 只返回调用 owner 的条目并支持 status/tag/query 过滤，已蒸馏条目携带知识卡；
   - `get_growth_scorecard` 无数据时诚实空态，`list_periodic_reviews` 仅返回 owner 复盘；非法 status 返回 -32602。
 
+### M14：Capture → CanonicalAsset 生成闭环与采纳来源标记（2026-12-27 续作）
+
+- **目标**：打通 Loop A 知识卡 → Loop B 思想母本，并把 Capture 提案采纳写入的 revision 与普通 creator_edit 区分开。
+- **关键交付**：
+  - 生成服务：`backend/services/capture_to_asset.py::create_canonical_asset_from_capture` 读取 owner 的已蒸馏 Capture，将确定性知识卡的 thesis/key_points/tags 投影为新的 CanonicalAsset（`source_capture_ids=[capture_id]`、隐私级别映射 sensitivity、保留 account_id）；未蒸馏 raise ValueError，缺失/跨 owner 返回 None。
+  - API 与前端：新增 `POST /api/captures/{capture_id}/canonical-asset`（404/400 语义）；Capture Inbox 对已蒸馏条目新增「生成思想母本」按钮，调用 API、toast 成功并 emit `asset-created`（含新 asset_id）。
+  - Revision 来源：`ModelRevisionSource` 新增 `proposal_adoption`；`CreatorModelStore.save` / repository `save_model` 支持可选 `source`（默认仍为 `creator_edit` 且默认调用不传该参数，保持旧 fake repo 与写入行为不变）；`adopt_capture_proposal` 传入 `PROPOSAL_ADOPTION`。
+  - 文档：补齐 ADR-0023；前后端测试覆盖生成、owner 隔离、未蒸馏拒绝、采纳来源与组件按钮。
+- **验收门禁（Exit Gate）**：
+  - 已蒸馏 Capture 成功生成含来源血缘、关键词/标签与隐私级别的 CanonicalAsset；未蒸馏/跨 owner/缺失按 400/404 处理；
+  - 采纳 Capture 提案产生的最新 revision source 为 `proposal_adoption`，旧 revision 仍为 `creator_edit`；
+  - 前端按钮调用生成 API 并 emit 新 asset_id，组件测试与 type-check/i18n/build 全绿。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -541,7 +554,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M13）
+## 9. 架构升级实施状态矩阵（M0–M14）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -559,3 +572,4 @@ frontend/src/
 | **M11** | 已完成（2026-12-27 续作） | `ChannelMetricSnapshot` 持久化（内存+Postgres）；`METRICS_SYNC` 处理器自动对账 UNKNOWN 分发运行（共享账本 CONFIRMED/FAILED/UNKNOWN）并按 active 渠道绑定写入 `sync_metrics` 诚实快照；每日 `auto_metrics_sync` 幂等排期；`/api/channels/metrics/snapshots` 与 `/metrics/sync`；治理面板同步按钮与快照 chip | ADR-0020 | `backend/db/channel_metrics.py`、`backend/services/metrics_sync.py`、`GET/POST /api/channels/metrics/*`、`frontend/src/components/settings/ChannelsGovernancePanel.vue` | UNKNOWN 对账确认/失败、快照真实/空值、每日幂等入队、owner 隔离测试全绿 |
 | **M12** | 已完成（2026-12-27 续作） | `POST /api/workflow/start` 解析 owner `PersonalIdentity` 与 xhs `ChannelBinding`（幂等创建/复用）写入 `Goal.person_id/channel_ids`；`XHSGrowthState` 可选声明主体字段；`publisher` 将 `person_id/channel_id` 写入发布 `EffectLedger.begin`（无归因保持旧记录不变）；解析失败安全降级 | ADR-0021 | `backend/api/routes/_wf_application.py`、`backend/state/schema.py`、`backend/agents/publisher.py` | 启动注入/复用绑定/失败降级测试、attribution helper 与 EffectLedger 落盘测试全绿 |
 | **M13** | 已完成（2026-12-27 续作） | MCP Server 扩展为 9 工具（7 只读 + 2 意图级）：新增 `list_captures`（status/source_kind/tag/query/limit 过滤的知识卡读面）、`get_growth_scorecard`（四维计分卡诚实空态）、`list_periodic_reviews`（周期复盘）；全部 owner 作用域、自动经 REST/JSON-RPC/SSE 暴露，仍零直写审计通过 | ADR-0022 | `backend/mcp/server.py`、`/api/mcp/tools`、`POST /api/mcp`、`GET /api/mcp/sse` | 9 工具 surface audit、owner 隔离/过滤/空态/非法参数测试全绿 |
+| **M14** | 已完成（2026-12-27 续作） | Capture 知识卡 → `CanonicalAsset` 生成服务与 `POST /api/captures/{id}/canonical-asset`；Capture Inbox「生成思想母本」按钮并 emit asset-created；`ModelRevisionSource.PROPOSAL_ADOPTION` + `save_model(source=...)` 默认路径不变，提案采纳 revision 标记为 proposal_adoption | ADR-0023 | `backend/services/capture_to_asset.py`、`POST /api/captures/{id}/canonical-asset`、`frontend/src/components/CaptureInboxPanel.vue`、`backend/creator_agent/models.py` | 生成 lineage/隐私/未蒸馏拒绝/owner 隔离测试、proposal_adoption 来源测试、前端组件测试全绿 |

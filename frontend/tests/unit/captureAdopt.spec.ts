@@ -7,6 +7,7 @@ import en from '@/locales/en.json'
 import zhCN from '@/locales/zh-CN.json'
 
 const mocks = vi.hoisted(() => ({
+  createCanonicalAssetFromCapture: vi.fn(),
   createCapture: vi.fn(),
   deleteCapture: vi.fn(),
   distillCapture: vi.fn(),
@@ -57,6 +58,7 @@ describe('CaptureInboxPanel proposal adoption', () => {
         updated_at: '2026-12-28T00:00:00Z',
       },
     ])
+    mocks.createCanonicalAssetFromCapture.mockResolvedValue({ asset_id: 'asset_from_cap' })
   })
 
   it('emits adopt-proposal with the capture id for a distilled capture', async () => {
@@ -93,5 +95,26 @@ describe('CaptureInboxPanel proposal adoption', () => {
       .find(btn => btn.text().includes(en.capture.adoptingBtn))
     expect(adoptBtn).toBeTruthy()
     expect(adoptBtn!.attributes('disabled')).toBeDefined()
+  })
+
+  it('creates a CanonicalAsset from a distilled capture and emits its id', async () => {
+    const wrapper = mount(CaptureInboxPanel, {
+      props: { accountId: 'acc-1' },
+      global: {
+        plugins: [makeI18n()],
+        stubs: { AppIcon: true },
+      },
+    })
+    await flushPromises()
+
+    const createBtn = wrapper
+      .findAll('button')
+      .find(btn => btn.text().includes(en.capture.createAssetBtn))
+    expect(createBtn).toBeTruthy()
+    await createBtn!.trigger('click')
+    await flushPromises()
+
+    expect(mocks.createCanonicalAssetFromCapture).toHaveBeenCalledWith('cap_1')
+    expect(wrapper.emitted('asset-created')).toEqual([['asset_from_cap']])
   })
 })

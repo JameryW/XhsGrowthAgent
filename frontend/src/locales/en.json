@@ -3291,6 +3291,9 @@
     "adoptAlready": "Proposal already adopted; no new revision needed",
     "adoptNeedsModel": "Create a PersonalModel revision first, then adopt the proposal",
     "adoptFailed": "Failed to adopt proposal",
+    "createAssetBtn": "Create CanonicalAsset",
+    "creatingAssetBtn": "Creating...",
+    "assetCreatedToast": "CanonicalAsset created from the knowledge card",
     "distilledCardTitle": "Distilled Knowledge Card",
     "empty": "No captures match this filter",
     "filter": {

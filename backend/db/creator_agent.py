@@ -578,6 +578,7 @@ class DurableCreatorAgentRepository:
         definition: CreatorModelDefinition,
         *,
         expected_revision: int,
+        source: ModelRevisionSource = ModelRevisionSource.CREATOR_EDIT,
     ) -> CreatorModel:
         if not is_pool_ready():
             async with _mem_lock:
@@ -587,7 +588,7 @@ class DurableCreatorAgentRepository:
                     raise CreatorModelRevisionConflictError(expected_revision, actual_revision)
                 model = self._next_model(account_id, definition, current)
                 _mem_models[account_id] = model.model_copy(deep=True)
-                self._remember_model_revision(model, ModelRevisionSource.CREATOR_EDIT)
+                self._remember_model_revision(model, source)
                 return model
 
         pool = get_pool()
@@ -632,9 +633,7 @@ class DurableCreatorAgentRepository:
                     model.updated_at,
                 ),
             )
-            await self._insert_model_revision(
-                cur, _model_revision_snapshot(model, ModelRevisionSource.CREATOR_EDIT)
-            )
+            await self._insert_model_revision(cur, _model_revision_snapshot(model, source))
         return model
 
     async def restore_model_revision(self, snapshot: ModelRevision) -> bool:

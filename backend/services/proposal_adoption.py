@@ -10,7 +10,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from backend.creator_agent.models import CreatorModelDefinition, EvidenceProposal
+from backend.creator_agent.models import (
+    CreatorModelDefinition,
+    EvidenceProposal,
+    ModelRevisionSource,
+)
 from backend.creator_agent.repository import (
     CreatorModelMissingError,
     CreatorModelRevisionConflictError,
@@ -86,6 +90,7 @@ async def adopt_capture_proposal(
         aid,
         definition,
         expected_revision=int(expected_revision),
+        source=ModelRevisionSource.PROPOSAL_ADOPTION,
     )
     return {
         "adopted": True,
