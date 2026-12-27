@@ -95,6 +95,48 @@ from backend.state.runs import run_identity_view as _run_identity_view
 logger = logging.getLogger(__name__)
 
 
+async def _resolve_goal_subject(
+    owner_user_id: str,
+    account_id: str,
+) -> tuple[str, tuple[str, ...]]:
+    """Resolve the caller's PersonalIdentity and XHS ChannelBinding for Goal.
+
+    Best-effort: a failure in the personal-growth persistence layer must not
+    block the legacy workflow start; the run then simply has no subject
+    attribution (the default 28-key state contract stays unchanged).
+    """
+    owner = (owner_user_id or "").strip()
+    aid = (account_id or "").strip()
+    if not owner or not aid:
+        return "", ()
+    try:
+        from backend.db.personal_identity import (
+            bind_channel,
+            ensure_personal_identity_for_owner,
+            list_channel_bindings,
+        )
+
+        identity = await ensure_personal_identity_for_owner(owner)
+        bindings = await list_channel_bindings(
+            identity.person_id,
+            owner_user_id=owner,
+            platform="xhs",
+        )
+        binding = next((row for row in bindings if row.account_ref == aid), None)
+        if binding is None:
+            binding = await bind_channel(
+                identity.person_id,
+                owner,
+                platform="xhs",
+                account_ref=aid,
+                display_name=aid,
+            )
+        return identity.person_id, (binding.channel_id,)
+    except Exception:
+        logger.warning("failed to resolve personal subject for workflow start", exc_info=True)
+        return "", ()
+
+
 def _account_id_from_thread(thread_id: str) -> str:
     """Parse account id from ``xhs_{account_id}_{8hex}`` thread minting scheme."""
     if not thread_id.startswith("xhs_"):
@@ -199,6 +241,10 @@ async def start_workflow(
     # This run's intent, as one value (``backend/state/goal.py``) — and then the
     # one place that turns it into the mapping a run starts from. The phase is
     # the mode's, not the request's; see ``Goal.start_phase`` for why.
+    subject_person_id, subject_channel_ids = await _resolve_goal_subject(
+        str(user["id"]),
+        req.account_id,
+    )
     goal = Goal(
         account_id=req.account_id,
         thread_id=thread_id,
@@ -211,6 +257,8 @@ async def start_workflow(
         auto_publish=req.auto_publish,
         brief=await _seed_brief_payload(req, graph, thread_id),
         created_at=datetime.now(UTC).isoformat(),
+        person_id=subject_person_id,
+        channel_ids=subject_channel_ids,
     )
     initial_state = goal.compile_initial_state()
     start_phase_str = goal.start_phase.value

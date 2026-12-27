@@ -424,6 +424,20 @@ class ChannelAdapter(Protocol):
   - 渠道指标同步创建快照，`has_data=true` 时保留真实数值，`has_data=false` 时数值为 null；
   - 每日自动入队幂等、重复 run_once 不重复任务；跨 owner 快照不可见。
 
+### M12：Workflow 主体归因贯通（2026-12-27 续作）
+
+- **目标**：把 M0 的 `PersonalIdentity` / `ChannelBinding` 与 `Goal` 可选主体字段真正接入默认 XHS 工作流起点与发布 EffectLedger，完成主体解耦的最后一公里。
+- **关键交付**：
+  - 起点解析：`backend/api/routes/_wf_application.py::_resolve_goal_subject` 在 `POST /api/workflow/start` 解析当前 owner 的 `PersonalIdentity` 与匹配 `account_ref` 的 `xhs` `ChannelBinding`（不存在则幂等创建），失败时记录 warning 并退回空归因，不阻塞既有启动。
+  - State schema：`XHSGrowthState` 新增可选 `person_id: str` / `channel_ids: list[str]`；`Goal(..., person_id=..., channel_ids=...)` 仅在非空时写入初始状态，默认 28 键契约与旧 checkpoint 不变。
+  - 发布账本归因：`backend/agents/publisher.py::publish_effect_attribution(state)` 提取主体与首个非空渠道 id，传入 `EffectLedger.begin(...)`；无归因的旧线程写入与原先字节完全一致，有归因的发布账本记录携带 `person_id` / `channel_id`。
+  - 文档：补齐 ADR-0021；测试覆盖新启动注入、复用已有 xhs 绑定、身份失败降级、账本归因 helper 与 EffectLedger 落盘。
+- **验收门禁（Exit Gate）**：
+  - 启动新工作流后初始 state 含当前用户的 `person_id` 与匹配 xhs `channel_id`，并幂等创建/复用 XHS 绑定；
+  - 第二次启动复用同一 person/channel id，不重复建绑定；
+  - 主体解析失败时启动仍成功且初始状态保持旧 28 键（无 person_id/channel_ids）；
+  - 带归因的发布 EffectLedger 记录持久化 `person_id`/`channel_id`，旧状态调用 attribution helper 返回空 dict。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -514,7 +528,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M11）
+## 9. 架构升级实施状态矩阵（M0–M12）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -530,3 +544,4 @@ frontend/src/
 | **M9** | 已完成（2026-12-27 续作） | Tier 2 双向知识捕获：`github` 知识归档适配器（默认注册表 10 平台）；有界本地 Markdown 扫描（隐藏/符号链接跳过、200 文件、256KiB 截断、SHA-256）；`vault` 来源强制外源降级；`import_channel_signals` 幂等导入（未变跳过、变更新捕获）与 `POST /api/channels/bindings/{id}/import-knowledge`；设置页渠道治理导入按钮与 source_dir 配置 | ADR-0018 | `backend/channels/knowledge/reader.py`、`backend/services/knowledge_import.py`、`POST /api/channels/bindings/{id}/import-knowledge`、`frontend/src/components/settings/ChannelsGovernancePanel.vue` | 扫描边界/截断、GitHub 适配、vault 不可信降级、幂等与变更导入、owner 隔离测试全绿 |
 | **M10** | 已完成（2026-12-27 续作） | 共享进程级 EffectLedger runtime（API 与后台调度共用，lifespan 绑定/解绑 graph store）；`POST /api/channels/runs/{id}/schedule` 仅批准 run 可排期（ISO run_at/幂等 key）；`scheduled_publish` handler 接入 `JobKind.PUBLISH`，经既有批准/合规/预占守卫执行并拦截重复副作用；工坊新增「排期发布」按钮 | ADR-0019 | `backend/services/effect_ledger_runtime.py`、`backend/services/scheduled_publish.py`、`POST /api/channels/runs/{id}/schedule`、`frontend/src/components/MultiChannelStudioPanel.vue` | 未批准拒绝、审批后调度完成、重复撞账本零副作用、跨 owner/坏时间/未来时间与幂等排期测试全绿 |
 | **M11** | 已完成（2026-12-27 续作） | `ChannelMetricSnapshot` 持久化（内存+Postgres）；`METRICS_SYNC` 处理器自动对账 UNKNOWN 分发运行（共享账本 CONFIRMED/FAILED/UNKNOWN）并按 active 渠道绑定写入 `sync_metrics` 诚实快照；每日 `auto_metrics_sync` 幂等排期；`/api/channels/metrics/snapshots` 与 `/metrics/sync`；治理面板同步按钮与快照 chip | ADR-0020 | `backend/db/channel_metrics.py`、`backend/services/metrics_sync.py`、`GET/POST /api/channels/metrics/*`、`frontend/src/components/settings/ChannelsGovernancePanel.vue` | UNKNOWN 对账确认/失败、快照真实/空值、每日幂等入队、owner 隔离测试全绿 |
+| **M12** | 已完成（2026-12-27 续作） | `POST /api/workflow/start` 解析 owner `PersonalIdentity` 与 xhs `ChannelBinding`（幂等创建/复用）写入 `Goal.person_id/channel_ids`；`XHSGrowthState` 可选声明主体字段；`publisher` 将 `person_id/channel_id` 写入发布 `EffectLedger.begin`（无归因保持旧记录不变）；解析失败安全降级 | ADR-0021 | `backend/api/routes/_wf_application.py`、`backend/state/schema.py`、`backend/agents/publisher.py` | 启动注入/复用绑定/失败降级测试、attribution helper 与 EffectLedger 落盘测试全绿 |

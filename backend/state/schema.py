@@ -199,6 +199,11 @@ class XHSGrowthState(TypedDict, total=False):
     account_id: str
     session_id: str
     thread_id: str
+    # Personal Growth Engine subject attribution (M12, additive): populated by
+    # POST /start when the caller's PersonalIdentity and XHS ChannelBinding can
+    # be resolved; absent from legacy checkpoints and default Goal compiles.
+    person_id: str
+    channel_ids: list[str]
     # Run identity (票 5x): one execution lifetime within a Task (thread_id).
     # Minted on /start and on terminal restart; resume/recover reuse the stamp.
     run_id: str

@@ -272,6 +272,27 @@ def compute_publish_id(state: Mapping[str, Any]) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:32]
 
 
+def publish_effect_attribution(state: Mapping[str, Any]) -> dict[str, str]:
+    """Subject/channel attribution carried into the publish EffectLedger record.
+
+    Only includes fields when present so legacy threads (no ``person_id`` /
+    ``channel_ids``) write byte-identical ledger records as before.
+    """
+    attrs: dict[str, str] = {}
+    person_id = str(state.get("person_id") or "").strip()
+    if person_id:
+        attrs["person_id"] = person_id
+    raw_channels = state.get("channel_ids")
+    if isinstance(raw_channels, (list, tuple)):
+        channel_id = next(
+            (str(item).strip() for item in raw_channels if str(item).strip()),
+            "",
+        )
+        if channel_id:
+            attrs["channel_id"] = channel_id
+    return attrs
+
+
 def _is_timeout_error(exc: BaseException) -> bool:
     """Browser/HTTP timeout detection across playwright/httpx/asyncio shapes.
 
@@ -1310,7 +1331,10 @@ async def _run_publish_attempt(
     # read+judge+write used to be three separate statements here.
     try:
         await EffectLedger(store, PUBLISH_IDEMPOTENCY_NS).begin(
-            publish_id, tool_name="publish", force=force_publish
+            publish_id,
+            tool_name="publish",
+            force=force_publish,
+            **publish_effect_attribution(state),
         )
     except EffectBlockedError as exc:
         prior = exc.record.to_store_dict()
