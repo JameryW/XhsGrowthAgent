@@ -63,6 +63,18 @@
 
 首页保留暗 / 亮两态切换，新增内容全部提供中英文文案；桌面端导航新增「特色展示」「精选案例」快捷跳转。
 
+<p align="center">
+  <img src="docs/assets/readme/showcase-workflow-tour.png" alt="线上展示页的六阶段可交互流程图展区" width="100%">
+</p>
+
+*线上展示页：六个阶段标签、各自强调色、键盘支持与「关键输入 / 阶段产出 / 人的决定」信息卡。*
+
+<p align="center">
+  <img src="docs/assets/readme/showcase-feature-gallery.png" alt="线上展示页的三种创作方式插画展廊" width="100%">
+</p>
+
+*线上展示页：趋势发现、商单 Brief 与自由创作三张特色展卡，配纯 CSS 小插画与呼吸 / 输入光标微动效。*
+
 ### 工作流回放
 
 <p align="center">

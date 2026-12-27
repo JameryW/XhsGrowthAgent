@@ -63,6 +63,18 @@ Below the hero, the Showcase is also a product tour in its own right:
 
 The landing page keeps its dark/light binary control, and all new copy is available in Chinese and English. The **Feature tour** and **Featured cases** links in the desktop nav jump straight to the expanded content.
 
+<p align="center">
+  <img src="docs/assets/readme/showcase-workflow-tour.png" alt="Six-stage interactive workflow feature tour on the live Showcase" width="100%">
+</p>
+
+*Live Showcase: six stage tabs with per-stage accent colours, keyboard support and input / output / human-decision cards.*
+
+<p align="center">
+  <img src="docs/assets/readme/showcase-feature-gallery.png" alt="Three illustrated creation modes on the live Showcase" width="100%">
+</p>
+
+*Live Showcase: Trend discovery, Brand brief and Free creation feature cards with CSS-drawn illustrations and pulsing/typing micro-motion.*
+
 ### Workflow Replay
 
 <p align="center">
