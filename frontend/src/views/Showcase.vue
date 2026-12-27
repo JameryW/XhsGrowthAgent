@@ -8,6 +8,8 @@ import ErrorState from '@/components/ErrorState.vue'
 import { ShowcaseSkeleton } from '@/components/skeletons'
 import PublicReplayResult from '@/components/replay/PublicReplayResult.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import WorkflowTheatre from '@/components/showcase/WorkflowTheatre.vue'
+import FeatureGallery from '@/components/showcase/FeatureGallery.vue'
 import { vMotionPause } from '@/directives/motionPause'
 import { vPointerGlow } from '@/directives/pointerGlow'
 import { vReveal } from '@/directives/reveal'
@@ -55,6 +57,7 @@ let loadMoreAbortController: AbortController | null = null
 const detailAbortControllers = new Map<string, AbortController>()
 const SHOWCASE_PAGE_SIZE = 20
 const marqueeBadges = ['badgeTrend', 'badgeStrategy', 'badgeCopy', 'badgeShooting', 'badgeVisual', 'badgePublish', 'badgeAnalytics'] as const
+const guideItems = ['source', 'replay', 'available', 'results'] as const
 
 const isAuthenticated = computed(() => authStore.isAuthenticated)
 const featuredCase = computed(() => {
@@ -309,7 +312,7 @@ function clearFilters() {
   trackInteraction('showcase_filters_clear', { source: 'showcase' })
 }
 
-function goCreate(position: 'nav' | 'hero' | 'empty' = 'hero') {
+function goCreate(position: 'nav' | 'hero' | 'empty' | 'features' = 'hero') {
   trackInteraction('showcase_cta_click', {
     source: 'showcase',
     auth_state: isAuthenticated.value ? 'authenticated' : 'guest',
@@ -454,6 +457,8 @@ watch(filteredCases, async () => {
           </span>
         </button>
         <div class="flex items-center gap-2">
+          <a href="#studio-tour" class="showcase-nav-link">{{ t('showcase.navTour') }}</a>
+          <a href="#cases" class="showcase-nav-link">{{ t('showcase.navCases') }}</a>
           <button type="button" class="studio-btn studio-btn-primary studio-btn-sm" @click="goCreate('nav')">
             {{ t('showcase.startCreating') }}
             <AppIcon name="ArrowRight" size="xs" variant="white" aria-hidden="true" />
@@ -552,6 +557,9 @@ watch(filteredCases, async () => {
         </div>
       </div>
 
+      <!-- Signature feature tour: interactive six-stage pipeline -->
+      <WorkflowTheatre />
+
       <!-- Featured dossier -->
       <section v-if="featuredCase" class="showcase-section" aria-labelledby="featured-heading">
         <div class="section-heading-row">
@@ -559,7 +567,7 @@ watch(filteredCases, async () => {
             <p class="studio-eyebrow">{{ t('showcase.featuredLabel') }}</p>
             <h2 id="featured-heading" class="section-title mt-2">{{ caseDetail(featuredCase).title }}</h2>
           </div>
-          <span class="section-index" aria-hidden="true">01</span>
+          <span class="section-index" aria-hidden="true">02</span>
         </div>
 
         <div v-spotlight class="featured-dossier studio-card">
@@ -611,7 +619,7 @@ watch(filteredCases, async () => {
               <template #count><AnimatedCounter :value="resultCount" :duration="420" class="font-semibold text-[color:var(--studio-ink)]" /></template>
             </i18n-t>
           </div>
-          <span class="section-index" aria-hidden="true">02</span>
+          <span class="section-index" aria-hidden="true">03</span>
         </div>
 
         <div class="case-toolbar studio-card">
@@ -732,6 +740,9 @@ watch(filteredCases, async () => {
         </div>
       </section>
 
+      <!-- Three signature creation modes, illustrated with CSS-only miniatures -->
+      <FeatureGallery @start="goCreate('features')" />
+
       <!-- Method -->
       <section v-spotlight class="method-section studio-card" aria-labelledby="how-heading">
         <div v-reveal class="method-intro">
@@ -745,6 +756,28 @@ watch(filteredCases, async () => {
             <h3 class="method-step-title">{{ t(`showcase.phase.${step}`) }}</h3>
             <p class="method-step-copy">{{ t(`showcase.steps.${step}`) }}</p>
           </div>
+        </div>
+      </section>
+
+      <!-- Reading guide: native disclosure list keeps answers available without JS state -->
+      <section id="public-guide" v-reveal class="guide-section" aria-labelledby="guide-heading">
+        <div class="section-heading-row">
+          <div class="min-w-0">
+            <p class="studio-eyebrow">{{ t('showcase.guide.eyebrow') }}</p>
+            <h2 id="guide-heading" class="section-title mt-2">{{ t('showcase.guide.title') }}</h2>
+            <p class="guide-desc">{{ t('showcase.guide.description') }}</p>
+          </div>
+          <span class="section-index" aria-hidden="true">05</span>
+        </div>
+        <div class="guide-list studio-card">
+          <details v-for="(item, index) in guideItems" :key="item" class="guide-item" :open="index === 0">
+            <summary class="guide-question">
+              <span class="guide-num" aria-hidden="true">0{{ index + 1 }}</span>
+              <span class="guide-question-text">{{ t(`showcase.guide.items.${item}.question`) }}</span>
+              <span class="guide-toggle" aria-hidden="true"><AppIcon name="Plus" size="sm" variant="muted" /></span>
+            </summary>
+            <p class="guide-answer">{{ t(`showcase.guide.items.${item}.answer`) }}</p>
+          </details>
         </div>
       </section>
     </main>
@@ -967,6 +1000,30 @@ html.dark .showcase-studio::after {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.65rem 1rem;
+}
+
+.showcase-nav-link {
+  display: none;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 10px;
+  padding-inline: 0.65rem;
+  color: var(--studio-muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.showcase-nav-link:hover {
+  color: var(--studio-ink);
+  background: var(--studio-surface-soft);
+}
+
+.showcase-nav-link:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
 }
 
 .showcase-brand {
@@ -1976,6 +2033,122 @@ html.dark .showcase-studio::after {
   line-height: 1.8;
 }
 
+/* Reading guide */
+.guide-section {
+  --guide-pad: clamp(1.1rem, 3vw, 1.75rem);
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  scroll-margin-top: 5.5rem;
+}
+
+.guide-desc {
+  max-width: 42rem;
+  margin-top: 0.7rem;
+  color: var(--studio-muted);
+  font-size: 0.86rem;
+  line-height: 1.8;
+}
+
+.guide-list {
+  overflow: hidden;
+  margin-top: 1.6rem;
+  border-radius: 24px;
+}
+
+.guide-item {
+  border-bottom: 1px solid var(--studio-line);
+  transition: background-color 0.2s ease;
+}
+
+.guide-item:last-child {
+  border-bottom: 0;
+}
+
+.guide-item[open] {
+  background:
+    radial-gradient(60% 100% at 100% 0%, var(--studio-gold-soft), transparent 75%),
+    var(--studio-surface);
+}
+
+.guide-question {
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+  gap: 0.9rem;
+  cursor: pointer;
+  list-style: none;
+  padding: 1rem var(--guide-pad);
+  color: var(--studio-ink);
+  font-family: var(--studio-font-display);
+  font-size: clamp(1rem, 1.5vw, 1.14rem);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.guide-question::-webkit-details-marker {
+  display: none;
+}
+
+.guide-question:hover {
+  background: var(--studio-surface-soft);
+}
+
+.guide-question:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: -3px;
+}
+
+.guide-num {
+  flex: none;
+  min-width: 1.6rem;
+  color: var(--studio-gold-ink);
+  font-family: var(--studio-font-display);
+  font-size: 0.86rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.guide-question-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.guide-toggle {
+  display: inline-flex;
+  width: 2.05rem;
+  height: 2.05rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--studio-line);
+  border-radius: 50%;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.guide-toggle :deep(svg) {
+  color: var(--studio-muted);
+  transition: color 0.2s ease;
+}
+
+.guide-item[open] .guide-toggle {
+  border-color: var(--studio-gold);
+  background: var(--studio-gold-soft);
+  transform: rotate(45deg);
+}
+
+.guide-item[open] .guide-toggle :deep(svg) {
+  color: var(--studio-gold-ink);
+}
+
+.guide-answer {
+  max-width: 60rem;
+  margin: 0;
+  padding: 0 var(--guide-pad) 1.4rem calc(var(--guide-pad) + 2.5rem);
+  color: var(--studio-muted);
+  font-size: 0.85rem;
+  line-height: 1.9;
+}
+
 .showcase-footer {
   display: flex;
   align-items: center;
@@ -2023,6 +2196,12 @@ html.dark .showcase-studio::after {
     position: static;
     display: block;
     margin-bottom: 0.55rem;
+  }
+}
+
+@media (min-width: 820px) {
+  .showcase-nav-link {
+    display: inline-flex;
   }
 }
 
@@ -2162,6 +2341,10 @@ html.dark .showcase-studio::after {
   .case-card:hover,
   .showcase-brand:hover .showcase-brand-mark {
     transform: none !important;
+    transition: none !important;
+  }
+
+  .guide-toggle {
     transition: none !important;
   }
 

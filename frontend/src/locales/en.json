@@ -2051,7 +2051,132 @@
     "noResultsWithFilters": "Current filters: {status} · {mode}",
     "viewDetail": "View Detail",
     "featuredLive": "live",
-    "loadingCases": "Loading cases…"
+    "loadingCases": "Loading cases…",
+    "navTour": "Feature tour",
+    "navCases": "Featured cases",
+    "workflowShowcase": {
+      "eyebrow": "Feature tour · An explainable creative pipeline",
+      "title": "Six stages that turn a spark into an explainable result",
+      "description": "Not a one-click black box. From trend signals to analytics, every stage leaves its key inputs, output and human decision in view.",
+      "tablistLabel": "Creation stages",
+      "stepCounter": "Stage {current} / {total}",
+      "inputLabel": "Key inputs",
+      "outputLabel": "Stage output",
+      "humanLabel": "Human decision",
+      "toCases": "See this stage in a real replay",
+      "stages": {
+        "scouting": {
+          "short": "Scouting",
+          "title": "Trend scouting",
+          "tagline": "Find the opportunity worth writing about",
+          "description": "Scan trending topics and benchmark content, then converge scattered signals into a topic direction you can verify.",
+          "input": "Trend signals, benchmark content and account profile",
+          "output": "Topic opportunities, angles and priorities",
+          "human": "Review the evidence — never trust one hot metric alone"
+        },
+        "planning": {
+          "short": "Planning",
+          "title": "Strategy & planning",
+          "tagline": "Decide the angle before drafting",
+          "description": "Turn the chosen topic into an audience, a point of view, a structure and clear creative goals.",
+          "input": "Trend insights and account positioning",
+          "output": "Content strategy and topic structure",
+          "human": "Adjust the direction before creation begins"
+        },
+        "creating": {
+          "short": "Co-create",
+          "title": "Copy & visual co-creation",
+          "tagline": "Words and images pull in one direction",
+          "description": "Generate titles, body copy, hashtags and a visual plan together, so the writing and imagery share one idea.",
+          "input": "Strategy brief, brand voice and topic",
+          "output": "Draft copy and visual plan",
+          "human": "Edit the text or ask for a focused revision"
+        },
+        "reviewing": {
+          "short": "Review",
+          "title": "Human review",
+          "tagline": "The publish decision stays with you",
+          "description": "Inspect title, body and visual direction, then approve or leave specific revision notes.",
+          "input": "Draft copy and visual plan",
+          "output": "Review decision and revision notes",
+          "human": "The key decisions always remain human"
+        },
+        "publishing": {
+          "short": "Publish",
+          "title": "Publishing with a trail",
+          "tagline": "Checks first, then publish",
+          "description": "Once pre-publish checks pass, publish or schedule and keep the outcome on record.",
+          "input": "Approved content and pre-publish checks",
+          "output": "Publish status, link and operation record",
+          "human": "Gates and permission boundaries are never skipped"
+        },
+        "analyzing": {
+          "short": "Learn",
+          "title": "Analytics that feed back",
+          "tagline": "Let real performance inspire the next round",
+          "description": "Match post-publish performance with the content, and turn real samples into findings and next-step suggestions.",
+          "input": "Publish results and engagement data",
+          "output": "Review findings and next-round suggestions",
+          "human": "Insights come only from real samples"
+        }
+      }
+    },
+    "signature": {
+      "eyebrow": "Feature tour · Three ways to create",
+      "title": "More than one way to create. More than one kind of spark.",
+      "description": "From trending topics and brand briefs to open exploration, choose the entry point that fits the task at hand.",
+      "ctaDesc": "Sign in, pick a path and start turning the idea in your head into work.",
+      "cta": "Choose your way to create",
+      "modes": {
+        "trend": {
+          "kicker": "Trend discovery",
+          "title": "Find the angle behind the heat",
+          "description": "Not an echo of the hot list. Bring trend signals, account positioning and audience needs together into one complete content plan.",
+          "tag1": "Trend signals",
+          "tag2": "Topic strategy",
+          "tag3": "Review-ready draft"
+        },
+        "brief": {
+          "kicker": "Brand brief",
+          "title": "Turn brand requirements into a plan you can verify",
+          "description": "Upload a brief and let goals, audience, must-mention facts and style constraints travel through one creative pipeline.",
+          "tag1": "Brief reading",
+          "tag2": "Requirement alignment",
+          "tag3": "On-brand content"
+        },
+        "free": {
+          "kicker": "Free creation",
+          "title": "Talk ideas into shape with an agent",
+          "description": "Explore sources, shift direction and evaluate drafts in a terminal-style workspace until the work meets your bar.",
+          "tag1": "Conversational exploration",
+          "tag2": "Open-ended revisions",
+          "tag3": "On-demand evaluation"
+        }
+      }
+    },
+    "guide": {
+      "eyebrow": "Reading guide · Open by choice",
+      "title": "A few things to know about these cases",
+      "description": "Public is a choice, not the default. Here is where the content comes from, what you can see, and how to begin.",
+      "items": {
+        "source": {
+          "question": "Where do public cases come from?",
+          "answer": "We only show workflow cases approved by the account owner and fully redacted. Every public entry goes through review and privacy handling to demonstrate the creative process — not to expose account operations."
+        },
+        "replay": {
+          "question": "What can I see in a process replay?",
+          "answer": "Replays focus on the key business steps from insight and strategy to copy, visuals and review. You can inspect each stage's output and decisions; account credentials, login details and unauthorized data are never included."
+        },
+        "available": {
+          "question": "What can I explore without signing in?",
+          "answer": "As a guest you can browse public cases, read stage outputs and open process replays. Creating, managing accounts and pre-publish review take place in your own signed-in workspace."
+        },
+        "results": {
+          "question": "Do these cases represent typical results?",
+          "answer": "Public cases demonstrate the process and the kinds of outputs it can produce; they do not promise that every account will see the same outcome. Performance varies with niche, account foundation and content."
+        }
+      }
+    }
   },
   "blogger": {
     "selectTitle": "Select Reference Blogger",

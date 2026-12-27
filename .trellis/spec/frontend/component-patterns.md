@@ -823,6 +823,23 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   `.studio-section-title`, `.studio-label`, `.studio-prose`.
 - **Page headers**: route views use `PageHeader` (`.studio-page-header`); new
   pages must not hand-roll another gradient hero header.
+- **Public Showcase feature modules (2026-12-27)**: `Showcase.vue` composes
+  `WorkflowTheatre.vue` (six-stage interactive tab panel, tone classes
+  `coral|gold|plum|pine|ember|ocean`, roving `tabindex`, Arrow/Home/End
+  keyboard wrap, `stage-swap` opacity/translate transition only) and
+  `FeatureGallery.vue` (three `.feature-card` entries for trend/brief/free,
+  CSS-only trend/Brief/agent miniatures, `v-reveal` + `v-spotlight` +
+  `.studio-card-hover`, root `v-motion-pause`; trend bars 4.6s and agent cursor
+  1.45s animations stop on mobile/reduced motion). End the page with four native
+  `<details class="guide-item">` Q&As (first open), no extra JS state. Desktop
+  nav links `特色展示` (#studio-tour) and `精选案例` (#cases) appear at ≥820px.
+  Section indices: tour 01, featured 02, cases 03, feature gallery 04, guide 05.
+  CTA `goCreate('features')` tracks position `features`. Keep all new copy in
+  both `zh-CN.json` and `en.json` and keep the section headings visually
+  consistent with `.section-title` / `.section-index` (each component owns its
+  scoped copy because it renders below scoped pages). Tests in
+  `Showcase.spec.ts`: tab click/ArrowRight selection and panel id swap, three
+  mode cards, four guide details, desktop nav labels, gallery CTA routing.
 - **Dark-mode exception**: elements whose background is intentionally fixed
   light (for example the public featured-case dossier) must pin their own
   light token values on that scope. Otherwise inherited `--studio-*` values
@@ -1005,6 +1022,18 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     `prefers-reduced-motion: reduce` escape that disables the animation and
     restores the visible state; `vReveal` skips its hidden state and
     `vSpotlight` stays inert for coarse pointers/reduced motion.
+  - **Immersive route fade and fixed-backdrop CLS**: `PageTransition.vue`
+    chooses `:name="route.name === 'showcase' || route.name === 'replay' ?
+    'page-fade' : 'fade-slide'"`. Do **not** use the transform-based
+    `fade-slide` on those two routes: while its class is active, any transform
+    on the route wrapper makes it the containing block for the descendant
+    `position:fixed` `.showcase-atmosphere`; when Vue removes the animation
+    class the backdrop jumps from wrapper-relative to viewport-fixed and Chrome
+    records a first-load CLS of ≈0.354 (sources: `showcase-aura-*` and
+    `showcase-engraving-bottom`). `page-fade` animates only opacity (leave is
+    out of flow like the workspace leave), preserving route motion without
+    changing containing blocks. Workspace routes keep `fade-slide`. Verified
+    from a warmed-cache fresh document: CLS 0.354 → 0 after the change.
   - **Reference numbers with final neutral palette + inner/outer hero aurora
     (production preview, 1440×1000, latest repeat)**: Showcase 165.0 fps
     scroll / 6.4 ms scroll max gap / 18.2 ms max hover gap / CLS 0; Home 165.0
@@ -1025,6 +1054,16 @@ that slot with a bare `v-if="!isMobile"` Navbar.
     Review 122.7 fps; CLS 0 (Analytics .002), no long tasks. Runtime probe:
     Analytics header halo transform/opacity changing, `motion-paused` true after
     scrolling 1161 px, reduced-motion Hero glows/auras/grain all `none`.
+    Expanded Showcase feature-module follow-up (2026-12-27): 621 DOM nodes
+    (was 327), stable-load sample 165 fps scroll / 6.3 ms max scroll gap /
+    307 ms load / CLS 0 after `page-fade` fix; hover sample had two >20 ms gaps
+    under host load, so re-sample before treating hover as regressed. Runtime
+    probe: all 6 tabs update `aria-selected` and panel content/id, ArrowLeft
+    wraps from first to last, Home returns first; gallery cards reveal opacity1
+    on scroll, bar/cursor animations run when visible and pause offscreen;
+    FAQ details toggles [true,false,false,false] → [true,true,false,false];
+    mobile 390px and 1248px sections have scrollWidth === clientWidth; English
+    and Chinese desktop screenshots reviewed.
 - **Intent-driven prefetch only**: `scheduleIdleStartPrefetch` may warm only the
   lightweight Home chunk. Do not eagerly import `AgentTUI.vue` (~425 KB + xterm
   deps) or Dashboard from `Home`/`WorkflowStartForm` mount. TUI warms when the

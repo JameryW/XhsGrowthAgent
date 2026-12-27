@@ -109,6 +109,47 @@ describe('Showcase public UX contract', () => {
     expect(wrapper.find('button[aria-label="theme"]').attributes('data-binary')).toBe('true')
   })
 
+  it('offers an interactive six-stage feature tour with keyboard support', async () => {
+    const wrapper = mountShowcase()
+    await flushPromises()
+    const tabs = wrapper.findAll('[role="tab"]')
+
+    expect(wrapper.find('#studio-tour').exists()).toBe(true)
+    expect(tabs).toHaveLength(6)
+    expect(tabs[0].attributes('aria-selected')).toBe('true')
+    expect(wrapper.find('#studio-tour .studio-eyebrow').exists()).toBe(true)
+
+    await tabs[2].trigger('click')
+    await flushPromises()
+    expect(tabs[2].attributes('aria-selected')).toBe('true')
+    expect(wrapper.find('[role="tabpanel"]').attributes('id')).toBe('stage-panel-creating')
+    expect(wrapper.find('[role="tabpanel"]').text()).toContain('文案与视觉共创')
+
+    await tabs[2].trigger('keydown', { key: 'ArrowRight' })
+    await flushPromises()
+    expect(wrapper.findAll('[role="tab"]')[3].attributes('aria-selected')).toBe('true')
+    expect(wrapper.find('[role="tabpanel"]').attributes('id')).toBe('stage-panel-reviewing')
+    wrapper.unmount()
+  })
+
+  it('renders three signature creation modes and the public reading guide', async () => {
+    const wrapper = mountShowcase()
+    await flushPromises()
+    const cards = wrapper.findAll('.feature-card')
+
+    expect(cards).toHaveLength(3)
+    expect(cards[0].text()).toContain('趋势发现模式')
+    expect(cards[1].text()).toContain('商单 Brief 模式')
+    expect(cards[2].text()).toContain('自由创作模式')
+    expect(wrapper.find('#signature-modes .feature-tags').findAll('li')).toHaveLength(3)
+    expect(wrapper.findAll('#public-guide details')).toHaveLength(4)
+    expect(wrapper.findAll('.showcase-nav-link').map(link => link.text())).toEqual(['特色展示', '精选案例'])
+
+    await wrapper.find('#signature-modes button.studio-btn-primary').trigger('click')
+    expect(routerMock.push).toHaveBeenCalledWith({ name: 'login', query: { redirect: '/start?source=showcase' } })
+    wrapper.unmount()
+  })
+
   it('normalizes URL filters and keeps them synchronized', async () => {
     routeMock.query = { status: 'invalid', mode: 'brief', sort: 'title' }
     const wrapper = mountShowcase()

@@ -73,7 +73,7 @@ frontend/
 
 | 页面 | 路径 | 访问 | 功能 |
 | --- | --- | --- | --- |
-| 公开案例展示 Showcase | `/` | 无需登录 | 精选案例、能力索引条、案例筛选与分页、精选档案与回放入口。 |
+| 公开案例展示 Showcase | `/` | 无需登录 | 六阶段可交互特色流程展区、三种创作模式插画展卡、阅读指南、精选案例、能力索引条、案例筛选与分页、精选档案与回放入口。 |
 | 公开工作流回放 Replay | `/replay/:publicId` | 无需登录 | 按阶段查看关键步骤与结果证据；支持明暗主题与窄屏时间线。 |
 | 登录 | `/login` | 公开 | 控制台账号登录并回到目标地址。 |
 | 开始创作 | `/start` | 登录 | 趋势发现 / 商单 Brief / 自由创作三条路径；账号、赛道与目标配置。 |
@@ -124,6 +124,10 @@ frontend/
 - **环境光与状态**：展示页光晕漂移、案例底板悬浮、标签扩散环；开始创作光晕与“准备就绪”扩散环；仪表盘光晕、状态环与进度条扫光；运行中的流程节点扩散环。
 - **指针跟随柔光**：`v-pointer-glow` 在公开 Showcase 与开始创作的 Hero 内驱动一层预绘制多色径向柔光（`.pointer-glow-layer`）。细指针进入时渐显，移动时以 rAF 节流写入相对中心的 `--pgx/--pgy`，只通过 `translate3d` 平移合成层；离开 Hero 渐隐。粗指针、触屏与 `prefers-reduced-motion` 不安装监听器，不产生额外动画；键盘操作路径不受影响。
 - **工作区页头色调光晕**：`PageHeader` 将 `--page-tone` 与 `--page-tone-soft` 内联到 `<header>`，标题各异色同时驱动 26 秒轻幅漂移的页头右上柔光（桃 / 松 / 紫 / 琥珀 / 石灰），使仪表盘以外的工作区页头也有连续而克制的色彩呼吸。`v-motion-pause` 在页头离屏时暂停光晕；`max-width:639px` 与 `prefers-reduced-motion` 下停止动画保留静态色调。Dashboard 主样式 `.dash-hero` 的主光晕改用 `--dash-tone-soft`，并新增 24 秒的青绿 / 梅紫互补柔光（`::after`），两种颜色在卡片左右下角缓慢交叠，离屏与移动端均暂停。
+- **特色流程展区 WorkflowTheatre**：`components/showcase/WorkflowTheatre.vue` 用 `role=tablist/tab/tabpanel` 展示趋势洞察、策略规划、共创成稿、人工审核、发布留痕、数据复盘六个阶段；点击或方向键 / Home / End 切换（roving `tabindex`），面板通过 Vue `Transition` 只做 opacity + 位移切换，每阶段展示关键输入、阶段产出与人的决定，并带一种独立的调色（珊瑚 / 琥珀 / 梅紫 / 松石 / 陶橙 / 深青，暗色自适应提亮）。`prefers-reduced-motion` 下过渡关闭；移动端标签自动改为 3×2 排列。
+- **三种创作方式展廊 FeatureGallery**：`components/showcase/FeatureGallery.vue` 用三张带触感插画的卡片分别展示趋势发现、商单 Brief、自由创作，纯 CSS 绘制趋势柱 / Brief 勾选单 / Agent 终端，分别带 4.6 秒轻呼吸（transform/opacity）和 1.45 秒光标闪烁；卡片沿用 `v-reveal` 120ms 内错开入场、`v-spotlight` 聚光与 `.studio-card-hover`，根节点 `v-motion-pause` 使离屏时所有插画动画暂停，移动端与减少动态效果直接静态显示。卡片底部 CTA 通过 `goCreate('features')` 进入创作。
+- **公开阅读指南**：末尾四条原生 `<details>` 问答（来源 / 回放内容 / 访客权限 / 结果边界），无额外 JS 状态、键盘可直接展开；`+` 开关通过 transform 旋转，减少动态效果关闭过渡。
+- **公共路由转场与固定背景**：`PageTransition` 对 `showcase` / `replay` 使用仅 `opacity` 的 `page-fade`，工作区继续 `fade-slide`。原因是带 transform 的 route wrapper 会在进入动画期间成为内部 fixed 背景的包含块，动画类移除时这些装饰层瞬间跳回视口会制造约 0.35 的 CLS；fade-only 保持舞台稳定，扩展后的 Showcase 首次加载 CLS 归零。
 - **首页纸感背景与主视觉极光**：公开 Showcase 的固定氛围层以中性象牙/石墨纸底承载四团柔和色彩光场——珊瑚、藏红花、松石青、梅紫（`showcase-aura-*`）——配细点纸纹与很淡的**静态**同心轮廓环。光场以 22 / 25 / 28 / 31 秒周期用 `translate3d`、`opacity` 与不超过 `1.04` 的轻微缩放缓慢游移；点阵层以 `transform: translate3d` 在 28 秒内平移 22px 形成轻微纸粒流动（`showcase-grain-drift`）。主视觉深色舞台内部再有四团同色系内发光（`.hero-stage-glow-{gold,pine,plum}` 加基础珊瑚光，20 / 24 / 27 / 30 秒）缓慢呼吸，使色彩不只在页面边缘可见；`.studio-card` / `.studio-card-stage` 增加极细的顶部内高光，提升纸面与石墨舞台的触感。全部只用合成层属性，没有大范围模糊、背景重绘、旋转放射日芒或旋转图层。移动端与减少动态效果用户保留四色静态层次但停止所有漂移、纸粒与内发光动画。登录后的开始创作页（`app-shell-home`）在 `.liquid-mesh-bg` 内增加同源四色动态光场（22 / 26 / 29 / 32 秒），Hero 内同样四色内发光（20 / 24 / 26 / 29 秒）；其他数据工作区保持安静静态纸纹底。让固定 `z-index:-1` 的 `.liquid-mesh-bg` 可见的做法是把 `#app` 背景设为透明，使氛围层画在 `html/body` 画布之上、内容之下；不要给 `.app-shell` 加 `isolation:isolate`，它会形成新层叠上下文，导致 Teleport 到 body 的遮罩覆盖固定移动底栏。
 - **交互反馈**：按钮扫光（`.studio-btn::after`）、卡片悬停抬升并渐显阴影（`.studio-card-hover::after`）、模式卡图标轻抬、侧栏导航位移与激活标记动画、案例卡聚光（`v-spotlight`）。
 - **展示页能力条**：桌面端为双副本 `translate3d(-50%)` 无缝 marquee，悬停暂停；移动端与减少动态效果用户使用原生横向滚动。
@@ -156,7 +160,7 @@ frontend/
 ## QA 与测试
 
 ```bash
-# 2026-12-26 全量：94 个测试文件 / 874 个测试通过；i18n 2542 keys 一致
+# 2026-12-27 全量：94 个测试文件 / 882 个测试通过；i18n 2629 keys 一致
 npm run test:run
 npm run i18n:check
 npm run type-check

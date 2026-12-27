@@ -62,6 +62,21 @@ describe('PageTransition', () => {
     expect(transition.props('name')).toBe('fade-slide')
   })
 
+  it('uses opacity-only page-fade for immersive routes with fixed backdrops', async () => {
+    const router = createRouter({
+      history: createWebHistory(),
+      routes: [
+        { path: '/', name: 'showcase', component: TestComponentA },
+        { path: '/replay/demo', name: 'replay', component: TestComponentB },
+      ],
+    })
+    await router.push('/')
+    await router.isReady()
+    const wrapper = mount(PageTransition, { global: { plugins: [router] } })
+    expect(wrapper.findComponent({ name: 'Transition' }).props('name')).toBe('page-fade')
+    wrapper.unmount()
+  })
+
   it('does not use out-in mode so lazy routes can enter', async () => {
     const router = createRouter({
       history: createWebHistory(),

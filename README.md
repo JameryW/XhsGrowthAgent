@@ -40,7 +40,7 @@ Both public surfaces and the signed-in workspace share the **Atelier** interface
 
 | Area | Live entry | Access | Demonstrates |
 | --- | --- | --- | --- |
-| Public Showcase | [`/`](https://xhs.jameryw.dev/) | No login | Browse approved cases and inspect the final output. |
+| Public Showcase | [`/`](https://xhs.jameryw.dev/) | No login | Explore a six-stage interactive workflow tour, three illustrated creation modes and a public reading guide; browse approved cases and inspect final outputs. |
 | Workflow Replay | [`/replay/:caseId`](https://xhs.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F) | No login | Follow the evidence chain from trend discovery to review. |
 | Start Creating | `/start` | Login required | Choose a path, set the account and goal, then enter the matching workspace. |
 | Analytics | `/analytics` | Login required | Switch account scope, filter time windows, and inspect growth insights. |
@@ -54,6 +54,14 @@ Start with the overview, then use the detailed panels to inspect each surface. E
 </p>
 
 *Captured from the live public deployment on 2026-12-26 in its default dark theme. The homepage offers only a dark/light toggle (no follow-system state), pairs the editorial serif hero and paper dossier card with the layered warm-paper atmosphere, and pauses the capability rail on hover/offscreen.*
+
+Below the hero, the Showcase is also a product tour in its own right:
+
+1. **Interactive workflow theatre** — six tabs (Trend scouting, Strategy & planning, Copy & visual co-creation, Human review, Publishing with a trail, Analytics that feed back) reveal the key input, stage output and human decision for each phase. Click or use arrow / Home / End keys; each stage carries its own accent colour.
+2. **Three creation modes, illustrated** — Trend discovery, Brand brief and Free creation each have a CSS-drawn miniature (pulsing signal bars, a checked brief sheet, an agent terminal with a blinking cursor), with visible tags for what that path delivers.
+3. **Public reading guide** — four expandable answers explain where public cases come from, what a process replay shows, what guests can explore, and why a case is not a promise of typical results.
+
+The landing page keeps its dark/light binary control, and all new copy is available in Chinese and English. The **Feature tour** and **Featured cases** links in the desktop nav jump straight to the expanded content.
 
 ### Workflow Replay
 

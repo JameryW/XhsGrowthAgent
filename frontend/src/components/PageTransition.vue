@@ -30,7 +30,7 @@ const transitionStyle = {
 <template>
   <RouterView v-slot="{ Component, route }">
     <Transition
-      name="fade-slide"
+      :name="route.name === 'showcase' || route.name === 'replay' ? 'page-fade' : 'fade-slide'"
       :style="transitionStyle"
     >
       <Suspense timeout="0">
@@ -58,6 +58,22 @@ const transitionStyle = {
   animation: fade-slide-out var(--transition-duration, 200ms) cubic-bezier(0.4, 0, 1, 1) both;
   /* No out-in mode (see script note), so the leaving page overlaps the
      entering one: pull it out of flow to avoid stacking/scroll jumps. */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* Immersive public pages own fixed backdrop layers. Translating their route
+   wrapper would temporarily turn it into the containing block for those fixed
+   layers, then snap them back to the viewport when the class is removed (a
+   measurable CLS on first paint). Fade only keeps the stage steady. */
+.page-fade-enter-active {
+  animation: page-fade-in var(--transition-duration, 200ms) ease both;
+}
+
+.page-fade-leave-active {
+  animation: page-fade-out var(--transition-duration, 200ms) ease both;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -93,9 +109,21 @@ const transitionStyle = {
   }
 }
 
+@keyframes page-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes page-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0.001; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fade-slide-enter-active,
-  .fade-slide-leave-active {
+  .fade-slide-leave-active,
+  .page-fade-enter-active,
+  .page-fade-leave-active {
     animation: none;
   }
 }
