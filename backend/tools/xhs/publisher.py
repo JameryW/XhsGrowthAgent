@@ -223,33 +223,23 @@ async def post_scheduler(
     """
     logger.info(f"Scheduling post {post_id} for {publish_time}")
 
-    try:
-        from backend.scheduler.models import JobKind
-        from backend.scheduler.service import SchedulerService
+    from backend.scheduler.models import JobKind
+    from backend.scheduler.service import SchedulerService
 
-        service = SchedulerService()
-        job = await service.enqueue(
-            person_id="xhs_legacy",
-            owner_user_id="system",
-            kind=JobKind.PUBLISH,
-            idempotency_key=f"xhs_post:{post_id}:{publish_time}",
-            run_at=publish_time,
-            channel_id="xhs",
-            payload={"post_id": post_id, "publish_time": publish_time},
-        )
-        return {
-            "scheduled": True,
-            "job_id": job.job_id,
-            "post_id": post_id,
-            "publish_time": publish_time,
-            "status": job.status.value,
-        }
-    except Exception as exc:
-        logger.warning("post_scheduler enqueue failed: %s", exc)
-        return {
-            "scheduled": False,
-            "post_id": post_id,
-            "publish_time": publish_time,
-            "error": str(exc),
-            "status": "failed",
-        }
+    service = SchedulerService()
+    job = await service.enqueue(
+        person_id="xhs_legacy",
+        owner_user_id="system",
+        kind=JobKind.PUBLISH,
+        idempotency_key=f"xhs_post:{post_id}:{publish_time}",
+        run_at=publish_time,
+        channel_id="xhs",
+        payload={"post_id": post_id, "publish_time": publish_time},
+    )
+    return {
+        "scheduled": True,
+        "job_id": job.job_id,
+        "post_id": post_id,
+        "publish_time": publish_time,
+        "status": job.status.value,
+    }
