@@ -108,6 +108,10 @@ const emit = defineEmits<{
   color: var(--studio-canvas);
 }
 
+.status-filter-chip-active :deep(svg) {
+  color: currentColor !important;
+}
+
 .status-filter-chip:focus-visible {
   outline: 2px solid var(--studio-accent);
   outline-offset: 2px;

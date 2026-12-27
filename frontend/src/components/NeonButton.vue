@@ -90,7 +90,7 @@ const handleClick = (e: MouseEvent) => {
     :title="title || undefined"
     :class="[
       'studio-btn relative overflow-hidden transition-all duration-200',
-      variant !== 'ghost' && 'text-white',
+      variant !== 'ghost' && variant !== 'purple' && 'text-white',
       variantClasses,
       sizeClasses,
       { 'scale-bounce-animation': showSuccessAnimation },

@@ -234,7 +234,7 @@ watch(
 }
 
 .account-chip-count-active {
-  background: rgba(255,254,252, 0.16);
+  background: rgba(var(--studio-surface-rgb), 0.16);
   color: inherit;
 }
 
@@ -249,7 +249,7 @@ watch(
 }
 
 .account-chip-active .account-workspace-badge {
-  background: rgba(230,244,248, 0.15);
+  background: rgba(var(--studio-ink-rgb), 0.12);
   color: inherit;
 }
 
@@ -276,7 +276,7 @@ html.dark .account-chip-active:not(.account-chip-amber):hover:not(:disabled) {
 }
 
 html.dark .account-chip-active:not(.account-chip-amber) .account-chip-count {
-  background: rgba(4,15,24, 0.28);
+  background: rgba(var(--studio-shadow-rgb), 0.28);
   color: var(--studio-accent-ink);
 }
 
@@ -291,7 +291,7 @@ html:not(.dark) .account-chip-active:not(.account-chip-amber):hover:not(:disable
 }
 
 html:not(.dark) .account-chip-active:not(.account-chip-amber) .account-chip-count {
-  background: rgba(255,254,252, 0.68);
+  background: rgba(var(--studio-surface-rgb), 0.72);
   color: var(--studio-accent-ink);
 }
 

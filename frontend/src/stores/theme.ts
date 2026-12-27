@@ -13,10 +13,10 @@ export const PALETTE_PRESETS: ReadonlyArray<{
   swatches: [string, string, string, string]
   meta: { light: string; dark: string }
 }> = [
-  { id: 'harbor', labelKey: 'palette.harbor', descKey: 'palette.harborDesc', swatches: ['#f5f7f4', '#1d6a8a', '#f1c56f', '#132b3a'], meta: { light: '#f5f7f4', dark: '#132b3a' } },
-  { id: 'cedar', labelKey: 'palette.cedar', descKey: 'palette.cedarDesc', swatches: ['#f4f7f3', '#236a54', '#e9a065', '#102720'], meta: { light: '#f4f7f3', dark: '#102720' } },
-  { id: 'camellia', labelKey: 'palette.camellia', descKey: 'palette.camelliaDesc', swatches: ['#fbf5f2', '#b13b4b', '#e0b46f', '#2a1821'], meta: { light: '#fbf5f2', dark: '#2a1821' } },
-  { id: 'nocturne', labelKey: 'palette.nocturne', descKey: 'palette.nocturneDesc', swatches: ['#f4f6f7', '#1f5f63', '#e8b86b', '#152124'], meta: { light: '#f4f6f7', dark: '#152124' } },
+  { id: 'harbor', labelKey: 'palette.harbor', descKey: 'palette.harborDesc', swatches: ['#f7f8fa', '#14668a', '#f0be64', '#0f1318'], meta: { light: '#f7f8fa', dark: '#0f1318' } },
+  { id: 'cedar', labelKey: 'palette.cedar', descKey: 'palette.cedarDesc', swatches: ['#f7f8f6', '#1e7154', '#f2a96b', '#0f1412'], meta: { light: '#f7f8f6', dark: '#0f1412' } },
+  { id: 'camellia', labelKey: 'palette.camellia', descKey: 'palette.camelliaDesc', swatches: ['#faf7f6', '#b83248', '#f2c679', '#141114'], meta: { light: '#faf7f6', dark: '#141114' } },
+  { id: 'nocturne', labelKey: 'palette.nocturne', descKey: 'palette.nocturneDesc', swatches: ['#f6f7f8', '#0f6f68', '#45dfcf', '#0c0e11'], meta: { light: '#f6f7f8', dark: '#0c0e11' } },
 ]
 
 function readStoredPalette(): PaletteId {

@@ -339,8 +339,8 @@ const confirmStart = async () => {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(213,236,245, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(213,236,245, 0.055) 1px, transparent 1px);
+    linear-gradient(rgba(var(--studio-ink-rgb), 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--studio-ink-rgb), 0.04) 1px, transparent 1px);
   background-size: 46px 46px;
   -webkit-mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.9), transparent 70%);
   mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.9), transparent 70%);
@@ -403,7 +403,7 @@ const confirmStart = async () => {
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(213,236,245, 0.16),
+    rgba(var(--studio-ink-rgb), 0.12),
     rgba(var(--studio-accent-rgb), 0.09) 28%,
     rgba(var(--studio-gold-rgb), 0.06) 44%,
     rgba(var(--studio-pine-rgb), 0.05) 58%,
@@ -490,9 +490,9 @@ const confirmStart = async () => {
 
 .home-context {
   align-self: end;
-  border: 1px solid rgba(230,244,248, 0.12);
+  border: 1px solid var(--studio-stage-line);
   border-radius: 20px;
-  background: rgba(230,244,248, 0.08);
+  background: rgba(255, 255, 255, 0.06);
   padding: 1rem 1.05rem;
 }
 
@@ -537,9 +537,9 @@ const confirmStart = async () => {
   align-items: center;
   gap: 0.35rem;
   padding: 0.25rem 0.55rem;
-  border: 1px solid rgba(230,244,248, 0.13);
+  border: 1px solid var(--studio-stage-line);
   border-radius: 999px;
-  color: #e2f7f0;
+  color: var(--studio-pine-ink);
   font-size: 10px;
   font-weight: 600;
 }
@@ -680,9 +680,9 @@ const confirmStart = async () => {
   align-items: center;
   justify-content: center;
   border-radius: 14px;
-  background: var(--studio-accent);
-  color: #fff;
-  box-shadow: 0 16px 30px -18px rgba(var(--studio-accent-rgb), 0.7);
+  background: var(--studio-accent-fill);
+  color: var(--studio-on-fill);
+  box-shadow: 0 16px 30px -18px rgba(var(--studio-accent-rgb), 0.55);
 }
 
 .home-blocked-hint {
@@ -817,41 +817,40 @@ const confirmStart = async () => {
   }
 }
 
-/* Light theme: the cover becomes a luminous pearl sheet rather than a dark
-   slab. Dark mode keeps the original aubergine stage and four aurora glows. */
+/* Light theme: the cover becomes a clean neutral sheet with subtle accents. */
 html:not(.dark) .home-hero {
   --studio-stage-ink: var(--studio-ink);
   --studio-stage-muted: var(--studio-muted);
   --studio-stage-line: var(--studio-line);
-  border-color: rgba(var(--studio-plum-rgb), 0.15);
+  border-color: var(--studio-line);
   background:
-    radial-gradient(32rem 26rem at 96% -12%, rgba(var(--studio-accent-rgb), 0.18), transparent 70%),
-    radial-gradient(28rem 24rem at 2% 108%, rgba(var(--studio-pine-rgb), 0.15), transparent 70%),
-    linear-gradient(135deg, var(--studio-surface) 0%, #f3f8fa 48%, #eef5f8 100%);
+    radial-gradient(32rem 26rem at 96% -12%, rgba(var(--studio-accent-rgb), 0.1), transparent 70%),
+    radial-gradient(28rem 24rem at 2% 108%, rgba(var(--studio-pine-rgb), 0.08), transparent 70%),
+    linear-gradient(135deg, var(--studio-surface) 0%, var(--studio-surface-soft) 100%);
   color: var(--studio-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 28px 52px -38px rgba(20,44,58, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 28px 52px -38px rgba(var(--studio-shadow-rgb), 0.22);
 }
 
 html:not(.dark) .home-hero-grid {
   background-image:
-    linear-gradient(rgba(23,50,62, 0.075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(23,50,62, 0.075) 1px, transparent 1px);
+    linear-gradient(rgba(var(--studio-ink-rgb), 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--studio-ink-rgb), 0.05) 1px, transparent 1px);
 }
 
 html:not(.dark) .home-hero-glow {
-  background: radial-gradient(circle, rgba(var(--studio-accent-rgb), 0.2) 0%, rgba(var(--studio-accent-rgb), 0.075) 38%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--studio-accent-rgb), 0.14) 0%, rgba(var(--studio-accent-rgb), 0.05) 38%, transparent 70%);
 }
 
 html:not(.dark) .home-hero-glow-gold {
-  background: radial-gradient(circle, rgba(var(--studio-gold-rgb), 0.21), rgba(var(--studio-gold-rgb), 0.055) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-gold-rgb), 0.14), rgba(var(--studio-gold-rgb), 0.04) 44%, transparent 72%);
 }
 
 html:not(.dark) .home-hero-glow-pine {
-  background: radial-gradient(circle, rgba(var(--studio-pine-rgb), 0.21), rgba(var(--studio-pine-rgb), 0.055) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-pine-rgb), 0.14), rgba(var(--studio-pine-rgb), 0.04) 44%, transparent 72%);
 }
 
 html:not(.dark) .home-hero-glow-plum {
-  background: radial-gradient(circle, rgba(var(--studio-plum-rgb), 0.2), rgba(var(--studio-plum-rgb), 0.05) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-plum-rgb), 0.13), rgba(var(--studio-plum-rgb), 0.04) 44%, transparent 72%);
 }
 
 html:not(.dark) .home-hero-eyebrow {
@@ -864,8 +863,8 @@ html:not(.dark) .home-hero-subtitle {
 
 html:not(.dark) .home-context {
   border-color: var(--studio-line);
-  background: rgba(255,254,252, 0.74);
-  box-shadow: 0 16px 30px -24px rgba(20,44,58, 0.35);
+  background: rgba(var(--studio-surface-rgb), 0.84);
+  box-shadow: 0 16px 30px -24px rgba(var(--studio-shadow-rgb), 0.18);
 }
 
 html:not(.dark) .home-context-icon {
@@ -888,7 +887,7 @@ html:not(.dark) .home-context-name {
 
 html:not(.dark) .home-context-ready {
   border-color: rgba(var(--studio-pine-rgb), 0.2);
-  background: rgba(255,254,252, 0.58);
+  background: rgba(var(--studio-surface-rgb), 0.7);
   color: var(--studio-pine-ink);
 }
 

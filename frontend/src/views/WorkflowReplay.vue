@@ -951,16 +951,16 @@ onMounted(() => {
 .replay-v2 {
   background-color: var(--studio-canvas) !important;
   background-image:
-    radial-gradient(1100px 540px at 88% -6%, rgba(var(--studio-accent-rgb), 0.09), transparent 64%),
-    radial-gradient(rgba(20,44,58, 0.12) 0.7px, transparent 0.9px) !important;
+    radial-gradient(1100px 540px at 88% -6%, rgba(var(--studio-accent-rgb), 0.08), transparent 64%),
+    radial-gradient(rgba(var(--studio-ink-rgb), 0.09) 0.7px, transparent 0.9px) !important;
   background-size: auto, 22px 22px !important;
   color: var(--studio-ink) !important;
 }
 
 html.dark .replay-v2 {
   background-image:
-    radial-gradient(1100px 540px at 88% -6%, rgba(var(--studio-accent-rgb), 0.13), transparent 64%),
-    radial-gradient(rgba(213,236,245, 0.11) 0.7px, transparent 0.9px) !important;
+    radial-gradient(1100px 540px at 88% -6%, rgba(var(--studio-accent-rgb), 0.1), transparent 64%),
+    radial-gradient(rgba(var(--studio-ink-rgb), 0.08) 0.7px, transparent 0.9px) !important;
 }
 
 .replay-v2 .aurora-bg {
@@ -975,13 +975,13 @@ html.dark .replay-v2 {
 }
 
 .replay-v2 > nav :is(.bg-rose-600, .bg-rose-500) {
-  background: var(--studio-accent) !important;
-  color: #f7fbfc !important;
-  box-shadow: 0 12px 24px -14px rgba(var(--studio-accent-rgb), 0.65) !important;
+  background: var(--studio-accent-fill) !important;
+  color: var(--studio-on-fill) !important;
+  box-shadow: 0 12px 24px -14px rgba(var(--studio-accent-rgb), 0.55) !important;
 }
 
 .replay-v2 > nav :is(.bg-rose-600, .bg-rose-500):hover {
-  background: var(--studio-accent-strong) !important;
+  background: var(--studio-accent-fill-hover) !important;
 }
 
 .replay-v2 .glass-panel {
@@ -1028,10 +1028,10 @@ html.dark .replay-v2 {
 }
 
 .replay-v2 .timeline-node-active {
-  border-color: var(--studio-accent);
-  background: var(--studio-accent);
-  color: #f7fbfc;
-  box-shadow: 0 12px 22px -14px rgba(var(--studio-accent-rgb), 0.65);
+  border-color: var(--studio-accent-fill);
+  background: var(--studio-accent-fill);
+  color: var(--studio-on-fill);
+  box-shadow: 0 12px 22px -14px rgba(var(--studio-accent-rgb), 0.55);
 }
 
 .replay-v2 .timeline-node-done {
@@ -1040,7 +1040,7 @@ html.dark .replay-v2 {
   color: var(--studio-pine-ink);
 }
 
-/* Light theme selects a view with a soft cinnabar pill rather than a dark
+/* Light theme selects a view with a soft accent pill rather than a dark
    slate block; the dark theme keeps its original high-contrast selection. */
 html:not(.dark) .replay-v2 button.bg-slate-900 {
   background: var(--studio-accent-soft);
@@ -1049,7 +1049,7 @@ html:not(.dark) .replay-v2 button.bg-slate-900 {
 }
 
 html:not(.dark) .replay-v2 button.bg-slate-900:hover {
-  background: #dceff6;
+  background: rgba(var(--studio-accent-rgb), 0.16);
   color: var(--studio-accent-ink);
 }
 
@@ -1057,11 +1057,11 @@ html:not(.dark) .replay-v2 button.bg-slate-900:hover {
 html.dark .replay-v2 button.bg-slate-900 {
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
-  box-shadow: inset 0 0 0 1px rgba(var(--studio-accent-rgb), 0.48);
+  box-shadow: inset 0 0 0 1px rgba(var(--studio-accent-rgb), 0.42);
 }
 
 html.dark .replay-v2 button.bg-slate-900:hover {
-  background: rgba(var(--studio-accent-rgb), 0.25);
-  color: var(--studio-ocean-ink);
+  background: rgba(var(--studio-accent-rgb), 0.24);
+  color: var(--studio-accent-ink);
 }
 </style>

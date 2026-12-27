@@ -783,39 +783,48 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   `--studio-ink`, `--studio-muted`, `--studio-line`, `--studio-accent`
   (cinnabar), `--studio-pine` and `--studio-gold`. They flip under `html.dark`;
   avoid hard-coded light/dark hex values in new components.
-- **Current palette (2026-12-27 final, supersedes every older token list in
-  this file): Harbor & Honey.** User rejected the purple/coral scheme as ugly;
-  lead with **one** harbor blue accent, support with honey gold and sea-glass
-  teal, reserve warm clay/terracotta for alerts only. Never reintroduce the
-  plum/midnight-indigo, pearl-pink or sofa-brown surface generations.
-  Light: canvas `#f5f7f4`, deep `#eaf0ec`, surface `#fffefc`, raised
-  `#ffffff`, soft `#f4f8f6`, strong `#e4ede9`, ink `#17272f`, ink-soft
-  `#40565f`, muted `#5f747c`, faint `#637780`, line `rgba(23,50,62,.13)`,
-  strong `.24`; stage `#162c3a` / soft `#223e4f`; sidebar `#f4f7f5`
-  (`#ffffff` raised, ink `#17272f`, muted `#4c636d`, faint `#586e77`).
-  Dark: canvas `#132b3a`, deep `#0d2230`, surface `#1a3748`, raised `#23475c`,
-  soft `#1d3e51`, strong `#2b5269`, ink `#f5fafb`, ink-soft `#d7e7ec`, muted
-  `#b6d0da`, faint `#9ab9c6`, line `rgba(213,236,245,.2)` / strong `.34`;
-  stage `#173143` / soft `#264b60`; sidebar `#0d222f` (`#1d3e52` raised, ink
-  `#f6fbfd`, muted `#c7dce6`, faint `#98b6c3`); shadows navy `rgba(4,15,24,…)`.
-  Accent light/dark: harbor blue `#1d6a8a` / `#79d0ea`, pine `#247a6d` /
-  `#76d9c3`, honey gold `#a66f1f` / `#f1c56f`, warm clay `#ad5b4e` / `#f09e8f`
-  (legacy `--studio-plum*` names retained for compatibility), ocean
-  `#155e75` / `#8ddcf3`. Filled primary `#1b6482` / hover `#14516b` light and
-  `#1f7896` / hover `#19647e` dark with salt-white text (6.58 / 5.17:1).
-  `.studio-btn-ink` light is clay `#ad5b4e`; dark is honey `#f1c56f` with ink
-  `#17272f` (9.47:1), hover `#f7d286`. `theme-color` meta is `#f5f7f4` /
-  `#132b3a`. Contrast: light ink / canvas 14.25:1, ink / surface 15.23:1,
-  muted / surface 4.87:1, accent / canvas 5.60:1; dark ink / canvas 13.91:1,
-  muted / surface 7.73:1, faint / surface 5.41:1, sky / gold / pine / clay on
-  canvas 8.38 / 9.03 / 8.70 / 6.97:1. Tailwind scales:
-  `warmStone` sea-salt blue-grey (50 `#F8FBFC` … 500 `#627782`, 600 `#4F6875`,
-  700 `#405E6B`, 800 `#2E4855`, 900 `#203642`, 950 `#13242E`), `aubergine`
-  now maps legacy violet/purple utilities to harbor blue, `pine` to sea glass,
-  `saffron` to honey, `cinnabar` remains warm terracotta for danger alerts.
+- **Current palette (2026-12-27 neutral-surface refinement, supersedes older
+  Harbor & Honey hex lists in this file): Alabaster & Obsidian Harbor.**
+  Clean neutral surfaces + refined, disciplined accents across all four
+  presets (`harbor | cedar | camellia | nocturne`), eliminating saturated
+  blue-green / forest / maroon tint washes across page backgrounds.
+  Default `harbor` Light: canvas `#f7f8fa`, deep `#eef1f5`, surface `#ffffff`,
+  raised `#ffffff`, soft `#f2f5f8`, strong `#e5ebf1`, ink `#111822`, ink-soft
+  `#344254`, muted `#556477`, faint `#657487`, line `rgba(17,24,34,.09)`,
+  strong `.17`; stage `#11161f` / soft `#1b2330`; sidebar `#f3f5f8`
+  (`#ffffff` raised, ink `#111822`, muted `#4a596c`, faint `#637386`).
+  Default `harbor` Dark: canvas `#0f1318`, deep `#0a0d11`, surface `#161b22`,
+  raised `#1d242e`, soft `#13181f`, strong `#252e3a`, ink `#f2f5f8`, ink-soft
+  `#cbd5e1`, muted `#94a3b8`, faint `#8090a4`, line `rgba(226,235,245,.11)` /
+  strong `.21`; stage `#12161d` / soft `#1c222d`; sidebar `#0b0f14`
+  (`#18202a` raised); shadows via `--studio-shadow-rgb` (`15, 23, 36` light /
+  `2, 6, 12` dark).
+  Accent light/dark: harbor blue `#14668a` / `#58c4e8`, pine `#16796b` /
+  `#4fd1b5`, honey gold `#a66510` / `#f0be64`, warm clay `#b44c43` / `#eb8a7e`
+  (legacy `--studio-plum*` names retained for alerts/errors), ocean `#19647e` /
+  `#6ac4e5`. Solid fills always use the `-fill` / `-fill-hover` pair
+  (`--studio-accent-fill`, `--studio-pine-fill`, `--studio-gold-fill`,
+  `--studio-plum-fill`) with `--studio-on-fill` (`#ffffff`); dark `.studio-btn-ink`
+  uses gold fill with `--studio-on-gold` (`#16120b`). Surface/ink RGB tokens
+  (`--studio-ink-rgb`, `--studio-surface-rgb`, `--studio-surface-soft-rgb`,
+  `--studio-shadow-rgb`) power translucent overlays, borders, and shadows so
+  switching palettes never leaks Harbor RGBs. `theme-color` meta values are
+  synced across `atelier.css`, `stores/theme.ts`, and `index.html` (`harbor`
+  `#f7f8fa`/`#0f1318`, `cedar` `#f7f8f6`/`#0f1412`, `camellia`
+  `#faf7f6`/`#141114`, `nocturne` `#f6f7f8`/`#0c0e11`). All 8 palette/theme
+  blocks fix `--theme-*` and `--tw-ring-offset-color` names (no
+  `--studio-theme-*` or `--studio-tw-ring-*` typos).
+  Tailwind `neon.*` tokens use comma-safe
+  `rgba(var(--studio-*-rgb), <alpha-value>)` syntax (never `rgb(... / ...)`
+  with comma-separated triplets). Programmatic focus on `#main-content`
+  suppresses the global `:focus-visible` outline (`outline: none; box-shadow: none;`),
+  and global `:focus-visible` uses `outline: 2px solid var(--studio-accent); outline-offset: 2px;`.
+  Never use `:global(html.dark) .x` inside Vue `<style scoped>` — use plain
+  `html.dark .x`. Never pass raw `'var(--studio-*)'` strings to Canvas2D
+  contexts; resolve them via `cssColor()` / `cssRgba()` from `useChartTheme.ts`.
   When changing tokens, audit literal hex/RGB colours across all component
   CSS, not only `atelier.css`; sync `main.css`, Tailwind config, `theme-color`
-  and `PageHeader` / chart JS palettes (they do not consume CSS variables).
+  and `PageHeader` / chart JS palettes.
 - **Harbor Glyphs icon language (2026-12-27)**: do not drop stock Lucide
   glyphs into primary chrome. `AppIcon.vue` first checks
   `components/icons/harborGlyphs.ts::HARBOR_GLYPHS` (54 bespoke shapes, 24px

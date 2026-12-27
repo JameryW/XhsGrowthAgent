@@ -875,8 +875,8 @@ function startWithTopic(topic: string, niche?: string) {
     <div v-if="insights.length > 0 || trendTopics.length > 0" class="card analytics-insights">
       <div class="flex items-center gap-2 md:gap-3 mb-3 md:mb-5">
         <div class="analytics-insights-icon flex items-center justify-center">
-          <AppIcon name="Lightbulb" size="sm" variant="white" class="md:hidden" :aria-label="t('analytics.insights.title')" />
-          <AppIcon name="Lightbulb" size="md" variant="white" class="hidden md:block" :aria-label="t('analytics.insights.title')" />
+          <AppIcon name="Lightbulb" size="sm" variant="peach" class="md:hidden" :aria-label="t('analytics.insights.title')" />
+          <AppIcon name="Lightbulb" size="md" variant="peach" class="hidden md:block" :aria-label="t('analytics.insights.title')" />
         </div>
         <div class="flex-1">
           <div class="analytics-insights-title">{{ t('analytics.insights.title') }}</div>

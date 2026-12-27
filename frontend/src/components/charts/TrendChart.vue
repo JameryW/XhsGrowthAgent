@@ -36,9 +36,9 @@ const props = withDefaults(defineProps<Props>(), {
 const neonColors = computed(() => {
   void theme.value
   return {
-    pink: { main: cssColor('--studio-accent', '#1d6a8a'), gradient: [cssRgba('--studio-accent-rgb', 0.2, '29,106,138'), cssRgba('--studio-accent-rgb', 0, '29,106,138')] },
-    cyan: { main: cssColor('--studio-pine', '#247a6d'), gradient: [cssRgba('--studio-pine-rgb', 0.2, '36,122,109'), cssRgba('--studio-pine-rgb', 0, '36,122,109')] },
-    purple: { main: cssColor('--studio-plum', '#ad5b4e'), gradient: [cssRgba('--studio-plum-rgb', 0.18, '173,91,78'), cssRgba('--studio-plum-rgb', 0, '173,91,78')] },
+    pink: { main: cssColor('--studio-accent', '#14668a'), gradient: [cssRgba('--studio-accent-rgb', 0.2, '20,102,138'), cssRgba('--studio-accent-rgb', 0, '20,102,138')] },
+    cyan: { main: cssColor('--studio-pine', '#16796b'), gradient: [cssRgba('--studio-pine-rgb', 0.2, '22,121,107'), cssRgba('--studio-pine-rgb', 0, '22,121,107')] },
+    purple: { main: cssColor('--studio-plum', '#b44c43'), gradient: [cssRgba('--studio-plum-rgb', 0.18, '180,76,67'), cssRgba('--studio-plum-rgb', 0, '180,76,67')] },
   }
 })
 

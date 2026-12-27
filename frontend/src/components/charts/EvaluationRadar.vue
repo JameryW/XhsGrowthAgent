@@ -8,7 +8,7 @@ import { TooltipComponent, LegendComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { DimensionScore } from '@/types/evaluation'
 import { RADAR_EXCLUDED_DIMENSIONS, DIMENSION_LABEL_KEYS } from '@/constants/evaluation'
-import { useChartTheme } from '@/composables/useChartTheme'
+import { cssColor, cssRgba, useChartTheme } from '@/composables/useChartTheme'
 
 use([RadarChart, TooltipComponent, LegendComponent, CanvasRenderer])
 
@@ -109,10 +109,14 @@ const chartDescription = computed(() => {
 
 const chartOption = computed(() => {
   const th = theme.value
+  const accent = cssColor('--studio-accent', '#14668a')
+  const areaLow = cssRgba('--studio-accent-rgb', 0.04, '20,102,138')
+  const areaHigh = cssRgba('--studio-accent-rgb', 0.08, '20,102,138')
+  const seriesFill = cssRgba('--studio-accent-rgb', 0.22, '20,102,138')
   return ({
   tooltip: {
     backgroundColor: th.tooltipBg,
-    borderColor: '#b94d3d',
+    borderColor: accent,
     textStyle: { color: th.tooltipText },
     formatter: tooltipFormatter,
   },
@@ -122,7 +126,7 @@ const chartOption = computed(() => {
     axisName: { color: th.axisLabel, fontSize: isNarrowViewport.value ? 10 : 12 },
     splitArea: {
       areaStyle: {
-        color: ['rgba(213,100,82,0.04)', 'rgba(213,100,82,0.08)'],
+        color: [areaLow, areaHigh],
       },
     },
     splitLine: { lineStyle: { color: th.splitLine } },
@@ -135,9 +139,9 @@ const chartOption = computed(() => {
         {
           value: values.value,
           name: t('evaluation.radarSeries'),
-          areaStyle: { color: 'rgba(213,100,82,0.25)' },
-          lineStyle: { color: '#b94d3d', width: 2 },
-          itemStyle: { color: '#b94d3d' },
+          areaStyle: { color: seriesFill },
+          lineStyle: { color: accent, width: 2 },
+          itemStyle: { color: accent },
         },
       ],
     },

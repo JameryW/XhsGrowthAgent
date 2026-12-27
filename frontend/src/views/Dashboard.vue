@@ -799,15 +799,25 @@ onUnmounted(() => {
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(230,244,248, 0.24),
-    rgba(var(--studio-accent-rgb), 0.11) 26%,
-    rgba(var(--studio-gold-rgb), 0.06) 43%,
-    rgba(var(--studio-pine-rgb), 0.045) 57%,
+    rgba(var(--studio-accent-rgb), 0.14),
+    rgba(var(--studio-gold-rgb), 0.08) 30%,
+    rgba(var(--studio-pine-rgb), 0.05) 52%,
     transparent 72%
   );
   opacity: 0;
   transform: translate3d(var(--pgx, 0px), var(--pgy, 0px), 0);
   transition: opacity 0.45s ease;
+}
+
+html.dark .dash-hero .pointer-glow-layer {
+  background: radial-gradient(
+    circle,
+    rgba(var(--studio-ink-rgb), 0.1),
+    rgba(var(--studio-accent-rgb), 0.08) 28%,
+    rgba(var(--studio-gold-rgb), 0.05) 44%,
+    rgba(var(--studio-pine-rgb), 0.04) 58%,
+    transparent 72%
+  );
 }
 
 .dash-hero.pointer-glow-active .pointer-glow-layer {
@@ -959,7 +969,7 @@ onUnmounted(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 22%, rgba(230,244,248, 0.46) 50%, transparent 78%);
+  background: linear-gradient(100deg, transparent 22%, rgba(255, 255, 255, 0.42) 50%, transparent 78%);
   transform: translate3d(-110%, 0, 0);
   animation: dash-progress-sheen 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   pointer-events: none;
@@ -1048,15 +1058,19 @@ onUnmounted(() => {
 html:not(.dark) .dash-next {
   border-color: rgba(var(--studio-accent-rgb), 0.16);
   background:
-    radial-gradient(20rem 12rem at 96% 10%, rgba(var(--studio-gold-rgb), 0.17), transparent 68%),
-    linear-gradient(135deg, #f3f8f9 0%, #f1f7f9 55%, #eef5f8 100%);
+    radial-gradient(20rem 12rem at 96% 10%, rgba(var(--studio-gold-rgb), 0.1), transparent 68%),
+    linear-gradient(135deg, var(--studio-surface) 0%, var(--studio-surface-soft) 100%);
   color: var(--studio-ink);
-  box-shadow: 0 20px 38px -28px rgba(20,44,58, 0.38);
+  box-shadow: 0 20px 38px -28px rgba(var(--studio-shadow-rgb), 0.26);
 }
 
 html:not(.dark) .dash-next-icon {
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
+}
+
+html:not(.dark) .dash-next-icon :deep(svg) {
+  color: var(--studio-accent-ink) !important;
 }
 
 html:not(.dark) .dash-next-title {

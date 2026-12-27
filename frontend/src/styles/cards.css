@@ -13,8 +13,8 @@
   position: relative;
   isolation: isolate;
   box-shadow:
-    0 1px 2px rgba(19,43,58, 0.04),
-    0 14px 32px rgba(19,43,58, 0.055),
+    0 1px 2px rgba(var(--studio-shadow-rgb), 0.04),
+    0 14px 32px rgba(var(--studio-shadow-rgb), 0.055),
     inset 0 1px 0 rgba(255, 255, 255, 0.78);
   transition: transform 0.28s ease, box-shadow 0.28s ease;
 }
@@ -53,8 +53,8 @@
 .page-header-shell:hover {
   transform: translateY(-1px);
   box-shadow:
-    0 4px 8px rgba(19,43,58, 0.045),
-    0 20px 40px rgba(19,43,58, 0.075),
+    0 4px 8px rgba(var(--studio-shadow-rgb), 0.045),
+    0 20px 40px rgba(var(--studio-shadow-rgb), 0.075),
     inset 0 1px 0 rgba(255, 255, 255, 0.84);
 }
 
@@ -74,10 +74,10 @@
 
 .card:hover {
   box-shadow:
-    0 4px 8px rgba(19,43,58, 0.045),
-    0 18px 38px rgba(19,43,58, 0.075),
+    0 4px 8px rgba(var(--studio-shadow-rgb), 0.045),
+    0 18px 38px rgba(var(--studio-shadow-rgb), 0.075),
     inset 0 1px 0 rgba(255, 255, 255, 0.78),
-    inset 0 -1px 0 rgba(19,43,58, 0.035);
+    inset 0 -1px 0 rgba(var(--studio-shadow-rgb), 0.035);
 }
 
 /* Button styles */
@@ -142,6 +142,6 @@
 
 /* Selection styles */
 ::selection {
-  background: #ffe4e6;
-  color: #881337;
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
 }

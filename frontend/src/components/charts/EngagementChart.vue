@@ -37,10 +37,10 @@ const props = withDefaults(defineProps<Props>(), {
 const neonColors = computed(() => {
   void theme.value
   return {
-    pink: cssColor('--studio-accent', '#1d6a8a'),
-    cyan: cssColor('--studio-pine', '#247a6d'),
-    purple: cssColor('--studio-plum', '#ad5b4e'),
-    peach: cssColor('--studio-gold', '#a66f1f'),
+    pink: cssColor('--studio-accent', '#14668a'),
+    cyan: cssColor('--studio-pine', '#16796b'),
+    purple: cssColor('--studio-plum', '#b44c43'),
+    peach: cssColor('--studio-gold', '#a66510'),
   }
 })
 
@@ -49,10 +49,10 @@ const neonColors = computed(() => {
 const categoryColors = computed(() => {
   void theme.value
   return [
-    cssColor('--studio-accent', '#1d6a8a'),
-    cssColor('--studio-plum', '#ad5b4e'),
-    cssColor('--studio-pine', '#247a6d'),
-    cssColor('--studio-gold', '#a66f1f'),
+    cssColor('--studio-accent', '#14668a'),
+    cssColor('--studio-plum', '#b44c43'),
+    cssColor('--studio-pine', '#16796b'),
+    cssColor('--studio-gold', '#a66510'),
   ]
 })
 

@@ -440,16 +440,16 @@ function formatDataAsOf(value: string | null | undefined): string {
   min-height: 2.75rem;
   border: 0;
   border-radius: 999px;
-  background: var(--studio-accent);
+  background: var(--studio-accent-fill);
   padding: 0.25rem 1rem;
-  color: #f7fbfc;
+  color: var(--studio-on-fill);
   font-size: 0.75rem;
   font-weight: 650;
   cursor: pointer;
 }
 
 .retry-btn:hover {
-  background: var(--studio-accent-strong);
+  background: var(--studio-accent-fill-hover);
 }
 
 .dim-averages {

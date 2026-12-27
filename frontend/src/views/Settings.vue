@@ -158,10 +158,10 @@ const currentTab = computed(() => TABS.find(t => t.id === activeTab.value)!)
 
 .settings-tab-active,
 .settings-tab-active:hover {
-  border-color: var(--studio-accent);
-  background: var(--studio-accent);
-  color: #f7fbfc;
-  box-shadow: 0 12px 22px -16px rgba(var(--studio-accent-rgb), 0.65);
+  border-color: var(--studio-accent-fill);
+  background: var(--studio-accent-fill);
+  color: var(--studio-on-fill);
+  box-shadow: 0 12px 22px -16px rgba(var(--studio-accent-rgb), 0.55);
 }
 
 .settings-tab-icon {
@@ -176,7 +176,7 @@ const currentTab = computed(() => TABS.find(t => t.id === activeTab.value)!)
 }
 
 .settings-tab-active .settings-tab-icon {
-  background: rgba(247,251,252, 0.18);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .settings-tab-label {

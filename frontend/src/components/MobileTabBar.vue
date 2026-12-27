@@ -287,8 +287,8 @@ const handleLogout = async () => {
   border-top: 1px solid var(--studio-line);
   background: var(--studio-surface);
   box-shadow:
-    0 -1px 2px rgba(20,44,58, 0.04),
-    0 -12px 26px -22px rgba(20,44,58, 0.3);
+    0 -1px 2px rgba(var(--studio-shadow-rgb), 0.04),
+    0 -12px 26px -22px rgba(var(--studio-shadow-rgb), 0.24);
 }
 
 .app-mobile-tabbar::before {
@@ -305,8 +305,8 @@ const handleLogout = async () => {
   background: var(--studio-surface);
   color: var(--studio-ink);
   box-shadow:
-    0 12px 24px rgba(20,44,58, 0.08),
-    0 28px 56px rgba(20,44,58, 0.16),
+    0 12px 24px rgba(var(--studio-shadow-rgb), 0.08),
+    0 28px 56px rgba(var(--studio-shadow-rgb), 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
   animation: mobile-menu-in 0.2s ease-out;
 }

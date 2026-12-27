@@ -97,7 +97,7 @@ async function renderQr(url: string) {
     qrImgSrc.value = await QRCode.toDataURL(url, {
       width: 240,
       margin: 1,
-      color: { dark: '#203642', light: '#ffffff' },
+      color: { dark: '#111822', light: '#ffffff' },
     })
   } catch {
     // toDataURL failure is unexpected; surface as expired-style error

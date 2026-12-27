@@ -39,18 +39,27 @@ const toneSoftColors: Record<HeaderTone, string> = {
   cyan: 'rgba(var(--studio-pine-rgb), 0.15)',
   purple: 'rgba(var(--studio-plum-rgb), 0.16)',
   peach: 'rgba(var(--studio-gold-rgb), 0.16)',
-  slate: 'rgba(95,120,130, 0.14)',
+  slate: 'rgba(var(--studio-ink-rgb), 0.1)',
+}
+
+const toneFillColors: Record<HeaderTone, string> = {
+  pink: 'var(--studio-accent-fill)',
+  cyan: 'var(--studio-pine-fill)',
+  purple: 'var(--studio-plum-fill)',
+  peach: 'var(--studio-gold-fill)',
+  slate: '#334155',
 }
 
 const tone = computed(() => toneColors[props.tone])
 const toneSoft = computed(() => toneSoftColors[props.tone])
+const toneFill = computed(() => toneFillColors[props.tone])
 </script>
 
 <template>
   <header
     v-motion-pause
     class="studio-page-header"
-    :style="{ '--page-tone': tone, '--page-tone-soft': toneSoft }"
+    :style="{ '--page-tone': tone, '--page-tone-soft': toneSoft, '--page-tone-fill': toneFill }"
     :aria-labelledby="titleId"
   >
     <div class="studio-header-main">

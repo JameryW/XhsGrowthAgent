@@ -5,26 +5,26 @@
  * without rewriting every template class.
  */
 const warmStone = {
-  50: '#F8FBFC', 100: '#EFF5F6', 200: '#DFEBEE', 300: '#C7DBE1', 400: '#9EBEC9',
-  500: '#627782', 600: '#4F6875', 700: '#405E6B', 800: '#2E4855', 900: '#203642', 950: '#13242E',
+  50: '#F8FAFC', 100: '#F2F5F8', 200: '#E5EAF0', 300: '#CBD5E1', 400: '#94A3B8',
+  500: '#64748B', 600: '#475569', 700: '#334155', 800: '#1E2530', 900: '#161B22', 950: '#0F1318',
 }
 // Warm terracotta is reserved for alerts and destructive actions.
 const cinnabar = {
-  50: '#FDF2EF', 100: '#FBE3DD', 200: '#F7C9C0', 300: '#F0A99B', 400: '#E58272',
-  500: '#D56452', 600: '#B94D3D', 700: '#993C30', 800: '#7D3229', 900: '#672B24', 950: '#37130F',
+  50: '#FDEDEB', 100: '#FADAD6', 200: '#F5BDB6', 300: '#EB978D', 400: '#DC7266',
+  500: '#C95447', 600: '#B44C43', 700: '#963C34', 800: '#7B322C', 900: '#662A25', 950: '#371411',
 }
-// Legacy violet utilities now inherit the primary harbor-blue scale.
+// Legacy violet utilities now inherit the primary cerulean harbor-blue scale.
 const aubergine = {
-  50: '#F0F9FC', 100: '#DFF2F8', 200: '#BEE5F1', 300: '#91D1E5', 400: '#5FB7D4',
-  500: '#3899BB', 600: '#267D9F', 700: '#1D6581', 800: '#18516A', 900: '#123E53', 950: '#0C2838',
+  50: '#EFF8FC', 100: '#E0F1F8', 200: '#BCE2F0', 300: '#89CCE5', 400: '#58B5D8',
+  500: '#2E93BA', 600: '#14668A', 700: '#0E4F6C', 800: '#0D4058', 900: '#0B3246', 950: '#071F2C',
 }
 const pine = {
-  50: '#EFFAF6', 100: '#DCF5ED', 200: '#BDEBDD', 300: '#8ADCC8', 400: '#55C4AD',
-  500: '#2FA58F', 600: '#1F8876', 700: '#1A6E61', 800: '#18594F', 900: '#154A42', 950: '#0B2925',
+  50: '#EFFAF7', 100: '#DDF4EE', 200: '#B9E9DD', 300: '#86D8C5', 400: '#4FC3AB',
+  500: '#259F89', 600: '#16796B', 700: '#116257', 800: '#0F4F47', 900: '#0C4039', 950: '#072622',
 }
 const saffron = {
-  50: '#FDF9EE', 100: '#FBF1D8', 200: '#F6E1AA', 300: '#EDC96E', 400: '#E4B04A',
-  500: '#CC8F27', 600: '#AE711C', 700: '#8C581A', 800: '#70461D', 900: '#5A391A', 950: '#301E0B',
+  50: '#FEF9EE', 100: '#FDF3DF', 200: '#F7E0B0', 300: '#F0C571', 400: '#E4A842',
+  500: '#C7851F', 600: '#A66510', 700: '#834E0A', 800: '#6A3F0B', 900: '#56340C', 950: '#2E1B05',
 }
 
 /** @type {import('tailwindcss').Config} */
@@ -37,9 +37,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Paper-white and warm-black replace pure #fff/#000 across legacy UI.
-        white: '#FFFEFC',
-        black: '#17272F',
+        // Pure alabaster white and deep ink replace tinted legacy extremes.
+        white: '#FFFFFF',
+        black: '#111822',
         // Palette-wide remap of the stock scales used by legacy views.
         slate: warmStone,
         gray: warmStone,
@@ -62,55 +62,54 @@ export default {
         amber: saffron,
         orange: saffron,
         yellow: saffron,
-        // Studio palette — cinnabar, pine and amber on warm paper.
-        // Legacy `neon-*` names are kept so existing components inherit the
-        // refreshed palette without a risky class-by-class migration.
+        // Studio palette — backed by CSS RGB variables so utility classes
+        // follow all 4 selectable color schemes in both light and dark themes.
         neon: {
-          // Primary accent — cinnabar
-          pink: '#1D6A8A',
-          pinkLight: '#2B86A8',
-          pinkDark: '#15526E',
-          // Secondary accent — pine teal
-          cyan: '#247A6D',
-          cyanLight: '#3FA391',
-          cyanDark: '#155C51',
-          // Tertiary accent — smoke aubergine
-          purple: '#AD5B4E',
-          purpleLight: '#CE8172',
-          purpleDark: '#873E34',
-          // Warm accent — saffron
-          peach: '#A66F1F',
-          peachLight: '#D3A14E',
-          peachDark: '#7A500F',
+          // Primary accent
+          pink: 'rgba(var(--studio-accent-rgb), <alpha-value>)',
+          pinkLight: 'rgba(var(--studio-accent-rgb), <alpha-value>)',
+          pinkDark: 'var(--studio-accent-ink)',
+          // Secondary accent — pine/jade
+          cyan: 'rgba(var(--studio-pine-rgb), <alpha-value>)',
+          cyanLight: 'rgba(var(--studio-pine-rgb), <alpha-value>)',
+          cyanDark: 'var(--studio-pine-ink)',
+          // Tertiary accent — clay / secondary
+          purple: 'rgba(var(--studio-plum-rgb), <alpha-value>)',
+          purpleLight: 'rgba(var(--studio-plum-rgb), <alpha-value>)',
+          purpleDark: 'var(--studio-plum-ink)',
+          // Warm accent — gold / amber
+          peach: 'rgba(var(--studio-gold-rgb), <alpha-value>)',
+          peachLight: 'rgba(var(--studio-gold-rgb), <alpha-value>)',
+          peachDark: 'var(--studio-gold-ink)',
           // Supporting colors
-          blue: '#4C78A8',
-          blueLight: '#7A9EC6',
-          green: '#2E8B67',
-          greenLight: '#64B393',
-          yellow: '#C99A35',
-          yellowLight: '#E4BC67',
-          red: '#D63E36',
-          redLight: '#EE766D',
+          blue: '#3A72A0',
+          blueLight: '#6B9CC4',
+          green: '#1E8264',
+          greenLight: '#58B598',
+          yellow: '#C48A26',
+          yellowLight: '#E5B863',
+          red: '#C4453B',
+          redLight: '#E67A70',
         },
         // Light mode backgrounds
         light: {
-          bg: '#F5F7F4',
-          bgAlt: '#EAF0EC',
-          panel: '#FFFEFC',
-          panelAlt: '#F4F8F6',
-          card: '#FFFEFC',
-          cardHover: '#F4F8F6',
-          border: 'rgba(23,50,62,0.13)',
-          borderLight: 'rgba(23,50,62,0.15)',
-          borderStrong: 'rgba(23,50,62,0.24)',
+          bg: '#F7F8FA',
+          bgAlt: '#EEF1F5',
+          panel: '#FFFFFF',
+          panelAlt: '#F2F5F8',
+          card: '#FFFFFF',
+          cardHover: '#F2F5F8',
+          border: 'rgba(17,24,34,0.09)',
+          borderLight: 'rgba(17,24,34,0.12)',
+          borderStrong: 'rgba(17,24,34,0.17)',
         },
         // Text colors for light theme
         text: {
-          primary: '#17272F',
-          secondary: '#40565F',
-          tertiary: '#5F747C',
-          muted: '#7F9299',
-          light: '#C7DBE1',
+          primary: '#111822',
+          secondary: '#344254',
+          tertiary: '#556477',
+          muted: '#657487',
+          light: '#CBD5E1',
         },
       },
       fontFamily: {
@@ -119,21 +118,21 @@ export default {
         serif: ['Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Georgia', 'serif'],
       },
       boxShadow: {
-        // Soft studio elevation — warm-tinted, never neon-glow heavy.
-        'studio-sm': '0 1px 2px rgba(47,35,20,0.04), 0 8px 24px -14px rgba(47,35,20,0.18)',
-        'studio-md': '0 2px 4px rgba(47,35,20,0.04), 0 20px 48px -24px rgba(47,35,20,0.28)',
-        'studio-lg': '0 30px 70px -32px rgba(47,35,20,0.42)',
-        // Legacy aliases kept for older components.
-        'neon-pink': '0 0 8px rgba(244,63,94,0.15)',
-        'neon-pink-sm': '0 0 4px rgba(244,63,94,0.2)',
-        'neon-pink-lg': '0 0 12px rgba(244,63,94,0.2)',
-        'neon-cyan': '0 0 8px rgba(20,184,166,0.15)',
-        'neon-cyan-sm': '0 0 4px rgba(20,184,166,0.2)',
-        'neon-cyan-lg': '0 0 12px rgba(20,184,166,0.2)',
-        'neon-purple': '0 0 8px rgba(139,92,246,0.15)',
-        'neon-purple-sm': '0 0 4px rgba(139,92,246,0.2)',
-        'neon-purple-lg': '0 0 12px rgba(139,92,246,0.2)',
-        'neon-peach': '0 0 8px rgba(245,158,11,0.15)',
+        // Soft studio elevation — neutral-tinted, never neon-glow heavy.
+        'studio-sm': '0 1px 2px rgba(var(--studio-shadow-rgb),0.04), 0 8px 22px -14px rgba(var(--studio-shadow-rgb),0.12)',
+        'studio-md': '0 2px 6px rgba(var(--studio-shadow-rgb),0.05), 0 20px 44px -24px rgba(var(--studio-shadow-rgb),0.2)',
+        'studio-lg': '0 30px 64px -34px rgba(var(--studio-shadow-rgb),0.28)',
+        // Legacy aliases driven by active palette RGB variables.
+        'neon-pink': '0 0 8px rgba(var(--studio-accent-rgb),0.16)',
+        'neon-pink-sm': '0 0 4px rgba(var(--studio-accent-rgb),0.2)',
+        'neon-pink-lg': '0 0 12px rgba(var(--studio-accent-rgb),0.22)',
+        'neon-cyan': '0 0 8px rgba(var(--studio-pine-rgb),0.16)',
+        'neon-cyan-sm': '0 0 4px rgba(var(--studio-pine-rgb),0.2)',
+        'neon-cyan-lg': '0 0 12px rgba(var(--studio-pine-rgb),0.22)',
+        'neon-purple': '0 0 8px rgba(var(--studio-plum-rgb),0.16)',
+        'neon-purple-sm': '0 0 4px rgba(var(--studio-plum-rgb),0.2)',
+        'neon-purple-lg': '0 0 12px rgba(var(--studio-plum-rgb),0.22)',
+        'neon-peach': '0 0 8px rgba(var(--studio-gold-rgb),0.16)',
       },
       // INF-07: semantic z-index layers — prefer these over z-[N] magic values.
       zIndex: {
@@ -155,11 +154,11 @@ export default {
       keyframes: {
         'pulse-glow': {
           '0%, 100%': {
-            boxShadow: '0 0 8px rgba(244,63,94,0.2), 0 0 20px rgba(244,63,94,0.1)',
+            boxShadow: '0 0 8px rgba(var(--studio-accent-rgb),0.18), 0 0 20px rgba(var(--studio-accent-rgb),0.08)',
             transform: 'scale(1)',
           },
           '50%': {
-            boxShadow: '0 0 15px rgba(244,63,94,0.3), 0 0 35px rgba(244,63,94,0.15)',
+            boxShadow: '0 0 14px rgba(var(--studio-accent-rgb),0.26), 0 0 32px rgba(var(--studio-accent-rgb),0.12)',
             transform: 'scale(1.02)',
           },
         },

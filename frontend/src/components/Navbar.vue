@@ -507,8 +507,8 @@ watch(
   align-items: center;
   justify-content: center;
   border-radius: 14px;
-  background: var(--studio-accent);
-  box-shadow: 0 14px 26px -14px rgba(var(--studio-accent-rgb), 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: var(--studio-accent-fill);
+  box-shadow: 0 14px 26px -14px rgba(var(--studio-accent-rgb), 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .sidebar-brand-eyebrow {
@@ -546,7 +546,11 @@ watch(
   justify-content: center;
   border-radius: 10px;
   background: rgba(var(--studio-accent-rgb), 0.15);
-  color: #f2f9fb;
+  color: var(--studio-accent-ink);
+}
+
+.sidebar-status-icon :deep(svg) {
+  color: currentColor !important;
 }
 
 .sidebar-status-label {
@@ -593,7 +597,7 @@ watch(
 
 .sidebar-nav-item:hover {
   border-color: var(--studio-sidebar-line);
-  background: rgba(213,236,245, 0.05);
+  background: rgba(var(--studio-ink-rgb), 0.05);
 }
 
 .sidebar-nav-item:not(.sidebar-nav-active):hover {
@@ -604,7 +608,7 @@ watch(
 .sidebar-nav-active:hover {
   border-color: var(--studio-sidebar-line);
   background: var(--studio-sidebar-raised);
-  box-shadow: inset 0 1px 0 rgba(213,236,245, 0.08), 0 14px 28px -22px rgba(4,15,24, 0.5);
+  box-shadow: inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.07), 0 14px 28px -22px rgba(var(--studio-shadow-rgb), 0.5);
 }
 
 .sidebar-nav-marker {
@@ -635,12 +639,12 @@ watch(
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 11px;
-  background: rgba(213,236,245, 0.055);
+  background: rgba(var(--studio-ink-rgb), 0.055);
   transition: background-color 0.2s ease;
 }
 
 .sidebar-nav-item:hover .sidebar-icon {
-  background: rgba(213,236,245, 0.09);
+  background: rgba(var(--studio-ink-rgb), 0.09);
 }
 
 .sidebar-nav-active .sidebar-icon {
@@ -672,7 +676,7 @@ watch(
 
 .sidebar-nav-item :deep(.text-slate-400),
 .sidebar-nav-item :deep(.dark\:text-slate-500) {
-  color: #8fb0bd;
+  color: var(--studio-sidebar-muted);
 }
 
 .sidebar-badge {
@@ -685,7 +689,7 @@ watch(
   border-radius: 999px;
   background: var(--studio-accent-fill);
   padding: 0 0.35rem;
-  color: #f7fbfc;
+  color: var(--studio-on-fill);
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
@@ -713,9 +717,10 @@ watch(
   height: 2.2rem;
   align-items: center;
   justify-content: center;
+  border: 1px solid rgba(var(--studio-gold-rgb), 0.24);
   border-radius: 999px;
-  background: #f1e5d2;
-  color: #55401e;
+  background: var(--studio-gold-soft);
+  color: var(--studio-gold-ink);
   font-family: var(--studio-font-display);
   font-size: 0.85rem;
   font-weight: 700;
@@ -746,7 +751,7 @@ watch(
   min-height: 2.75rem;
   border: 1px solid var(--studio-sidebar-line);
   border-radius: 12px;
-  background: rgba(213,236,245, 0.035);
+  background: rgba(var(--studio-ink-rgb), 0.035);
   padding: 0.25rem 0.55rem;
 }
 
@@ -761,7 +766,7 @@ watch(
 }
 
 .sidebar-utils :deep(.theme-toggle:hover) {
-  background: rgba(213,236,245, 0.08);
+  background: rgba(var(--studio-ink-rgb), 0.08);
 }
 
 .sidebar-utils :deep(.theme-toggle svg) {
@@ -783,7 +788,7 @@ watch(
 }
 
 .sidebar-utils :deep(.flex.items-center.gap-1 > button:hover) {
-  background: rgba(213,236,245, 0.08) !important;
+  background: rgba(var(--studio-ink-rgb), 0.08) !important;
   color: var(--studio-sidebar-ink) !important;
 }
 
@@ -807,7 +812,7 @@ watch(
 }
 
 .sidebar-link:hover {
-  background: rgba(213,236,245, 0.06);
+  background: rgba(var(--studio-ink-rgb), 0.06);
   color: var(--studio-sidebar-ink);
 }
 
@@ -830,7 +835,7 @@ watch(
 }
 
 .sidebar-help :deep(button:hover) {
-  background: rgba(213,236,245, 0.06) !important;
+  background: rgba(var(--studio-ink-rgb), 0.06) !important;
 }
 
 .sidebar-help :deep(button svg) {
@@ -860,12 +865,12 @@ watch(
   justify-content: center;
   border-radius: 12px !important;
   background: transparent !important;
-  color: #c7dce6 !important;
+  color: var(--studio-sidebar-muted) !important;
 }
 
 .sidebar-tablet-help :deep(button svg),
 .sidebar-tablet-btn :deep(svg) {
-  color: #c7dce6 !important;
+  color: var(--studio-sidebar-muted) !important;
 }
 
 .app-sidebar :deep(.app-mobile-tabbar .text-slate-400) {
@@ -884,18 +889,17 @@ watch(
   }
 }
 
-/* Light theme uses a pearl paper sidebar instead of a large dark slab.
-   Dark mode keeps the aubergine-ink chrome above unchanged. */
+/* Light theme uses a clean neutral paper sidebar instead of a dark slab. */
 html:not(.dark) .app-sidebar {
-  background: linear-gradient(180deg, var(--studio-sidebar) 0%, #edf2ef 100%);
+  background: var(--studio-sidebar);
   color: var(--studio-sidebar-ink);
-  box-shadow: 10px 0 34px -28px rgba(20,44,58, 0.3);
+  box-shadow: 10px 0 34px -28px rgba(var(--studio-shadow-rgb), 0.16);
 }
 
 html:not(.dark) .sidebar-ambient {
   background:
-    radial-gradient(230px 220px at 0% 0%, rgba(var(--studio-accent-rgb), 0.18), transparent 72%),
-    radial-gradient(240px 260px at 100% 100%, rgba(var(--studio-pine-rgb), 0.17), transparent 72%);
+    radial-gradient(230px 220px at 0% 0%, rgba(var(--studio-accent-rgb), 0.08), transparent 72%),
+    radial-gradient(240px 260px at 100% 100%, rgba(var(--studio-pine-rgb), 0.07), transparent 72%);
 }
 
 html:not(.dark) .sidebar-logo {
@@ -907,19 +911,23 @@ html:not(.dark) .sidebar-status-icon {
   color: var(--studio-accent-ink);
 }
 
+html:not(.dark) .sidebar-status-icon :deep(svg) {
+  color: var(--studio-accent-ink) !important;
+}
+
 html:not(.dark) .sidebar-current {
   color: var(--studio-accent-ink);
 }
 
 html:not(.dark) .sidebar-nav-item:hover {
-  background: rgba(var(--studio-plum-rgb), 0.065);
+  background: rgba(var(--studio-ink-rgb), 0.055);
 }
 
 html:not(.dark) .sidebar-nav-active,
 html:not(.dark) .sidebar-nav-active:hover {
-  border-color: rgba(var(--studio-plum-rgb), 0.18);
+  border-color: var(--studio-line-strong);
   background: var(--studio-sidebar-raised);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 26px -22px rgba(20,44,58, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 26px -22px rgba(var(--studio-shadow-rgb), 0.24);
 }
 
 html:not(.dark) .sidebar-nav-marker {
@@ -927,11 +935,11 @@ html:not(.dark) .sidebar-nav-marker {
 }
 
 html:not(.dark) .sidebar-icon {
-  background: rgba(23,50,62, 0.055);
+  background: rgba(var(--studio-ink-rgb), 0.045);
 }
 
 html:not(.dark) .sidebar-nav-item:hover .sidebar-icon {
-  background: rgba(var(--studio-plum-rgb), 0.09);
+  background: rgba(var(--studio-ink-rgb), 0.08);
 }
 
 html:not(.dark) .sidebar-nav-active .sidebar-icon {
@@ -956,17 +964,17 @@ html:not(.dark) .sidebar-nav-item :deep(.dark\:text-slate-500) {
 }
 
 html:not(.dark) .sidebar-avatar {
-  border: 1px solid rgba(var(--studio-plum-rgb), 0.16);
-  background: linear-gradient(145deg, var(--studio-ink-soft), #c1d8e2);
-  color: #2e586a;
+  border: 1px solid rgba(var(--studio-gold-rgb), 0.2);
+  background: var(--studio-gold-soft);
+  color: var(--studio-gold-ink);
 }
 
 html:not(.dark) .sidebar-utils {
-  background: rgba(255,254,252, 0.72);
+  background: rgba(var(--studio-surface-rgb), 0.78);
 }
 
 html:not(.dark) .sidebar-utils :deep(.theme-toggle:hover) {
-  background: rgba(var(--studio-plum-rgb), 0.08);
+  background: rgba(var(--studio-ink-rgb), 0.06);
 }
 
 html:not(.dark) .sidebar-utils :deep(.theme-toggle svg) {
@@ -974,7 +982,7 @@ html:not(.dark) .sidebar-utils :deep(.theme-toggle svg) {
 }
 
 html:not(.dark) .sidebar-utils :deep(.flex.items-center.gap-1 > button:hover) {
-  background: rgba(var(--studio-plum-rgb), 0.08) !important;
+  background: rgba(var(--studio-ink-rgb), 0.06) !important;
   color: var(--studio-sidebar-ink) !important;
 }
 
@@ -992,7 +1000,7 @@ html:not(.dark) .sidebar-reconnect:hover {
 }
 
 html:not(.dark) .sidebar-link:hover {
-  background: rgba(var(--studio-plum-rgb), 0.07);
+  background: rgba(var(--studio-ink-rgb), 0.055);
   color: var(--studio-sidebar-ink);
 }
 
@@ -1010,7 +1018,7 @@ html:not(.dark) .sidebar-link-danger:hover :deep(svg) {
 }
 
 html:not(.dark) .sidebar-help :deep(button:hover) {
-  background: rgba(var(--studio-plum-rgb), 0.08) !important;
+  background: rgba(var(--studio-ink-rgb), 0.06) !important;
 }
 
 html:not(.dark) .sidebar-help :deep(button),

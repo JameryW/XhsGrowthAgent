@@ -106,8 +106,8 @@ const goBack = () => {
   justify-content: center;
   margin-bottom: 1.2rem;
   border-radius: 16px;
-  background: var(--studio-accent);
-  box-shadow: 0 18px 34px -18px rgba(var(--studio-accent-rgb), 0.72);
+  background: var(--studio-accent-fill);
+  box-shadow: 0 18px 34px -18px rgba(var(--studio-accent-rgb), 0.6);
 }
 
 .notfound-eyebrow {

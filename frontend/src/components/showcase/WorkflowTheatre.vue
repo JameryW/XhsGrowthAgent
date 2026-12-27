@@ -249,12 +249,12 @@ function onStageKeydown(event: KeyboardEvent, index: number) {
   --stage-rim: rgba(var(--studio-accent-rgb), 0.28);
 }
 
-:global(html.dark) .tone-coral { --stage-accent: var(--studio-accent); --stage-soft: rgba(var(--studio-accent-rgb), 0.15); --stage-rim: rgba(var(--studio-accent-rgb), 0.34); }
-:global(html.dark) .tone-gold { --stage-accent: var(--studio-gold); --stage-soft: rgba(var(--studio-gold-rgb), 0.14); --stage-rim: rgba(var(--studio-gold-rgb), 0.32); }
-:global(html.dark) .tone-plum { --stage-accent: var(--studio-plum); --stage-soft: rgba(var(--studio-plum-rgb), 0.14); --stage-rim: rgba(var(--studio-plum-rgb), 0.32); }
-:global(html.dark) .tone-pine { --stage-accent: var(--studio-pine); --stage-soft: rgba(var(--studio-pine-rgb), 0.14); --stage-rim: rgba(var(--studio-pine-rgb), 0.3); }
-:global(html.dark) .tone-ember { --stage-accent: var(--studio-plum); --stage-soft: rgba(var(--studio-plum-rgb), 0.13); --stage-rim: rgba(var(--studio-plum-rgb), 0.32); }
-:global(html.dark) .tone-ocean { --stage-accent: var(--studio-ocean); --stage-soft: rgba(var(--studio-ocean-rgb), 0.13); --stage-rim: rgba(var(--studio-ocean-rgb), 0.3); }
+html.dark .tone-coral { --stage-accent: var(--studio-accent); --stage-soft: rgba(var(--studio-accent-rgb), 0.15); --stage-rim: rgba(var(--studio-accent-rgb), 0.34); }
+html.dark .tone-gold { --stage-accent: var(--studio-gold); --stage-soft: rgba(var(--studio-gold-rgb), 0.14); --stage-rim: rgba(var(--studio-gold-rgb), 0.32); }
+html.dark .tone-plum { --stage-accent: var(--studio-plum); --stage-soft: rgba(var(--studio-plum-rgb), 0.14); --stage-rim: rgba(var(--studio-plum-rgb), 0.32); }
+html.dark .tone-pine { --stage-accent: var(--studio-pine); --stage-soft: rgba(var(--studio-pine-rgb), 0.14); --stage-rim: rgba(var(--studio-pine-rgb), 0.3); }
+html.dark .tone-ember { --stage-accent: var(--studio-plum); --stage-soft: rgba(var(--studio-plum-rgb), 0.13); --stage-rim: rgba(var(--studio-plum-rgb), 0.32); }
+html.dark .tone-ocean { --stage-accent: var(--studio-ocean); --stage-soft: rgba(var(--studio-ocean-rgb), 0.13); --stage-rim: rgba(var(--studio-ocean-rgb), 0.3); }
 
 .stage-tabs {
   display: grid;
@@ -294,8 +294,8 @@ function onStageKeydown(event: KeyboardEvent, index: number) {
   box-shadow: var(--studio-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
-:global(html.dark) .stage-tab-active {
-  box-shadow: var(--studio-shadow-sm), inset 0 1px 0 rgba(247,251,252, 0.06);
+html.dark .stage-tab-active {
+  box-shadow: var(--studio-shadow-sm), inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.06);
 }
 
 .stage-tab-icon {

@@ -756,9 +756,9 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
 }
 
 .start-step-active .start-step-num {
-  border-color: var(--studio-accent);
-  background: var(--studio-accent);
-  color: #f7fbfc;
+  border-color: var(--studio-accent-fill);
+  background: var(--studio-accent-fill);
+  color: var(--studio-on-fill);
 }
 
 .start-step-label {
@@ -943,8 +943,8 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
   align-items: center;
   justify-content: center;
   border-radius: 11px;
-  background: var(--studio-plum);
-  color: #fff;
+  background: var(--studio-plum-fill);
+  color: var(--studio-on-fill);
 }
 
 .free-title {
@@ -1221,7 +1221,7 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
 }
 
 .switch-track-on {
-  background: var(--studio-accent);
+  background: var(--studio-accent-fill);
 }
 
 .switch-thumb {
@@ -1231,8 +1231,8 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
   width: 1.15rem;
   height: 1.15rem;
   border-radius: 999px;
-  background: var(--studio-surface);
-  box-shadow: 0 2px 5px rgba(20,44,58, 0.25);
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(var(--studio-shadow-rgb), 0.28);
   transition: transform 0.2s ease;
 }
 

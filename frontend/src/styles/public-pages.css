@@ -3,7 +3,7 @@
 
 /* Animated gradient brand text */
 .text-gradient-brand {
-  background-image: linear-gradient(100deg, #e11d48 0%, #b94d3d 30%, #fb923c 65%, var(--studio-gold) 100%);
+  background-image: linear-gradient(100deg, var(--studio-accent) 0%, var(--studio-pine) 50%, var(--studio-gold) 100%);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -12,21 +12,21 @@
 }
 
 .dark .text-gradient-brand {
-  background-image: linear-gradient(100deg, #fb7185 0%, #fda4af 30%, #fdba74 65%, #fcd34d 100%);
-  filter: drop-shadow(0 0 22px rgb(244 63 94 / 0.35)) drop-shadow(0 0 46px rgb(251 146 60 / 0.18));
+  background-image: linear-gradient(100deg, var(--studio-accent-strong) 0%, var(--studio-pine) 52%, var(--studio-gold) 100%);
+  filter: drop-shadow(0 0 22px rgba(var(--studio-accent-rgb), 0.28)) drop-shadow(0 0 44px rgba(var(--studio-gold-rgb), 0.14));
 }
 
 /* Frosted glass panel */
 .glass-panel {
-  background-color: rgb(255 255 255 / 0.72);
+  background-color: rgba(var(--studio-surface-rgb), 0.88);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
-  border: 1px solid rgb(15 23 42 / 0.07);
+  border: 1px solid var(--studio-line);
 }
 
 .dark .glass-panel {
-  background-color: rgb(15 23 42 / 0.66);
-  border-color: rgb(148 163 184 / 0.14);
+  background-color: rgba(var(--studio-surface-rgb), 0.88);
+  border-color: var(--studio-line);
 }
 
 /* Hover glow frame — gradient hairline drawn with a masked pseudo-element. */
@@ -41,7 +41,7 @@
   inset: 0;
   border-radius: inherit;
   padding: 1.5px;
-  background: linear-gradient(135deg, rgb(244 63 94 / 0.85), rgb(20 184 166 / 0.7), rgb(139 92 246 / 0.65));
+  background: linear-gradient(135deg, rgba(var(--studio-accent-rgb), 0.72), rgba(var(--studio-pine-rgb), 0.62), rgba(var(--studio-gold-rgb), 0.56));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -53,7 +53,7 @@
 
 .glow-border:hover {
   transform: translateY(-4px);
-  box-shadow: 0 18px 42px -12px rgb(244 63 94 / 0.35), 0 12px 30px -10px rgb(20 184 166 / 0.25);
+  box-shadow: 0 18px 42px -12px rgba(var(--studio-accent-rgb), 0.28), 0 12px 30px -10px rgba(var(--studio-pine-rgb), 0.2);
 }
 
 .glow-border:hover::before,
@@ -83,12 +83,12 @@
   background: conic-gradient(
     from var(--beam-angle),
     transparent 0%,
-    rgb(244 63 94 / 0.95) 8%,
-    rgb(251 146 60 / 0.95) 14%,
+    rgba(var(--studio-accent-rgb), 0.9) 8%,
+    rgba(var(--studio-gold-rgb), 0.85) 14%,
     transparent 26%,
     transparent 52%,
-    rgb(20 184 166 / 0.85) 62%,
-    rgb(94 234 212 / 0.85) 66%,
+    rgba(var(--studio-pine-rgb), 0.85) 62%,
+    rgba(var(--studio-ocean-rgb), 0.8) 66%,
     transparent 78%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -105,10 +105,10 @@
   inset: -1px;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(120deg, rgb(244 63 94 / 0.35), rgb(251 146 60 / 0.28), rgb(20 184 166 / 0.28), rgb(244 63 94 / 0.35));
+  background: linear-gradient(120deg, rgba(var(--studio-accent-rgb), 0.3), rgba(var(--studio-gold-rgb), 0.24), rgba(var(--studio-pine-rgb), 0.24), rgba(var(--studio-accent-rgb), 0.3));
   background-size: 300% 300%;
   animation: gradient-flow 7s ease infinite;
-  opacity: 0.35;
+  opacity: 0.32;
   filter: blur(6px);
   pointer-events: none;
 }
@@ -138,7 +138,7 @@
   /* Fixed sprite moved by a compositor transform (--sx/--sy are offsets
      from the card centre, written by v-spotlight). No background-position
      repaint on every pointermove. */
-  background: radial-gradient(circle at center, rgb(207 57 49 / 0.14), rgb(177 122 35 / 0.06) 42%, transparent 68%);
+  background: radial-gradient(circle at center, rgba(var(--studio-accent-rgb), 0.12), rgba(var(--studio-gold-rgb), 0.05) 42%, transparent 68%);
   opacity: 0;
   transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0);
   transition: opacity 0.35s ease;
@@ -151,7 +151,7 @@
 }
 
 .dark .spotlight-card::before {
-  background: radial-gradient(circle at center, rgb(255 137 124 / 0.17), rgb(243 202 128 / 0.065) 42%, transparent 68%);
+  background: radial-gradient(circle at center, rgba(var(--studio-accent-rgb), 0.14), rgba(var(--studio-gold-rgb), 0.055) 42%, transparent 68%);
 }
 
 /* Scroll reveal (driven by the v-reveal directive) */
@@ -173,15 +173,15 @@
 /* Fine grid texture layered under the aurora background */
 .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgb(100 116 139 / 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(100 116 139 / 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(var(--studio-ink-rgb), 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--studio-ink-rgb), 0.055) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 
 .dark .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgb(148 163 184 / 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(148 163 184 / 0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgba(var(--studio-ink-rgb), 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--studio-ink-rgb), 0.05) 1px, transparent 1px);
 }
 
 /* Capability marquee — duplicated track scrolling seamlessly. */
@@ -217,13 +217,13 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
   background-size: 200% 100%;
   animation: public-shimmer 1.8s linear infinite;
 }
 
 .dark .shimmer-surface::after {
-  background: linear-gradient(100deg, transparent 30%, rgb(148 163 184 / 0.14) 50%, transparent 70%);
+  background: linear-gradient(100deg, transparent 30%, rgba(var(--studio-ink-rgb), 0.09) 50%, transparent 70%);
   background-size: 200% 100%;
 }
 

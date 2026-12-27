@@ -633,7 +633,7 @@ onUnmounted(() => {
 
 .substep-icon-running {
   border-color: transparent;
-  background: var(--studio-accent);
+  background: var(--studio-accent-fill);
   box-shadow: 0 10px 18px -12px rgba(var(--studio-accent-rgb), 0.65);
 }
 
@@ -643,7 +643,7 @@ onUnmounted(() => {
 
 .substep-icon-error {
   border-color: transparent;
-  background: var(--studio-accent-strong);
+  background: var(--studio-plum-fill);
 }
 
 .substep-label-completed {

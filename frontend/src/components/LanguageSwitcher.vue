@@ -150,11 +150,11 @@ function toggleLanguage() {
 
 .language-switcher--sidebar .lang-option:hover {
   color: var(--studio-sidebar-ink);
-  background: rgba(230,244,248, 0.07);
+  background: rgba(var(--studio-ink-rgb), 0.07);
 }
 
 html:not(.dark) .language-switcher--sidebar .lang-option:hover {
-  background: rgba(var(--studio-plum-rgb), 0.075);
+  background: rgba(var(--studio-ink-rgb), 0.06);
 }
 
 .language-switcher--sidebar .lang-option[aria-pressed="true"] {

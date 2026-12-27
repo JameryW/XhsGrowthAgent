@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { prefersReducedMotion } from '@/composables/useReducedMotion'
+import { cssColor } from '@/composables/useChartTheme'
 
 /**
  * CelebrationEffect component
@@ -65,12 +66,21 @@ interface PulseRing {
 
 const pulseRings = ref<PulseRing[]>([])
 
-// Colors for effects
-const COLORS = ['#b94d3d', '#267d9f', 'var(--studio-pine)', 'var(--studio-gold)', '#267d9f', 'var(--studio-pine)', '#b94d3d']
+// Resolve CSS custom properties into concrete colors because Canvas2D ignores `var(...)`.
+function resolveEffectColors(): string[] {
+  return [
+    cssColor('--studio-accent', '#14668a'),
+    cssColor('--studio-pine', '#16796b'),
+    cssColor('--studio-gold', '#a66510'),
+    cssColor('--studio-plum', '#b44c43'),
+    cssColor('--studio-ocean', '#19647e'),
+  ]
+}
 
 // Initialize particles for confetti
 function initConfetti(width: number, height: number) {
   const count = 50
+  const colors = resolveEffectColors()
   particles.value = []
 
   for (let i = 0; i < count; i++) {
@@ -79,7 +89,7 @@ function initConfetti(width: number, height: number) {
       y: -20 - Math.random() * height * 0.5,
       vx: (Math.random() - 0.5) * 4,
       vy: Math.random() * 3 + 2,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      color: colors[Math.floor(Math.random() * colors.length)],
       size: Math.random() * 8 + 4,
       rotation: Math.random() * 360,
       rotationSpeed: (Math.random() - 0.5) * 10,
@@ -107,6 +117,7 @@ function initStars(width: number, height: number) {
 
 // Initialize pulse rings
 function initPulse(width: number, height: number) {
+  const colors = resolveEffectColors()
   pulseRings.value = []
 
   const centerX = width / 2
@@ -119,7 +130,7 @@ function initPulse(width: number, height: number) {
       radius: 0,
       maxRadius: Math.min(width, height) / 2,
       opacity: 1 - i * 0.15,
-      color: COLORS[i % COLORS.length]
+      color: colors[i % colors.length]
     })
   }
 }
@@ -156,6 +167,7 @@ function drawConfetti(ctx: CanvasRenderingContext2D, progress: number) {
 function drawStars(ctx: CanvasRenderingContext2D, progress: number) {
   const width = ctx.canvas.width
   const height = ctx.canvas.height
+  const starColor = cssColor('--studio-gold', '#a66510')
 
   ctx.clearRect(0, 0, width, height)
 
@@ -168,7 +180,7 @@ function drawStars(ctx: CanvasRenderingContext2D, progress: number) {
     ctx.save()
     ctx.translate(s.x, s.y)
     ctx.globalAlpha = s.opacity
-    ctx.fillStyle = 'var(--studio-gold)' // Gold stars
+    ctx.fillStyle = starColor
 
     // 5-pointed star
     ctx.beginPath()

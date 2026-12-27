@@ -38,12 +38,12 @@ export function useChartTheme() {
     const dark = isDark.value
     void themeStore.palette
     return {
-      axisLabel: cssColor('--studio-muted', dark ? '#b6d0da' : '#5f747c'),
-      axisLine: cssColor('--studio-line-strong', dark ? 'rgba(213,236,245,.34)' : 'rgba(23,50,62,.24)'),
-      splitLine: cssColor('--studio-line', dark ? 'rgba(213,236,245,.2)' : 'rgba(23,50,62,.13)'),
-      tooltipBg: cssColor('--studio-surface-raised', dark ? '#23475c' : '#ffffff'),
-      tooltipText: cssColor('--studio-ink', dark ? '#f5fafb' : '#17272f'),
-      tooltipShadow: dark ? 'rgba(4, 15, 24, 0.45)' : 'rgba(23, 50, 62, 0.16)',
+      axisLabel: cssColor('--studio-muted', dark ? '#94a3b8' : '#556477'),
+      axisLine: cssColor('--studio-line-strong', dark ? 'rgba(226, 235, 245, 0.21)' : 'rgba(17, 24, 34, 0.17)'),
+      splitLine: cssColor('--studio-line', dark ? 'rgba(226, 235, 245, 0.11)' : 'rgba(17, 24, 34, 0.09)'),
+      tooltipBg: cssColor('--studio-surface-raised', dark ? '#1d242e' : '#ffffff'),
+      tooltipText: cssColor('--studio-ink', dark ? '#f2f5f8' : '#111822'),
+      tooltipShadow: dark ? 'rgba(2, 6, 12, 0.55)' : 'rgba(15, 23, 36, 0.14)',
     }
   })
 

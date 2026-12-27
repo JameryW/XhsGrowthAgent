@@ -25,6 +25,7 @@ describe('PageHeader', () => {
     expect(wrapper.find('header').attributes('aria-labelledby')).toBe('page-title')
     const header = wrapper.find('header').element as HTMLElement
     expect(header.style.getPropertyValue('--page-tone')).toBe('var(--studio-pine)')
+    expect(header.style.getPropertyValue('--page-tone-fill')).toBe('var(--studio-pine-fill)')
     expect(header.style.getPropertyValue('--page-tone-soft')).toBe('rgba(var(--studio-pine-rgb), 0.15)')
   })
 })

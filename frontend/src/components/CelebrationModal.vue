@@ -51,7 +51,7 @@ function generateParticles() {
     return
   }
 
-  const colors = ['#b94d3d', '#f97316', '#eab308', 'var(--studio-pine)', '#06b6d4', '#267d9f', '#b94d3d']
+  const colors = ['var(--studio-accent)', 'var(--studio-pine)', 'var(--studio-gold)', 'var(--studio-plum)', 'var(--studio-ocean)']
   const particleCount = 50
 
   particles.value = Array.from({ length: particleCount }, (_, id) => ({

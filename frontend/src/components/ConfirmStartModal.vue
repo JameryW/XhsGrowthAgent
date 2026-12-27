@@ -106,7 +106,7 @@ const expectedSteps = computed(() => {
           <!-- Header -->
           <div class="p-5 border-b border-slate-100">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-400 to-amber-400 flex items-center justify-center">
+              <div class="w-10 h-10 rounded-xl bg-[color:var(--studio-accent-fill)] flex items-center justify-center">
                 <BrandMark />
               </div>
               <div>

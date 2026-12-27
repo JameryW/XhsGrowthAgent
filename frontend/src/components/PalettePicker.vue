@@ -254,7 +254,7 @@ onBeforeUnmount(() => {
   background: var(--studio-surface-raised);
   padding: 0.55rem;
   color: var(--studio-ink);
-  box-shadow: 0 24px 56px -20px rgba(4, 15, 24, 0.46);
+  box-shadow: 0 24px 56px -20px rgba(var(--studio-shadow-rgb), 0.36);
 }
 
 .palette-menu--terminal {

@@ -110,7 +110,7 @@ const badgeText = computed(() => {
 .node-shape-running {
   position: relative;
   border-color: transparent;
-  background: var(--studio-accent);
+  background: var(--studio-accent-fill);
   box-shadow: 0 14px 26px -14px rgba(var(--studio-accent-rgb), 0.72), 0 0 0 4px var(--studio-accent-soft);
 }
 
@@ -142,8 +142,8 @@ const badgeText = computed(() => {
 
 .node-shape-error {
   border-color: transparent;
-  background: var(--studio-accent-strong);
-  box-shadow: 0 14px 26px -14px rgba(var(--studio-ocean-rgb), 0.65);
+  background: var(--studio-plum-fill);
+  box-shadow: 0 14px 26px -14px rgba(var(--studio-plum-rgb), 0.6);
 }
 
 .workflow-node-focus .node-shape {

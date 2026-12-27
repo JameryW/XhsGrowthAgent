@@ -8,7 +8,7 @@
     <!-- Keep public first paint independent of third-party font availability;
          main.css provides an Inter/system fallback stack. -->
     <meta name="description" content="AI驱动的自动化小红书内容创作平台">
-    <meta name="theme-color" content="#f5f7f4">
+    <meta name="theme-color" content="#f7f8fa">
     <title>小红书增长引擎</title>
     <script>
       (() => {
@@ -26,10 +26,10 @@
           document.documentElement.dataset.theme = dark ? 'dark' : 'light'
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
           const paletteMeta = {
-            harbor: ['#f5f7f4', '#132b3a'],
-            cedar: ['#f4f7f3', '#102720'],
-            camellia: ['#fbf5f2', '#2a1821'],
-            nocturne: ['#f4f6f7', '#152124'],
+            harbor: ['#f7f8fa', '#0f1318'],
+            cedar: ['#f7f8f6', '#0f1412'],
+            camellia: ['#faf7f6', '#141114'],
+            nocturne: ['#f6f7f8', '#0c0e11'],
           }
           const storedPalette = window.localStorage.getItem('xhs-palette')
           const palette = storedPalette && Object.prototype.hasOwnProperty.call(paletteMeta, storedPalette) ? storedPalette : 'harbor'

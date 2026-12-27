@@ -6,7 +6,16 @@
    layer so per-component focus-visible:* utilities still win). */
 @layer utilities {
   :focus-visible {
-    @apply outline-none ring-2 ring-rose-500 ring-offset-2;
+    outline: 2px solid var(--studio-accent);
+    outline-offset: 2px;
+  }
+
+  /* Programmatic route focus on <main id="main-content" tabindex="-1"> should
+     not draw a viewport-tall border along the sidebar seam. */
+  #main-content:focus,
+  #main-content:focus-visible {
+    outline: none;
+    box-shadow: none;
   }
 }
 
@@ -69,10 +78,10 @@
     -webkit-backdrop-filter: blur(20px) saturate(165%);
     border: 1px solid rgba(255, 255, 255, 0.55);
     box-shadow:
-      0 1px 2px rgba(35,71,92, 0.04),
-      0 12px 32px rgba(35,71,92, 0.06),
+      0 1px 2px rgba(var(--studio-shadow-rgb), 0.04),
+      0 12px 32px rgba(var(--studio-shadow-rgb), 0.06),
       inset 0 1px 0 rgba(255, 255, 255, 0.7),
-      inset 0 -1px 0 rgba(35,71,92, 0.04);
+      inset 0 -1px 0 rgba(var(--studio-shadow-rgb), 0.04);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -86,10 +95,10 @@
     -webkit-backdrop-filter: blur(24px) saturate(170%);
     border: 1px solid rgba(255, 255, 255, 0.62);
     box-shadow:
-      0 2px 8px rgba(35,71,92, 0.06),
-      0 18px 48px rgba(35,71,92, 0.08),
+      0 2px 8px rgba(var(--studio-shadow-rgb), 0.06),
+      0 18px 48px rgba(var(--studio-shadow-rgb), 0.08),
       inset 0 1px 0 rgba(255, 255, 255, 0.72),
-      inset 0 -1px 0 rgba(35,71,92, 0.04);
+      inset 0 -1px 0 rgba(var(--studio-shadow-rgb), 0.04);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -97,13 +106,13 @@
   /* Inset: recessed/nested surfaces */
   .liquid-glass-inset {
     background:
-      linear-gradient(135deg, rgba(255, 255, 255, 0.48), rgba(248, 250, 252, 0.36)),
-      rgba(248, 250, 252, 0.42);
+      linear-gradient(135deg, rgba(255, 255, 255, 0.48), rgba(var(--studio-surface-soft-rgb), 0.68)),
+      rgba(var(--studio-surface-soft-rgb), 0.6);
     backdrop-filter: blur(12px) saturate(145%);
     -webkit-backdrop-filter: blur(12px) saturate(145%);
     border: 1px solid rgba(255, 255, 255, 0.32);
     box-shadow:
-      inset 0 1px 3px rgba(35,71,92, 0.04),
+      inset 0 1px 3px rgba(var(--studio-shadow-rgb), 0.04),
       inset 0 1px 0 rgba(255, 255, 255, 0.56);
   }
 
@@ -116,8 +125,8 @@
     -webkit-backdrop-filter: blur(24px) saturate(175%);
     border: 1px solid rgba(255, 255, 255, 0.46);
     box-shadow:
-      0 0 1px rgba(35,71,92, 0.08),
-      0 8px 24px rgba(35,71,92, 0.05),
+      0 0 1px rgba(var(--studio-shadow-rgb), 0.08),
+      0 8px 24px rgba(var(--studio-shadow-rgb), 0.05),
       inset 0 1px 0 rgba(255, 255, 255, 0.68);
   }
 
@@ -125,38 +134,38 @@
   .liquid-glass-hover:hover {
     transform: translateY(-1px);
     box-shadow:
-      0 6px 18px rgba(35,71,92, 0.07),
-      0 18px 42px rgba(35,71,92, 0.06),
+      0 6px 18px rgba(var(--studio-shadow-rgb), 0.07),
+      0 18px 42px rgba(var(--studio-shadow-rgb), 0.06),
       inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
 
-  /* Tinted glass variants — increased base opacity for distinct hue */
+  /* Tinted glass variants — subtle semantic hue on neutral surface */
   .liquid-glass-rose {
     background:
-      linear-gradient(135deg, rgba(230,244,248, 0.82), rgba(255, 255, 255, 0.5)),
-      rgba(230,244,248, 0.58);
-    border: 1px solid rgba(229,130,114, 0.26);
+      linear-gradient(135deg, rgba(var(--studio-accent-rgb), 0.08), rgba(255, 255, 255, 0.78)),
+      rgba(var(--studio-surface-rgb), 0.82);
+    border: 1px solid rgba(var(--studio-accent-rgb), 0.22);
   }
 
   .liquid-glass-teal {
     background:
-      linear-gradient(135deg, rgba(240, 253, 250, 0.82), rgba(255, 255, 255, 0.5)),
-      rgba(240, 253, 250, 0.58);
-    border: 1px solid rgba(var(--studio-pine-rgb), 0.24);
+      linear-gradient(135deg, rgba(var(--studio-pine-rgb), 0.08), rgba(255, 255, 255, 0.78)),
+      rgba(var(--studio-surface-rgb), 0.82);
+    border: 1px solid rgba(var(--studio-pine-rgb), 0.22);
   }
 
   .liquid-glass-violet {
     background:
-      linear-gradient(135deg, rgba(230,244,248, 0.82), rgba(255, 255, 255, 0.5)),
-      rgba(230,244,248, 0.58);
-    border: 1px solid rgba(95,183,212, 0.26);
+      linear-gradient(135deg, rgba(var(--studio-plum-rgb), 0.08), rgba(255, 255, 255, 0.78)),
+      rgba(var(--studio-surface-rgb), 0.82);
+    border: 1px solid rgba(var(--studio-plum-rgb), 0.22);
   }
 
   .liquid-glass-amber {
     background:
-      linear-gradient(135deg, rgba(230,244,248, 0.84), rgba(255, 255, 255, 0.52)),
-      rgba(230,244,248, 0.58);
-    border: 1px solid rgba(var(--studio-gold-rgb), 0.24);
+      linear-gradient(135deg, rgba(var(--studio-gold-rgb), 0.08), rgba(255, 255, 255, 0.78)),
+      rgba(var(--studio-surface-rgb), 0.82);
+    border: 1px solid rgba(var(--studio-gold-rgb), 0.22);
   }
 
   .liquid-glass-rose,
@@ -166,10 +175,10 @@
     backdrop-filter: blur(18px) saturate(155%);
     -webkit-backdrop-filter: blur(18px) saturate(155%);
     box-shadow:
-      0 1px 2px rgba(35,71,92, 0.04),
-      0 10px 28px rgba(35,71,92, 0.05),
+      0 1px 2px rgba(var(--studio-shadow-rgb), 0.04),
+      0 10px 28px rgba(var(--studio-shadow-rgb), 0.05),
       inset 0 1px 0 rgba(255, 255, 255, 0.66),
-      inset 0 -1px 0 rgba(35,71,92, 0.03);
+      inset 0 -1px 0 rgba(var(--studio-shadow-rgb), 0.03);
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -285,7 +294,7 @@
     background: linear-gradient(
       90deg,
       var(--studio-canvas-deep) 0%,
-      #e4d8e0 50%,
+      var(--studio-surface-strong) 50%,
       var(--studio-canvas-deep) 100%
     );
     background-size: 200% 100%;
@@ -355,8 +364,8 @@
   overflow: hidden;
   pointer-events: none;
   background:
-    linear-gradient(rgba(35,71,92, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(35,71,92, 0.025) 1px, transparent 1px),
+    linear-gradient(rgba(var(--studio-ink-rgb), 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--studio-ink-rgb), 0.025) 1px, transparent 1px),
     linear-gradient(135deg, var(--studio-canvas) 0%, var(--studio-canvas-deep) 100%);
   background-size: 42px 42px, 42px 42px, auto;
 }
@@ -480,18 +489,18 @@
  */
 :root {
   --theme-bg: var(--studio-canvas);
-  --theme-surface: rgba(255, 255, 255, 0.72);
-  --theme-surface-strong: rgba(255, 255, 255, 0.88);
-  --theme-border: rgba(143,176,189, 0.28);
+  --theme-surface: rgba(var(--studio-surface-rgb), 0.78);
+  --theme-surface-strong: rgba(var(--studio-surface-rgb), 0.92);
+  --theme-border: var(--studio-line-strong);
   --theme-ink: var(--studio-ink);
   --theme-muted: var(--studio-muted);
 }
 
 html.dark {
   --theme-bg: var(--studio-canvas);
-  --theme-surface: rgba(35,71,92, 0.92);
-  --theme-surface-strong: rgba(35,71,92, 0.97);
-  --theme-border: rgba(168, 154, 202, 0.48);
+  --theme-surface: rgba(var(--studio-surface-rgb), 0.92);
+  --theme-surface-strong: rgba(var(--studio-surface-soft-rgb), 0.96);
+  --theme-border: var(--studio-line-strong);
   --theme-ink: var(--studio-ink);
   --theme-muted: var(--studio-muted);
   color-scheme: dark;
@@ -515,8 +524,8 @@ html.dark #app {
 
 html.dark .liquid-mesh-bg {
   background:
-    linear-gradient(rgba(213,236,245, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(213,236,245, 0.035) 1px, transparent 1px),
+    linear-gradient(rgba(var(--studio-ink-rgb), 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--studio-ink-rgb), 0.025) 1px, transparent 1px),
     linear-gradient(135deg, var(--studio-canvas) 0%, var(--studio-surface) 100%);
 }
 
@@ -524,9 +533,9 @@ html.dark .liquid-mesh-bg {
 html.dark .shimmer-animation {
   background: linear-gradient(
     90deg,
-    var(--studio-ink-soft) 0%,
-    #817374 50%,
-    var(--studio-ink-soft) 100%
+    var(--studio-surface) 0%,
+    var(--studio-surface-strong) 50%,
+    var(--studio-surface) 100%
   );
   background-size: 200% 100%;
 }
@@ -536,45 +545,45 @@ html.dark .liquid-glass-elevated,
 html.dark .liquid-glass-inset,
 html.dark .liquid-glass-nav {
   background:
-    linear-gradient(135deg, rgba(35,71,92, 0.94), rgba(35,71,92, 0.9)),
+    linear-gradient(135deg, rgba(var(--studio-surface-soft-rgb), 0.92), rgba(var(--studio-surface-rgb), 0.92)),
     var(--theme-surface) !important;
-  border-color: var(--theme-border) !important;
+  border-color: var(--studio-line-strong) !important;
   box-shadow:
-    0 1px 2px rgba(4,15,24, 0.4),
-    0 12px 32px rgba(4,15,24, 0.28),
-    inset 0 1px 0 rgba(213,236,245, 0.1) !important;
+    0 1px 2px rgba(var(--studio-shadow-rgb), 0.42),
+    0 12px 32px rgba(var(--studio-shadow-rgb), 0.3),
+    inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.08) !important;
 }
 
 html.dark .liquid-glass-rose {
-  background: linear-gradient(135deg, rgba(76, 5, 25, 0.52), rgba(35,71,92, 0.72));
-  border-color: rgba(229,130,114, 0.35);
+  background: linear-gradient(135deg, rgba(var(--studio-accent-rgb), 0.16), rgba(var(--studio-surface-rgb), 0.86));
+  border-color: rgba(var(--studio-accent-rgb), 0.34);
 }
 
 html.dark .liquid-glass-teal {
-  background: linear-gradient(135deg, rgba(4, 47, 46, 0.55), rgba(35,71,92, 0.72));
+  background: linear-gradient(135deg, rgba(var(--studio-pine-rgb), 0.16), rgba(var(--studio-surface-rgb), 0.86));
   border-color: rgba(var(--studio-pine-rgb), 0.34);
 }
 
 html.dark .liquid-glass-violet {
-  background: linear-gradient(135deg, rgba(46, 16, 101, 0.5), rgba(35,71,92, 0.72));
-  border-color: rgba(95,183,212, 0.35);
+  background: linear-gradient(135deg, rgba(var(--studio-plum-rgb), 0.16), rgba(var(--studio-surface-rgb), 0.86));
+  border-color: rgba(var(--studio-plum-rgb), 0.34);
 }
 
 html.dark .liquid-glass-amber {
-  background: linear-gradient(135deg, rgba(69, 26, 3, 0.5), rgba(35,71,92, 0.72));
+  background: linear-gradient(135deg, rgba(var(--studio-gold-rgb), 0.16), rgba(var(--studio-surface-rgb), 0.86));
   border-color: rgba(var(--studio-gold-rgb), 0.34);
 }
 
 html.dark .scrollbar-thin {
-  scrollbar-color: rgba(213,236,245, 0.35) transparent;
+  scrollbar-color: rgba(var(--studio-ink-rgb), 0.24) transparent;
 }
 
 html.dark .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(213,236,245, 0.3);
+  background: rgba(var(--studio-ink-rgb), 0.22);
 }
 
 html.dark .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(213,236,245, 0.48);
+  background: rgba(var(--studio-ink-rgb), 0.38);
 }
 
 /* Existing utility surfaces used by showcase, replay, and workspace cards.
@@ -598,7 +607,7 @@ html.dark :is(
   [class~="bg-white/90"],
   [class~="bg-white/95"]
 ):not(.dark-explicit) {
-  background-color: rgba(26,55,72, 0.94) !important;
+  background-color: rgba(var(--studio-surface-rgb), 0.94) !important;
 }
 
 /* Pastel/neutral surfaces. Full background + higher opacity keeps translucent
@@ -629,12 +638,12 @@ html.dark :is(
   .bg-light-panelAlt,
   .bg-light-cardHover
 ):not(.dark-explicit) {
-  background-color: rgba(43,82,105, 0.92) !important;
+  background-color: rgba(var(--studio-surface-soft-rgb), 0.92) !important;
 }
 
 /* Keep pure black/near-black text readable on dark surfaces. */
 html.dark :is(.text-slate-900, .text-gray-900, .text-text-primary):not(.dark-explicit) {
-  color: #f8fbfc !important;
+  color: var(--studio-ink) !important;
 }
 
 html.dark :is(
@@ -646,19 +655,19 @@ html.dark :is(
   .text-gray-600,
   .text-text-secondary
 ):not(.dark-explicit) {
-  color: #c7dbe1 !important;
+  color: var(--studio-ink-soft) !important;
 }
 
 html.dark :is(.text-slate-500, .text-gray-500, .text-text-tertiary):not(.dark-explicit) {
-  color: #c7dbe1 !important;
+  color: var(--studio-muted) !important;
 }
 
 html.dark :is(.text-slate-400, .text-gray-400, .text-text-muted):not(.dark-explicit) {
-  color: #9ebec9 !important;
+  color: var(--studio-muted) !important;
 }
 
 html.dark :is(.text-slate-300, .text-gray-300):not(.dark-explicit) {
-  color: #c7dbe1 !important;
+  color: var(--studio-ink-soft) !important;
 }
 
 /* Soft tint text on pastel badges — brighten for dark tinted backgrounds. */
@@ -723,7 +732,7 @@ html.dark :is(
   [class~="border-gray-200/80"],
   .border-gray-300
 ):not(.dark-explicit) {
-  border-color: rgba(143,176,189, 0.48) !important;
+  border-color: var(--studio-line-strong) !important;
 }
 
 html.dark :is(
@@ -739,7 +748,7 @@ html.dark :is(
   [class~="border-white/80"],
   [class~="border-white/90"]
 ):not(.dark-explicit) {
-  border-color: rgba(143,176,189, 0.42) !important;
+  border-color: var(--studio-line) !important;
 }
 
 html.dark :is(
@@ -754,7 +763,7 @@ html.dark :is(
   [class~="border-pink-100/50"],
   .border-pink-200
 ):not(.dark-explicit) {
-  border-color: rgba(var(--studio-accent-rgb), 0.38) !important;
+  border-color: rgba(var(--studio-accent-rgb), 0.36) !important;
 }
 
 html.dark :is(
@@ -769,7 +778,7 @@ html.dark :is(
   .border-orange-100,
   .border-orange-200
 ):not(.dark-explicit) {
-  border-color: rgba(var(--studio-gold-rgb), 0.38) !important;
+  border-color: rgba(var(--studio-gold-rgb), 0.36) !important;
 }
 
 html.dark :is(
@@ -800,7 +809,7 @@ html.dark :is(
   .border-purple-100,
   .border-fuchsia-100
 ):not(.dark-explicit) {
-  border-color: rgba(194, 174, 208, 0.36) !important;
+  border-color: rgba(var(--studio-plum-rgb), 0.36) !important;
 }
 
 html.dark :is(
@@ -813,7 +822,7 @@ html.dark :is(
 }
 
 html.dark :is(.border-red-100, [class~="border-red-200/50"], .border-red-200):not(.dark-explicit) {
-  border-color: rgba(var(--studio-accent-rgb), 0.38) !important;
+  border-color: rgba(var(--studio-accent-rgb), 0.36) !important;
 }
 
 html.dark :is(
@@ -828,7 +837,7 @@ html.dark :is(
   .bg-pink-50,
   .bg-pink-100
 ):not(.dark-explicit) {
-  background-color: rgba(var(--studio-accent-rgb), 0.55) !important;
+  background-color: var(--studio-accent-soft) !important;
 }
 
 html.dark :is(
@@ -845,7 +854,7 @@ html.dark :is(
   .bg-cyan-100,
   .bg-emerald-100
 ):not(.dark-explicit) {
-  background-color: rgba(var(--studio-pine-rgb), 0.48) !important;
+  background-color: var(--studio-pine-soft) !important;
 }
 
 html.dark :is(
@@ -858,7 +867,7 @@ html.dark :is(
   .bg-purple-50,
   .bg-fuchsia-50
 ):not(.dark-explicit) {
-  background-color: rgba(36, 26, 43, 0.5) !important;
+  background-color: var(--studio-plum-soft) !important;
 }
 
 html.dark :is(
@@ -873,7 +882,7 @@ html.dark :is(
   .bg-orange-50,
   .bg-yellow-50
 ):not(.dark-explicit) {
-  background-color: rgba(var(--studio-gold-rgb), 0.52) !important;
+  background-color: var(--studio-gold-soft) !important;
 }
 
 html.dark :is(
@@ -882,21 +891,21 @@ html.dark :is(
   .bg-sky-50,
   .bg-sky-100
 ):not(.dark-explicit) {
-  background-color: rgba(var(--studio-pine-rgb), 0.5) !important;
+  background-color: var(--studio-pine-soft) !important;
 }
 
 html.dark :is(.bg-red-50, [class~="bg-red-50/80"], .bg-red-100):not(.dark-explicit) {
-  background-color: rgba(var(--studio-accent-rgb), 0.55) !important;
+  background-color: var(--studio-accent-soft) !important;
 }
 
 html.dark :is(.bg-green-50, [class~="bg-green-50/80"], .bg-green-100):not(.dark-explicit) {
-  background-color: rgba(10, 41, 37, 0.52) !important;
+  background-color: var(--studio-pine-soft) !important;
 }
 
 /* Gradient light stops still used on card shells (from-white / via-slate-50). */
 html.dark :is(.from-white, .via-white, .to-white):not(.dark-explicit) {
-  --tw-gradient-from: rgba(26,55,72, 0.95) var(--tw-gradient-from-position) !important;
-  --tw-gradient-to: rgba(26,55,72, 0.55) var(--tw-gradient-to-position) !important;
+  --tw-gradient-from: rgba(var(--studio-surface-rgb), 0.95) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(var(--studio-surface-rgb), 0.6) var(--tw-gradient-to-position) !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
 
@@ -908,8 +917,8 @@ html.dark :is(
   .via-slate-100,
   .to-slate-100
 ):not(.dark-explicit) {
-  --tw-gradient-from: rgba(43,82,105, 0.95) var(--tw-gradient-from-position) !important;
-  --tw-gradient-to: rgba(26,55,72, 0.7) var(--tw-gradient-to-position) !important;
+  --tw-gradient-from: rgba(var(--studio-surface-soft-rgb), 0.95) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(var(--studio-surface-rgb), 0.72) var(--tw-gradient-to-position) !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
 
@@ -924,26 +933,26 @@ html.dark :is(.border-green-100, .border-green-200):not(.dark-explicit) {
 /* Base card system from cards.css (not liquid-glass). */
 html.dark .card {
   background:
-    linear-gradient(135deg, rgba(43,82,105, 0.82), rgba(26,55,72, 0.68)),
-    rgba(26,55,72, 0.78) !important;
-  border-color: rgba(143,176,189, 0.42) !important;
+    linear-gradient(135deg, rgba(var(--studio-surface-soft-rgb), 0.72), rgba(var(--studio-surface-rgb), 0.88)),
+    rgba(var(--studio-surface-rgb), 0.9) !important;
+  border-color: var(--studio-line-strong) !important;
   box-shadow:
-    0 1px 2px rgba(4,15,24, 0.35),
-    0 12px 32px rgba(4,15,24, 0.24),
-    inset 0 1px 0 rgba(213,236,245, 0.12) !important;
+    0 1px 2px rgba(var(--studio-shadow-rgb), 0.38),
+    0 12px 32px rgba(var(--studio-shadow-rgb), 0.26),
+    inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.08) !important;
 }
 
 /* Indigo pastel chips (workflow header status, etc.) */
 html.dark :is(.bg-indigo-50, .bg-indigo-100):not(.dark-explicit) {
-  background-color: rgba(67, 52, 78, 0.55) !important;
+  background-color: var(--studio-plum-soft) !important;
 }
 
 html.dark :is(.border-indigo-100, .border-indigo-200):not(.dark-explicit) {
-  border-color: rgba(167, 142, 189, 0.36) !important;
+  border-color: rgba(var(--studio-plum-rgb), 0.36) !important;
 }
 
 html.dark :is(.text-indigo-700, .text-indigo-600):not(.dark-explicit) {
-  color: #C2AED0 !important;
+  color: var(--studio-plum-ink) !important;
 }
 
 /* Focus ring offset must not flash light slate in dark mode. */
@@ -952,14 +961,14 @@ html.dark {
 }
 
 html.dark .gradient-border {
-  background: rgba(26,55,72, 0.92) !important;
+  background: rgba(var(--studio-surface-rgb), 0.92) !important;
 }
 
 /* Metric / content cards rely on white panels; keep elevation readable. */
 html.dark .metric-card-surface,
 html.dark .content-card-surface {
-  background-color: rgba(26,55,72, 0.9) !important;
-  border-color: rgba(143,176,189, 0.5) !important;
+  background-color: rgba(var(--studio-surface-rgb), 0.92) !important;
+  border-color: var(--studio-line-strong) !important;
 }
 
 html.dark input,
@@ -968,41 +977,41 @@ html.dark select,
 html.dark option {
   color: var(--studio-ink);
   background-color: var(--studio-surface-soft);
-  border-color: rgba(213,236,245, 0.4);
+  border-color: var(--studio-line-strong);
 }
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #8fb0bd;
+  color: var(--studio-muted);
 }
 
 html.dark ::-webkit-scrollbar-track {
-  background: rgba(26,55,72, 0.6);
+  background: rgba(var(--studio-surface-rgb), 0.65);
 }
 
 html.dark ::-webkit-scrollbar-thumb {
-  background: rgba(213,236,245, 0.28);
+  background: rgba(var(--studio-ink-rgb), 0.22);
 }
 
 html.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(213,236,245, 0.45);
+  background: rgba(var(--studio-ink-rgb), 0.38);
 }
 
 html.dark ::selection {
-  background: rgba(var(--studio-accent-rgb), 0.35);
-  color: #FCE2DC;
+  background: rgba(var(--studio-accent-rgb), 0.32);
+  color: var(--studio-ink);
 }
 
 /* Public evidence pages have their own canvas styles, so keep the primary
  * result surface dark even when their scoped styles are loaded later. */
 html.dark body .showcase-page,
 html.dark body .replay-page {
-  color: #c7dbe1 !important;
-  --replay-ink: #c7dbe1;
-  --replay-muted: #9ebec9;
+  color: var(--studio-ink-soft) !important;
+  --replay-ink: var(--studio-ink-soft);
+  --replay-muted: var(--studio-muted);
   background:
-    linear-gradient(135deg, rgba(var(--studio-accent-rgb), 0.26), transparent 34%),
-    linear-gradient(225deg, rgba(var(--studio-pine-rgb), 0.28), transparent 38%),
+    linear-gradient(135deg, rgba(var(--studio-accent-rgb), 0.12), transparent 34%),
+    linear-gradient(225deg, rgba(var(--studio-pine-rgb), 0.11), transparent 38%),
     linear-gradient(180deg, var(--studio-canvas) 0%, var(--studio-canvas) 100%) !important;
 }
 
@@ -1010,40 +1019,40 @@ html.dark body .showcase-card-head,
 html.dark body .showcase-card-body,
 html.dark body .showcase-filter-toolbar,
 html.dark body .replay-page .liquid-glass-inset {
-  background: rgba(26,55,72, 0.68) !important;
+  background: rgba(var(--studio-surface-rgb), 0.78) !important;
 }
 
-html.dark body .showcase-stat-total { color: #9ebec9 !important; }
+html.dark body .showcase-stat-total { color: var(--studio-muted) !important; }
 html.dark body .showcase-stat-running { color: var(--studio-pine-ink) !important; }
 html.dark body .showcase-stat-completed { color: var(--studio-pine-ink) !important; }
 html.dark body .showcase-stat-attention { color: var(--studio-accent-ink) !important; }
 html.dark body .showcase-stat-progress { color: var(--studio-plum-ink) !important; }
 
-html.dark .replay-status-running { color: var(--studio-pine-soft) !important; background: rgba(var(--studio-pine-rgb), 0.35) !important; border-color: rgba(var(--studio-pine-rgb), 0.44) !important; }
-html.dark .replay-status-completed { color: var(--studio-pine-soft) !important; background: rgba(var(--studio-pine-rgb), 0.34) !important; border-color: rgba(var(--studio-pine-rgb), 0.42) !important; }
-html.dark .replay-status-error { color: #f7c9c0 !important; background: rgba(var(--studio-accent-rgb), 0.34) !important; border-color: rgba(var(--studio-accent-rgb), 0.44) !important; }
+html.dark .replay-status-running { color: var(--studio-pine-ink) !important; background: var(--studio-pine-soft) !important; border-color: rgba(var(--studio-pine-rgb), 0.38) !important; }
+html.dark .replay-status-completed { color: var(--studio-pine-ink) !important; background: var(--studio-pine-soft) !important; border-color: rgba(var(--studio-pine-rgb), 0.36) !important; }
+html.dark .replay-status-error { color: var(--studio-plum-ink) !important; background: var(--studio-plum-soft) !important; border-color: rgba(var(--studio-plum-rgb), 0.38) !important; }
 html.dark .replay-status-paused,
-html.dark .replay-status-stale { color: var(--studio-gold-soft) !important; background: rgba(var(--studio-gold-rgb), 0.34) !important; border-color: rgba(var(--studio-gold-rgb), 0.42) !important; }
+html.dark .replay-status-stale { color: var(--studio-gold-ink) !important; background: var(--studio-gold-soft) !important; border-color: rgba(var(--studio-gold-rgb), 0.38) !important; }
 html.dark .replay-status-idle,
-html.dark .replay-status-cancelled { color: #c7dbe1 !important; background: rgba(95,120,130, 0.62) !important; border-color: rgba(143,176,189, 0.46) !important; }
+html.dark .replay-status-cancelled { color: var(--studio-ink-soft) !important; background: rgba(var(--studio-ink-rgb), 0.1) !important; border-color: var(--studio-line-strong) !important; }
 
 /* Evaluation page (scoped light styles remapped via higher-specificity html.dark). */
 html.dark .evaluation-tabs {
-  border-color: rgba(143,176,189, 0.45) !important;
-  background: rgba(26,55,72, 0.88) !important;
+  border-color: var(--studio-line-strong) !important;
+  background: rgba(var(--studio-surface-rgb), 0.88) !important;
 }
 
 html.dark .evaluation-tab {
-  color: #9ebec9 !important;
+  color: var(--studio-muted) !important;
 }
 
 html.dark .evaluation-tab:hover {
-  background: rgba(43,82,105, 0.9) !important;
-  color: #c7dbe1 !important;
+  background: rgba(var(--studio-surface-soft-rgb), 0.9) !important;
+  color: var(--studio-ink-soft) !important;
 }
 
 html.dark .evaluation-tab-active {
-  color: #fff !important;
+  color: var(--studio-on-fill) !important;
 }
 
 html.dark .back-btn,
@@ -1056,21 +1065,21 @@ html.dark .dims-card,
 html.dark .hints-card,
 html.dark .trend-card,
 html.dark .action-card {
-  background: rgba(26,55,72, 0.82) !important;
-  border-color: rgba(143,176,189, 0.45) !important;
-  color: #c7dbe1 !important;
+  background: rgba(var(--studio-surface-rgb), 0.88) !important;
+  border-color: var(--studio-line-strong) !important;
+  color: var(--studio-ink-soft) !important;
 }
 
 html.dark .back-btn:hover,
 html.dark .load-more-btn:hover:not(:disabled) {
-  background: rgba(43,82,105, 0.95) !important;
+  background: rgba(var(--studio-surface-soft-rgb), 0.95) !important;
 }
 
 html.dark .item-title,
 html.dark .card-title,
 html.dark .dim-name,
 html.dark .hints-list li {
-  color: #c7dbe1 !important;
+  color: var(--studio-ink) !important;
 }
 
 html.dark .item-meta,
@@ -1082,48 +1091,48 @@ html.dark .empty-state,
 html.dark .no-more,
 html.dark .trend-loading,
 html.dark .trend-empty {
-  color: #9ebec9 !important;
+  color: var(--studio-muted) !important;
 }
 
 html.dark .meta-tag,
 html.dark .summary,
 html.dark .dim-issues li,
 html.dark .empty-title {
-  color: #c7dbe1 !important;
+  color: var(--studio-ink-soft) !important;
 }
 
 html.dark .meta-sep {
-  color: #A09291 !important;
+  color: var(--studio-faint) !important;
 }
 
 html.dark .eval-item:hover {
-  border-color: rgba(var(--studio-accent-rgb), 0.45) !important;
-  box-shadow: 0 1px 4px rgba(var(--studio-accent-rgb), 0.16) !important;
+  border-color: rgba(var(--studio-accent-rgb), 0.42) !important;
+  box-shadow: 0 1px 4px rgba(var(--studio-accent-rgb), 0.14) !important;
 }
 
 html.dark .error-card {
-  background: rgba(var(--studio-accent-rgb), 0.35) !important;
-  border-color: rgba(var(--studio-accent-rgb), 0.4) !important;
-  color: #f7c9c0 !important;
+  background: var(--studio-plum-soft) !important;
+  border-color: rgba(var(--studio-plum-rgb), 0.38) !important;
+  color: var(--studio-plum-ink) !important;
 }
 
 html.dark .decision-approved,
 html.dark .dim-avg-chip.score-pass {
-  background: rgba(var(--studio-pine-rgb), 0.35) !important;
+  background: var(--studio-pine-soft) !important;
   color: var(--studio-pine-ink) !important;
 }
 
 html.dark .decision-revision,
 html.dark .dim-avg-chip.score-warn {
-  background: rgba(var(--studio-gold-rgb), 0.38) !important;
+  background: var(--studio-gold-soft) !important;
   color: var(--studio-gold-ink) !important;
 }
 
 html.dark .decision-rejected,
 html.dark .dim-avg-chip.score-fail,
 html.dark .blocking-tag {
-  background: rgba(135, 42, 37, 0.4) !important;
-  color: var(--studio-accent-ink) !important;
+  background: var(--studio-plum-soft) !important;
+  color: var(--studio-plum-ink) !important;
 }
 
 /* Score tiers and decision badges from component scoped styles keep their
@@ -1137,7 +1146,7 @@ html.dark .score-warn {
 }
 
 html.dark .score-fail {
-  color: #EA7E70 !important;
+  color: var(--studio-plum) !important;
 }
 
 html.dark .decision-approved {
@@ -1149,25 +1158,25 @@ html.dark .decision-revision {
 }
 
 html.dark .decision-rejected {
-  color: var(--studio-accent-ink) !important;
+  color: var(--studio-plum-ink) !important;
 }
 
 /* Version badges (ContentCards) use 200-step light backgrounds. */
 html.dark .bg-rose-200:not(.dark-explicit) {
-  background-color: rgba(var(--studio-accent-rgb), 0.2) !important;
+  background-color: var(--studio-accent-soft) !important;
 }
 
 html.dark .bg-blue-200:not(.dark-explicit) {
-  background-color: rgba(var(--studio-pine-rgb), 0.2) !important;
+  background-color: var(--studio-pine-soft) !important;
 }
 
 html.dark .bg-emerald-200:not(.dark-explicit) {
-  background-color: rgba(var(--studio-pine-rgb), 0.2) !important;
+  background-color: var(--studio-pine-soft) !important;
 }
 
 html.dark .bias-card {
-  border-color: rgba(var(--studio-gold-rgb), 0.4) !important;
-  background: rgba(48, 28, 11, 0.42) !important;
+  border-color: rgba(var(--studio-gold-rgb), 0.36) !important;
+  background: var(--studio-gold-soft) !important;
 }
 
 html.dark .bias-header {
@@ -1175,193 +1184,193 @@ html.dark .bias-header {
 }
 
 html.dark .bias-text {
-  color: var(--studio-gold-soft) !important;
+  color: var(--studio-gold-ink) !important;
 }
 
 html.dark .dim-row {
-  border-bottom-color: rgba(95,120,130, 0.85) !important;
+  border-bottom-color: var(--studio-line) !important;
 }
 
 html.dark .dim-avg-chip {
-  background: rgba(95,120,130, 0.75) !important;
-  color: #c7dbe1 !important;
+  background: rgba(var(--studio-ink-rgb), 0.1) !important;
+  color: var(--studio-ink-soft) !important;
 }
 
 /* WorkflowReplay state banners (scoped light styles). */
 html.dark .replay-state-card {
-  border-color: rgba(143,176,189, 0.42) !important;
-  box-shadow: 0 10px 26px rgba(4,15,24, 0.28), inset 0 1px 0 rgba(213,236,245, 0.1) !important;
+  border-color: var(--studio-line-strong) !important;
+  box-shadow: 0 10px 26px rgba(var(--studio-shadow-rgb), 0.3), inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.08) !important;
 }
 
 html.dark .replay-state-warning {
-  border-color: rgba(var(--studio-gold-rgb), 0.38) !important;
-  background: rgba(var(--studio-gold-rgb), 0.32) !important;
+  border-color: rgba(var(--studio-gold-rgb), 0.36) !important;
+  background: var(--studio-gold-soft) !important;
 }
 
 html.dark .replay-state-error {
-  border-color: rgba(var(--studio-accent-rgb), 0.36) !important;
-  background: rgba(var(--studio-accent-rgb), 0.32) !important;
+  border-color: rgba(var(--studio-plum-rgb), 0.36) !important;
+  background: var(--studio-plum-soft) !important;
 }
 
 html.dark .replay-bg-grid {
   background-image:
-    linear-gradient(rgba(213,236,245, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(213,236,245, 0.06) 1px, transparent 1px) !important;
+    linear-gradient(rgba(var(--studio-ink-rgb), 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--studio-ink-rgb), 0.045) 1px, transparent 1px) !important;
 }
 
 html.dark .replay-orbit-node-label {
-  border-color: rgba(143,176,189, 0.45) !important;
-  background: rgba(26,55,72, 0.72) !important;
-  color: #c7dbe1 !important;
-  box-shadow: 0 0.3rem 0.8rem rgba(4,15,24, 0.28) !important;
+  border-color: var(--studio-line-strong) !important;
+  background: rgba(var(--studio-surface-rgb), 0.85) !important;
+  color: var(--studio-ink-soft) !important;
+  box-shadow: 0 0.3rem 0.8rem rgba(var(--studio-shadow-rgb), 0.3) !important;
 }
 
 html.dark .replay-orbit-node-active .replay-orbit-node-label {
   color: var(--studio-pine-ink) !important;
-  border-color: rgba(var(--studio-pine-rgb), 0.4) !important;
-  background: rgba(var(--studio-pine-rgb), 0.28) !important;
+  border-color: rgba(var(--studio-pine-rgb), 0.38) !important;
+  background: var(--studio-pine-soft) !important;
 }
 
 html.dark .replay-rail-panel,
 html.dark .replay-mobile-rail {
-  border-color: rgba(143,176,189, 0.4) !important;
-  background: rgba(26,55,72, 0.55) !important;
+  border-color: var(--studio-line) !important;
+  background: rgba(var(--studio-surface-rgb), 0.72) !important;
   box-shadow:
-    0 1px 2px rgba(4,15,24, 0.3),
-    0 12px 28px rgba(4,15,24, 0.22),
-    inset 0 1px 0 rgba(213,236,245, 0.1) !important;
+    0 1px 2px rgba(var(--studio-shadow-rgb), 0.32),
+    0 12px 28px rgba(var(--studio-shadow-rgb), 0.24),
+    inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.08) !important;
 }
 
 html.dark .replay-detail-header {
-  border-color: rgba(143,176,189, 0.4) !important;
-  background: linear-gradient(105deg, rgba(26,55,72, 0.82), rgba(var(--studio-pine-rgb), 0.18)) !important;
+  border-color: var(--studio-line) !important;
+  background: linear-gradient(105deg, rgba(var(--studio-surface-rgb), 0.88), rgba(var(--studio-pine-rgb), 0.12)) !important;
   box-shadow:
-    0 1px 2px rgba(4,15,24, 0.3),
-    0 8px 20px rgba(4,15,24, 0.22),
-    inset 0 1px 0 rgba(213,236,245, 0.1) !important;
+    0 1px 2px rgba(var(--studio-shadow-rgb), 0.32),
+    0 8px 20px rgba(var(--studio-shadow-rgb), 0.24),
+    inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.08) !important;
 }
 
 html.dark .replay-empty-state,
 html.dark .replay-no-data {
-  border-color: rgba(143,176,189, 0.4) !important;
-  background: rgba(26,55,72, 0.5) !important;
+  border-color: var(--studio-line) !important;
+  background: rgba(var(--studio-surface-rgb), 0.65) !important;
 }
 
 html.dark .replay-step-badge {
-  border-color: rgba(143,176,189, 0.45) !important;
+  border-color: var(--studio-line-strong) !important;
 }
 
 /* Showcase scoped light canvases not fully covered by utility remaps. */
 html.dark body .showcase-empty-state {
-  border-color: rgba(143,176,189, 0.4) !important;
+  border-color: var(--studio-line) !important;
   background:
-    radial-gradient(circle at 50% 0%, rgba(43,82,105, 0.55), transparent 66%),
-    rgba(26,55,72, 0.55) !important;
+    radial-gradient(circle at 50% 0%, rgba(var(--studio-surface-soft-rgb), 0.55), transparent 66%),
+    rgba(var(--studio-surface-rgb), 0.68) !important;
 }
 
 html.dark body .showcase-featured-unavailable {
-  background: rgba(26,55,72, 0.45) !important;
+  background: rgba(var(--studio-surface-rgb), 0.58) !important;
 }
 
 /* Intro signal + growth-loop panels still used pure white glass gradients. */
 html.dark body .showcase-intro-signal {
   background:
-    linear-gradient(135deg, rgba(43,82,105, 0.88), rgba(26,55,72, 0.72)),
-    rgba(26,55,72, 0.78) !important;
-  border-color: rgba(143,176,189, 0.42) !important;
+    linear-gradient(135deg, rgba(var(--studio-surface-soft-rgb), 0.82), rgba(var(--studio-surface-rgb), 0.86)),
+    rgba(var(--studio-surface-rgb), 0.88) !important;
+  border-color: var(--studio-line-strong) !important;
   box-shadow:
-    0 1px 2px rgba(4,15,24, 0.35),
-    0 12px 28px rgba(4,15,24, 0.22),
-    inset 0 1px 0 rgba(213,236,245, 0.1) !important;
+    0 1px 2px rgba(var(--studio-shadow-rgb), 0.38),
+    0 12px 28px rgba(var(--studio-shadow-rgb), 0.24),
+    inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.08) !important;
 }
 
 html.dark body .showcase-intro-signal::before {
-  background: linear-gradient(90deg, transparent, rgba(213,236,245, 0.22), transparent) !important;
+  background: linear-gradient(90deg, transparent, rgba(var(--studio-ink-rgb), 0.16), transparent) !important;
 }
 
 html.dark body .showcase-loop-section {
   background:
-    linear-gradient(135deg, rgba(26,55,72, 0.72), rgba(var(--studio-pine-rgb), 0.12)),
-    rgba(26,55,72, 0.62) !important;
+    linear-gradient(135deg, rgba(var(--studio-surface-rgb), 0.8), rgba(var(--studio-pine-rgb), 0.08)),
+    rgba(var(--studio-surface-rgb), 0.72) !important;
   box-shadow:
-    0 1px 2px rgba(4,15,24, 0.3),
-    0 18px 42px rgba(4,15,24, 0.24),
-    inset 0 1px 0 rgba(213,236,245, 0.1) !important;
+    0 1px 2px rgba(var(--studio-shadow-rgb), 0.32),
+    0 18px 42px rgba(var(--studio-shadow-rgb), 0.26),
+    inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.08) !important;
 }
 
 html.dark body .showcase-loop-section::before {
   background:
-    radial-gradient(ellipse at center, rgba(43,82,105, 0.55), transparent 58%),
-    repeating-linear-gradient(0deg, transparent 0 30px, rgba(var(--studio-pine-rgb), 0.04) 31px 32px) !important;
+    radial-gradient(ellipse at center, rgba(var(--studio-surface-soft-rgb), 0.5), transparent 58%),
+    repeating-linear-gradient(0deg, transparent 0 30px, rgba(var(--studio-pine-rgb), 0.03) 31px 32px) !important;
 }
 
 html.dark body .node-center-glass {
   background:
-    linear-gradient(135deg, rgba(43,82,105, 0.86), rgba(26,55,72, 0.7)),
-    rgba(26,55,72, 0.78) !important;
-  border-color: rgba(143,176,189, 0.45) !important;
+    linear-gradient(135deg, rgba(var(--studio-surface-soft-rgb), 0.82), rgba(var(--studio-surface-rgb), 0.82)),
+    rgba(var(--studio-surface-rgb), 0.86) !important;
+  border-color: var(--studio-line-strong) !important;
   box-shadow:
-    0 1px 2px rgba(4,15,24, 0.35),
-    0 10px 28px rgba(4,15,24, 0.24),
-    inset 0 1px 0 rgba(213,236,245, 0.12) !important;
+    0 1px 2px rgba(var(--studio-shadow-rgb), 0.38),
+    0 10px 28px rgba(var(--studio-shadow-rgb), 0.26),
+    inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.08) !important;
 }
 
 html.dark body .showcase-card-head {
-  background: linear-gradient(90deg, rgba(43,82,105, 0.55), rgba(26,55,72, 0.28)) !important;
+  background: linear-gradient(90deg, rgba(var(--studio-surface-soft-rgb), 0.55), rgba(var(--studio-surface-rgb), 0.32)) !important;
 }
 
 html.dark body .showcase-card-body {
-  background: linear-gradient(180deg, rgba(26,55,72, 0.35), transparent 42%) !important;
+  background: linear-gradient(180deg, rgba(var(--studio-surface-rgb), 0.35), transparent 42%) !important;
 }
 
 html.dark body .showcase-filter-toolbar {
-  background: rgba(26,55,72, 0.55) !important;
+  background: rgba(var(--studio-surface-rgb), 0.68) !important;
 }
 
 html.dark body .showcase-stats,
 html.dark body .showcase-stat-item {
-  background: rgba(26,55,72, 0.55) !important;
-  border-color: rgba(143,176,189, 0.4) !important;
+  background: rgba(var(--studio-surface-rgb), 0.68) !important;
+  border-color: var(--studio-line) !important;
 }
 
 html.dark body .showcase-workspace-shell {
   box-shadow:
-    0 2px 4px rgba(4,15,24, 0.35),
-    0 20px 48px rgba(4,15,24, 0.28),
-    inset 0 1px 0 rgba(213,236,245, 0.1) !important;
+    0 2px 4px rgba(var(--studio-shadow-rgb), 0.38),
+    0 20px 48px rgba(var(--studio-shadow-rgb), 0.3),
+    inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.08) !important;
 }
 
 html.dark body .showcase-workspace-shell::before {
   background:
-    linear-gradient(rgba(213,236,245, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(213,236,245, 0.05) 1px, transparent 1px),
-    radial-gradient(ellipse at 50% 0%, rgba(43,82,105, 0.5), transparent 62%) !important;
+    linear-gradient(rgba(var(--studio-ink-rgb), 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--studio-ink-rgb), 0.035) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 0%, rgba(var(--studio-surface-soft-rgb), 0.45), transparent 62%) !important;
 }
 
 html.dark body .showcase-nav {
   box-shadow:
-    0 0 1px rgba(4,15,24, 0.4),
-    0 4px 16px rgba(4,15,24, 0.28),
-    inset 0 -1px 0 rgba(213,236,245, 0.08) !important;
+    0 0 1px rgba(var(--studio-shadow-rgb), 0.42),
+    0 4px 16px rgba(var(--studio-shadow-rgb), 0.3),
+    inset 0 -1px 0 rgba(var(--studio-ink-rgb), 0.08) !important;
 }
 
 /* Page header sheen stays subtle on dark surfaces. */
 html.dark .page-header-shell {
   box-shadow:
-    0 1px 2px rgba(4,15,24, 0.35),
-    0 14px 32px rgba(4,15,24, 0.24),
-    inset 0 1px 0 rgba(213,236,245, 0.1) !important;
+    0 1px 2px rgba(var(--studio-shadow-rgb), 0.38),
+    0 14px 32px rgba(var(--studio-shadow-rgb), 0.26),
+    inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.08) !important;
 }
 
 html.dark .page-header-shell::after {
-  background: linear-gradient(90deg, transparent, rgba(213,236,245, 0.18), transparent) !important;
+  background: linear-gradient(90deg, transparent, rgba(var(--studio-ink-rgb), 0.14), transparent) !important;
 }
 
 html.dark .page-header-shell:hover {
   box-shadow:
-    0 4px 8px rgba(4,15,24, 0.35),
-    0 20px 40px rgba(4,15,24, 0.3),
-    inset 0 1px 0 rgba(213,236,245, 0.14) !important;
+    0 4px 8px rgba(var(--studio-shadow-rgb), 0.38),
+    0 20px 40px rgba(var(--studio-shadow-rgb), 0.32),
+    inset 0 1px 0 rgba(var(--studio-ink-rgb), 0.12) !important;
 }
 
 /* The workflow tab bar now consumes studio tokens directly in its scoped
@@ -1378,8 +1387,8 @@ html.dark :is(.shadow-sm, .shadow, .shadow-md):not(
   .shadow-neon-cyan-sm,
   .shadow-neon-peach
 ) {
-  --tw-shadow-color: rgba(4,15,24, 0.45);
-  --tw-shadow: 0 1px 3px 0 rgba(4,15,24, 0.45), 0 4px 14px -2px rgba(4,15,24, 0.35);
+  --tw-shadow-color: rgba(var(--studio-shadow-rgb), 0.45);
+  --tw-shadow: 0 1px 3px 0 rgba(var(--studio-shadow-rgb), 0.45), 0 4px 14px -2px rgba(var(--studio-shadow-rgb), 0.35);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
@@ -1387,38 +1396,38 @@ html.dark :is(.shadow-sm, .shadow, .shadow-md):not(
 html.dark .hover\:bg-slate-100:hover:not(.dark-explicit),
 html.dark .hover\:bg-slate-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-slate-200:hover:not(.dark-explicit) {
-  background-color: rgba(43,82,105, 0.9) !important;
+  background-color: rgba(var(--studio-surface-soft-rgb), 0.92) !important;
 }
 
-/* Colored hover remaps: light 50/100 washes become the 500 tone at low alpha. */
+/* Colored hover remaps: light 50/100 washes become the semantic soft tint. */
 html.dark .hover\:bg-rose-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-rose-100:hover:not(.dark-explicit) {
-  background-color: rgba(var(--studio-accent-rgb), 0.2) !important;
+  background-color: rgba(var(--studio-accent-rgb), 0.16) !important;
 }
 
 html.dark .hover\:bg-cyan-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-cyan-100:hover:not(.dark-explicit) {
-  background-color: rgba(var(--studio-pine-rgb), 0.2) !important;
+  background-color: rgba(var(--studio-pine-rgb), 0.16) !important;
 }
 
 html.dark .hover\:bg-teal-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-teal-100:hover:not(.dark-explicit) {
-  background-color: rgba(var(--studio-pine-rgb), 0.2) !important;
+  background-color: rgba(var(--studio-pine-rgb), 0.16) !important;
 }
 
 html.dark .hover\:bg-amber-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-amber-100:hover:not(.dark-explicit) {
-  background-color: rgba(var(--studio-gold-rgb), 0.2) !important;
+  background-color: rgba(var(--studio-gold-rgb), 0.16) !important;
 }
 
 html.dark .hover\:bg-violet-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-violet-100:hover:not(.dark-explicit) {
-  background-color: rgba(var(--studio-plum-rgb), 0.2) !important;
+  background-color: rgba(var(--studio-plum-rgb), 0.16) !important;
 }
 
 html.dark .hover\:bg-emerald-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-emerald-100:hover:not(.dark-explicit) {
-  background-color: rgba(var(--studio-pine-rgb), 0.2) !important;
+  background-color: rgba(var(--studio-pine-rgb), 0.16) !important;
 }
 
 /* NOTE: the `html.dark .app-nav-section` override used to live here. Navbar.vue
