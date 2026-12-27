@@ -10,6 +10,7 @@ import PublicReplayResult from '@/components/replay/PublicReplayResult.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import PalettePicker from '@/components/PalettePicker.vue'
+import BrandMark from '@/components/BrandMark.vue'
 import WorkflowTheatre from '@/components/showcase/WorkflowTheatre.vue'
 import FeatureGallery from '@/components/showcase/FeatureGallery.vue'
 import { vMotionPause } from '@/directives/motionPause'
@@ -454,7 +455,7 @@ watch(filteredCases, async () => {
       <div class="showcase-nav-inner">
         <button type="button" class="showcase-brand group" @click="router.push({ name: 'showcase' })">
           <span class="showcase-brand-mark" aria-hidden="true">
-            <AppIcon name="Rocket" size="sm" variant="white" />
+            <BrandMark />
           </span>
           <span class="min-w-0 text-left">
             <span class="showcase-brand-name block">{{ t('showcase.title') }}</span>

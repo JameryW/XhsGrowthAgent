@@ -4,6 +4,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { vPointerGlow } from '@/directives/pointerGlow'
 import AppIcon from '@/components/AppIcon.vue'
+import BrandMark from '@/components/BrandMark.vue'
 import PreLaunchChecklist from '@/components/PreLaunchChecklist.vue'
 import WorkflowStartForm from '@/components/WorkflowStartForm.vue'
 import ConfirmStartModal from '@/components/ConfirmStartModal.vue'
@@ -242,7 +243,7 @@ const confirmStart = async () => {
               <p class="home-panel-desc">{{ t('home.formIntro') }}</p>
             </div>
             <span class="home-panel-seal" aria-hidden="true">
-              <AppIcon name="Rocket" size="md" variant="white" />
+              <BrandMark />
             </span>
           </header>
 

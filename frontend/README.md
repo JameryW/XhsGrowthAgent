@@ -174,6 +174,12 @@ frontend/
 - 组件样式将主导硬编码色转换为语义 CSS 变量与 `--studio-*-rgb`（如 `rgba(var(--studio-accent-rgb), .18)`），因此渐变、光场、描边、悬浮与暗色覆盖会随色板变化。ECharts 的 canvas 不解析 CSS `var()`，`useChartTheme.ts` 提供 `cssColor/cssRgba` 用 `getComputedStyle` 解析变量，并依赖 `themeStore.palette` 重算，TrendChart / EngagementChart 在线切换色板即时重绘。
 - 测试：`tests/components/PalettePicker.spec.ts` 验证四项菜单、点击立即应用/持久化/关闭、Escape 还原焦点；`tests/stores/theme.spec.ts` 增加色板持久化、`data-palette`、明暗 `theme-color` 测试。Playwright 验证 4 套 × 明暗 8 个 `/start` 主题、实时选 cedar 后 token 与背景变化、刷新后仍为 cedar、`meta=#102720`；视觉对照见 [四套配色预览](../docs/assets/readme/color-schemes.png)。
 
+## Harbor 图标系统（2026-12-27）
+
+- **品牌标志 Harbor Mark**：新增 `components/BrandMark.vue`，以双帆、潮汐线与蜂蜜金太阳组成自定义矢量标志，替换侧栏、公开 Showcase、登录页、开始创作面板与确认弹窗中原来的通用 Rocket / BookOpen 品牌占位。图形使用 `--studio-canvas` 与 `--studio-gold`，随四套色板与明暗主题自适应。`public/favicon.svg` 同步换为深蓝渐变底 + Harbor Mark，不再使用文字「小」与旧红黄渐变。
+- **Harbor Glyphs 图标库**：新增 `components/icons/harborGlyphs.ts`，54 个高频图标改用自绘 24px 网格图标：统一 1.7px 圆头描边、开放转角、灯塔 / 纸页 / 潮汐轮廓和一层低透明度双色墨填色（AlertTriangle、RefreshCw、Sparkles、Rocket、Pencil、Settings、Palette、Search、Upload、Wifi 等）；较少用的工具图标由 `AppIcon` 回退 Lucide，同样使用 1.7px 描边，并补齐 User / Info / Download / ScanText / Link / Settings2 / Image 映射。所有 `size`、`variant`、`animate`、`ariaLabel` 接口保持兼容。
+- **验证**：`tests/components/HarborIcons.spec.ts` 验证 54 个自绘图标数量、24px 视图、1.7 描边、无障碍隐藏/命名、Lucide 回退与 BrandMark 结构。核心页亮暗视觉检查 0 溢出 / 0 脚本错误；全量 97 文件 / 892 测试。图标总览见 [Harbor Glyphs](../docs/assets/readme/harbor-icons.png)。
+
 ## 多语言覆盖（2026-12-27）
 
 - 所有路由均可切换到简体中文 / English：Showcase 与 Replay 公共导航、Login / 404 右上角悬浮控件、工作区 Navbar / 移动端「更多」、AgentTUI 状态栏。`LanguageSwitcher` 分为完整双按钮分段控件与紧凑单按钮（公开页窄屏、TUI），带 `role="group"` / `aria-pressed`、本地化 `aria-label` / `title` 和 44px 触控目标；TUI / 侧栏使用独立 `onDark` / `sidebar` 调色，不读取亮色页面的白底导致突兀。
@@ -185,7 +191,7 @@ frontend/
 ## QA 与测试
 
 ```bash
-# 2026-12-27 全量：96 个测试文件 / 889 个测试通过；i18n 2683 keys 一致
+# 2026-12-27 全量：97 个测试文件 / 892 个测试通过；i18n 2683 keys 一致
 npm run test:run
 npm run i18n:check
 npm run type-check

@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/AppIcon.vue'
+import BrandMark from '@/components/BrandMark.vue'
 import NeonButton from '@/components/NeonButton.vue'
 import { useFocusTrap } from '@/composables/useFocusTrap'
 import { localizeNiche } from '@/utils/niche'
@@ -106,7 +107,7 @@ const expectedSteps = computed(() => {
           <div class="p-5 border-b border-slate-100">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-400 to-amber-400 flex items-center justify-center">
-                <AppIcon name="Rocket" size="md" variant="white" />
+                <BrandMark />
               </div>
               <div>
                 <h3 id="confirm-start-title" class="text-lg font-semibold text-slate-800">{{ t('home.confirm.title') }}</h3>

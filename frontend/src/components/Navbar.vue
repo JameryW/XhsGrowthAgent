@@ -8,6 +8,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import HelpCenter from '@/components/HelpCenter.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import PalettePicker from '@/components/PalettePicker.vue'
+import BrandMark from '@/components/BrandMark.vue'
 import NeonButton from '@/components/NeonButton.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useCrossAccountHintsStore } from '@/stores/crossAccountHints'
@@ -246,7 +247,7 @@ watch(
     <!-- Brand -->
     <div class="sidebar-brand relative mb-5" :class="isTablet ? 'justify-center' : ''">
       <div class="sidebar-logo" aria-hidden="true">
-        <AppIcon name="BookOpen" size="lg" variant="white" />
+        <BrandMark />
       </div>
       <div v-if="!isTablet" class="min-w-0">
         <div class="sidebar-brand-eyebrow">{{ t('nav.brandEyebrow') }}</div>

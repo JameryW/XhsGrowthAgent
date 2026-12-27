@@ -816,6 +816,21 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   When changing tokens, audit literal hex/RGB colours across all component
   CSS, not only `atelier.css`; sync `main.css`, Tailwind config, `theme-color`
   and `PageHeader` / chart JS palettes (they do not consume CSS variables).
+- **Harbor Glyphs icon language (2026-12-27)**: do not drop stock Lucide
+  glyphs into primary chrome. `AppIcon.vue` first checks
+  `components/icons/harborGlyphs.ts::HARBOR_GLYPHS` (54 bespoke shapes, 24px
+  viewBox, fill none + currentColor, 1.7px rounded strokes, subtle
+  fill-opacity duotone). Add new core icons there on the 24 grid with a
+  soft silhouette fill and geometric open corners; rarer utilities may fall
+  back to Lucide at stroke-width 1.7. Keep size/variant/animate/ariaLabel
+  API and decorative aria-hidden default. Brand logo is `BrandMark.vue` (twin
+  sails + tide + honey sun) on accent tiles in Navbar, Showcase, Login,
+  Home panel and ConfirmStartModal; don't substitute Rocket/BookOpen there
+  (Rocket remains an action glyph only). `public/favicon.svg` mirrors the mark
+  on the harbor gradient, never text glyphs or old red/yellow gradients.
+  The icon overview asset is docs/assets/readme/harbor-icons.png; tests in
+  tests/components/HarborIcons.spec.ts.
+
 - **Runtime palette schemes (2026-12-27)**: `stores/theme.ts` owns
   `PaletteId = harbor|cedar|camellia|nocturne`, `PALETTE_PRESETS` (label/desc
   i18n keys, four swatch hexes, light/dark meta colors), persisted

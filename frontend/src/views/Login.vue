@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import NeonButton from '@/components/NeonButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BrandMark from '@/components/BrandMark.vue'
 import { useAuthStore } from '@/stores'
 
 const { t } = useI18n()
@@ -76,7 +77,7 @@ function safeRedirect(raw: unknown): string {
 
         <div class="login-stage-brand">
           <span class="login-stage-mark" aria-hidden="true">
-            <AppIcon name="Rocket" size="md" variant="white" />
+            <BrandMark />
           </span>
           <div>
             <p class="login-stage-brand-name">{{ t('nav.appName') }}</p>

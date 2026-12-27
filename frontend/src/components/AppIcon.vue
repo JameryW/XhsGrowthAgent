@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
 import { cn } from '@/utils/cn'
+import { HARBOR_GLYPHS } from '@/components/icons/harborGlyphs'
 
 import {
   AlertCircle,
@@ -95,6 +96,13 @@ import {
   Eye,
   MousePointerClick,
   Terminal,
+  User,
+  Info,
+  Download,
+  ScanText,
+  Link,
+  Settings2,
+  Image as ImageIcon,
 } from '@lucide/vue'
 
 const iconMap: Record<string, Component> = {
@@ -107,7 +115,7 @@ const iconMap: Record<string, Component> = {
   Pencil, Plane, Play, Plus, RefreshCw, RotateCcw, Rocket, Save, Scan, Search, SearchX, Send,
   Settings, Shirt, Smartphone, Sparkles, Star, Sun, Trash2, TrendingUp, Upload, UserCheck,
   Users, UtensilsCrossed, Wand2, Wifi, WifiOff, Workflow, X, XCircle, Zap, ZapOff, Eye,
-  MousePointerClick, Terminal,
+  MousePointerClick, Terminal, User, Info, Download, ScanText, Link, Settings2, Image: ImageIcon,
 }
 
 interface Props {
@@ -153,14 +161,33 @@ const iconClasses = computed(() =>
     props.animate && 'animate-spin-slow'
   )
 )
+const customGlyph = computed(() => HARBOR_GLYPHS[props.name])
 </script>
 
 <template>
   <!-- Decorative by default: only icons with an explicit label are exposed as images. -->
+  <svg
+    v-if="customGlyph"
+    :width="iconSize"
+    :height="iconSize"
+    :class="[iconClasses, 'harbor-glyph']"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    :aria-label="ariaLabel || undefined"
+    :role="ariaLabel ? 'img' : undefined"
+    :aria-hidden="ariaLabel ? undefined : 'true'"
+    v-html="customGlyph"
+  />
   <component
+    v-else
     :is="IconComponent"
     :size="iconSize"
-    :class="iconClasses"
+    :stroke-width="1.7"
+    :class="[iconClasses, 'harbor-fallback']"
     :aria-label="ariaLabel || undefined"
     :role="ariaLabel ? 'img' : undefined"
     :aria-hidden="ariaLabel ? undefined : 'true'"
