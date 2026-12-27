@@ -183,24 +183,28 @@ async def list_jobs(
 
 
 async def list_queued_owner_ids(limit: int = 500) -> list[str]:
-    """Distinct owners that currently have queued work, for the runtime loop."""
+    """Distinct owners with queued or quota-paused work, for the runtime loop."""
     bounded = max(1, min(2000, int(limit)))
     if not is_pool_ready():
-        owners = {job.owner_user_id for job in _mem_jobs.values() if job.status is JobStatus.QUEUED}
+        owners = {
+            job.owner_user_id
+            for job in _mem_jobs.values()
+            if job.status in {JobStatus.QUEUED, JobStatus.PAUSED_QUOTA}
+        }
         return sorted(owners)[:bounded]
     pool = get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
             "SELECT DISTINCT owner_user_id FROM scheduled_jobs "
-            "WHERE status = %s ORDER BY owner_user_id ASC LIMIT %s",
-            (JobStatus.QUEUED.value, bounded),
+            "WHERE status IN (%s, %s) ORDER BY owner_user_id ASC LIMIT %s",
+            (JobStatus.QUEUED.value, JobStatus.PAUSED_QUOTA.value, bounded),
         )
         rows = await cur.fetchall()
     return [str(row[0]) for row in rows]
 
 
-async def save_job(job: ScheduledJob) -> ScheduledJob:
-    now = datetime.now(UTC).isoformat()
+async def save_job(job: ScheduledJob, *, at: str | None = None) -> ScheduledJob:
+    now = at or datetime.now(UTC).isoformat()
     updated = job.model_copy(update={"updated_at": now})
     if not is_pool_ready():
         async with _mem_lock:

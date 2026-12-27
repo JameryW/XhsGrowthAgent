@@ -53,6 +53,8 @@ class ScheduledJob(BaseModel):
     lease_owner: str = ""
     lease_expires_at: str = ""
     last_error: str = ""
+    #: Earliest time a quota-paused job should be re-evaluated (ISO-8601 UTC).
+    next_attempt_at: str = ""
     result: dict[str, Any] = Field(default_factory=dict)
     created_at: str = Field(default_factory=_now_iso)
     updated_at: str = Field(default_factory=_now_iso)

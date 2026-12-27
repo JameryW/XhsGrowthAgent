@@ -14,9 +14,15 @@ from backend.mcp.server import (
     PersonalGrowthMcpServer,
     audit_mcp_server_surface,
 )
+from backend.mcp.transports import (
+    HttpMcpInvoker,
+    build_mcp_client_bridge_from_env,
+    load_mcp_servers_from_env,
+)
 
 __all__ = [
     "MCP_SERVER_TOOLS",
+    "HttpMcpInvoker",
     "McpClientBridge",
     "McpExternalServerConfig",
     "McpJsonRpcRequest",
@@ -28,4 +34,6 @@ __all__ = [
     "PersonalGrowthMcpServer",
     "audit_mcp_client_surface",
     "audit_mcp_server_surface",
+    "build_mcp_client_bridge_from_env",
+    "load_mcp_servers_from_env",
 ]

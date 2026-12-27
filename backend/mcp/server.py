@@ -189,6 +189,9 @@ class PersonalGrowthMcpServer:
                 error={"code": -32001, "message": "Authenticated owner_user_id required"},
             )
 
+        if request.method == "ping":
+            return McpJsonRpcResponse(id=request.id, result={})
+
         if request.method == "initialize":
             return McpJsonRpcResponse(
                 id=request.id,

@@ -343,6 +343,20 @@ class ChannelAdapter(Protocol):
   - Adaptive Harness 门禁仅在「四门禁通过 + 显式 opt-in」时放行，默认保持 `awaiting_opt_in`；
   - Tier 2 本地导出可发布、可摘要对账、合规词表拦截有效，默认注册表暴露全部 9 个平台。
 
+### M6：运行时可靠性与标准 MCP 传输层（2026-12-27 续作）
+
+- **目标**：让 M5 的常驻调度与 M3 的 MCP 网关从「进程内契约」升级为可恢复、可被标准客户端接入、可配置外部工具的运行时。
+- **关键交付**：
+  - 调度可靠性：`SchedulerService.tick` 先回收租约已过期的 `LEASED` 任务（活跃租约不被抢占），并在同一 pass 重新执行；`ScheduledJob.next_attempt_at` 记录配额暂停后的最早重试时间，`PAUSED_QUOTA` 到期自动重评；`list_queued_owner_ids` 纳入 `PAUSED_QUOTA`，常驻 loop 不再遗漏配额恢复的 owner；`save_job(..., at=...)` 统一使用 tick 时钟保证日配额统计确定性。
+  - 标准入站 MCP：新增认证后的原生 JSON-RPC 2.0 `POST /api/mcp`（单条/批量、notification 返回 202、标准 parse/invalid-request 错误、`ping`）与兼容旧客户端的 HTTP+SSE `GET /api/mcp/sse` + `POST /api/mcp/messages`（owner 隔离、有界内存会话 broker）；两种传输复用同一 `PersonalGrowthMcpServer` 与 6 个只读/意图工具边界。
+  - 真实出站 MCP Client：新增 `HttpMcpInvoker`（JSON-RPC `tools/call`、超时/响应大小/allowlist 约束、可选 headers）与 `XHS_MCP_SERVERS_JSON` 环境配置（启动时严格校验 JSON 数组/唯一 server_id/http(s) URL）；`GET /api/mcp/client/servers` 与 `POST /api/mcp/client/invoke` 返回包装后的 L5 `external_document`（`verified=false`）观测，不泄露配置中的认证头。
+  - omp 扩展的示例 MCP 地址更新为 `/api/mcp/sse`；文档补齐 ADR-0015，`.env.example` 与 `scripts/deploy.sh` 登记 `XHS_MCP_SERVERS_JSON`。
+- **验收门禁（Exit Gate）**：
+  - 过期租约被回收重跑、活跃租约不被抢占、配额暂停任务在窗口到期后自动恢复且不重复执行；
+  - `POST /api/mcp` 通过原生 JSON-RPC 完成 initialize / ping / tools/list / tools/call，notification 与批量请求语义正确；
+  - SSE session 跨 owner 发布被拒，`/messages` 将响应送达对应会话；
+  - 出站 MCP 仅允许白名单工具，外部返回强制为 `external_document` / `verified=false` / L5；坏配置显式报错。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -433,7 +447,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M5）
+## 9. 架构升级实施状态矩阵（M0–M6）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -443,3 +457,4 @@ frontend/src/
 | **M3** | 已完成 | 有据问答与诚实拒答的数字分身、双向 MCP 网关（6 个只读/意图工具 + 出站 L5 不可信沙盒）、SHA-256 可携带个人档案导出/核验与分级擦除 | ADR-0012 | `/api/creator-agent/digital-twin/ask`、`/api/mcp/*`、`/api/personal/archive/export`、`/audience`、`/settings`（数据主权） | 零直写审计、篡改检测、警告透传诚实性全绿 |
 | **M4** | 已完成 | 四维个人增长计分卡（30/25/25/20，诚实空状态）、只读周期复盘与 `PERIODIC_REVIEW` 调度钩子、Model Gateway v2（预算硬限 + 恢复审计链）、零联网四门禁离线评测基准 | ADR-0013 | `/api/growth/*`、`/analytics`、`/evaluation`、`scripts/benchmarks/personal_growth_eval.py` | 4 项硬门禁全 PASS、`adaptive_harness_eligible=true` |
 | **M5** | 已完成（2026-12-27 续作） | 调度器常驻自动 loop + `PERIODIC_REVIEW` 生产注册 + 周/月复盘幂等自动排期；omp 捕获工具与 `/xhs-capture`；受控 Adaptive Harness 门禁（离线四门禁 + 显式 opt-in，仅限 A/B variant）；Tier 2 本地渠道包 `podcast` / `video` / `notion` / `obsidian` | ADR-0014 | `backend/scheduler/runtime.py`、`/api/scheduler/tick`、`/api/growth/adaptive-harness`、omp 扩展、`backend/channels/{podcast,video,knowledge}/` | 自动复盘幂等与路由执行测试、门禁 opt-in 测试、Tier 2 导出摘要对账、omp `tsc --noEmit` 全绿 |
+| **M6** | 已完成（2026-12-27 续作） | 调度器租约过期回收 + `PAUSED_QUOTA` 到期自动重试 + tick 时钟确定性；标准 MCP 原生 JSON-RPC `POST /api/mcp` 与 HTTP+SSE `/api/mcp/sse`、`/api/mcp/messages`；`HttpMcpInvoker` + `XHS_MCP_SERVERS_JSON` 出站 Client 与 `/api/mcp/client/*` 接口（L5 不可信隔离） | ADR-0015 | `/api/mcp`、`/api/mcp/sse`、`/api/mcp/client/servers`、`/api/mcp/client/invoke`、`backend/mcp/transports.py` | 租约回收/配额恢复测试、原生 JSON-RPC/SSE 测试、allowlist 与不可信观测测试全绿 |

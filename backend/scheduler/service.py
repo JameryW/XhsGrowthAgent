@@ -39,6 +39,11 @@ def _parse_iso(value: str) -> datetime | None:
     return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
 
 
+def _retry_at(current: datetime, retry_after_seconds: int) -> str:
+    delay = max(1, int(retry_after_seconds or 1))
+    return (current + timedelta(seconds=delay)).isoformat()
+
+
 def evaluate_quota(
     job: ScheduledJob,
     policy: QuotaPolicy,
@@ -192,7 +197,35 @@ class SchedulerService:
     ) -> list[ScheduledJob]:
         """Claim and run due jobs respecting leases, cooldowns, and hard quotas."""
         current = (now or datetime.now(UTC)).astimezone(UTC)
-        jobs = await list_jobs(owner_user_id, status=JobStatus.QUEUED, limit=100)
+        # A crashed worker must not strand a job in LEASED forever: once its
+        # lease has expired, put it back in the queue for this pass.
+        leased = await list_jobs(owner_user_id, status=JobStatus.LEASED, limit=100)
+        for stale in leased:
+            expires_at = _parse_iso(stale.lease_expires_at)
+            if expires_at is not None and expires_at <= current:
+                await save_job(
+                    stale.model_copy(
+                        update={
+                            "status": JobStatus.QUEUED,
+                            "lease_owner": "",
+                            "lease_expires_at": "",
+                            "last_error": "lease_expired_requeued",
+                        }
+                    ),
+                    at=current.isoformat(),
+                )
+
+        queued = await list_jobs(owner_user_id, status=JobStatus.QUEUED, limit=100)
+        paused = await list_jobs(owner_user_id, status=JobStatus.PAUSED_QUOTA, limit=100)
+        due_paused: list[ScheduledJob] = []
+        for job in paused:
+            retry_at = _parse_iso(job.next_attempt_at)
+            if retry_at is None or retry_at <= current:
+                due_paused.append(job)
+        jobs = sorted(
+            [*queued, *due_paused],
+            key=lambda item: (item.run_at, item.job_id),
+        )[:100]
         processed: list[ScheduledJob] = []
 
         for job in jobs:
@@ -208,8 +241,10 @@ class SchedulerService:
                         update={
                             "status": JobStatus.PAUSED_QUOTA,
                             "last_error": verdict.reason,
+                            "next_attempt_at": _retry_at(current, verdict.retry_after_seconds),
                         }
-                    )
+                    ),
+                    at=current.isoformat(),
                 )
                 processed.append(paused)
                 continue
@@ -221,8 +256,10 @@ class SchedulerService:
                         "status": JobStatus.LEASED,
                         "lease_owner": worker_id,
                         "lease_expires_at": lease_until,
+                        "next_attempt_at": "",
                     }
-                )
+                ),
+                at=current.isoformat(),
             )
             handler = self._handlers.get(job.kind)
             if handler is None:
@@ -234,7 +271,8 @@ class SchedulerService:
                             "lease_owner": "",
                             "lease_expires_at": "",
                         }
-                    )
+                    ),
+                    at=current.isoformat(),
                 )
                 processed.append(done)
                 continue
@@ -249,7 +287,8 @@ class SchedulerService:
                             "lease_owner": "",
                             "lease_expires_at": "",
                         }
-                    )
+                    ),
+                    at=current.isoformat(),
                 )
             except Exception as exc:
                 done = await save_job(
@@ -260,7 +299,8 @@ class SchedulerService:
                             "lease_owner": "",
                             "lease_expires_at": "",
                         }
-                    )
+                    ),
+                    at=current.isoformat(),
                 )
             processed.append(done)
         return processed

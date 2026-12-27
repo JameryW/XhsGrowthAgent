@@ -69,3 +69,6 @@ class McpExternalServerConfig(BaseModel):
     allowed_tools: list[str] = Field(default_factory=list, max_length=100)
     timeout_seconds: float = Field(default=5.0, ge=0.1, le=30.0)
     max_response_bytes: int = Field(default=32_768, ge=256, le=262_144)
+    transport: Literal["http"] = "http"
+    url: str = Field(default="", max_length=2048)
+    headers: dict[str, str] = Field(default_factory=dict)
