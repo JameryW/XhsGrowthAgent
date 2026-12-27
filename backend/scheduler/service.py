@@ -150,9 +150,7 @@ class SchedulerService:
     async def set_quota(self, policy: QuotaPolicy) -> QuotaPolicy:
         return await upsert_quota_policy(policy)
 
-    async def compute_usage(
-        self, owner_user_id: str, *, now: datetime | None = None
-    ) -> QuotaUsage:
+    async def compute_usage(self, owner_user_id: str, *, now: datetime | None = None) -> QuotaUsage:
         current = (now or datetime.now(UTC)).astimezone(UTC)
         day_prefix = current.date().isoformat()
         jobs = await list_jobs(owner_user_id, limit=200)

@@ -102,9 +102,7 @@ async def generate_periodic_review(
         try:
             signals = await repo.list_learning_signals(aid)
             pending = [
-                s
-                for s in signals
-                if getattr(s.status, "value", "") == "pending_creator_review"
+                s for s in signals if getattr(s.status, "value", "") == "pending_creator_review"
             ]
             if pending:
                 model_suggestions.append(

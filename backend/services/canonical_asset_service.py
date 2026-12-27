@@ -155,8 +155,7 @@ async def adapt_asset_parallel(
     ctx = dict(context or {})
     frozen_asset = asset.model_copy(deep=True)
     tasks = [
-        _adapt_one_channel(frozen_asset, binding, registry=reg, context=ctx)
-        for binding in bindings
+        _adapt_one_channel(frozen_asset, binding, registry=reg, context=ctx) for binding in bindings
     ]
     return list(await asyncio.gather(*tasks))
 

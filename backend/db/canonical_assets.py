@@ -392,16 +392,12 @@ async def delete_person_canonical_assets(person_id: str, *, owner_user_id: str) 
         removed = 0
         async with _mem_lock:
             for rid in [
-                k
-                for k, v in _mem_runs.items()
-                if v.person_id == pid and v.owner_user_id == owner
+                k for k, v in _mem_runs.items() if v.person_id == pid and v.owner_user_id == owner
             ]:
                 del _mem_runs[rid]
                 removed += 1
             for aid in [
-                k
-                for k, v in _mem_assets.items()
-                if v.person_id == pid and v.owner_user_id == owner
+                k for k, v in _mem_assets.items() if v.person_id == pid and v.owner_user_id == owner
             ]:
                 del _mem_assets[aid]
                 removed += 1

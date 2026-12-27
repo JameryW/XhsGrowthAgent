@@ -202,9 +202,7 @@ def _collect_matches(
         haystack = f"{pref.label} {pref.rationale} {' '.join(pref.tags)}"
         score = _overlap_score(query_tokens, haystack)
         if score > 0:
-            summary_lines.append(
-                (score + 1, f"Preference ({pref.stance.value}): {pref.label}")
-            )
+            summary_lines.append((score + 1, f"Preference ({pref.stance.value}): {pref.label}"))
             for eid in pref.evidence_ids:
                 add_evidence(eid, "preference", score + 1)
 
@@ -269,13 +267,9 @@ async def ask_digital_twin(
     proposed_action: ActionIntent | None = None
     if request.propose_action_kind is not None:
         if request.propose_action_kind is ActionCapability.PUBLISH:
-            raise ActionValidationError(
-                "digital twin cannot propose publish intents directly"
-            )
+            raise ActionValidationError("digital twin cannot propose publish intents directly")
         if not request.decision_id or not request.decision_id.strip():
-            raise ActionValidationError(
-                "decision_id is required when proposing an action intent"
-            )
+            raise ActionValidationError("decision_id is required when proposing an action intent")
         intent = await advisor.plan_action(
             ActionIntentRequest(
                 account_id=account_id,

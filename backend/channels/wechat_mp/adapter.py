@@ -28,9 +28,7 @@ class WechatMpChannelAdapter:
         {"adapt", "compliance", "publish", "sync", "reconcile"}
     )
 
-    async def read_signals(
-        self, binding_id: str, query: Mapping[str, Any]
-    ) -> list[dict[str, Any]]:
+    async def read_signals(self, binding_id: str, query: Mapping[str, Any]) -> list[dict[str, Any]]:
         _ = (binding_id, query)
         return []
 
@@ -64,9 +62,7 @@ class WechatMpChannelAdapter:
             body=body,
             sections=[f"0{i}" for i in range(1, min(len(points), 6) + 1)],
             tags=[
-                str(t).strip()
-                for t in (asset.structured_body.get("tags") or [])
-                if str(t).strip()
+                str(t).strip() for t in (asset.structured_body.get("tags") or []) if str(t).strip()
             ],
             format_kind="wechat_longform_draft",
             metadata={"digest": digest, "cover_brief": asset.thesis[:40]},
@@ -121,9 +117,7 @@ class WechatMpChannelAdapter:
             error="wechat_mp draftbox API credentials not configured",
         )
 
-    async def sync_metrics(
-        self, binding_id: str, cursor: str | None = None
-    ) -> ChannelMetrics:
+    async def sync_metrics(self, binding_id: str, cursor: str | None = None) -> ChannelMetrics:
         return ChannelMetrics(
             platform="wechat_mp",
             binding_id=binding_id,

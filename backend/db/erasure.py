@@ -247,9 +247,7 @@ async def purge_person_rows(person_id: str) -> dict[str, int]:
         for table in PERSONAL_TABLES:
             if table not in existing:
                 continue
-            removed = await _delete_count(
-                conn, f"DELETE FROM {table} WHERE person_id = %s", (pid,)
-            )
+            removed = await _delete_count(conn, f"DELETE FROM {table} WHERE person_id = %s", (pid,))
             if removed:
                 deleted[table] = removed
     return deleted

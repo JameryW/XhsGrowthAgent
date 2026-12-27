@@ -51,9 +51,7 @@ def test_m1_fields_round_trip_and_validate_evidence_refs() -> None:
                 evidence_ids=["ev1"],
             )
         ],
-        growth_goals=[
-            GrowthGoal(goal_id="g1", title="Ship weekly essays", horizon="weekly")
-        ],
+        growth_goals=[GrowthGoal(goal_id="g1", title="Ship weekly essays", horizon="weekly")],
         skill_graph=[
             SkillNode(
                 skill_id="s1",

@@ -41,9 +41,7 @@ class XhsChannelAdapter:
         {"read", "adapt", "compliance", "publish", "sync", "reconcile", "engage"}
     )
 
-    async def read_signals(
-        self, binding_id: str, query: Mapping[str, Any]
-    ) -> list[dict[str, Any]]:
+    async def read_signals(self, binding_id: str, query: Mapping[str, Any]) -> list[dict[str, Any]]:
         _ = (binding_id, query)
         return []
 
@@ -140,9 +138,7 @@ class XhsChannelAdapter:
             error="live xhs publish requires CreatorAgent ToolGateway approval workflow",
         )
 
-    async def sync_metrics(
-        self, binding_id: str, cursor: str | None = None
-    ) -> ChannelMetrics:
+    async def sync_metrics(self, binding_id: str, cursor: str | None = None) -> ChannelMetrics:
         return ChannelMetrics(
             platform="xhs",
             binding_id=binding_id,

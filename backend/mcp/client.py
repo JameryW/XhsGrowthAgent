@@ -40,9 +40,7 @@ class McpClientBridge:
         *,
         invoker: ExternalMcpInvoker | None = None,
     ) -> None:
-        self._servers: dict[str, McpExternalServerConfig] = {
-            cfg.server_id: cfg for cfg in servers
-        }
+        self._servers: dict[str, McpExternalServerConfig] = {cfg.server_id: cfg for cfg in servers}
         self._invoker = invoker
 
     def register_server(self, config: McpExternalServerConfig) -> None:
@@ -80,9 +78,7 @@ class McpClientBridge:
         arguments: dict[str, Any] | None = None,
     ) -> ContextItem:
         cfg = self._servers.get(server_id, None)
-        raw = await self.invoke_raw(
-            server_id=server_id, tool_name=tool_name, arguments=arguments
-        )
+        raw = await self.invoke_raw(server_id=server_id, tool_name=tool_name, arguments=arguments)
         serialized = (
             raw
             if isinstance(raw, str)

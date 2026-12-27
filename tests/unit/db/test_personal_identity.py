@@ -86,9 +86,10 @@ async def test_cross_owner_isolation() -> None:
         )
 
     assert await pi.get_channel_binding(ch.channel_id, owner_user_id="bob") is None
-    assert await pi.update_channel_binding(
-        ch.channel_id, owner_user_id="bob", display_name="Hacked"
-    ) is None
+    assert (
+        await pi.update_channel_binding(ch.channel_id, owner_user_id="bob", display_name="Hacked")
+        is None
+    )
     assert await pi.unbind_channel(ch.channel_id, owner_user_id="bob") is False
     assert await pi.get_channel_binding(ch.channel_id, owner_user_id="alice") is not None
 

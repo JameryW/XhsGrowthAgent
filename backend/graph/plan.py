@@ -701,9 +701,7 @@ def export_ordered_plan(mode: WorkflowMode) -> tuple[OrderedPlanStep, ...]:
             stage_order=depths.get(step.node, max_depth + 1),
             depends_on=step.preceded_by,
             followed_by=step.followed_by,
-            hazard=(
-                TAKEOVER_HAZARDS[step.node].value if step.node in TAKEOVER_HAZARDS else None
-            ),
+            hazard=(TAKEOVER_HAZARDS[step.node].value if step.node in TAKEOVER_HAZARDS else None),
         )
         for step in plan.steps
     ]
@@ -769,4 +767,3 @@ def verify_plan(mode: WorkflowMode) -> PlanVerificationReport:
         preserves_human_publish_gate=gate_ok,
         hazard_summary=hazard_summary,
     )
-

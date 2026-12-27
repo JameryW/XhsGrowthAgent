@@ -208,16 +208,14 @@ async def delete_person_growth_records(person_id: str, *, owner_user_id: str) ->
             for sid in [
                 k
                 for k, v in _mem_snapshots.items()
-                if str(v.get("person_id", "")) == pid
-                and str(v.get("owner_user_id", "")) == owner
+                if str(v.get("person_id", "")) == pid and str(v.get("owner_user_id", "")) == owner
             ]:
                 del _mem_snapshots[sid]
                 removed += 1
             for rid in [
                 k
                 for k, v in _mem_reviews.items()
-                if str(v.get("person_id", "")) == pid
-                and str(v.get("owner_user_id", "")) == owner
+                if str(v.get("person_id", "")) == pid and str(v.get("owner_user_id", "")) == owner
             ]:
                 del _mem_reviews[rid]
                 removed += 1

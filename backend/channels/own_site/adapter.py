@@ -37,9 +37,7 @@ class OwnSiteChannelAdapter:
     def __init__(self, platform: ChannelPlatform = "own_site") -> None:
         self.platform: ChannelPlatform = platform
 
-    async def read_signals(
-        self, binding_id: str, query: Mapping[str, Any]
-    ) -> list[dict[str, Any]]:
+    async def read_signals(self, binding_id: str, query: Mapping[str, Any]) -> list[dict[str, Any]]:
         _ = (binding_id, query)
         return []
 
@@ -53,9 +51,7 @@ class OwnSiteChannelAdapter:
         title = str(asset.structured_body.get("title") or asset.thesis).strip()[:120]
         points = asset.structured_body.get("key_points")
         bullets = (
-            [str(p).strip() for p in points if str(p).strip()]
-            if isinstance(points, list)
-            else []
+            [str(p).strip() for p in points if str(p).strip()] if isinstance(points, list) else []
         )
         summary = str(asset.structured_body.get("summary") or asset.thesis).strip()
         tags = [str(t).strip() for t in (asset.structured_body.get("tags") or []) if str(t).strip()]
@@ -174,9 +170,7 @@ class OwnSiteChannelAdapter:
             content_digest=digest,
         )
 
-    async def sync_metrics(
-        self, binding_id: str, cursor: str | None = None
-    ) -> ChannelMetrics:
+    async def sync_metrics(self, binding_id: str, cursor: str | None = None) -> ChannelMetrics:
         return ChannelMetrics(
             platform=self.platform,
             binding_id=binding_id,

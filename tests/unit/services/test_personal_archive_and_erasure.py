@@ -86,9 +86,7 @@ async def test_graded_channel_and_person_erasure_honesty(
         )
 
     monkeypatch.setattr("backend.services.personal_archive.erase_account", warn_erase)
-    p_report = await erase_person_data(
-        owner_user_id="alice", confirm_person_id=identity.person_id
-    )
+    p_report = await erase_person_data(owner_user_id="alice", confirm_person_id=identity.person_id)
     assert p_report["complete"] is False
     assert "external_store_unreachable" in p_report["warnings"]
     assert await pi_db.get_personal_identity_by_owner("alice") is None

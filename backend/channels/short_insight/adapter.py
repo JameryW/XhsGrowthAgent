@@ -34,9 +34,7 @@ class ShortInsightChannelAdapter:
             )
         self.platform: ChannelPlatform = platform
 
-    async def read_signals(
-        self, binding_id: str, query: Mapping[str, Any]
-    ) -> list[dict[str, Any]]:
+    async def read_signals(self, binding_id: str, query: Mapping[str, Any]) -> list[dict[str, Any]]:
         _ = (binding_id, query)
         return []
 
@@ -122,9 +120,7 @@ class ShortInsightChannelAdapter:
             error=f"{self.platform} publishing API credentials not configured",
         )
 
-    async def sync_metrics(
-        self, binding_id: str, cursor: str | None = None
-    ) -> ChannelMetrics:
+    async def sync_metrics(self, binding_id: str, cursor: str | None = None) -> ChannelMetrics:
         return ChannelMetrics(
             platform=self.platform,
             binding_id=binding_id,

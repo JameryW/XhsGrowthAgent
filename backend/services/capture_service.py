@@ -135,14 +135,10 @@ def build_distilled_card(item: CaptureItem) -> dict[str, Any]:
     thesis = chunks[0][:240] if chunks else item.title[:240]
     key_points = [c[:200] for c in chunks[:5]]
     counter_examples = [
-        c[:200]
-        for c in chunks
-        if any(marker in c.lower() for marker in _CONTRAST_MARKERS)
+        c[:200] for c in chunks if any(marker in c.lower() for marker in _CONTRAST_MARKERS)
     ][:3]
     reusable_frames = [
-        c[:200]
-        for c in chunks
-        if any(marker in c.lower() for marker in _FRAME_MARKERS)
+        c[:200] for c in chunks if any(marker in c.lower() for marker in _FRAME_MARKERS)
     ][:3]
     suggested_tags = list(dict.fromkeys([*item.tags, *_HASHTAG_RE.findall(item.content)]))[:10]
     return {

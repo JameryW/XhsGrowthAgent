@@ -175,8 +175,7 @@ async def get_capture_item(
     pool = get_pool()
     async with pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
-            "SELECT payload_json FROM capture_items "
-            "WHERE capture_id = %s AND owner_user_id = %s",
+            "SELECT payload_json FROM capture_items WHERE capture_id = %s AND owner_user_id = %s",
             (cid, owner),
         )
         row = await cur.fetchone()
@@ -209,11 +208,7 @@ async def list_capture_items(
             and (status is None or it.status is status)
             and (source_kind is None or it.source_kind is source_kind)
             and (not tag_filter or any(t.lower() == tag_filter for t in it.tags))
-            and (
-                not q_filter
-                or q_filter in it.title.lower()
-                or q_filter in it.content.lower()
-            )
+            and (not q_filter or q_filter in it.title.lower() or q_filter in it.content.lower())
         ]
         items.sort(key=lambda x: (x.created_at, x.capture_id), reverse=True)
         return items[:bounded]

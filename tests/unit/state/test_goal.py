@@ -273,4 +273,3 @@ class TestPersonalGrowthDimensions:
         ).compile_initial_state()
         assert enriched["person_id"] == "person_1"
         assert enriched["channel_ids"] == ["ch_xhs", "ch_site"]
-
