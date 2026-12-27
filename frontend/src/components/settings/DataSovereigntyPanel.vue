@@ -10,7 +10,9 @@ import {
   exportPersonalArchive,
   getMcpAudit,
   listMcpTools,
+  restorePersonalArchive,
   type ArchiveExportResponse,
+  type ArchiveRestoreResult,
   type ErasureResult,
   type McpAuditResponse,
   type McpToolDescriptor,
@@ -24,6 +26,12 @@ const channels = ref<ChannelBinding[]>([])
 const mcpTools = ref<McpToolDescriptor[]>([])
 const mcpAudit = ref<McpAuditResponse | null>(null)
 const archiveResult = ref<ArchiveExportResponse | null>(null)
+const archiveFileInput = ref<HTMLInputElement | null>(null)
+const archiveToRestore = ref<ArchiveExportResponse['archive'] | null>(null)
+const restorePreview = ref<ArchiveRestoreResult | null>(null)
+const restoreResult = ref<ArchiveRestoreResult | null>(null)
+const restoreFileName = ref('')
+const isRestoring = ref(false)
 const erasureResult = ref<ErasureResult | null>(null)
 const confirmPersonId = ref('')
 const isExporting = ref(false)
@@ -65,6 +73,52 @@ function handleDownloadArchive() {
   link.download = `personal-archive-${archiveResult.value.archive.manifest.person_id}.json`
   link.click()
   URL.revokeObjectURL(url)
+}
+
+function triggerArchivePick() {
+  archiveFileInput.value?.click()
+}
+
+async function handleArchiveFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  isRestoring.value = true
+  restorePreview.value = null
+  restoreResult.value = null
+  try {
+    const parsed: unknown = JSON.parse(await file.text())
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error(t('sovereignty.restoreInvalidFile'))
+    }
+    archiveToRestore.value = parsed as ArchiveExportResponse['archive']
+    restoreFileName.value = file.name
+    restorePreview.value = await restorePersonalArchive(archiveToRestore.value, true)
+    toastStore.success(t('sovereignty.restorePreviewReady'))
+  } catch (err) {
+    archiveToRestore.value = null
+    restorePreview.value = null
+    toastStore.error((err as Error).message || t('sovereignty.restoreFailed'))
+  } finally {
+    isRestoring.value = false
+  }
+}
+
+async function handleConfirmRestore() {
+  if (!archiveToRestore.value) return
+  isRestoring.value = true
+  try {
+    restoreResult.value = await restorePersonalArchive(archiveToRestore.value, false)
+    restorePreview.value = null
+    archiveToRestore.value = null
+    toastStore.success(t('sovereignty.restoreDone'))
+    await loadAll()
+  } catch (err) {
+    toastStore.error((err as Error).message || t('sovereignty.restoreFailed'))
+  } finally {
+    isRestoring.value = false
+  }
 }
 
 async function handleEraseChannel(channelId: string) {
@@ -167,6 +221,72 @@ onMounted(() => {
           <span class="text-[var(--studio-ink-soft)]">
             {{ t('sovereignty.fileCount', { count: archiveResult.archive.manifest.file_count }) }}
           </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portable Archive Restore -->
+    <section class="studio-card p-5 space-y-3">
+      <div class="flex items-center gap-2">
+        <AppIcon name="Upload" size="sm" variant="cyan" />
+        <h2 class="text-sm font-semibold text-[var(--studio-ink)]">{{ t('sovereignty.restoreTitle') }}</h2>
+      </div>
+      <p class="text-xs text-[var(--studio-muted)]">{{ t('sovereignty.restoreSubtitle') }}</p>
+      <input
+        ref="archiveFileInput"
+        type="file"
+        accept="application/json,.json"
+        class="hidden"
+        data-test="archive-file-input"
+        @change="handleArchiveFile"
+      />
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="studio-btn studio-btn-line studio-btn-sm"
+          :disabled="isRestoring"
+          @click="triggerArchivePick"
+        >
+          <AppIcon name="Upload" size="xs" variant="muted" />
+          <span>{{ t('sovereignty.restorePickBtn') }}</span>
+        </button>
+        <span v-if="restoreFileName" class="text-xs text-[var(--studio-muted)]">{{ restoreFileName }}</span>
+      </div>
+      <div v-if="restorePreview" class="studio-card-soft p-3 text-xs space-y-2" data-test="archive-restore-preview">
+        <div class="font-semibold text-[var(--studio-ink)]">{{ t('sovereignty.restorePreviewTitle') }}</div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="studio-chip">{{ t('sovereignty.restoreChannels', { count: restorePreview.channels.restored }) }}</span>
+          <span class="studio-chip">{{ t('sovereignty.restoreCaptures', { count: restorePreview.captures.restored }) }}</span>
+          <span class="studio-chip">{{ t('sovereignty.restoreAssets', { count: restorePreview.canonical_assets.restored }) }}</span>
+          <span class="studio-chip">{{ t('sovereignty.restoreRuns', { count: restorePreview.distribution_runs.restored }) }}</span>
+          <span class="studio-chip">{{ t('sovereignty.restoreRevisions', { count: restorePreview.model_revisions.restored }) }}</span>
+          <span class="studio-chip">{{ t('sovereignty.restoreDecisions', { count: restorePreview.decisions.restored }) }}</span>
+          <span class="studio-chip">{{ t('sovereignty.restoreSnapshots', { count: restorePreview.scorecard_snapshots.restored }) }}</span>
+          <span class="studio-chip">{{ t('sovereignty.restoreReviews', { count: restorePreview.periodic_reviews.restored }) }}</span>
+        </div>
+        <p class="text-[var(--studio-muted)]">{{ t('sovereignty.restoreDryRunHint') }}</p>
+        <button
+          type="button"
+          class="studio-btn studio-btn-primary studio-btn-sm"
+          :disabled="isRestoring"
+          data-test="archive-restore-confirm"
+          @click="handleConfirmRestore"
+        >
+          <AppIcon name="Check" size="xs" variant="white" />
+          <span>{{ t('sovereignty.restoreConfirmBtn') }}</span>
+        </button>
+      </div>
+      <div v-if="restoreResult" class="studio-card-soft p-3 text-xs space-y-1" data-test="archive-restore-result">
+        <span class="studio-chip studio-chip-pine">{{ t('sovereignty.restoreDoneChip') }}</span>
+        <div class="text-[var(--studio-muted)]">
+          {{ t('sovereignty.restoreSummary', {
+            captures: restoreResult.captures.restored,
+            assets: restoreResult.canonical_assets.restored,
+            revisions: restoreResult.model_revisions.restored,
+          }) }}
+        </div>
+        <div v-if="restoreResult.warnings.length" class="text-[var(--studio-muted)]">
+          {{ restoreResult.warnings.join('; ') }}
         </div>
       </div>
     </section>

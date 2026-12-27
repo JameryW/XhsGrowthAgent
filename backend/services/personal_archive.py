@@ -23,6 +23,7 @@ from backend.db.canonical_assets import (
     delete_channel_canonical_data,
     delete_person_canonical_assets,
     list_canonical_assets,
+    list_distribution_runs,
 )
 from backend.db.captures import delete_person_captures, list_capture_items
 from backend.db.creator_agent import get_repository
@@ -46,7 +47,7 @@ __all__ = [
     "verify_personal_archive",
 ]
 
-ARCHIVE_FORMAT_VERSION = 1
+ARCHIVE_FORMAT_VERSION = 2
 
 
 def _sha256_text(text: str) -> str:
@@ -166,8 +167,14 @@ async def export_personal_archive(
     files["captures.jsonl"] = _to_jsonl(capture_rows)
 
     assets = await list_canonical_assets(owner, limit=200)
+    asset_rows: list[dict[str, Any]] = []
     for asset in assets:
+        asset_rows.append(asset.model_dump(mode="json"))
         files[f"canonical_assets/{asset.asset_id}.md"] = _render_asset_markdown(asset)
+    files["canonical_assets.jsonl"] = _to_jsonl(asset_rows)
+
+    runs = await list_distribution_runs(owner, limit=200)
+    files["distribution_runs.jsonl"] = _to_jsonl([run.model_dump(mode="json") for run in runs])
 
     scorecards: list[dict[str, Any]] = []
     try:
@@ -178,6 +185,15 @@ async def export_personal_archive(
     except Exception:
         pass
     files["growth_scorecards.jsonl"] = _to_jsonl(scorecards)
+
+    periodic_reviews: list[dict[str, Any]] = []
+    try:
+        from backend.db.growth_scorecard import list_periodic_reviews
+
+        periodic_reviews = await list_periodic_reviews(owner, limit=100)
+    except Exception:
+        pass
+    files["periodic_reviews.jsonl"] = _to_jsonl(periodic_reviews)
 
     checksums = {path: _sha256_text(content) for path, content in sorted(files.items())}
     manifest: dict[str, Any] = {
@@ -201,6 +217,20 @@ def verify_personal_archive(archive: Mapping[str, Any]) -> dict[str, Any]:
             "valid": False,
             "verified_files": 0,
             "mismatches": ["manifest_or_files_invalid"],
+            "missing_files": [],
+            "extra_files": [],
+        }
+
+    format_version = manifest.get("format_version")
+    if (
+        not isinstance(format_version, int)
+        or format_version < 1
+        or format_version > ARCHIVE_FORMAT_VERSION
+    ):
+        return {
+            "valid": False,
+            "verified_files": 0,
+            "mismatches": [f"unsupported_format_version:{format_version}"],
             "missing_files": [],
             "extra_files": [],
         }

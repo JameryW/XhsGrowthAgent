@@ -637,6 +637,64 @@ class DurableCreatorAgentRepository:
             )
         return model
 
+    async def restore_model_revision(self, snapshot: ModelRevision) -> bool:
+        """Insert one archived revision snapshot without rewriting history.
+
+        Returns ``True`` when the snapshot was new. The current model pointer is
+        advanced only when the restored snapshot is newer than what is stored.
+        Existing history rows are never overwritten (keep-first).
+        """
+        if not is_pool_ready():
+            async with _mem_lock:
+                key = (snapshot.account_id, snapshot.revision)
+                if key in _mem_model_revisions:
+                    return False
+                _mem_model_revisions[key] = snapshot.model_copy(deep=True)
+                current = _mem_models.get(snapshot.account_id)
+                if current is None or snapshot.revision > current.revision:
+                    _mem_models[snapshot.account_id] = snapshot.model.model_copy(deep=True)
+                return True
+
+        pool = get_pool()
+        async with pool.connection() as conn, conn.transaction(), conn.cursor() as cur:
+            await cur.execute(
+                "SELECT 1 FROM creator_agent_model_revisions "
+                "WHERE account_id = %s AND revision = %s",
+                (snapshot.account_id, snapshot.revision),
+            )
+            if await cur.fetchone() is not None:
+                return False
+            await self._insert_model_revision(cur, snapshot)
+            await cur.execute(
+                "SELECT payload_json FROM creator_agent_models WHERE account_id = %s FOR UPDATE",
+                (snapshot.account_id,),
+            )
+            row = await cur.fetchone()
+            current = _model_from_row(row) if row else None
+            if current is None or snapshot.revision > current.revision:
+                model = snapshot.model
+                await cur.execute(
+                    """
+                    INSERT INTO creator_agent_models (
+                        account_id, creator_id, revision, payload_json, created_at, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (account_id) DO UPDATE SET
+                        creator_id = EXCLUDED.creator_id,
+                        revision = EXCLUDED.revision,
+                        payload_json = EXCLUDED.payload_json,
+                        updated_at = EXCLUDED.updated_at
+                    """,
+                    (
+                        model.account_id,
+                        model.creator_id,
+                        model.revision,
+                        _dumps(model),
+                        model.created_at,
+                        model.updated_at,
+                    ),
+                )
+            return True
+
     @staticmethod
     def _next_model(
         account_id: str,

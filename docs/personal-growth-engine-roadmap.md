@@ -370,6 +370,20 @@ class ChannelAdapter(Protocol):
   - 未蒸馏捕获不可采纳；跨 owner 不可见；无模型账号返回 404；
   - 定时 run_once 对含 inbox 捕获的 owner 入队并执行一次 CAPTURE_DIGEST，重复运行不重复蒸馏；有界限制正确报告 `limited`。
 
+### M8：可携带个人档案的校验恢复（Archive v2，2026-12-27 续作）
+
+- **目标**：闭合 M3 路线图的「一键导出归档可在干净环境中完整校验恢复」验收门禁，使 Portable Personal Archive 从只读备份升级为可验证、可幂等恢复的数据主权通道。
+- **关键交付**：
+  - 归档格式 v2：`export_personal_archive` 新增原始 `canonical_assets.jsonl`、`distribution_runs.jsonl`、`periodic_reviews.jsonl`（兼容 v1 的 identity/captures/revisions/decisions/scorecards/Markdown 卡）；`verify_personal_archive` 支持版本 1–2 并拒绝未知版本。
+  - 恢复服务：`backend/services/archive_restore.py` 的 `restore_personal_archive(archive, owner_user_id, dry_run=True)` 先校验 SHA-256；在当前 owner 作用域下增量恢复身份/渠道/捕获/母本/分发运行/模型 revision 历史/决策/计分卡快照/周期复盘；已存在条目跳过不覆盖，重复导入不产生重复数据；`distribution_runs` 的旧 `channel_id` 重映射到新绑定渠道 id。
+  - 历史 revision 只增不改导入：`DurableCreatorAgentRepository.restore_model_revision` 以 `ON CONFLICT DO NOTHING` 写入缺失快照，并仅在快照更新时推进当前模型指针，保留原始 revision 编号与 source。
+  - 恢复 API：`POST /api/personal/archive/restore`（`{archive, dry_run}`，默认 dry-run），成功返回分区恢复/跳过计数、身份动作与 warnings；完整性失败返回 400 `ERROR_VALIDATION`。
+  - 前端设置页「数据主权」新增「恢复可携带个人档案」：选择档案 JSON → 干跑预览（各分区待恢复数）→ 明确确认恢复 → 展示恢复摘要与 warnings；全程不导入凭据/登录态。
+- **验收门禁（Exit Gate）**：
+  - 干净环境（清空内存存储并换 owner）恢复出全部身份、2 个渠道、捕获、母本、分发运行、2 条模型修订、决策、计分卡与周期复盘；旧 owner 与新 owner 的 person_id 不混用；
+  - dry-run 不写入任何存储；重复恢复全部计入 skipped_existing 且无重复记录；
+  - 篡改任一文件或不支持格式版本在写入前被拒绝；API 与前端入口可用。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -460,7 +474,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M7）
+## 9. 架构升级实施状态矩阵（M0–M8）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -472,3 +486,4 @@ frontend/src/
 | **M5** | 已完成（2026-12-27 续作） | 调度器常驻自动 loop + `PERIODIC_REVIEW` 生产注册 + 周/月复盘幂等自动排期；omp 捕获工具与 `/xhs-capture`；受控 Adaptive Harness 门禁（离线四门禁 + 显式 opt-in，仅限 A/B variant）；Tier 2 本地渠道包 `podcast` / `video` / `notion` / `obsidian` | ADR-0014 | `backend/scheduler/runtime.py`、`/api/scheduler/tick`、`/api/growth/adaptive-harness`、omp 扩展、`backend/channels/{podcast,video,knowledge}/` | 自动复盘幂等与路由执行测试、门禁 opt-in 测试、Tier 2 导出摘要对账、omp `tsc --noEmit` 全绿 |
 | **M6** | 已完成（2026-12-27 续作） | 调度器租约过期回收 + `PAUSED_QUOTA` 到期自动重试 + tick 时钟确定性；标准 MCP 原生 JSON-RPC `POST /api/mcp` 与 HTTP+SSE `/api/mcp/sse`、`/api/mcp/messages`；`HttpMcpInvoker` + `XHS_MCP_SERVERS_JSON` 出站 Client 与 `/api/mcp/client/*` 接口（L5 不可信隔离） | ADR-0015 | `/api/mcp`、`/api/mcp/sse`、`/api/mcp/client/servers`、`/api/mcp/client/invoke`、`backend/mcp/transports.py` | 租约回收/配额恢复测试、原生 JSON-RPC/SSE 测试、allowlist 与不可信观测测试全绿 |
 | **M7** | 已完成（2026-12-27 续作） | Capture `EvidenceProposal` 人工确认采纳为 PersonalModel 新 revision（乐观锁 + 幂等）；每日有界自动蒸馏 `CAPTURE_DIGEST` 调度处理器与运行时入队；`/brain` Capture Inbox 采纳按钮与冲突反馈 | ADR-0016 | `POST /api/captures/{id}/adopt`、`backend/services/proposal_adoption.py`、`backend/scheduler/runtime.py`、`frontend/src/components/CaptureInboxPanel.vue`、`frontend/src/views/BrainView.vue` | 采纳 revision/幂等/冲突/越权测试、自动蒸馏幂等与有界测试、前端采纳组件测试与 type-check 全绿 |
+| **M8** | 已完成（2026-12-27 续作） | Portable Archive v2：原始母本/分发运行/周期复盘 JSONL + SHA-256 校验；干净环境/新 owner 增量幂等恢复身份、渠道、捕获、母本、运行、模型 revision 历史、决策、计分卡与复盘；`/api/personal/archive/restore` 默认 dry-run；设置页数据主权恢复入口（选择文件→预览→确认） | ADR-0017 | `backend/services/archive_restore.py`、`POST /api/personal/archive/restore`、`backend/db/creator_agent.py::restore_model_revision`、`frontend/src/components/settings/DataSovereigntyPanel.vue` | 干净环境完整恢复/干跑不写/重复导入幂等/篡改与版本拒绝测试、路由测试、前端 type-check/i18n/build 全绿 |

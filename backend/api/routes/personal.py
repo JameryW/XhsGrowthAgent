@@ -201,6 +201,11 @@ class ErasePersonRequest(BaseModel):
     confirm_person_id: str = Field(min_length=1, max_length=128)
 
 
+class RestoreArchiveRequest(BaseModel):
+    archive: dict[str, Any]
+    dry_run: bool = True
+
+
 @router.post("/archive/export")
 async def export_my_archive(
     user: dict[str, Any] = Depends(get_current_user),
@@ -215,6 +220,26 @@ async def export_my_archive(
     archive = await export_personal_archive(owner_user_id=owner_id)
     verification = verify_personal_archive(archive)
     return success(data={"archive": archive, "verification": verification})
+
+
+@router.post("/archive/restore")
+async def restore_my_archive(
+    request: RestoreArchiveRequest,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Verify and restore a Portable Personal Archive into the caller's stores."""
+    from backend.services.archive_restore import restore_personal_archive
+
+    owner_id = str(user["id"]).strip()
+    try:
+        report = await restore_personal_archive(
+            request.archive,
+            owner_user_id=owner_id,
+            dry_run=request.dry_run,
+        )
+    except ValueError as exc:
+        raise ValidationError("archive", str(exc)) from exc
+    return success(data=report)
 
 
 @router.delete("/channels/{channel_id}/erase")

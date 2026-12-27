@@ -87,6 +87,30 @@ export interface ErasureResult {
   warnings: string[]
 }
 
+export interface ArchiveRestoreSection {
+  restored: number
+  skipped_existing: number
+}
+
+export interface ArchiveRestoreResult {
+  dry_run: boolean
+  format_version: number
+  valid: boolean
+  source_owner_user_id: string
+  source_person_id: string
+  person_id: string
+  identity: { created: boolean; updated: boolean }
+  channels: ArchiveRestoreSection
+  captures: ArchiveRestoreSection
+  canonical_assets: ArchiveRestoreSection
+  distribution_runs: ArchiveRestoreSection
+  model_revisions: ArchiveRestoreSection
+  decisions: ArchiveRestoreSection
+  scorecard_snapshots: ArchiveRestoreSection
+  periodic_reviews: ArchiveRestoreSection
+  warnings: string[]
+}
+
 export async function askDigitalTwin(payload: {
   account_id: string
   question: string
@@ -110,6 +134,17 @@ export async function getMcpAudit(): Promise<McpAuditResponse> {
 
 export async function exportPersonalArchive(): Promise<ArchiveExportResponse> {
   return client.post('/personal/archive/export', {})
+}
+
+export async function restorePersonalArchive(
+  archive: ArchiveExportResponse['archive'],
+  dryRun = true,
+): Promise<ArchiveRestoreResult> {
+  return client.post(
+    '/personal/archive/restore',
+    { archive, dry_run: dryRun },
+    { suppressToast: true },
+  )
 }
 
 export async function eraseChannelData(channelId: string): Promise<ErasureResult> {
