@@ -852,6 +852,18 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   unintended light-theme lines, validate contrast, screenshot dark and light
   side by side. Never carry dark-only modifications into `html:not(.dark)`
   overrides or the TUI fixed Tokyo-night palette.
+  - **Dark selected/action materials (2026-12-27 carry-on)**: do not leave active
+    account/status pills or primary ink buttons as stark white (`--studio-ink` /
+    `dark:bg-white`) in dark mode. AccountScopeBar dark active uses coral-soft
+    with `--studio-accent-ink` and `rgba(255,143,131,.56)` border; its count
+    sits on `rgba(10,6,24,.28)` and the workspace badge uses pine-soft/ink.
+    Amber chips stay gold and use pine-soft/ink badges. StatusFilterBar dark
+    active is pine-soft with pine-ink and count opacity .82; Showcase active
+    filter chip is accent-soft; Replay `button.bg-slate-900` is overridden under
+    `html.dark` to accent-soft with accent-ink and inset accent ring. Dark
+    `.studio-btn-ink` is solid plum `#7952a3` / hover `#8560b0` with `#fffaff`
+    text (5.74:1); light stays `#7f5b98`. Keep these overrides scoped by
+    `html.dark` or `html:not(.dark)` and check both screenshots.
 - **Palette-wide compatibility**: `tailwind.config.js` remaps Tailwind's stock
   scales (`slate/gray`, `rose/red/pink`, `violet/purple/fuchsia/indigo`,
   `teal/cyan/emerald/green/sky/blue`, `amber/orange/yellow`) and `white/black`

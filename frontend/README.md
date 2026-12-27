@@ -141,6 +141,8 @@ frontend/
 
 - **暗色去灰（2026-12-27 最终）**：用户反馈「暗色模式下有点灰蒙蒙的感觉，优化」。将暗色从低彩度暖紫灰茄墨升级为更饱和的午夜靛紫：画布 `#1c1930`、deep `#131122`、表面阶梯 `#2e2948` / `#29243f` / `#373050` / `#453d64`；墨色 `#faf4ff`、次级 `#e3d9f4`、弱化 `#c8bde0`、faint `#a498c0`；边框提亮到 `rgba(231,218,255,.18)` / strong `.32`，阴影改为靛蓝黑；舞台 `#2d2848`、侧栏 `#151327` / raised `#2d2749`。五色强调提亮为珊瑚 `#ff8f83`、松石 `#83e3d1`、琥珀 `#f6cc7e`、梅紫 `#d7b1f3`、海青 `#84dff7`；dark workspace/home/showcase aura 与 Hero glows 的彩度、透明度上调，Showcase 暗色底改为靛紫渐变并允许彩色更清晰；暗色 `.studio-card` 釉面与描边更清晰。`main.css` 的 137 个 `html.dark` 重映射块、`tailwind.config.js` warmStone 上层 `800–950` 同步靛紫，修复 `dark-explicit` 表单仍显示暖灰旧底的问题；AccountScopeBar 的暗色 workspace 徽章保持可读。全部色值修改只作用于暗色（亮色 10 页回归与 390px 移动端不变），亮色减暗成果保留。收敛后暗色桌面 19 个路由、移动端 6 个核心页 0 溢出 / 0 脚本错误；Showcase / Start / Dashboard / Analytics 滚动 164.9–165.2 FPS、无长任务。
 
+- **暗色选中态与行动材质（2026-12-27 续作）**：`AccountScopeBar` 亮色默认选中改为珊瑚浅底 + 深朱砂字；暗色不再使用反白 `--studio-ink` 药丸，而是珊瑚柔光底（`--studio-accent-soft`）、`#ffd0c9` 字与 `rgba(255,143,131,.56)` 边框，工作区徽章用松石柔光 / `--studio-pine-ink`，计数在 `rgba(10,6,24,.28)` 小底上保持层级；琥珀选中态保持金调并统一浅字徽章。`StatusFilterBar` 暗色选中改为浅松石底 / 薄荷字 / 松石描边，计数提高至 opacity .82；Showcase `filter-chip-active` 暗色改为珊瑚浅底；Replay 的 `dark:bg-white` 活动视图按钮由 `html.dark` 覆盖为珊瑚浅底 + 浅珊瑚字 + 内描边，不再出现刺眼白块。暗色 `.studio-btn-ink` 从白底深字改为优雅梅紫实色 `#7952a3` + 白字（5.74:1），hover `#8560b0`，配柔和靛蓝阴影；亮色保持 `#7f5b98` 梅紫。实测选中态文字对比 8.4–9.4:1，亮色既有选中样式不变。
+
 ## 性能约定与实测
 
 - **路由预取跟随意图**：`utils/routePrefetch.ts` 空闲时只预热轻量开始创作页；TUI/Dashboard 等在悬停、聚焦、指针按下或实际选择时加载。

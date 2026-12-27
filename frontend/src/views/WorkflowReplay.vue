@@ -1050,4 +1050,16 @@ html:not(.dark) .replay-v2 button.bg-slate-900:hover {
   background: #fbe0dc;
   color: var(--studio-accent-ink);
 }
+
+/* Dark theme keeps the same selection language in its own luminous key. */
+html.dark .replay-v2 button.bg-slate-900 {
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+  box-shadow: inset 0 0 0 1px rgba(255, 143, 131, 0.48);
+}
+
+html.dark .replay-v2 button.bg-slate-900:hover {
+  background: rgba(255, 143, 131, 0.25);
+  color: #ffe4df;
+}
 </style>

@@ -117,6 +117,18 @@ const emit = defineEmits<{
   opacity: 0.62;
 }
 
+html.dark .status-filter-chip-active,
+html.dark .status-filter-chip-active:hover {
+  border-color: rgba(131, 227, 209, 0.56);
+  background: var(--studio-pine-soft);
+  color: var(--studio-pine-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+html.dark .status-filter-chip-active .status-filter-count {
+  opacity: 0.82;
+}
+
 html:not(.dark) .status-filter-chip-active,
 html:not(.dark) .status-filter-chip-active:hover {
   border-color: rgba(21, 125, 112, 0.28);

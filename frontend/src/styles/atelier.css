@@ -960,8 +960,14 @@ html:not(.dark) .studio-btn-ink:hover {
 }
 
 html.dark .studio-btn-ink {
-  background: var(--studio-ink);
-  color: var(--studio-canvas);
+  background: #7952a3;
+  color: #fffaff;
+  box-shadow: 0 12px 24px -15px rgba(7, 4, 20, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html.dark .studio-btn-ink:hover {
+  background: #8560b0;
+  color: #ffffff;
 }
 
 .studio-btn-line {

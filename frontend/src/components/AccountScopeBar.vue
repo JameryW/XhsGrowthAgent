@@ -255,12 +255,29 @@ watch(
 
 html.dark .account-chip-active:not(.account-chip-amber) .account-workspace-badge {
   background: var(--studio-pine-soft);
-  color: #0f6558;
+  color: var(--studio-pine-ink);
 }
 
 html.dark .account-chip-active.account-chip-amber .account-workspace-badge {
   background: var(--studio-pine-soft);
   color: var(--studio-pine-ink);
+}
+
+/* Midnight-indigo selection: a coral-lit chip replaces the stark white pill. */
+html.dark .account-chip-active:not(.account-chip-amber) {
+  border-color: rgba(255, 143, 131, 0.56);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html.dark .account-chip-active:not(.account-chip-amber):hover:not(:disabled) {
+  color: var(--studio-accent-ink);
+}
+
+html.dark .account-chip-active:not(.account-chip-amber) .account-chip-count {
+  background: rgba(10, 6, 24, 0.28);
+  color: var(--studio-accent-ink);
 }
 
 html:not(.dark) .account-chip-active:not(.account-chip-amber) {

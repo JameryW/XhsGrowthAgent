@@ -2513,6 +2513,14 @@ html:not(.dark) .filter-chip-active:hover {
   color: var(--studio-accent-ink);
 }
 
+html.dark .filter-chip-active,
+html.dark .filter-chip-active:hover {
+  border-color: rgba(255, 143, 131, 0.56);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
 html:not(.dark) .featured-side {
   --studio-stage-ink: var(--studio-ink);
   --studio-stage-muted: var(--studio-muted);
