@@ -170,23 +170,23 @@ const { t } = useI18n()
 }
 
 .tone-coral {
-  --mode-accent: #d9473e;
-  --mode-soft: rgba(223, 70, 61, 0.11);
-  --mode-rim: rgba(223, 70, 61, 0.25);
+  --mode-accent: #cf3931;
+  --mode-soft: rgba(207, 57, 49, 0.11);
+  --mode-rim: rgba(207, 57, 49, 0.25);
 }
 .tone-gold {
-  --mode-accent: #9e691d;
-  --mode-soft: rgba(185, 129, 46, 0.13);
-  --mode-rim: rgba(185, 129, 46, 0.28);
+  --mode-accent: #b17a23;
+  --mode-soft: rgba(243, 202, 128, 0.16);
+  --mode-rim: rgba(177, 122, 35, 0.28);
 }
 .tone-plum {
-  --mode-accent: #76558e;
-  --mode-soft: rgba(141, 115, 166, 0.13);
-  --mode-rim: rgba(141, 115, 166, 0.28);
+  --mode-accent: #7f5b98;
+  --mode-soft: rgba(207, 167, 236, 0.15);
+  --mode-rim: rgba(127, 91, 152, 0.28);
 }
-:global(html.dark) .tone-coral { --mode-accent: #ff9d92; --mode-soft: rgba(245, 123, 111, 0.14); --mode-rim: rgba(245, 123, 111, 0.3); }
-:global(html.dark) .tone-gold { --mode-accent: #f2cd89; --mode-soft: rgba(239, 195, 112, 0.12); --mode-rim: rgba(239, 195, 112, 0.3); }
-:global(html.dark) .tone-plum { --mode-accent: #d6b6ef; --mode-soft: rgba(201, 167, 227, 0.12); --mode-rim: rgba(201, 167, 227, 0.3); }
+:global(html.dark) .tone-coral { --mode-accent: #ff897c; --mode-soft: rgba(255, 137, 124, 0.14); --mode-rim: rgba(255, 137, 124, 0.3); }
+:global(html.dark) .tone-gold { --mode-accent: #f3ca80; --mode-soft: rgba(243, 202, 128, 0.13); --mode-rim: rgba(243, 202, 128, 0.3); }
+:global(html.dark) .tone-plum { --mode-accent: #d3b0ec; --mode-soft: rgba(207, 167, 236, 0.13); --mode-rim: rgba(207, 167, 236, 0.3); }
 
 .feature-grid {
   display: grid;

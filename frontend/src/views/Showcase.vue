@@ -1209,7 +1209,7 @@ html.dark .showcase-studio::after {
   top: clamp(1.5rem, 4.2vw, 3.75rem);
   width: 2.8rem;
   height: 2px;
-  background: #ff7a6d;
+  background: #ff897c;
 }
 
 .hero-copy {
@@ -1236,7 +1236,7 @@ html.dark .showcase-studio::after {
   height: 0.45rem;
   flex: none;
   border-radius: 999px;
-  background: #ff7a6d;
+  background: #ff897c;
 }
 
 .hero-tag-dot::after {

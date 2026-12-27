@@ -35,15 +35,15 @@ const props = withDefaults(defineProps<Props>(), {
 
 // Studio palette for bars and category accents.
 const neonColors = {
-  pink: '#DE463D',
-  cyan: '#1F8876',
-  purple: '#7D6492',
-  peach: '#C08A35',
+  pink: '#cf3931',
+  cyan: '#157d70',
+  purple: '#7f5b98',
+  peach: '#b17a23',
 }
 
 // ponytail: per-category palette so the 4 engagement types are visually
 // distinct, not a single monochrome bar set. Anchored to the metric palette.
-const CATEGORY_COLORS = ['#DE463D', '#7D6492', '#1F8876', '#C08A35']
+const CATEGORY_COLORS = ['#cf3931', '#7f5b98', '#157d70', '#b17a23']
 
 const totalValue = computed(() => props.data.reduce((sum, d) => sum + d.value, 0))
 // All-zero data is as empty as no data: four 0-height bars read as a broken

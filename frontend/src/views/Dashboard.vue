@@ -25,6 +25,7 @@ import { accountIdFromThreadId } from '@/utils/threadAccount'
 import { accountQuery } from '@/utils/accountViewSession'
 import { navigateToStart, prefetchStartWorkspace } from '@/utils/routePrefetch'
 import { vMotionPause } from '@/directives/motionPause'
+import { vPointerGlow } from '@/directives/pointerGlow'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -476,10 +477,12 @@ onUnmounted(() => {
       <!-- State-aware hero: the visual hierarchy starts with the current state. -->
       <section
         v-motion-pause
+        v-pointer-glow
         class="dash-hero studio-card studio-rise"
         :class="`dash-hero-${dashboardHero.tone}`"
         :aria-label="t('dashboard.hero.eyebrow')"
       >
+        <span class="pointer-glow-layer dash-hero-pointer-glow" aria-hidden="true" />
         <span class="dash-hero-watermark" aria-hidden="true">{{ String(dashboardHero.progress).padStart(2, '0') }}</span>
         <div class="dash-hero-top">
           <div class="dash-hero-copy">
@@ -774,11 +777,42 @@ onUnmounted(() => {
   border-radius: 50%;
   pointer-events: none;
   background:
-    radial-gradient(circle at 42% 48%, rgba(123, 213, 196, 0.12), transparent 56%),
-    radial-gradient(circle at 68% 52%, rgba(201, 167, 227, 0.1), transparent 60%);
+    radial-gradient(circle at 42% 48%, rgba(135, 220, 204, 0.13), transparent 56%),
+    radial-gradient(circle at 68% 52%, rgba(207, 167, 236, 0.115), transparent 60%);
   opacity: 0.72;
   animation: dash-aura-cool-drift 24s ease-in-out infinite;
   will-change: transform, opacity;
+}
+
+/* The state-aware hero joins Start and Showcase with one cursor-following
+   pearly light. The directive installs listeners only for fine pointers;
+   touch, coarse pointers and reduced-motion keep this layer invisible. */
+.dash-hero .pointer-glow-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: 32rem;
+  height: 32rem;
+  margin: -16rem 0 0 -16rem;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 244, 250, 0.24),
+    rgba(255, 137, 124, 0.11) 26%,
+    rgba(243, 202, 128, 0.06) 43%,
+    rgba(135, 220, 204, 0.045) 57%,
+    transparent 72%
+  );
+  opacity: 0;
+  transform: translate3d(var(--pgx, 0px), var(--pgy, 0px), 0);
+  transition: opacity 0.45s ease;
+}
+
+.dash-hero.pointer-glow-active .pointer-glow-layer {
+  opacity: 1;
+  will-change: transform;
 }
 
 @keyframes dash-aura-cool-drift {

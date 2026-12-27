@@ -106,7 +106,7 @@ function toggleLanguage() {
 .lang-option[aria-pressed="true"] {
   color: var(--studio-pine-ink);
   background: var(--studio-pine-soft);
-  box-shadow: inset 0 0 0 1px rgba(31, 136, 118, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(21, 125, 112, 0.16);
 }
 
 .lang-option:focus-visible,
@@ -155,8 +155,8 @@ function toggleLanguage() {
 
 .language-switcher--sidebar .lang-option[aria-pressed="true"] {
   color: var(--studio-pine-ink);
-  background: rgba(123, 213, 196, 0.15);
-  box-shadow: inset 0 0 0 1px rgba(123, 213, 196, 0.22);
+  background: rgba(135, 220, 204, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(135, 220, 204, 0.22);
 }
 
 /* Fixed dark terminal surface — independent from the page theme. */

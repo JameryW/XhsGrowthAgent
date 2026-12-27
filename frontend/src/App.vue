@@ -204,6 +204,12 @@ const handleErrorBoundaryRefresh = () => {
         <span class="home-aura home-aura-pine" />
         <span class="home-aura home-aura-plum" />
       </span>
+      <span v-if="route.name !== 'home' && route.name !== 'tui'" class="workspace-atmosphere" aria-hidden="true">
+        <span class="workspace-aura workspace-aura-rose" />
+        <span class="workspace-aura workspace-aura-gold" />
+        <span class="workspace-aura workspace-aura-pine" />
+        <span class="workspace-aura workspace-aura-plum" />
+      </span>
     </div>
 
     <!-- Skip to main content link for keyboard users -->

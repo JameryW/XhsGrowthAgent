@@ -138,7 +138,7 @@
   /* Fixed sprite moved by a compositor transform (--sx/--sy are offsets
      from the card centre, written by v-spotlight). No background-position
      repaint on every pointermove. */
-  background: radial-gradient(circle at center, rgb(223 70 61 / 0.13), rgb(181 127 44 / 0.055) 42%, transparent 68%);
+  background: radial-gradient(circle at center, rgb(207 57 49 / 0.14), rgb(177 122 35 / 0.06) 42%, transparent 68%);
   opacity: 0;
   transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0);
   transition: opacity 0.35s ease;
@@ -151,7 +151,7 @@
 }
 
 .dark .spotlight-card::before {
-  background: radial-gradient(circle at center, rgb(255 107 93 / 0.16), rgb(225 176 96 / 0.06) 42%, transparent 68%);
+  background: radial-gradient(circle at center, rgb(255 137 124 / 0.17), rgb(243 202 128 / 0.065) 42%, transparent 68%);
 }
 
 /* Scroll reveal (driven by the v-reveal directive) */

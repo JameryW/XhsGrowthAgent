@@ -71,8 +71,8 @@ const iconVariant = computed(() => {
 }
 
 .metric-tone-purple {
-  --metric-tone: #7d6492;
-  --metric-tone-soft: var(--studio-surface-strong);
+  --metric-tone: var(--studio-plum);
+  --metric-tone-soft: var(--studio-plum-soft);
 }
 
 .metric-tone-peach {

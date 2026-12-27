@@ -1413,7 +1413,7 @@ html.dark .hover\:bg-amber-100:hover:not(.dark-explicit) {
 
 html.dark .hover\:bg-violet-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-violet-100:hover:not(.dark-explicit) {
-  background-color: rgba(141, 115, 166, 0.2) !important;
+  background-color: rgba(127, 91, 152, 0.2) !important;
 }
 
 html.dark .hover\:bg-emerald-50:hover:not(.dark-explicit),

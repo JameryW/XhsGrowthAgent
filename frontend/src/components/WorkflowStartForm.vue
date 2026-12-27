@@ -11,6 +11,7 @@ import { prefetchAgentTuiChunk, prewarmAgentSession } from '@/api/agent'
 import { getNicheCompliance, type NicheComplianceTier } from '@/api/system'
 import type { WorkflowPhase } from '@/types/workflow'
 import { localizeNiche } from '@/utils/niche'
+import { vSpotlight } from '@/directives/spotlight'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -364,6 +365,7 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
       <div class="mode-grid" role="radiogroup" :aria-label="t('home.form.workflowMode')">
         <button
           v-for="m in modes"
+          v-spotlight
           :key="m.value"
           type="button"
           role="radio"
@@ -941,7 +943,7 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
   align-items: center;
   justify-content: center;
   border-radius: 11px;
-  background: #7d6492;
+  background: var(--studio-plum);
   color: #fff;
 }
 

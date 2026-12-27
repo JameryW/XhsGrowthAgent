@@ -359,6 +359,111 @@ html.dark .home-aura-plum {
   }
 }
 
+/* Every signed-in route (and the public login / 404 canvas) gets a quieter
+   version of the Start atmosphere. Four low-opacity light fields keep large
+   paper surfaces from reading as flat grey; content remains on solid cards.
+   This layer is fixed behind the app and uses compositor-only drift. */
+.workspace-atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.workspace-aura {
+  position: absolute;
+  border-radius: 999px;
+  will-change: transform, opacity;
+}
+
+.workspace-aura-rose {
+  right: -16rem;
+  top: -20rem;
+  width: 42rem;
+  height: 42rem;
+  background: radial-gradient(circle at 48% 48%, rgba(255, 137, 124, 0.24), rgba(207, 57, 49, 0.075) 40%, transparent 72%);
+  animation: workspace-aura-rose 30s ease-in-out infinite;
+}
+
+.workspace-aura-gold {
+  left: -17rem;
+  top: 16%;
+  width: 36rem;
+  height: 36rem;
+  background: radial-gradient(circle, rgba(243, 202, 128, 0.23), rgba(177, 122, 35, 0.065) 42%, transparent 72%);
+  animation: workspace-aura-gold 34s ease-in-out infinite;
+}
+
+.workspace-aura-pine {
+  right: -18rem;
+  bottom: -21rem;
+  width: 44rem;
+  height: 44rem;
+  background: radial-gradient(circle, rgba(135, 220, 204, 0.22), rgba(21, 125, 112, 0.065) 42%, transparent 72%);
+  animation: workspace-aura-pine 37s ease-in-out infinite;
+}
+
+.workspace-aura-plum {
+  left: 22%;
+  bottom: -23rem;
+  width: 40rem;
+  height: 40rem;
+  background: radial-gradient(circle, rgba(207, 167, 236, 0.22), rgba(127, 91, 152, 0.065) 42%, transparent 72%);
+  animation: workspace-aura-plum 40s ease-in-out infinite;
+}
+
+html.dark .workspace-aura-rose {
+  background: radial-gradient(circle at 48% 48%, rgba(255, 137, 124, 0.16), rgba(207, 57, 49, 0.06) 40%, transparent 72%);
+}
+
+html.dark .workspace-aura-gold {
+  background: radial-gradient(circle, rgba(243, 202, 128, 0.14), rgba(177, 122, 35, 0.05) 42%, transparent 72%);
+}
+
+html.dark .workspace-aura-pine {
+  background: radial-gradient(circle, rgba(135, 220, 204, 0.145), rgba(21, 125, 112, 0.05) 42%, transparent 72%);
+}
+
+html.dark .workspace-aura-plum {
+  background: radial-gradient(circle, rgba(207, 167, 236, 0.15), rgba(127, 91, 152, 0.05) 42%, transparent 72%);
+}
+
+@keyframes workspace-aura-rose {
+  0%, 100% { opacity: 0.58; transform: translate3d(0, 0, 0) scale(1); }
+  50% { opacity: 0.9; transform: translate3d(-1.7rem, 1.2rem, 0) scale(1.035); }
+}
+
+@keyframes workspace-aura-gold {
+  0%, 100% { opacity: 0.52; transform: translate3d(0, 0, 0) scale(1); }
+  48% { opacity: 0.84; transform: translate3d(1.5rem, 1.1rem, 0) scale(1.03); }
+}
+
+@keyframes workspace-aura-pine {
+  0%, 100% { opacity: 0.5; transform: translate3d(0, 0, 0) scale(1); }
+  52% { opacity: 0.84; transform: translate3d(-1.4rem, -1.2rem, 0) scale(1.04); }
+}
+
+@keyframes workspace-aura-plum {
+  0%, 100% { opacity: 0.48; transform: translate3d(0, 0, 0) scale(1); }
+  46% { opacity: 0.8; transform: translate3d(1.25rem, -1.15rem, 0) scale(1.035); }
+}
+
+@media (max-width: 639px) {
+  .workspace-aura {
+    animation: none;
+    opacity: 0.62;
+    will-change: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-aura {
+    animation: none !important;
+    opacity: 0.62;
+    will-change: auto;
+  }
+}
+
 .app-main {
   scrollbar-color: var(--studio-line-strong) transparent;
 }
@@ -458,9 +563,19 @@ html.dark .home-aura-plum {
   position: relative;
   border: 1px solid var(--studio-line);
   border-radius: 22px;
-  background: var(--studio-surface);
+  background-color: var(--studio-surface);
+  background-image:
+    linear-gradient(135deg, rgba(255, 137, 124, 0.035), transparent 32%),
+    linear-gradient(315deg, rgba(135, 220, 204, 0.03), transparent 30%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), var(--studio-shadow-sm);
   color: var(--studio-ink);
+}
+
+html.dark .studio-card {
+  background-image:
+    linear-gradient(135deg, rgba(255, 137, 124, 0.052), transparent 34%),
+    linear-gradient(315deg, rgba(207, 167, 236, 0.05), transparent 34%);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 250, 0.075), var(--studio-shadow-sm);
 }
 
 /* Off-screen workhorse cards opt out of paint/style work until needed.
@@ -976,6 +1091,22 @@ html.dark .studio-field:focus {
   border-bottom: 1px solid var(--studio-line);
 }
 
+/* A short colour index at the foot of every page title, paired with the
+   drifting halo above; it carries the route tone into dense paper layouts. */
+.studio-page-header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  z-index: 1;
+  width: clamp(5rem, 15vw, 9.5rem);
+  height: 2px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--page-tone, var(--studio-accent)), var(--page-tone-soft, transparent) 62%, transparent);
+  opacity: 0.92;
+}
+
 .studio-page-header::after {
   content: '';
   position: absolute;
@@ -1019,9 +1150,10 @@ html.dark .studio-field:focus {
   flex: none;
   margin-top: 0.2rem;
   border-radius: 14px;
-  background: var(--page-tone, var(--studio-accent));
+  background-color: var(--page-tone, var(--studio-accent));
+  background-image: linear-gradient(140deg, rgba(255, 255, 255, 0.24), transparent 46%, rgba(0, 0, 0, 0.08));
   color: #fffaf2;
-  box-shadow: 0 12px 24px -14px var(--page-tone, var(--studio-accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 24px -14px var(--page-tone, var(--studio-accent));
 }
 
 .studio-header-copy {

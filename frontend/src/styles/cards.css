@@ -27,7 +27,7 @@
   left: 1.5rem;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(244, 63, 94, 0.44), rgba(20, 184, 166, 0.38), rgba(139, 92, 246, 0.38));
+  background: linear-gradient(90deg, rgba(207, 57, 49, 0.44), rgba(21, 125, 112, 0.38), rgba(127, 91, 152, 0.38));
   opacity: 0.72;
   pointer-events: none;
 }

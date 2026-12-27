@@ -818,6 +818,23 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   onto the warm Atelier scales. Legacy components using those utility names
   inherit the studio palette automatically; do not reintroduce old cool hex
   values or import stock Tailwind palettes into new code.
+- **Atelier Lumen ambient/light pass (2026-12-27 final)**: `App.vue` mounts
+  `.workspace-atmosphere` inside `.liquid-mesh-bg` for every non-home/non-TUI
+  route with four low-opacity `.workspace-aura-{rose,gold,pine,plum}` fields
+  (30/34/37/40 s transform/opacity drift; mobile ≤639 and reduced motion stop
+  at opacity .62 with `will-change:auto`). Keep these decorative spans inside
+  the fixed backdrop; never place them in document flow or add filters/blur.
+  `.studio-card` carries a faint double-diagonal coral->clear and
+  teal-or-plum->clear glaze; scoped `background:` overrides (e.g. `.dash-hero`)
+  intentionally replace it. `PageHeader` owns the `::before` 2 px colored
+  index line and the icon tile owns a subtle diagonal highlight; do not
+  reclaim those pseudos. `WorkflowStartForm` mode buttons use `v-spotlight`
+  (their `::after` remains elevation; `::before` belongs to spotlight).
+  `Dashboard` `.dash-hero` uses `v-pointer-glow` plus a `.pointer-glow-layer`
+  child with slightly lower opacity than Home; placeholder spans in
+  `.liquid-mesh-bg` remain hidden by the global `> div {display:none}` rule.
+  Sync explicit accent constants in charts/PageHeader/MetricCard/showcase
+  tone classes when token values change; they do not inherit CSS variables.
 - **Primitives**: `.studio-card`, `.studio-card-soft`, `.studio-card-stage`,
   `.studio-card-hover`, `.studio-chip` (+ `-accent`, `-pine`, `-gold`),
   `.studio-btn` (+ `-primary`, `-pine`, `-ink`, `-line`, `-quiet`, `-stage`,

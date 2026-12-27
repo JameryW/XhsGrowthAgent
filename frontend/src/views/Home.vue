@@ -338,8 +338,8 @@ const confirmStart = async () => {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 245, 230, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 245, 230, 0.055) 1px, transparent 1px);
+    linear-gradient(rgba(255, 246, 250, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 246, 250, 0.055) 1px, transparent 1px);
   background-size: 46px 46px;
   -webkit-mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.9), transparent 70%);
   mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.9), transparent 70%);
@@ -353,7 +353,7 @@ const confirmStart = async () => {
   width: 34rem;
   height: 34rem;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(247, 123, 111, 0.26) 0%, rgba(245, 123, 111, 0.1) 38%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 137, 124, 0.24) 0%, rgba(255, 137, 124, 0.09) 38%, transparent 70%);
   pointer-events: none;
   animation: home-glow-drift 20s ease-in-out infinite;
   will-change: transform, opacity;
@@ -365,7 +365,7 @@ const confirmStart = async () => {
   top: -10rem;
   width: 32rem;
   height: 32rem;
-  background: radial-gradient(circle, rgba(239, 195, 112, 0.21), rgba(224, 168, 74, 0.06) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(243, 202, 128, 0.21), rgba(224, 168, 74, 0.06) 44%, transparent 72%);
   animation: home-glow-gold 24s ease-in-out infinite;
 }
 
@@ -375,7 +375,7 @@ const confirmStart = async () => {
   top: auto;
   width: 36rem;
   height: 36rem;
-  background: radial-gradient(circle, rgba(123, 213, 196, 0.2), rgba(31, 136, 118, 0.055) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(135, 220, 204, 0.21), rgba(21, 125, 112, 0.06) 44%, transparent 72%);
   animation: home-glow-pine 26s ease-in-out infinite;
 }
 
@@ -386,7 +386,7 @@ const confirmStart = async () => {
   top: auto;
   width: 34rem;
   height: 34rem;
-  background: radial-gradient(circle, rgba(201, 167, 227, 0.18), rgba(141, 115, 166, 0.05) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(207, 167, 236, 0.19), rgba(127, 91, 152, 0.055) 44%, transparent 72%);
   animation: home-glow-plum 29s ease-in-out infinite;
 }
 
@@ -402,10 +402,10 @@ const confirmStart = async () => {
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 246, 232, 0.14),
-    rgba(247, 123, 111, 0.085) 28%,
-    rgba(239, 195, 112, 0.055) 44%,
-    rgba(123, 213, 196, 0.045) 58%,
+    rgba(255, 246, 250, 0.16),
+    rgba(255, 137, 124, 0.09) 28%,
+    rgba(243, 202, 128, 0.06) 44%,
+    rgba(135, 220, 204, 0.05) 58%,
     transparent 72%
   );
   opacity: 0;
