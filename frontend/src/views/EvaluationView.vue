@@ -13,6 +13,7 @@ import EvaluationRadar from '@/components/charts/EvaluationRadar.vue'
 import EvaluationOverview from '@/components/evaluation/EvaluationOverview.vue'
 import CreatorQualityPanel from '@/components/settings/CreatorQualityPanel.vue'
 import CreatorNoteQualityPanel from '@/components/settings/CreatorNoteQualityPanel.vue'
+import GrowthScorecardPanel from '@/components/GrowthScorecardPanel.vue'
 import { getEvaluationList, getEvaluationResult } from '@/api/evaluation'
 import * as analyticsApi from '@/api/analytics'
 import type { CreatorNoteStats, CreatorNotesPayload } from '@/api/analytics'
@@ -778,6 +779,8 @@ function dimensionTooltip(dim: string): string {
         @update:account-id="onAccountSelected"
         @refresh-accounts="refreshAccounts"
       />
+
+      <GrowthScorecardPanel class="eval-section" />
 
       <!-- 无账号：引导前往设置页导入数据 -->
       <section v-if="!hasAccounts" class="dark-explicit eval-section rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-10 text-center dark:border-slate-600 dark:bg-slate-900/60">

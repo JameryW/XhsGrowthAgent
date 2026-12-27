@@ -3396,5 +3396,27 @@
     "personErased": "已执行个人级数据擦除",
     "erasureComplete": "全部存储已确认清除",
     "erasurePartial": "部分完成（存在告警）"
+  },
+  "growth": {
+    "title": "四维个人增长计分卡",
+    "subtitle": "从认知复利、跨端触达、关系信任与杠杆 ROI 衡量长期增长；无真实数据时保持诚实空态。",
+    "compositeLabel": "综合分 {score}",
+    "noDataYet": "暂无观测数据",
+    "saveSnapshotBtn": "保存快照",
+    "snapshotSaved": "已保存计分卡快照",
+    "generateReviewBtn": "生成周期复盘",
+    "reviewGenerated": "已生成周期复盘简报",
+    "loading": "正在计算增长指标…",
+    "samplesCount": "{count} 条真实样本",
+    "evalGateTitle": "离线四门禁评测（Adaptive Harness 准入）",
+    "harnessEligible": "四门禁全通过 · 允许启用",
+    "harnessBlocked": "存在未通过门禁 · 已锁定",
+    "latestReviewTitle": "最新周期复盘简报（只读，不自动修改个人模型）",
+    "dimensions": {
+      "cognitive_compounding": "认知复利",
+      "cross_channel_reach": "跨端触达",
+      "relationship_trust": "关系信任",
+      "personal_leverage_roi": "杠杆 ROI"
+    }
   }
 }

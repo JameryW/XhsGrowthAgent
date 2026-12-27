@@ -171,7 +171,7 @@ async def export_personal_archive(
 
     scorecards: list[dict[str, Any]] = []
     try:
-        from backend.db.growth_scorecard import list_scorecard_snapshots  # type: ignore[import-not-found]
+        from backend.db.growth_scorecard import list_scorecard_snapshots
 
         snaps = await list_scorecard_snapshots(owner, limit=100)
         scorecards.extend(snaps)

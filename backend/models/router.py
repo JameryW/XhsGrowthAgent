@@ -5,8 +5,11 @@ from __future__ import annotations
 import logging
 import os
 import threading
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from dotenv import load_dotenv
 from pydantic import SecretStr
@@ -26,6 +29,8 @@ from backend.config.models import (
 )
 from backend.harness.runtime import get_policy, is_default_policy, policy_generation
 from backend.models.retry import with_fallback, with_retry
+
+T = TypeVar("T")
 
 # ChatAnthropic / ChatOpenAI are imported lazily inside _create_model (see
 # below). Importing them at module load drags in langchain_anthropic +
@@ -137,6 +142,110 @@ def _create_model(config: ModelConfig, timeout: int | None = None) -> BaseChatMo
             )
 
 
+class StageClass(StrEnum):
+    """Logical pipeline stage used by Model Gateway v2 routing."""
+
+    INGEST = "ingest"
+    SYNTHESIS = "synthesis"
+    ADAPTATION = "adaptation"
+    REVIEW = "review"
+    COMPLIANCE = "compliance"
+
+
+class RiskLevel(StrEnum):
+    """Risk classification influencing escalation policy."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
+class BudgetExceededError(RuntimeError):
+    """Raised when an estimated model call exceeds the remaining hard budget."""
+
+    def __init__(self, estimated_cost_usd: float, remaining_budget_usd: float) -> None:
+        super().__init__(
+            f"Estimated cost ${estimated_cost_usd:.4f} exceeds remaining budget "
+            f"${remaining_budget_usd:.4f}"
+        )
+        self.estimated_cost_usd = estimated_cost_usd
+        self.remaining_budget_usd = remaining_budget_usd
+
+
+@dataclass(frozen=True)
+class RouteDecision:
+    """Deterministic routing decision returned by ModelRouter.resolve_route."""
+
+    task_type: str
+    stage: StageClass
+    risk: RiskLevel
+    primary_model_id: str
+    degrade_model_id: str | None
+    escalate_model_id: str | None
+    candidate_chain: tuple[str, ...]
+    estimated_cost_usd: float = 0.0
+    remaining_budget_usd: float | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "task_type": self.task_type,
+            "stage": self.stage.value,
+            "risk": self.risk.value,
+            "primary_model_id": self.primary_model_id,
+            "degrade_model_id": self.degrade_model_id,
+            "escalate_model_id": self.escalate_model_id,
+            "candidate_chain": list(self.candidate_chain),
+            "estimated_cost_usd": self.estimated_cost_usd,
+            "remaining_budget_usd": self.remaining_budget_usd,
+        }
+
+
+@dataclass(frozen=True)
+class RecoveryAuditEntry:
+    """One recorded failure + classified recovery action during execution."""
+
+    attempt: int
+    model_id: str
+    action: str
+    error_type: str
+    error_message: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "attempt": self.attempt,
+            "model_id": self.model_id,
+            "action": self.action,
+            "error_type": self.error_type,
+            "error_message": self.error_message,
+        }
+
+
+class RecoveryStoppedError(RuntimeError):
+    """Raised when recovery policy stops execution with an attached audit trail."""
+
+    def __init__(
+        self,
+        *,
+        action: str,
+        audit_trail: list[RecoveryAuditEntry],
+        last_error: BaseException,
+    ) -> None:
+        super().__init__(f"Execution stopped ({action}): {type(last_error).__name__}: {last_error}")
+        self.action = action
+        self.audit_trail = list(audit_trail)
+        self.last_error = last_error
+
+
+@dataclass(frozen=True)
+class ExecutionWithRecoveryResult:
+    """Result envelope for ModelRouter.execute_with_recovery."""
+
+    value: Any
+    final_model_id: str
+    attempts: int
+    audit_trail: list[RecoveryAuditEntry]
+
+
 class ModelRouter:
     """按任务类型路由到不同 LLM"""
 
@@ -227,6 +336,120 @@ class ModelRouter:
     def get_model_for_task(self, task: str) -> BaseChatModel:
         """字符串任务名 → 模型"""
         return self.get_model(TaskType(task))
+
+    def resolve_route(
+        self,
+        task_type: TaskType,
+        *,
+        stage: StageClass = StageClass.SYNTHESIS,
+        risk: RiskLevel = RiskLevel.MEDIUM,
+        remaining_budget_usd: float | None = None,
+        estimated_cost_usd: float = 0.0,
+    ) -> RouteDecision:
+        """Deterministically resolve primary, degrade, and escalate models with budget check."""
+        if remaining_budget_usd is not None and estimated_cost_usd > remaining_budget_usd:
+            raise BudgetExceededError(estimated_cost_usd, remaining_budget_usd)
+
+        chain = tuple(self._candidate_model_ids(task_type))
+        primary_id = chain[0]
+        degrade_id = chain[1] if len(chain) > 1 else None
+        if len(chain) > 2:
+            escalate_id: str | None = chain[-1]
+        elif len(chain) > 1:
+            escalate_id = chain[1]
+        else:
+            escalate_id = None
+
+        return RouteDecision(
+            task_type=task_type.value,
+            stage=stage,
+            risk=risk,
+            primary_model_id=primary_id,
+            degrade_model_id=degrade_id,
+            escalate_model_id=escalate_id,
+            candidate_chain=chain,
+            estimated_cost_usd=estimated_cost_usd,
+            remaining_budget_usd=remaining_budget_usd,
+        )
+
+    async def execute_with_recovery(
+        self,
+        route: RouteDecision,
+        invoker: Callable[[str], Awaitable[T]],
+        *,
+        max_attempts: int = 3,
+    ) -> ExecutionWithRecoveryResult:
+        """Invoke ``invoker(model_id)`` using ``recovery_policy.classify_recovery``."""
+        from backend.models.recovery_policy import RecoveryAction, classify_recovery
+
+        cap = max(1, int(max_attempts))
+        current_model_id = route.primary_model_id
+        seen_counts: dict[tuple[str, str], int] = {}
+        audit_trail: list[RecoveryAuditEntry] = []
+
+        for attempt in range(1, cap + 1):
+            try:
+                value = await invoker(current_model_id)
+                return ExecutionWithRecoveryResult(
+                    value=value,
+                    final_model_id=current_model_id,
+                    attempts=attempt,
+                    audit_trail=audit_trail,
+                )
+            except Exception as exc:
+                sig = (type(exc).__name__, str(exc))
+                seen_counts[sig] = seen_counts.get(sig, 0) + 1
+                stalled = seen_counts[sig] >= 2
+                can_escalate = bool(
+                    route.escalate_model_id and route.escalate_model_id != current_model_id
+                )
+                action = classify_recovery(
+                    exc,
+                    attempt=attempt,
+                    max_attempts=cap,
+                    stalled=stalled,
+                    action_available=can_escalate,
+                )
+                audit_trail.append(
+                    RecoveryAuditEntry(
+                        attempt=attempt,
+                        model_id=current_model_id,
+                        action=action.value,
+                        error_type=type(exc).__name__,
+                        error_message=str(exc),
+                    )
+                )
+
+                if action is RecoveryAction.STOP_AND_REPORT or attempt >= cap:
+                    raise RecoveryStoppedError(
+                        action=action.value,
+                        audit_trail=audit_trail,
+                        last_error=exc,
+                    ) from exc
+
+                if action is RecoveryAction.DEGRADE_MODEL:
+                    if route.degrade_model_id and route.degrade_model_id != current_model_id:
+                        current_model_id = route.degrade_model_id
+                        continue
+                    raise RecoveryStoppedError(
+                        action=RecoveryAction.STOP_AND_REPORT.value,
+                        audit_trail=audit_trail,
+                        last_error=exc,
+                    ) from exc
+
+                if action is RecoveryAction.ESCALATE_MODEL:
+                    if can_escalate and route.escalate_model_id is not None:
+                        current_model_id = route.escalate_model_id
+                        continue
+                    raise RecoveryStoppedError(
+                        action=RecoveryAction.STOP_AND_REPORT.value,
+                        audit_trail=audit_trail,
+                        last_error=exc,
+                    ) from exc
+
+                # RecoveryAction.RETRY_SAME keeps current_model_id and loops.
+
+        raise RuntimeError("unreachable recovery loop exit")
 
 
 # 全局单例

@@ -12,6 +12,7 @@ import AccountScopeBar from '@/components/AccountScopeBar.vue'
 import AccountViewNotice from '@/components/AccountViewNotice.vue'
 import CreatorStatsPanel from '@/components/settings/CreatorStatsPanel.vue'
 import CreatorNoteQualityPanel from '@/components/settings/CreatorNoteQualityPanel.vue'
+import GrowthScorecardPanel from '@/components/GrowthScorecardPanel.vue'
 import { AnalyticsSkeleton } from '@/components/skeletons'
 import { useAnalyticsStore, useAccountsStore, useToastStore } from '@/stores'
 import * as analyticsApi from '@/api/analytics'
@@ -787,6 +788,8 @@ function startWithTopic(topic: string, niche?: string) {
         </NeonButton>
       </template>
     </AccountViewNotice>
+
+    <GrowthScorecardPanel />
 
   <AnalyticsSkeleton v-if="isLoading" />
 

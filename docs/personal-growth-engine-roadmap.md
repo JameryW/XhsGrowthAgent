@@ -415,3 +415,15 @@ frontend/src/
 3. **切片 M0-3：前端 `/brain` 首版（激活 `/api/creator-agent`）**
    - 范围：在 Atelier 设计系统下新增 `frontend/src/views/BrainView.vue` 与路由 `/brain`，对接现有 `GET/PUT /api/creator-agent/model`、`GET /api/creator-agent/model/revisions`、`GET/POST /api/creator-agent/learning-signals` 与 `EvidenceProposal` 只读视图，并补充中英双语 i18n 与组件测试。
    - 验收：`npm run type-check`、`npm run i18n:check`、`npm run test:run`、`npm run build` 全绿；Playwright Visual QA 在明暗双模与四套配色下 `overflow=0 errors=0`。
+
+---
+
+## 9. 架构升级实施状态矩阵（M0–M4）
+
+| 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
+| --- | --- | --- | --- | --- | --- |
+| **M0** | 已完成 | `PersonalIdentity` + `ChannelBinding` 解耦、`EffectLedger`/`Goal` 维度归一化、`/brain` 首版工作台 | ADR-0008 | `/api/personal/*`、`/brain` | 身份与渠道隔离测试、规划不变量全绿 |
+| **M1** | 已完成 | Capture Inbox 确定性蒸馏（外源强制降权 `EXTERNAL_DOCUMENT` + `verified=false`）、`PersonalModel` 价值观/目标/技能图谱扩展、CLI `capture`、Today Pulse | — | `/api/captures/*`、`/start`、`/brain` | `context_compiler_baseline.py --compare` 零漂移 |
+| **M2** | 已完成 | `ChannelCredential` SPI、`ChannelAdapter` SPI（`xhs`、`own_site`、`wechat_mp`、`jike`、`x`）、`CanonicalAsset` 写隔离并行适配与 `EffectLedger` 预占/对账、有序 DAG `PlanVerifier`、轻量调度器与硬配额上限 | ADR-0009、ADR-0010、ADR-0011 | `/api/channels/*`、`/api/scheduler/*`、`/review`（工坊模式）、`/settings`（渠道治理） | 重复发布拦截、配额熔断、目录审计与静态锚点全绿 |
+| **M3** | 已完成 | 有据问答与诚实拒答的数字分身、双向 MCP 网关（6 个只读/意图工具 + 出站 L5 不可信沙盒）、SHA-256 可携带个人档案导出/核验与分级擦除 | ADR-0012 | `/api/creator-agent/digital-twin/ask`、`/api/mcp/*`、`/api/personal/archive/export`、`/audience`、`/settings`（数据主权） | 零直写审计、篡改检测、警告透传诚实性全绿 |
+| **M4** | 已完成 | 四维个人增长计分卡（30/25/25/20，诚实空状态）、只读周期复盘与 `PERIODIC_REVIEW` 调度钩子、Model Gateway v2（预算硬限 + 恢复审计链）、零联网四门禁离线评测基准 | ADR-0013 | `/api/growth/*`、`/analytics`、`/evaluation`、`scripts/benchmarks/personal_growth_eval.py` | 4 项硬门禁全 PASS、`adaptive_harness_eligible=true` |

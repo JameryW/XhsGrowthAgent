@@ -3396,5 +3396,27 @@
     "personErased": "Personal erasure executed",
     "erasureComplete": "All stores confirmed cleared",
     "erasurePartial": "Partial completion (warnings present)"
+  },
+  "growth": {
+    "title": "4D Personal Growth Scorecard",
+    "subtitle": "Tracks compounding across cognition, cross-channel reach, trust, and leverage ROI with honest empty states.",
+    "compositeLabel": "Composite {score}",
+    "noDataYet": "No observations yet",
+    "saveSnapshotBtn": "Save Snapshot",
+    "snapshotSaved": "Scorecard snapshot saved",
+    "generateReviewBtn": "Generate Weekly Review",
+    "reviewGenerated": "Periodic review brief generated",
+    "loading": "Computing growth metrics…",
+    "samplesCount": "{count} real samples",
+    "evalGateTitle": "Offline 4-Gate Eval (Adaptive Harness Eligibility)",
+    "harnessEligible": "All 4 Gates PASS · Eligible",
+    "harnessBlocked": "Gate Failed · Locked",
+    "latestReviewTitle": "Latest Periodic Review Brief (Read-only)",
+    "dimensions": {
+      "cognitive_compounding": "Cognitive Compounding",
+      "cross_channel_reach": "Cross-Channel Reach",
+      "relationship_trust": "Relationship Trust",
+      "personal_leverage_roi": "Leverage ROI"
+    }
   }
 }
