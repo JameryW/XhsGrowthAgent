@@ -40,3 +40,12 @@ def test_capture_tools_target_capture_inbox_endpoints() -> None:
     assert 'get("/captures/proposals"' in proposals
     assert 'registerCommand("xhs-capture"' in command
     assert 'post("/captures"' in command
+
+
+def test_omp_extension_can_delegate_service_calls_to_owner() -> None:
+    config = (SRC / "config.ts").read_text(encoding="utf-8")
+    client = (SRC / "api_client.ts").read_text(encoding="utf-8")
+    assert "XHS_OWNER_USER_ID" in config
+    assert "ownerUserId" in config
+    assert "X-XHS-Owner-User-Id" in client
+    assert "config.ownerUserId" in client

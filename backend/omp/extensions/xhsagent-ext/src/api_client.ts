@@ -65,6 +65,10 @@ async function request(
   if (method === "POST") headers["Content-Type"] = "application/json";
   // Trusted in-mesh calls authenticate with the shared service token.
   if (config.serviceToken) headers["Authorization"] = `Bearer ${config.serviceToken}`;
+  // Service-token callers may explicitly scope the request to a console owner.
+  if (config.serviceToken && config.ownerUserId) {
+    headers["X-XHS-Owner-User-Id"] = config.ownerUserId;
+  }
 
   const res = await fetch(url, {
     method,

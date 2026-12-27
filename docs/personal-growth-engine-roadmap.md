@@ -464,6 +464,19 @@ class ChannelAdapter(Protocol):
   - 采纳 Capture 提案产生的最新 revision source 为 `proposal_adoption`，旧 revision 仍为 `creator_edit`；
   - 前端按钮调用生成 API 并 emit 新 asset_id，组件测试与 type-check/i18n/build 全绿。
 
+### M15：服务身份 Owner 委托（2026-12-27 续作）
+
+- **目标**：修复 `service:omp` 伪 owner 导致 omp TUI / 服务令牌调用无法落入真实 Web 用户 Capture Inbox、PersonalModel 与 MCP 知识面的集成缺口。
+- **关键交付**：
+  - 认证依赖：`backend/api/deps.py` 的 `get_current_user` / `get_optional_user` 新增 `X-XHS-Owner-User-Id` 头；仅当 `XHS_SERVICE_TOKEN` 校验通过时生效，返回 `{id: owner, username: owner, service: True, delegated_by: "service:omp"}`；无头保持 `service:omp` 原身份；JWT 用户忽略该头。
+  - 安全校验：owner 值上限 128 字符，禁止空白/控制字符与 `service:` 前缀；非法值抛 401 `TokenInvalidError`；委托身份 `id` 为真实 owner，不享受 service owner 绕过，照常受归属隔离约束。
+  - 传播链路：新增 `XHS_OWNER_USER_ID` 环境变量（`.env.example` 注释、`scripts/deploy.sh` 透传）；`omp_bridge._execute_xhs_host_tool` 与 omp 扩展 `api_client`（配置 `ownerUserId`）在服务令牌存在时附加该头；空值默认行为不变。
+  - 文档：补齐 ADR-0024；测试覆盖合法/非法头、JWT 忽略、委托捕获落入真实 owner 收件箱且跨 owner 404、无头旧身份不变、omp 扩展静态接线。
+- **验收门禁（Exit Gate）**：
+  - 带服务令牌 + 合法 owner 头的捕获 POST 存储 owner_user_id 为该 owner，并能在该 owner 的 list_captures 中读到；其他委托 owner 访问 404；
+  - 非法委托头被 401 拒绝；JWT 请求不受头影响；默认无头仍为 `service:omp`；
+  - `XHS_OWNER_USER_ID` 在环境模板与部署透传登记，omp 扩展 tsc 通过。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -554,7 +567,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M14）
+## 9. 架构升级实施状态矩阵（M0–M15）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -573,3 +586,4 @@ frontend/src/
 | **M12** | 已完成（2026-12-27 续作） | `POST /api/workflow/start` 解析 owner `PersonalIdentity` 与 xhs `ChannelBinding`（幂等创建/复用）写入 `Goal.person_id/channel_ids`；`XHSGrowthState` 可选声明主体字段；`publisher` 将 `person_id/channel_id` 写入发布 `EffectLedger.begin`（无归因保持旧记录不变）；解析失败安全降级 | ADR-0021 | `backend/api/routes/_wf_application.py`、`backend/state/schema.py`、`backend/agents/publisher.py` | 启动注入/复用绑定/失败降级测试、attribution helper 与 EffectLedger 落盘测试全绿 |
 | **M13** | 已完成（2026-12-27 续作） | MCP Server 扩展为 9 工具（7 只读 + 2 意图级）：新增 `list_captures`（status/source_kind/tag/query/limit 过滤的知识卡读面）、`get_growth_scorecard`（四维计分卡诚实空态）、`list_periodic_reviews`（周期复盘）；全部 owner 作用域、自动经 REST/JSON-RPC/SSE 暴露，仍零直写审计通过 | ADR-0022 | `backend/mcp/server.py`、`/api/mcp/tools`、`POST /api/mcp`、`GET /api/mcp/sse` | 9 工具 surface audit、owner 隔离/过滤/空态/非法参数测试全绿 |
 | **M14** | 已完成（2026-12-27 续作） | Capture 知识卡 → `CanonicalAsset` 生成服务与 `POST /api/captures/{id}/canonical-asset`；Capture Inbox「生成思想母本」按钮并 emit asset-created；`ModelRevisionSource.PROPOSAL_ADOPTION` + `save_model(source=...)` 默认路径不变，提案采纳 revision 标记为 proposal_adoption | ADR-0023 | `backend/services/capture_to_asset.py`、`POST /api/captures/{id}/canonical-asset`、`frontend/src/components/CaptureInboxPanel.vue`、`backend/creator_agent/models.py` | 生成 lineage/隐私/未蒸馏拒绝/owner 隔离测试、proposal_adoption 来源测试、前端组件测试全绿 |
+| **M15** | 已完成（2026-12-27 续作） | 服务令牌可信 Owner 委托：`X-XHS-Owner-User-Id` 仅对有效 `XHS_SERVICE_TOKEN` 生效（JWT 忽略）；无头保持 `service:omp`；委托身份受普通 owner 隔离；`XHS_OWNER_USER_ID` 经 `.env.example`/deploy 透传到 omp bridge host tools 与 omp 扩展 api_client；非法头 401 | ADR-0024 | `backend/api/deps.py`、`backend/services/omp_bridge.py`、`backend/omp/extensions/xhsagent-ext/src/{config,api_client}.ts` | 委托捕获落真实 owner 收件箱、跨 owner 404、非法头拒绝、JWT 忽略、无头旧身份、omp tsc 测试全绿 |

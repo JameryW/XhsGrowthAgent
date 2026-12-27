@@ -1073,6 +1073,9 @@ async def _execute_xhs_host_tool(tool_name: str, arguments: dict[str, Any]) -> d
         service_token = os.environ.get("XHS_SERVICE_TOKEN", "").strip()
         if service_token:
             headers["Authorization"] = f"Bearer {service_token}"
+        owner_user_id = os.environ.get("XHS_OWNER_USER_ID", "").strip()
+        if owner_user_id:
+            headers["X-XHS-Owner-User-Id"] = owner_user_id
         async with httpx.AsyncClient(timeout=30.0, headers=headers) as raw_client:
             # Wrap client methods with retry logic
             client = _RetryingClient(raw_client, tool_name)
