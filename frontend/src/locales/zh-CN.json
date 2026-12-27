@@ -3313,12 +3313,14 @@
     "approveBtn": "批准此渠道",
     "rejectBtn": "驳回",
     "publishDryRunBtn": "演练发布",
+    "scheduleBtn": "排期发布",
     "reconcileBtn": "对账核验",
     "createdToast": "已创建不可变思想母本",
     "adaptedToast": "已并行派生各渠道原生草稿",
     "approvedToast": "已批准该渠道发布",
     "rejectedToast": "已驳回该渠道草稿",
-    "publishedDryRunToast": "已完成演练发布并写入幂等账本"
+    "publishedDryRunToast": "已完成演练发布并写入幂等账本",
+    "scheduledToast": "已加入发布队列：{job}"
   },
   "governance": {
     "identityTitle": "个人主权身份 (PersonalIdentity)",

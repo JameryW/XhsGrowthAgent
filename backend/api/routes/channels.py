@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request
-from langgraph.store.memory import InMemoryStore
 from pydantic import BaseModel, Field
 
 from backend.api.deps import get_current_user
@@ -33,17 +32,16 @@ from backend.services.canonical_asset_service import (
     publish_distribution_run,
     reconcile_distribution_run,
 )
+from backend.services.effect_ledger_runtime import get_shared_effect_ledger
 from backend.state.effects import EffectBlockedError, EffectLedger
 
 router = APIRouter()
-
-_FALLBACK_EFFECT_STORE = InMemoryStore()
 
 
 def _effect_ledger(request: Request) -> EffectLedger:
     graph = getattr(request.app.state, "graph", None)
     store = getattr(graph, "store", None) if graph is not None else None
-    return EffectLedger(store if store is not None else _FALLBACK_EFFECT_STORE)
+    return EffectLedger(store) if store is not None else get_shared_effect_ledger()
 
 
 class CreateAssetRequest(BaseModel):
@@ -74,6 +72,12 @@ class PublishRunRequest(BaseModel):
 
 class KnowledgeImportRequest(BaseModel):
     limit: int = Field(default=50, ge=1, le=200)
+
+
+class SchedulePublishRequest(BaseModel):
+    run_at: str | None = None
+    dry_run: bool = False
+    idempotency_key: str | None = Field(default=None, max_length=180)
 
 
 def _not_found(label: str, rid: str) -> APIError:
@@ -280,3 +284,59 @@ async def reconcile_run(
     if updated is None:
         raise _not_found("ChannelDistributionRun", run_id)
     return success(data=updated.model_dump(mode="json"))
+
+
+@router.post("/runs/{run_id}/schedule")
+async def schedule_run_publish(
+    run_id: str,
+    request: SchedulePublishRequest,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Enqueue an approved distribution run as a deterministic scheduled publish job."""
+    from datetime import UTC, datetime
+
+    from backend.scheduler.models import JobKind
+    from backend.scheduler.runtime import get_runtime_service
+
+    owner = str(user["id"]).strip()
+    run = await get_distribution_run(run_id, owner_user_id=owner)
+    if run is None:
+        raise _not_found("ChannelDistributionRun", run_id)
+    if run.status != "approved":
+        raise APIError(
+            code=ErrorCode.CREATOR_ACTION_EXECUTION_NOT_ALLOWED,
+            message=f"distribution run {run_id!r} must be approved before scheduling",
+            status_code=409,
+        )
+    if run.compliance.get("allowed") is False:
+        raise APIError(
+            code=ErrorCode.VALIDATION_ERROR,
+            message=f"distribution run {run_id!r} failed compliance and cannot be scheduled",
+            status_code=409,
+        )
+    if request.run_at:
+        raw = request.run_at.strip()
+        try:
+            parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValidationError("run_at", f"invalid ISO-8601 run_at: {raw}") from exc
+        run_at = (
+            parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed.astimezone(UTC)
+        ).isoformat()
+    else:
+        run_at = datetime.now(UTC).isoformat()
+    idempotency_key = (
+        request.idempotency_key.strip()
+        if request.idempotency_key and request.idempotency_key.strip()
+        else f"publish_run:{run_id}:{run_at}"
+    )
+    job = await get_runtime_service().enqueue(
+        person_id=run.person_id,
+        owner_user_id=owner,
+        kind=JobKind.PUBLISH,
+        idempotency_key=idempotency_key,
+        run_at=run_at,
+        channel_id=run.channel_id,
+        payload={"run_id": run.run_id, "dry_run": bool(request.dry_run)},
+    )
+    return success(data=job.model_dump(mode="json"))

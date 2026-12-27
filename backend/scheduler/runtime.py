@@ -85,6 +85,9 @@ def get_runtime_service() -> SchedulerService:
         from backend.services.capture_service import register_capture_digest_handler
 
         register_capture_digest_handler(service)
+        from backend.services.scheduled_publish import register_scheduled_publish_handler
+
+        register_scheduled_publish_handler(service)
         _runtime_service = service
     return _runtime_service
 
@@ -217,6 +220,10 @@ async def runtime_loop(interval_seconds: float) -> None:
 
 def start_scheduler_runtime(app: Any) -> asyncio.Task[None] | None:
     """Start the lifespan-managed runtime loop when enabled by config."""
+    from backend.services.effect_ledger_runtime import set_shared_effect_store
+
+    graph = getattr(getattr(app, "state", None), "graph", None)
+    set_shared_effect_store(getattr(graph, "store", None) if graph is not None else None)
     interval = scheduler_tick_seconds()
     app.state.personal_growth_scheduler_status = {
         "enabled": interval > 0,
@@ -235,6 +242,9 @@ def start_scheduler_runtime(app: Any) -> asyncio.Task[None] | None:
 
 async def stop_scheduler_runtime(task: asyncio.Task[None] | None) -> None:
     """Cancel and await the runtime loop (idempotent)."""
+    from backend.services.effect_ledger_runtime import set_shared_effect_store
+
+    set_shared_effect_store(None)
     if task is None:
         return
     task.cancel()

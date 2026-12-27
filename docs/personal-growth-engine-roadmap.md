@@ -398,6 +398,19 @@ class ChannelAdapter(Protocol):
   - 导入捕获全部为 `vault` 来源、`external_document`、未核验、7 天 TTL；
   - 重复导入幂等跳过，文件修改产生新哈希捕获；跨 owner 与非法配置被拒绝。
 
+### M10：受控定时发布与共享幂等账本（2026-12-27 续作）
+
+- **目标**：补齐 M2 调度器中只有 `JobKind.PUBLISH` 枚举却无生产处理器的缺口，让人工审批通过的 CanonicalAsset 渠道分发运行可安全排期，并由常驻运行时经统一 `EffectLedger` 执行。
+- **关键交付**：
+  - 共享账本存储：`backend/services/effect_ledger_runtime.py` 提供进程级 EffectLedger store；渠道 API 路由在有 graph store 时用 graph store、否则用共享 store；`start_scheduler_runtime(app)` 在 lifespan 绑定 graph store、`stop_scheduler_runtime` 清空，保证交互发布与后台调度共享同一幂等账本。
+  - 排期 API：`POST /api/channels/runs/{run_id}/schedule`（可选 `run_at` ISO-8601 归一 UTC、`dry_run`、`idempotency_key`）；仅 owner 可见且状态为 `approved` 的 run 可排期（其余 409，合规失败 409，坏时间 400），入队 `JobKind.PUBLISH` 载荷 `{run_id, dry_run}`。
+  - 发布处理器：`backend/services/scheduled_publish.py::handle_scheduled_publish` 校验 payload.run_id 与渠道归属，调用既有 `publish_distribution_run`（批准/合规/E​ffectLedger 预占规则不变）；重复投递撞 EffectLedger 直接失败且不产生第二次文件写入。注册进共享 runtime service（与 `PERIODIC_REVIEW`、`CAPTURE_DIGEST` 并列）。
+  - 前端工坊：已批准 run 增加「排期发布」按钮，调用排期 API（`dry_run=false`）并提示入队 job id；文档补齐 ADR-0019。
+- **验收门禁（Exit Gate）**：
+  - 未批准 run 调度被拒/任务失败无产物；批准后排期经 tick 执行完成并生成导出文件，EffectLedger 记录 CONFIRMED 且 run 状态 published；
+  - 对同一 run 再排期/重复执行被 EffectLedger 拦截（或配额冷却暂停），不重复写文件；
+  - 跨 owner 排期 404、坏时间 400、未来时间任务保持 queued 不提前执行；同 idempotency_key 返回同一 job。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -488,7 +501,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M9）
+## 9. 架构升级实施状态矩阵（M0–M10）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -502,3 +515,4 @@ frontend/src/
 | **M7** | 已完成（2026-12-27 续作） | Capture `EvidenceProposal` 人工确认采纳为 PersonalModel 新 revision（乐观锁 + 幂等）；每日有界自动蒸馏 `CAPTURE_DIGEST` 调度处理器与运行时入队；`/brain` Capture Inbox 采纳按钮与冲突反馈 | ADR-0016 | `POST /api/captures/{id}/adopt`、`backend/services/proposal_adoption.py`、`backend/scheduler/runtime.py`、`frontend/src/components/CaptureInboxPanel.vue`、`frontend/src/views/BrainView.vue` | 采纳 revision/幂等/冲突/越权测试、自动蒸馏幂等与有界测试、前端采纳组件测试与 type-check 全绿 |
 | **M8** | 已完成（2026-12-27 续作） | Portable Archive v2：原始母本/分发运行/周期复盘 JSONL + SHA-256 校验；干净环境/新 owner 增量幂等恢复身份、渠道、捕获、母本、运行、模型 revision 历史、决策、计分卡与复盘；`/api/personal/archive/restore` 默认 dry-run；设置页数据主权恢复入口（选择文件→预览→确认） | ADR-0017 | `backend/services/archive_restore.py`、`POST /api/personal/archive/restore`、`backend/db/creator_agent.py::restore_model_revision`、`frontend/src/components/settings/DataSovereigntyPanel.vue` | 干净环境完整恢复/干跑不写/重复导入幂等/篡改与版本拒绝测试、路由测试、前端 type-check/i18n/build 全绿 |
 | **M9** | 已完成（2026-12-27 续作） | Tier 2 双向知识捕获：`github` 知识归档适配器（默认注册表 10 平台）；有界本地 Markdown 扫描（隐藏/符号链接跳过、200 文件、256KiB 截断、SHA-256）；`vault` 来源强制外源降级；`import_channel_signals` 幂等导入（未变跳过、变更新捕获）与 `POST /api/channels/bindings/{id}/import-knowledge`；设置页渠道治理导入按钮与 source_dir 配置 | ADR-0018 | `backend/channels/knowledge/reader.py`、`backend/services/knowledge_import.py`、`POST /api/channels/bindings/{id}/import-knowledge`、`frontend/src/components/settings/ChannelsGovernancePanel.vue` | 扫描边界/截断、GitHub 适配、vault 不可信降级、幂等与变更导入、owner 隔离测试全绿 |
+| **M10** | 已完成（2026-12-27 续作） | 共享进程级 EffectLedger runtime（API 与后台调度共用，lifespan 绑定/解绑 graph store）；`POST /api/channels/runs/{id}/schedule` 仅批准 run 可排期（ISO run_at/幂等 key）；`scheduled_publish` handler 接入 `JobKind.PUBLISH`，经既有批准/合规/预占守卫执行并拦截重复副作用；工坊新增「排期发布」按钮 | ADR-0019 | `backend/services/effect_ledger_runtime.py`、`backend/services/scheduled_publish.py`、`POST /api/channels/runs/{id}/schedule`、`frontend/src/components/MultiChannelStudioPanel.vue` | 未批准拒绝、审批后调度完成、重复撞账本零副作用、跨 owner/坏时间/未来时间与幂等排期测试全绿 |

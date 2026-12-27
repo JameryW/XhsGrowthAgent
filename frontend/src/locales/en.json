@@ -3313,12 +3313,14 @@
     "approveBtn": "Approve Channel",
     "rejectBtn": "Reject",
     "publishDryRunBtn": "Dry-Run Publish",
+    "scheduleBtn": "Schedule Publish",
     "reconcileBtn": "Reconcile",
     "createdToast": "Immutable canonical asset created",
     "adaptedToast": "Parallel native channel drafts generated",
     "approvedToast": "Channel draft approved",
     "rejectedToast": "Channel draft rejected",
-    "publishedDryRunToast": "Dry-run published with EffectLedger guard"
+    "publishedDryRunToast": "Dry-run published with EffectLedger guard",
+    "scheduledToast": "Publish queued as job {job}"
   },
   "governance": {
     "identityTitle": "Sovereign PersonalIdentity",

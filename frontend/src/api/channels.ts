@@ -122,3 +122,19 @@ export async function importKnowledgeFromChannel(
     limit,
   })
 }
+
+export interface ScheduledPublishJob {
+  job_id: string
+  kind: string
+  status: string
+  run_at: string
+  channel_id: string
+  payload: Record<string, unknown>
+}
+
+export async function scheduleDistributionRun(
+  runId: string,
+  payload: { run_at?: string; dry_run?: boolean; idempotency_key?: string } = {},
+): Promise<ScheduledPublishJob> {
+  return client.post(`/channels/runs/${encodeURIComponent(runId)}/schedule`, payload)
+}

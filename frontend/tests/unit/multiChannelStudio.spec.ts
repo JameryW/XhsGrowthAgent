@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   approveDistributionRun: vi.fn(),
   publishDistributionRun: vi.fn(),
   reconcileDistributionRun: vi.fn(),
+  scheduleDistributionRun: vi.fn(),
 }))
 
 vi.mock('@/api/channels', () => mocks)
@@ -74,6 +75,7 @@ describe('MultiChannelStudioPanel', () => {
     mocks.approveDistributionRun.mockResolvedValue({ run_id: 'run_1', status: 'approved' })
     mocks.publishDistributionRun.mockResolvedValue({ run_id: 'run_1', status: 'published' })
     mocks.reconcileDistributionRun.mockResolvedValue({ run_id: 'run_1', status: 'published' })
+    mocks.scheduleDistributionRun.mockResolvedValue({ job_id: 'job_1', status: 'queued' })
   })
 
   it('loads canonical assets and runs, supports parallel fan-out and human approval', async () => {

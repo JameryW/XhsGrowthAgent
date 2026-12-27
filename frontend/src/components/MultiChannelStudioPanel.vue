@@ -11,6 +11,7 @@ import {
   listCanonicalAssets,
   publishDistributionRun,
   reconcileDistributionRun,
+  scheduleDistributionRun,
   type CanonicalAsset,
   type ChannelDistributionRun,
 } from '@/api/channels'
@@ -112,6 +113,11 @@ async function handlePublish(run: ChannelDistributionRun) {
 async function handleReconcile(run: ChannelDistributionRun) {
   await reconcileDistributionRun(run.run_id)
   await loadRuns(selectedAssetId.value)
+}
+
+async function handleSchedule(run: ChannelDistributionRun) {
+  const job = await scheduleDistributionRun(run.run_id, { dry_run: false })
+  toastStore.success(t('studio.scheduledToast', { job: job.job_id }))
 }
 
 onMounted(() => {
@@ -217,6 +223,14 @@ onMounted(() => {
               @click="handlePublish(run)"
             >
               {{ t('studio.publishDryRunBtn') }}
+            </button>
+            <button
+              v-if="run.status === 'approved'"
+              type="button"
+              class="studio-btn studio-btn-line studio-btn-sm"
+              @click="handleSchedule(run)"
+            >
+              {{ t('studio.scheduleBtn') }}
             </button>
             <button
               v-if="run.status === 'unknown'"
