@@ -1135,13 +1135,23 @@ function dimensionTooltip(dim: string): string {
 .search-bar { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
 .filter-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
 .filter-chip { padding: 0.25rem 0.875rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; cursor: pointer; transition: all 0.15s; @apply border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800; }
-.filter-chip--active { @apply bg-teal-600 border-teal-600 text-white dark:bg-teal-500 dark:border-teal-500; }
+.filter-chip--active {
+  background: var(--studio-accent-fill);
+  border-color: var(--studio-accent-fill);
+  color: var(--studio-on-fill);
+}
 .thread-input {
   flex: 1; min-width: 240px; padding: 0.625rem 0.875rem;
   border-radius: 0.5rem; font-size: 0.875rem;
-  @apply border border-slate-200 bg-white focus:border-rose-500 dark:border-slate-700 dark:bg-slate-900;
+  border: 1px solid var(--studio-line-strong);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
 }
-.thread-input:focus { outline: none; @apply ring-2 ring-rose-500/20; }
+.thread-input:focus {
+  outline: none;
+  border-color: var(--studio-accent);
+  box-shadow: 0 0 0 3px var(--studio-accent-soft);
+}
 .result-count { font-size: 0.75rem; white-space: nowrap; @apply text-slate-400 dark:text-slate-500; }
 
 /* ── 列表项 ── */
@@ -1151,10 +1161,14 @@ function dimensionTooltip(dim: string): string {
   border-radius: 0.625rem;
   width: 100%; text-align: left; font: inherit;
   padding: 0.75rem 1rem; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
-  @apply border border-slate-200 bg-white hover:border-rose-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-rose-400/60;
-  @apply text-slate-800 dark:text-slate-100;
+  border: 1px solid var(--studio-line);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
 }
-.eval-item:hover { @apply shadow-sm; }
+.eval-item:hover {
+  border-color: rgba(var(--studio-accent-rgb), 0.42);
+  @apply shadow-sm;
+}
 .item-main { flex: 1; min-width: 0; }
 .item-title {
   font-size: 0.9rem; font-weight: 600; margin-bottom: 0.25rem;

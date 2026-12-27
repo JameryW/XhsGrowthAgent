@@ -34,17 +34,17 @@ const emit = defineEmits<{
 const confirmButtonClass = computed(() => {
   switch (props.variant) {
     case 'danger':
-      return 'bg-gradient-to-r from-rose-500 to-rose-400 border-rose-200 text-white shadow-sm'
+      return 'bg-[color:var(--studio-plum-fill)] hover:bg-[color:var(--studio-plum-fill-hover)] border-transparent text-[color:var(--studio-on-fill)] shadow-sm'
     case 'warning':
-      return 'bg-gradient-to-r from-amber-500 to-amber-400 border-amber-200 text-white shadow-sm'
+      return 'bg-[color:var(--studio-gold-fill)] hover:bg-[color:var(--studio-gold-fill-hover)] border-transparent text-[color:var(--studio-on-fill)] shadow-sm'
     default:
-      return 'bg-gradient-to-r from-teal-500 to-teal-400 border-teal-200 text-white shadow-sm'
+      return 'bg-[color:var(--studio-pine-fill)] hover:bg-[color:var(--studio-pine-fill-hover)] border-transparent text-[color:var(--studio-on-fill)] shadow-sm'
   }
 })
 
 const iconVariant = computed(() => {
   switch (props.variant) {
-    case 'danger': return 'pink'
+    case 'danger': return 'purple'
     case 'warning': return 'peach'
     default: return 'cyan'
   }
@@ -131,7 +131,7 @@ const handleKeyDown = (e: KeyboardEvent) => {
             <div
               :class="[
                 'w-12 h-12 rounded-xl flex items-center justify-center',
-                variant === 'danger' ? 'bg-rose-100' : variant === 'warning' ? 'bg-amber-100' : 'bg-teal-100'
+                variant === 'danger' ? 'bg-[color:var(--studio-plum-soft)]' : variant === 'warning' ? 'bg-[color:var(--studio-gold-soft)]' : 'bg-[color:var(--studio-pine-soft)]'
               ]"
             >
               <AppIcon :name="iconName" size="lg" :variant="iconVariant" />
@@ -155,7 +155,7 @@ const handleKeyDown = (e: KeyboardEvent) => {
             <button
               ref="cancelButtonRef"
               type="button"
-              class="dark-explicit min-h-11 px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              class="dark-explicit min-h-11 px-4 py-2.5 rounded-lg border border-[color:var(--studio-line-strong)] bg-[color:var(--studio-surface-soft)] text-[color:var(--studio-ink-soft)] hover:bg-[color:var(--studio-surface-strong)] transition-all"
               @click="handleCancel"
             >
               {{ displayCancelLabel }}

@@ -467,7 +467,7 @@ function onQrConfirmed() {
             v-model="newAccountName"
             type="text"
             :placeholder="t('settings.accountNamePlaceholder')"
-            class="dark-explicit px-3 py-1.5 text-sm rounded-lg border border-slate-200 bg-white focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20 outline-none w-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            class="dark-explicit px-3 py-1.5 text-sm rounded-lg border border-slate-200 bg-white focus:border-[color:var(--studio-accent)] focus:ring-2 focus:ring-[color:var(--studio-accent-soft)] outline-none w-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
           />
           <NeonButton variant="pink" size="sm" :loading="isCreating" type="submit">
             <AppIcon name="Plus" size="xs" variant="white" />
@@ -481,10 +481,10 @@ function onQrConfirmed() {
       </div>
 
       <div v-for="account in store.accounts" :key="account.id"
-        class="account-row dark-explicit rounded-lg border p-3 flex items-center gap-3 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60"
+        class="account-row dark-explicit rounded-lg border p-3 flex items-center gap-3 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--studio-accent-rgb),0.45)]"
         :class="editingAccountId === account.id
-          ? 'border-rose-200 bg-rose-50/50 shadow-sm dark:border-rose-400/40 dark:bg-rose-900/50'
-          : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50/50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/50'"
+          ? 'border-[rgba(var(--studio-accent-rgb),0.36)] bg-[color:var(--studio-accent-soft)] shadow-sm'
+          : 'border-[color:var(--studio-line)] hover:border-[color:var(--studio-line-strong)] hover:bg-[color:var(--studio-surface-soft)]'"
         role="button"
         tabindex="0"
         @click="editingAccountId = account.id"
@@ -501,7 +501,7 @@ function onQrConfirmed() {
               <AppIcon
                 :name="loginStatusIcon(account.id)"
                 size="xs"
-                :variant="loginStatusFor(account.id).status === 'logged_in' ? 'cyan' : 'pink'"
+                :variant="loginStatusFor(account.id).status === 'logged_in' ? 'cyan' : loginStatusFor(account.id).status === 'unknown' ? 'purple' : 'muted'"
                 :animate="loginStatusFor(account.id).status === 'checking'"
               />
               <span>{{ loginStatusText(account.id) }}</span>
@@ -584,7 +584,7 @@ function onQrConfirmed() {
           <button type="button" @click="openQrLogin(account)"
             class="min-h-11 px-2 py-1 rounded transition-colors flex items-center gap-1"
             :class="canOpenQrLogin(account)
-              ? 'text-rose-500 hover:text-rose-600 hover:bg-rose-50'
+              ? 'text-[color:var(--studio-accent)] hover:text-[color:var(--studio-accent-strong)] hover:bg-[color:var(--studio-accent-soft)]'
               : 'text-slate-300 cursor-not-allowed'"
             :disabled="!canOpenQrLogin(account)"
             :title="qrRiskFor(account.id)
@@ -597,7 +597,7 @@ function onQrConfirmed() {
                   ? t('settings.xhsAccounts.loginStatusUnavailable')
                   : t('settings.xhsAccounts.loginStatusInactive')"
           >
-            <AppIcon name="LogIn" size="xs" variant="pink" />
+            <AppIcon name="LogIn" size="xs" :variant="canOpenQrLogin(account) ? 'pink' : 'muted'" />
             <span>{{ t('settings.xhsAccounts.qrLogin') }}</span>
           </button>
           <button type="button" v-if="!account.is_active" @click="activateAccount(account.id)"
@@ -606,10 +606,10 @@ function onQrConfirmed() {
             {{ t('settings.activate') }}
           </button>
           <button type="button" @click="requestRemoveAccount(account.id, account.name)"
-            class="min-h-11 min-w-11 text-xs text-rose-400 hover:text-rose-500 px-1 py-1 rounded hover:bg-rose-50 transition-colors"
+            class="min-h-11 min-w-11 text-xs text-[color:var(--studio-muted)] hover:text-[color:var(--studio-plum)] px-1 py-1 rounded hover:bg-[color:var(--studio-plum-soft)] transition-colors"
             :aria-label="t('settings.delete')"
           >
-            <AppIcon name="Trash2" size="xs" variant="pink" />
+            <AppIcon name="Trash2" size="xs" variant="muted" />
           </button>
         </div>
       </div>

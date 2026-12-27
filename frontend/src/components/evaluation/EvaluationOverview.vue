@@ -432,7 +432,7 @@ function formatDataAsOf(value: string | null | undefined): string {
   align-items: center;
   gap: 0.5rem;
   padding: 1rem 0 0.5rem;
-  color: var(--studio-accent-ink);
+  color: var(--studio-plum-ink);
   font-size: 0.8rem;
 }
 

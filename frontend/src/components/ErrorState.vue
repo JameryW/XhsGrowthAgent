@@ -63,9 +63,9 @@ const ERROR_ICON_NAME: Record<ErrorType, string> = {
   retry_success: 'CheckCircle',
 }
 const ERROR_ICON_VARIANT: Record<ErrorType, 'pink' | 'peach' | 'purple' | 'cyan'> = {
-  api: 'pink',
+  api: 'purple',
   timeout: 'peach',
-  unknown: 'purple',
+  unknown: 'pink',
   retry_success: 'cyan',
 }
 
@@ -165,7 +165,7 @@ const shouldRender = computed(() => (isPresentational.value ? true : hasError.va
     <div class="flex items-start gap-4">
       <!-- Error icon -->
       <div class="w-12 h-12 rounded-xl flex items-center justify-center" :class="isPresentational ? ERROR_ICON_BG_CLASSES[props.variant!] : 'bg-red-100'">
-        <AppIcon :name="isPresentational ? ERROR_ICON_NAME[props.variant!] : 'AlertCircle'" size="lg" :variant="isPresentational ? ERROR_ICON_VARIANT[props.variant!] : 'pink'" />
+        <AppIcon :name="isPresentational ? ERROR_ICON_NAME[props.variant!] : 'AlertCircle'" size="lg" :variant="isPresentational ? ERROR_ICON_VARIANT[props.variant!] : 'purple'" />
       </div>
 
       <!-- Error content -->
@@ -182,7 +182,7 @@ const shouldRender = computed(() => (isPresentational.value ? true : hasError.va
           <p class="text-xs text-red-600 font-medium mb-2">{{ t('errorState.suggestions') }}</p>
           <ul class="space-y-1">
             <li v-for="suggestion in recoverySuggestions" :key="suggestion" class="flex items-center gap-2 text-xs text-red-500">
-              <AppIcon name="ChevronRight" size="sm" variant="pink" aria-hidden="true" />
+              <AppIcon name="ChevronRight" size="sm" variant="purple" aria-hidden="true" />
               {{ suggestion }}
             </li>
           </ul>
@@ -199,7 +199,7 @@ const shouldRender = computed(() => (isPresentational.value ? true : hasError.va
         </NeonButton>
         <NeonButton v-if="!(isPresentational && props.hideDismiss)" variant="ghost" size="sm" :class="isPresentational ? ERROR_MESSAGE_CLASSES[props.variant!] : 'text-red-500 hover:bg-red-50'" @click="isPresentational ? emit('dismiss') : goBackAction()">
           <span class="inline-flex items-center gap-2">
-            <AppIcon :name="isPresentational ? 'X' : 'Home'" size="sm" :variant="isPresentational ? ERROR_ICON_VARIANT[props.variant!] : 'pink'" />
+            <AppIcon :name="isPresentational ? 'X' : 'Home'" size="sm" :variant="isPresentational ? ERROR_ICON_VARIANT[props.variant!] : 'purple'" />
             <span>{{ isPresentational ? (props.dismissLabel || t('common.close')) : t('errorState.back') }}</span>
           </span>
         </NeonButton>

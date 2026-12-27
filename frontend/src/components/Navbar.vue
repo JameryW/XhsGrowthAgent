@@ -72,7 +72,7 @@ const navSections = computed<NavSection[]>(() => [
         hint: multiAccountReviewCount.value > 0 && !workflowStore.isAwaitingReview
           ? t('nav.hints.reviewOtherAccounts', { count: multiAccountReviewCount.value })
           : t('nav.hints.review'),
-        color: 'cyan',
+        color: 'peach',
         needsAttention: reviewNeedsAttention.value,
         badgeCount: multiAccountReviewCount.value > 0
           ? multiAccountReviewCount.value
@@ -89,21 +89,21 @@ const navSections = computed<NavSection[]>(() => [
         icon: 'BarChart3',
         label: t('nav.analytics'),
         hint: t('nav.hints.analytics'),
-        color: 'purple',
+        color: 'cyan',
       },
       {
         path: '/evaluation',
         icon: 'ClipboardCheck',
         label: t('nav.evaluation'),
         hint: t('nav.hints.evaluation'),
-        color: 'pink',
+        color: 'purple',
       },
       {
         path: '/history',
         icon: 'History',
         label: t('nav.history'),
         hint: t('nav.hints.history'),
-        color: 'peach',
+        color: 'pink',
       },
     ],
   },
@@ -185,8 +185,8 @@ const accountInitial = computed(() =>
 
 const statusDotClass = computed(() => ({
   'bg-emerald-400 shadow-[0_0_0_4px_rgba(var(--studio-pine-rgb),0.14)]': realtimeStore.connectionStatus === 'connected',
-  'bg-amber-400 shadow-[0_0_0_4px_rgba(251,191,36,0.14)]': realtimeStore.connectionStatus === 'connecting' || realtimeStore.connectionStatus === 'reconnecting',
-  'bg-rose-400 shadow-[0_0_0_4px_rgba(229,130,114,0.14)]': realtimeStore.connectionStatus === 'disconnected',
+  'bg-amber-400 shadow-[0_0_0_4px_rgba(var(--studio-gold-rgb),0.16)]': realtimeStore.connectionStatus === 'connecting' || realtimeStore.connectionStatus === 'reconnecting',
+  'bg-rose-400 shadow-[0_0_0_4px_rgba(var(--studio-plum-rgb),0.16)]': realtimeStore.connectionStatus === 'disconnected',
 }))
 
 const connectionLabel = computed(() => {

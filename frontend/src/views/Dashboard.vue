@@ -961,7 +961,7 @@ html.dark .dash-hero .pointer-glow-layer {
   height: 100%;
   overflow: hidden;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--studio-accent), var(--studio-gold));
+  background: linear-gradient(90deg, var(--studio-accent-fill-hover), var(--studio-accent));
   transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 

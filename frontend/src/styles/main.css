@@ -52,13 +52,13 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(115,147,158, 0.2);
+    background: rgba(var(--studio-ink-rgb), 0.18);
     border-radius: 4px;
     border: 2px solid transparent;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(115,147,158, 0.35);
+    background: rgba(var(--studio-ink-rgb), 0.32);
   }
 }
 
@@ -142,9 +142,9 @@
   /* Tinted glass variants — subtle semantic hue on neutral surface */
   .liquid-glass-rose {
     background:
-      linear-gradient(135deg, rgba(var(--studio-accent-rgb), 0.08), rgba(255, 255, 255, 0.78)),
+      linear-gradient(135deg, rgba(var(--studio-plum-rgb), 0.08), rgba(255, 255, 255, 0.78)),
       rgba(var(--studio-surface-rgb), 0.82);
-    border: 1px solid rgba(var(--studio-accent-rgb), 0.22);
+    border: 1px solid rgba(var(--studio-plum-rgb), 0.22);
   }
 
   .liquid-glass-teal {
@@ -156,9 +156,9 @@
 
   .liquid-glass-violet {
     background:
-      linear-gradient(135deg, rgba(var(--studio-plum-rgb), 0.08), rgba(255, 255, 255, 0.78)),
+      linear-gradient(135deg, rgba(var(--studio-accent-rgb), 0.08), rgba(255, 255, 255, 0.78)),
       rgba(var(--studio-surface-rgb), 0.82);
-    border: 1px solid rgba(var(--studio-plum-rgb), 0.22);
+    border: 1px solid rgba(var(--studio-accent-rgb), 0.22);
   }
 
   .liquid-glass-amber {
@@ -199,7 +199,7 @@
   /* Thin scrollbar utility for horizontal scroll containers */
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: rgba(115,147,158, 0.2) transparent;
+    scrollbar-color: rgba(var(--studio-ink-rgb), 0.18) transparent;
   }
   .scrollbar-thin::-webkit-scrollbar {
     width: 6px;
@@ -209,12 +209,12 @@
     background: transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(115,147,158, 0.2);
+    background: rgba(var(--studio-ink-rgb), 0.18);
     border-radius: 3px;
     border: 1px solid transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background: rgba(115,147,158, 0.35);
+    background: rgba(var(--studio-ink-rgb), 0.32);
   }
 
   /* Monospace font */
@@ -260,7 +260,7 @@
     border-radius: inherit;
     background: linear-gradient(
       135deg,
-      rgba(213,100,82, 0.08),
+      rgba(var(--studio-plum-rgb), 0.08),
       rgba(var(--studio-pine-rgb), 0.08),
       rgba(var(--studio-accent-rgb), 0.08)
     );
@@ -415,7 +415,7 @@
   height: 60vw;
   top: -10%;
   right: -15%;
-  background: radial-gradient(circle, rgba(213,100,82, 0.18) 0%, transparent 60%);
+  background: radial-gradient(circle, rgba(var(--studio-accent-rgb), 0.14) 0%, transparent 60%);
   animation: mesh-drift-1 20s ease-in-out infinite;
 }
 
@@ -555,8 +555,8 @@ html.dark .liquid-glass-nav {
 }
 
 html.dark .liquid-glass-rose {
-  background: linear-gradient(135deg, rgba(var(--studio-accent-rgb), 0.16), rgba(var(--studio-surface-rgb), 0.86));
-  border-color: rgba(var(--studio-accent-rgb), 0.34);
+  background: linear-gradient(135deg, rgba(var(--studio-plum-rgb), 0.16), rgba(var(--studio-surface-rgb), 0.86));
+  border-color: rgba(var(--studio-plum-rgb), 0.34);
 }
 
 html.dark .liquid-glass-teal {
@@ -565,8 +565,8 @@ html.dark .liquid-glass-teal {
 }
 
 html.dark .liquid-glass-violet {
-  background: linear-gradient(135deg, rgba(var(--studio-plum-rgb), 0.16), rgba(var(--studio-surface-rgb), 0.86));
-  border-color: rgba(var(--studio-plum-rgb), 0.34);
+  background: linear-gradient(135deg, rgba(var(--studio-accent-rgb), 0.16), rgba(var(--studio-surface-rgb), 0.86));
+  border-color: rgba(var(--studio-accent-rgb), 0.34);
 }
 
 html.dark .liquid-glass-amber {
@@ -672,7 +672,7 @@ html.dark :is(.text-slate-300, .text-gray-300):not(.dark-explicit) {
 
 /* Soft tint text on pastel badges — brighten for dark tinted backgrounds. */
 html.dark :is(.text-rose-700, .text-rose-600, .text-pink-700, .text-pink-600):not(.dark-explicit) {
-  color: var(--studio-accent-ink) !important;
+  color: var(--studio-plum-ink) !important;
 }
 
 html.dark :is(.text-amber-800, .text-amber-700, .text-amber-600):not(.dark-explicit) {
@@ -706,11 +706,11 @@ html.dark :is(
   .text-fuchsia-700,
   .text-fuchsia-600
 ):not(.dark-explicit) {
-  color: var(--studio-plum-ink) !important;
+  color: var(--studio-accent-ink) !important;
 }
 
 html.dark :is(.text-red-700, .text-red-600):not(.dark-explicit) {
-  color: var(--studio-accent-ink) !important;
+  color: var(--studio-plum-ink) !important;
 }
 
 /* Do not remap neon brand text — keep accent identity. */
@@ -763,7 +763,7 @@ html.dark :is(
   [class~="border-pink-100/50"],
   .border-pink-200
 ):not(.dark-explicit) {
-  border-color: rgba(var(--studio-accent-rgb), 0.36) !important;
+  border-color: rgba(var(--studio-plum-rgb), 0.36) !important;
 }
 
 html.dark :is(
@@ -809,7 +809,7 @@ html.dark :is(
   .border-purple-100,
   .border-fuchsia-100
 ):not(.dark-explicit) {
-  border-color: rgba(var(--studio-plum-rgb), 0.36) !important;
+  border-color: rgba(var(--studio-accent-rgb), 0.36) !important;
 }
 
 html.dark :is(
@@ -822,7 +822,7 @@ html.dark :is(
 }
 
 html.dark :is(.border-red-100, [class~="border-red-200/50"], .border-red-200):not(.dark-explicit) {
-  border-color: rgba(var(--studio-accent-rgb), 0.36) !important;
+  border-color: rgba(var(--studio-plum-rgb), 0.36) !important;
 }
 
 html.dark :is(
@@ -837,7 +837,7 @@ html.dark :is(
   .bg-pink-50,
   .bg-pink-100
 ):not(.dark-explicit) {
-  background-color: var(--studio-accent-soft) !important;
+  background-color: var(--studio-plum-soft) !important;
 }
 
 html.dark :is(
@@ -867,7 +867,7 @@ html.dark :is(
   .bg-purple-50,
   .bg-fuchsia-50
 ):not(.dark-explicit) {
-  background-color: var(--studio-plum-soft) !important;
+  background-color: var(--studio-accent-soft) !important;
 }
 
 html.dark :is(
@@ -895,7 +895,7 @@ html.dark :is(
 }
 
 html.dark :is(.bg-red-50, [class~="bg-red-50/80"], .bg-red-100):not(.dark-explicit) {
-  background-color: var(--studio-accent-soft) !important;
+  background-color: var(--studio-plum-soft) !important;
 }
 
 html.dark :is(.bg-green-50, [class~="bg-green-50/80"], .bg-green-100):not(.dark-explicit) {
@@ -944,15 +944,15 @@ html.dark .card {
 
 /* Indigo pastel chips (workflow header status, etc.) */
 html.dark :is(.bg-indigo-50, .bg-indigo-100):not(.dark-explicit) {
-  background-color: var(--studio-plum-soft) !important;
+  background-color: var(--studio-accent-soft) !important;
 }
 
 html.dark :is(.border-indigo-100, .border-indigo-200):not(.dark-explicit) {
-  border-color: rgba(var(--studio-plum-rgb), 0.36) !important;
+  border-color: rgba(var(--studio-accent-rgb), 0.36) !important;
 }
 
 html.dark :is(.text-indigo-700, .text-indigo-600):not(.dark-explicit) {
-  color: var(--studio-plum-ink) !important;
+  color: var(--studio-accent-ink) !important;
 }
 
 /* Focus ring offset must not flash light slate in dark mode. */
@@ -1163,7 +1163,7 @@ html.dark .decision-rejected {
 
 /* Version badges (ContentCards) use 200-step light backgrounds. */
 html.dark .bg-rose-200:not(.dark-explicit) {
-  background-color: var(--studio-accent-soft) !important;
+  background-color: var(--studio-plum-soft) !important;
 }
 
 html.dark .bg-blue-200:not(.dark-explicit) {
@@ -1402,7 +1402,7 @@ html.dark .hover\:bg-slate-200:hover:not(.dark-explicit) {
 /* Colored hover remaps: light 50/100 washes become the semantic soft tint. */
 html.dark .hover\:bg-rose-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-rose-100:hover:not(.dark-explicit) {
-  background-color: rgba(var(--studio-accent-rgb), 0.16) !important;
+  background-color: rgba(var(--studio-plum-rgb), 0.16) !important;
 }
 
 html.dark .hover\:bg-cyan-50:hover:not(.dark-explicit),
@@ -1422,7 +1422,7 @@ html.dark .hover\:bg-amber-100:hover:not(.dark-explicit) {
 
 html.dark .hover\:bg-violet-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-violet-100:hover:not(.dark-explicit) {
-  background-color: rgba(var(--studio-plum-rgb), 0.16) !important;
+  background-color: rgba(var(--studio-accent-rgb), 0.16) !important;
 }
 
 html.dark .hover\:bg-emerald-50:hover:not(.dark-explicit),

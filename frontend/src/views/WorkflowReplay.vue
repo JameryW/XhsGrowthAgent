@@ -690,13 +690,13 @@ onMounted(() => {
     <nav class="dark-explicit glass-panel relative z-sticky border-b border-slate-200/60 dark:border-slate-800/60">
       <div class="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 md:px-8">
         <div class="flex min-w-0 items-center gap-3">
-          <button type="button" class="dark-explicit flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-slate-300 dark:hover:bg-slate-800" :aria-label="t('replay.publicBack')" @click="goBack"><AppIcon name="ArrowLeft" size="sm" aria-hidden="true" /></button>
+          <button type="button" class="dark-explicit flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-slate-300 dark:hover:bg-slate-800" :aria-label="t('replay.publicBack')" @click="goBack"><AppIcon name="ArrowLeft" size="sm" variant="muted" aria-hidden="true" /></button>
           <div class="min-w-0"><p class="truncate text-sm font-bold">{{ manifest?.workflow.title || t('replay.title') }}</p><div class="mt-0.5 hidden items-center gap-2 sm:flex"><span class="dark-explicit text-xs text-slate-500 dark:text-slate-400">{{ t('replay.title') }}</span><span v-if="!manifest?.workflow.replay_available" class="dark-explicit rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-400/10 dark:text-amber-200">{{ t('replay.noFullReplay') }}</span><span class="dark-explicit rounded-full px-2 py-0.5 text-xs font-medium" :class="caseStatus === 'completed' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-200' : 'bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-200'">{{ caseStatusLabel }}</span></div></div>
         </div>
         <div class="flex shrink-0 items-center gap-2">
-          <button type="button" class="dark-explicit hidden min-h-11 items-center rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 sm:inline-flex dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" @click="copyLink(false)"><AppIcon name="Copy" size="xs" class="mr-1.5" aria-hidden="true" />{{ caseShareState === 'success' ? t('replay.publicShared') : caseShareState === 'error' ? t('replay.publicShareFailed') : t('replay.publicShareCase') }}</button>
+          <button type="button" class="dark-explicit hidden min-h-11 items-center rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 sm:inline-flex dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" @click="copyLink(false)"><AppIcon name="Copy" size="xs" variant="muted" class="mr-1.5" aria-hidden="true" />{{ caseShareState === 'success' ? t('replay.publicShared') : caseShareState === 'error' ? t('replay.publicShareFailed') : t('replay.publicShareCase') }}</button>
           <button type="button" class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-lg shadow-rose-600/25 transition hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-xl hover:shadow-rose-600/30 sm:hidden" :aria-label="isAuthenticated ? t('replay.publicWorkspace') : t('replay.publicStart')" :title="isAuthenticated ? t('replay.publicWorkspace') : t('replay.publicStart')" @click="isAuthenticated ? goWorkspace() : goCreate"><AppIcon name="ExternalLink" size="sm" variant="white" aria-hidden="true" /></button>
-          <button type="button" class="hidden min-h-11 shrink-0 rounded-xl bg-rose-600 px-3 text-sm font-semibold text-white shadow-lg shadow-rose-600/25 transition hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-xl hover:shadow-rose-600/30 sm:inline-flex" @click="isAuthenticated ? goWorkspace() : goCreate">{{ isAuthenticated ? t('replay.publicWorkspace') : t('replay.publicStart') }}</button>
+          <button type="button" class="hidden min-h-11 shrink-0 items-center justify-center rounded-xl bg-rose-600 px-3 text-sm font-semibold text-white shadow-lg shadow-rose-600/25 transition hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-xl hover:shadow-rose-600/30 sm:inline-flex" @click="isAuthenticated ? goWorkspace() : goCreate">{{ isAuthenticated ? t('replay.publicWorkspace') : t('replay.publicStart') }}</button>
           <span class="hidden sm:inline-flex"><LanguageSwitcher /></span>
           <span class="inline-flex sm:hidden"><LanguageSwitcher compact /></span>
           <PalettePicker compact />
@@ -721,17 +721,17 @@ onMounted(() => {
       <template v-else-if="manifest">
         <header class="replay-enter flex flex-col justify-between gap-5 md:flex-row md:items-end" style="--enter-delay: 0ms">
           <div class="min-w-0"><p class="dark-explicit text-xs font-semibold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-300">{{ t('replay.publicKeySteps') }}</p><h1 class="mt-2 max-w-3xl text-2xl font-bold leading-tight md:text-4xl">{{ manifest.workflow.title }}</h1><p class="dark-explicit mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">{{ manifest.workflow.summary }}</p></div>
-          <div class="flex shrink-0 items-center gap-2"><button type="button" class="dark-explicit min-h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-white dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900" @click="copyLink(true)"><AppIcon name="Copy" size="xs" class="mr-1.5" aria-hidden="true" />{{ stepShareState === 'success' ? t('replay.publicShared') : stepShareState === 'error' ? t('replay.publicShareFailed') : t('replay.publicShareStep') }}</button><span class="dark-explicit rounded-full bg-slate-100 px-3 py-2 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ caseStatusLabel }}</span></div>
+          <div class="flex shrink-0 items-center gap-2"><button type="button" class="dark-explicit inline-flex min-h-11 items-center rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-white dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900" @click="copyLink(true)"><AppIcon name="Copy" size="xs" variant="muted" class="mr-1.5" aria-hidden="true" />{{ stepShareState === 'success' ? t('replay.publicShared') : stepShareState === 'error' ? t('replay.publicShareFailed') : t('replay.publicShareStep') }}</button><span class="dark-explicit rounded-full bg-slate-100 px-3 py-2 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ caseStatusLabel }}</span></div>
         </header>
         <p class="sr-only" aria-live="polite">{{ selectedStep ? t('replay.publicSelectedStep', { step: selectedStep.step, title: selectedStep.title || t('replay.publicStep', { step: selectedStep.step }) }) : '' }}</p>
 
         <section v-reveal class="glass-panel mt-7 rounded-3xl p-4 shadow-sm md:p-5" aria-labelledby="replay-steps-heading">
           <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><h2 id="replay-steps-heading" class="text-base font-semibold">{{ t('replay.publicKeySteps') }}</h2><p class="dark-explicit mt-1 text-sm text-slate-500 dark:text-slate-400">{{ t('replay.publicStepCount', { key: manifest.key_step_count, total: viewMode === 'all' ? manifest.total_steps : manifest.key_step_count }) }}</p></div><div class="flex items-center gap-2"><button type="button" class="dark-explicit min-h-11 rounded-xl px-3 text-sm font-medium transition" :class="viewMode === 'key' ? 'bg-slate-900 text-white shadow-md shadow-slate-900/20 dark:bg-white dark:text-slate-900' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'" :aria-pressed="viewMode === 'key'" @click="toggleView('key')">{{ t('replay.publicKeySteps') }}</button><button type="button" class="dark-explicit min-h-11 rounded-xl px-3 text-sm font-medium transition" :class="viewMode === 'all' ? 'bg-slate-900 text-white shadow-md shadow-slate-900/20 dark:bg-white dark:text-slate-900' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'" :aria-pressed="viewMode === 'all'" @click="toggleView('all')">{{ t('replay.publicAllSteps') }}</button></div></div>
           <p class="sr-only">{{ t('replay.progressLabel') }}: {{ progressPercent }}%</p>
-          <button type="button" class="dark-explicit mt-3 flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50 md:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" :aria-expanded="stepsExpanded" aria-controls="replay-steps-content" @click="stepsExpanded = !stepsExpanded"><span>{{ t('replay.publicStepsToggle', { current: currentStepNumber, total: steps.length }) }}</span><AppIcon :name="stepsExpanded ? 'ChevronUp' : 'ChevronDown'" size="sm" aria-hidden="true" /></button>
+          <button type="button" class="dark-explicit mt-3 flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50 md:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" :aria-expanded="stepsExpanded" aria-controls="replay-steps-content" @click="stepsExpanded = !stepsExpanded"><span>{{ t('replay.publicStepsToggle', { current: currentStepNumber, total: steps.length }) }}</span><AppIcon :name="stepsExpanded ? 'ChevronUp' : 'ChevronDown'" size="sm" variant="muted" aria-hidden="true" /></button>
           <div id="replay-steps-content" :class="stepsExpanded ? 'block' : 'hidden'" class="md:block">
           <p class="dark-explicit mt-2 text-xs text-slate-500 dark:text-slate-400" v-if="viewMode === 'key' && manifest.technical_steps_available && !isAuthenticated">{{ t('replay.publicLoginForAdvanced') }}</p>
-          <nav v-if="phaseGroups.length > 1" class="dark-explicit phase-nav-fade mt-5 overflow-x-auto border-y border-slate-200/70 py-3 dark:border-slate-800" :aria-label="t('replay.publicPhaseNavigation')"><ol class="flex min-w-max items-center gap-2"><li v-for="(phase, index) in phaseGroups" :key="phase.phase" class="phase-item"><TooltipHelper :content="phasesWithoutData.has(phase.phase) ? t('replay.phaseNoData') : ''" position="top"><button type="button" :data-phase-index="index" :tabindex="selectedPhase === phase.phase ? 0 : -1" :disabled="phasesWithoutData.has(phase.phase)" class="dark-explicit min-h-11 rounded-xl px-3 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40" :class="selectedPhase === phase.phase ? 'bg-gradient-to-r from-teal-600 to-cyan-500 text-white shadow-md shadow-teal-500/40 dark:from-teal-500 dark:to-cyan-400 dark:text-slate-950' : phasesWithoutData.has(phase.phase) ? 'text-slate-400 dark:text-slate-600' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'" :aria-current="selectedPhase === phase.phase ? 'step' : undefined" :aria-disabled="phasesWithoutData.has(phase.phase)" @click="selectPhase(phase)" @keydown="handlePhaseKeydown($event, index)">{{ phaseLabel(phase.phase) }}</button></TooltipHelper></li></ol></nav>
+          <nav v-if="phaseGroups.length > 1" class="dark-explicit phase-nav-fade mt-5 overflow-x-auto border-y border-slate-200/70 py-3 dark:border-slate-800" :aria-label="t('replay.publicPhaseNavigation')"><ol class="flex min-w-max items-center gap-2"><li v-for="(phase, index) in phaseGroups" :key="phase.phase" class="phase-item"><TooltipHelper :content="phasesWithoutData.has(phase.phase) ? t('replay.phaseNoData') : ''" position="top"><button type="button" :data-phase-index="index" :tabindex="selectedPhase === phase.phase ? 0 : -1" :disabled="phasesWithoutData.has(phase.phase)" class="dark-explicit min-h-11 rounded-xl px-3 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40" :class="selectedPhase === phase.phase ? 'bg-[color:var(--studio-accent-fill)] text-[color:var(--studio-on-fill)] shadow-sm' : phasesWithoutData.has(phase.phase) ? 'text-slate-400 dark:text-slate-600' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'" :aria-current="selectedPhase === phase.phase ? 'step' : undefined" :aria-disabled="phasesWithoutData.has(phase.phase)" @click="selectPhase(phase)" @keydown="handlePhaseKeydown($event, index)">{{ phaseLabel(phase.phase) }}</button></TooltipHelper></li></ol></nav>
           <div v-if="steps.length" class="replay-timeline relative mt-6">
             <div class="timeline-spine" aria-hidden="true"><div class="timeline-fill" :style="{ height: `${progressPercent}%` }" /></div>
             <ol class="space-y-3" :aria-label="t('replay.publicStepsLabel')">
@@ -753,7 +753,7 @@ onMounted(() => {
               <div v-if="selectedStep" class="dark-explicit flex flex-col justify-between gap-3 border-b border-slate-200/70 pb-5 sm:flex-row sm:items-start dark:border-slate-800"><div class="min-w-0"><p class="dark-explicit text-xs font-semibold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-300">{{ phaseLabel(selectedStep.phase) }}</p><h2 id="step-detail-heading" class="mt-2 text-xl font-bold md:text-2xl" tabindex="-1">{{ selectedStep.title || t('replay.publicStep', { step: selectedStep.step }) }}</h2><p class="dark-explicit mt-2 text-sm text-slate-500 dark:text-slate-400">{{ t('replay.publicStepOf', { current: currentStepNumber, total: steps.length }) }}<span v-if="selectedStep.created_at"> · {{ formatDate(selectedStep.created_at) }}</span></p></div><span class="dark-explicit w-fit shrink-0 self-start rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ selectedStep.has_result ? t('showcase.resultEvidence') : t('replay.publicNoResult') }}</span></div>
               <p v-if="selectedStep?.summary" class="dark-explicit mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ selectedStep.summary }}</p>
               <p v-if="phaseImportance(selectedStep?.phase)" class="dark-explicit mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">{{ phaseImportance(selectedStep?.phase) }}</p>
-              <div v-if="selectedStep?.result" class="mt-3 flex items-center gap-2"><button type="button" class="dark-explicit inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" @click="toggleResultExpanded"><AppIcon :name="resultExpanded ? 'ChevronUp' : 'ChevronDown'" size="xs" aria-hidden="true" />{{ resultExpanded ? t('replay.resultCollapse') : t('replay.resultExpand') }}</button><button type="button" class="dark-explicit inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" @click="copyResult">{{ copyState === 'success' ? t('replay.copied') : t('replay.copyResult') }}</button></div>
+              <div v-if="selectedStep?.result" class="mt-3 flex items-center gap-2"><button type="button" class="dark-explicit inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" @click="toggleResultExpanded"><AppIcon :name="resultExpanded ? 'ChevronUp' : 'ChevronDown'" size="xs" variant="muted" aria-hidden="true" />{{ resultExpanded ? t('replay.resultCollapse') : t('replay.resultExpand') }}</button><button type="button" class="dark-explicit inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" @click="copyResult">{{ copyState === 'success' ? t('replay.copied') : t('replay.copyResult') }}</button></div>
               <div v-if="detailLoading" class="mt-6 space-y-3" aria-busy="true"><div class="dark-explicit h-6 w-1/2 animate-pulse rounded bg-slate-200 dark:bg-slate-800" /><div class="dark-explicit h-24 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" /></div>
               <ErrorState
                 v-else-if="detailError"
@@ -769,19 +769,19 @@ onMounted(() => {
               <PublicReplayResult v-else-if="selectedStep" class="mt-6" :result="selectedStep.result || {}" />
               <div v-else class="dark-explicit mt-6 rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">{{ t('replay.publicNoSteps') }}</div>
               <div v-if="selectedStep?.technical" class="dark-explicit mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-800/70 dark:text-slate-300"><p class="font-medium">{{ t('replay.publicAdvanced') }}</p><p class="mt-2">{{ t('replay.publicStep', { step: selectedStep.technical.step }) }} · {{ phaseLabel(selectedStep.technical.phase) }}</p></div>
-              <div class="dark-explicit mt-7 flex flex-col justify-between gap-3 border-t border-slate-200/70 pt-5 sm:flex-row sm:items-center dark:border-slate-800"><button type="button" class="min-h-11 rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300" :disabled="currentIndex <= 0" :title="currentIndex <= 0 ? t('replay.boundaryStart') : undefined" :aria-disabled="currentIndex <= 0" @click="selectAdjacent(-1)"><AppIcon name="ArrowLeft" size="xs" class="mr-1.5" aria-hidden="true" />{{ t('replay.publicPrevious') }}</button><button type="button" class="min-h-11 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 text-sm font-semibold text-white shadow-lg shadow-teal-600/40 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-teal-600/50 disabled:cursor-not-allowed disabled:opacity-40" :disabled="currentIndex < 0 || currentIndex >= steps.length - 1" :title="currentIndex >= steps.length - 1 ? t('replay.boundaryEnd') : undefined" :aria-disabled="currentIndex < 0 || currentIndex >= steps.length - 1" @click="selectAdjacent(1)">{{ t('replay.publicNext') }}<AppIcon name="ArrowRight" size="xs" class="ml-1.5" aria-hidden="true" /></button></div>
+              <div class="dark-explicit mt-7 flex flex-col justify-between gap-3 border-t border-slate-200/70 pt-5 sm:flex-row sm:items-center dark:border-slate-800"><button type="button" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300" :disabled="currentIndex <= 0" :title="currentIndex <= 0 ? t('replay.boundaryStart') : undefined" :aria-disabled="currentIndex <= 0" @click="selectAdjacent(-1)"><AppIcon name="ArrowLeft" size="xs" variant="muted" class="mr-1.5" aria-hidden="true" />{{ t('replay.publicPrevious') }}</button><button type="button" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-[color:var(--studio-accent-fill)] px-4 text-sm font-semibold text-[color:var(--studio-on-fill)] shadow-sm transition hover:-translate-y-0.5 hover:bg-[color:var(--studio-accent-fill-hover)] disabled:cursor-not-allowed disabled:opacity-40" :disabled="currentIndex < 0 || currentIndex >= steps.length - 1" :title="currentIndex >= steps.length - 1 ? t('replay.boundaryEnd') : undefined" :aria-disabled="currentIndex < 0 || currentIndex >= steps.length - 1" @click="selectAdjacent(1)">{{ t('replay.publicNext') }}<AppIcon name="ArrowRight" size="xs" variant="white" class="ml-1.5" aria-hidden="true" /></button></div>
             </div>
           </section>
 
           <aside class="h-fit lg:sticky lg:top-6">
             <div class="border-beam rounded-3xl shadow-lg shadow-slate-900/5">
               <div class="glass-panel rounded-3xl p-5">
-                <p class="dark-explicit text-xs font-semibold uppercase tracking-[0.14em] text-rose-600 dark:text-rose-300">{{ t('replay.publicFinalSummary') }}</p>
+                <p class="dark-explicit text-xs font-semibold uppercase tracking-[0.14em] text-[color:var(--studio-accent)]">{{ t('replay.publicFinalSummary') }}</p>
                 <h2 class="mt-2 text-lg font-bold">{{ finalSummary?.result.title || manifest.workflow.title }}</h2>
                 <p class="dark-explicit mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">{{ t('replay.publicFinalStable') }}</p>
                 <PublicReplayResult v-if="finalSummary" class="mt-5" :result="finalSummary.result" compact />
                 <div v-else class="dark-explicit mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">{{ t('replay.notGenerated') }}</div>
-                <button type="button" class="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 via-rose-500 to-orange-500 bg-[length:180%_180%] px-4 text-sm font-semibold text-white shadow-lg shadow-rose-600/40 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-rose-600/50 animate-gradient-flow" @click="goCreate">{{ t('replay.publicStart') }}<AppIcon name="ArrowRight" size="sm" aria-hidden="true" /></button>
+                <button type="button" class="studio-btn studio-btn-primary mt-6 w-full" @click="goCreate">{{ t('replay.publicStart') }}<AppIcon name="ArrowRight" size="sm" variant="white" aria-hidden="true" /></button>
               </div>
             </div>
           </aside>
@@ -842,19 +842,19 @@ onMounted(() => {
   left: 1.2rem;
   width: 3px;
   border-radius: 9999px;
-  background: rgb(226 232 240);
+  background: var(--studio-line);
   overflow: hidden;
 }
 
 .dark .timeline-spine {
-  background: rgb(30 41 59);
+  background: var(--studio-line);
 }
 
 .timeline-fill {
   width: 100%;
   border-radius: inherit;
-  background: linear-gradient(to bottom, var(--studio-pine), #2b86a8, #2fa58f);
-  box-shadow: 0 0 12px rgb(20 184 166 / 0.55);
+  background: linear-gradient(to bottom, var(--studio-accent-fill-hover), var(--studio-accent));
+  box-shadow: none;
   transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -871,34 +871,34 @@ onMounted(() => {
   border-radius: 9999px;
   font-size: 0.8rem;
   font-weight: 700;
-  background: #fff;
-  border: 2px solid rgb(203 213 225);
-  color: rgb(100 116 139);
+  background: var(--studio-surface);
+  border: 2px solid var(--studio-line-strong);
+  color: var(--studio-muted);
   transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .dark .timeline-node {
-  background: rgb(15 23 42);
-  border-color: rgb(51 65 85);
-  color: rgb(148 163 184);
+  background: var(--studio-surface);
+  border-color: var(--studio-line-strong);
+  color: var(--studio-muted);
 }
 
 .timeline-node-done {
-  border-color: rgb(20 184 166 / 0.55);
-  background: rgb(240 253 250);
-  color: rgb(15 118 110);
+  border-color: rgba(var(--studio-pine-rgb), 0.45);
+  background: var(--studio-pine-soft);
+  color: var(--studio-pine-ink);
 }
 
 .dark .timeline-node-done {
-  background: rgb(20 184 166 / 0.12);
-  color: rgb(94 234 212);
+  background: var(--studio-pine-soft);
+  color: var(--studio-pine-ink);
 }
 
 .timeline-node-active {
-  background: linear-gradient(135deg, var(--studio-pine), #2b86a8);
+  background: var(--studio-accent-fill);
   border-color: transparent;
-  color: #fff;
-  box-shadow: 0 0 0 4px rgb(20 184 166 / 0.22), 0 0 18px rgb(20 184 166 / 0.55);
+  color: var(--studio-on-fill);
+  box-shadow: 0 0 0 4px rgba(var(--studio-accent-rgb), 0.2);
 }
 
 /* Pipeline connectors between the phase pills. */
@@ -912,7 +912,7 @@ onMounted(() => {
   width: 1rem;
   height: 2px;
   border-radius: 9999px;
-  background: linear-gradient(to right, rgb(20 184 166 / 0.5), rgb(139 92 246 / 0.35));
+  background: linear-gradient(to right, rgba(var(--studio-accent-rgb), 0.35), rgba(var(--studio-pine-rgb), 0.35));
 }
 
 /* RP-06: edge fade on horizontally-scrollable phase nav so off-screen items read as scrollable. */
@@ -1017,7 +1017,7 @@ html.dark .replay-v2 {
 }
 
 .replay-v2 .timeline-fill {
-  background: linear-gradient(180deg, var(--studio-accent), var(--studio-gold));
+  background: linear-gradient(180deg, var(--studio-accent-fill-hover), var(--studio-accent));
   box-shadow: none;
 }
 

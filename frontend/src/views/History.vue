@@ -895,7 +895,7 @@ const modeLabel = (mode: string) => mode === 'brief' ? t('home.briefMode') : t('
       :description="t('history.subtitle')"
       :eyebrow="t('nav.sections.insights')"
       icon="History"
-      tone="purple"
+      tone="pink"
     >
       <template #meta>
         <span>{{ t('history.scopedTo', { name: viewAccountName }) }}</span>
@@ -1017,7 +1017,7 @@ const modeLabel = (mode: string) => mode === 'brief' ? t('home.briefMode') : t('
 
     <!-- Error -->
     <div v-else-if="error" class="rounded-xl p-4 md:p-6 liquid-glass-rose liquid-glass-hover text-center">
-      <AppIcon name="AlertTriangle" size="lg" variant="pink" />
+      <AppIcon name="AlertTriangle" size="lg" variant="purple" />
       <p class="text-sm text-rose-600 mt-2">{{ error }}</p>
       <NeonButton variant="ghost" size="sm" class="mt-3" @click="onRefreshClick">
         {{ t('common.retry') }}
@@ -1230,13 +1230,13 @@ const modeLabel = (mode: string) => mode === 'brief' ? t('home.briefMode') : t('
               class="history-delete"
               :aria-label="t('history.delete')"
             >
-              <AppIcon name="Trash2" size="sm" variant="pink" />
+              <AppIcon name="Trash2" size="sm" variant="muted" />
             </button>
           </div>
         </div>
 
         <div v-if="wf.error" class="history-row-error">
-          <AppIcon name="AlertTriangle" size="sm" variant="pink" class="shrink-0" aria-hidden="true" />
+          <AppIcon name="AlertTriangle" size="sm" variant="purple" class="shrink-0" aria-hidden="true" />
           <span>{{ wf.error }}</span>
         </div>
       </article>
@@ -1541,7 +1541,7 @@ const modeLabel = (mode: string) => mode === 'brief' ? t('home.briefMode') : t('
 .history-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--studio-accent), var(--studio-gold));
+  background: linear-gradient(90deg, var(--studio-accent-fill-hover), var(--studio-accent));
 }
 
 .history-progress-value {
@@ -1567,11 +1567,16 @@ const modeLabel = (mode: string) => mode === 'brief' ? t('home.briefMode') : t('
   justify-content: center;
   border-radius: 999px;
   color: var(--studio-muted);
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .history-delete:hover {
-  background: var(--studio-accent-soft);
+  background: var(--studio-plum-soft);
+  color: var(--studio-plum);
+}
+
+.history-delete:hover :deep(svg) {
+  color: var(--studio-plum);
 }
 
 .history-row-error {
@@ -1579,11 +1584,11 @@ const modeLabel = (mode: string) => mode === 'brief' ? t('home.briefMode') : t('
   flex: 1 1 100%;
   align-items: flex-start;
   gap: 0.45rem;
-  border: 1px solid rgba(var(--studio-accent-rgb), 0.18);
+  border: 1px solid rgba(var(--studio-plum-rgb), 0.22);
   border-radius: 11px;
-  background: var(--studio-accent-soft);
+  background: var(--studio-plum-soft);
   padding: 0.55rem 0.75rem;
-  color: var(--studio-accent-ink);
+  color: var(--studio-plum-ink);
   font-size: 0.72rem;
   line-height: 1.65;
 }

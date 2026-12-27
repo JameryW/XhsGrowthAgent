@@ -16,27 +16,27 @@ const toastStyles: Record<ToastType, {
   icon: string
 }> = {
   info: {
-    borderClass: "border-neon-cyan/20",
-    bgClass: "dark-explicit bg-white dark:bg-slate-900",
-    iconVariant: 'cyan',
+    borderClass: "border-[rgba(var(--studio-accent-rgb),0.28)]",
+    bgClass: "dark-explicit bg-[color:var(--studio-surface)]",
+    iconVariant: 'pink',
     icon: "Info",
   },
   success: {
-    borderClass: "border-neon-green/20",
-    bgClass: "dark-explicit bg-white dark:bg-slate-900",
+    borderClass: "border-[rgba(var(--studio-pine-rgb),0.28)]",
+    bgClass: "dark-explicit bg-[color:var(--studio-surface)]",
     iconVariant: 'cyan',
     icon: "CheckCircle",
   },
   warning: {
-    borderClass: "border-neon-peach/20",
-    bgClass: "dark-explicit bg-white dark:bg-slate-900",
+    borderClass: "border-[rgba(var(--studio-gold-rgb),0.28)]",
+    bgClass: "dark-explicit bg-[color:var(--studio-surface)]",
     iconVariant: 'peach',
     icon: "AlertTriangle",
   },
   error: {
-    borderClass: "border-neon-pink/20",
-    bgClass: "dark-explicit bg-white dark:bg-slate-900",
-    iconVariant: 'pink',
+    borderClass: "border-[rgba(var(--studio-plum-rgb),0.3)]",
+    bgClass: "dark-explicit bg-[color:var(--studio-surface)]",
+    iconVariant: 'purple',
     icon: "XCircle",
   },
 }
@@ -75,7 +75,7 @@ onUnmounted(() => {
       >
         <div class="flex items-start gap-3">
           <!-- Icon -->
-          <div class="dark-explicit w-8 h-8 rounded-lg flex items-center justify-center bg-slate-50 dark:bg-slate-800">
+          <div class="dark-explicit w-8 h-8 rounded-lg flex items-center justify-center bg-[color:var(--studio-surface-soft)]">
             <AppIcon
               :name="toastStyles[toast.type].icon"
               size="md"
@@ -86,29 +86,29 @@ onUnmounted(() => {
 
           <!-- Content -->
           <div class="flex-1 min-w-0">
-            <h4 class="dark-explicit text-sm font-semibold text-slate-800 truncate dark:text-slate-200">
+            <h4 class="dark-explicit text-sm font-semibold text-[color:var(--studio-ink)] truncate">
               {{ toast.title }}
             </h4>
-            <p v-if="toast.message" class="dark-explicit text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed dark:text-slate-300">
+            <p v-if="toast.message" class="dark-explicit text-xs text-[color:var(--studio-muted)] mt-1 line-clamp-2 leading-relaxed">
               {{ toast.message }}
             </p>
           </div>
 
           <!-- Close button -->
           <button
-            class="dark-explicit w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all duration-150 dark:hover:text-slate-200 dark:hover:bg-slate-800"
+            class="dark-explicit w-6 h-6 rounded-lg flex items-center justify-center text-[color:var(--studio-muted)] hover:text-[color:var(--studio-ink)] hover:bg-[color:var(--studio-surface-soft)] transition-all duration-150"
             @click="closeToast(toast.id)"
             :aria-label="t('common.close')"
           >
-            <AppIcon name="X" size="sm" variant="cyan" />
+            <AppIcon name="X" size="sm" variant="muted" />
           </button>
         </div>
 
         <!-- Progress bar for auto-dismiss -->
-        <div class="dark-explicit mt-3 h-1 bg-slate-100 rounded-full overflow-hidden dark:bg-slate-800">
+        <div class="dark-explicit mt-3 h-1 bg-[color:var(--studio-surface-soft)] rounded-full overflow-hidden">
           <div
             class="h-full rounded-full animate-progress"
-            :class="toast.type === 'error' ? 'bg-rose-400' : toast.type === 'warning' ? 'bg-amber-400' : toast.type === 'success' ? 'bg-teal-400' : 'bg-teal-500'"
+            :class="toast.type === 'error' ? 'bg-[color:var(--studio-plum)]' : toast.type === 'warning' ? 'bg-[color:var(--studio-gold)]' : toast.type === 'success' ? 'bg-[color:var(--studio-pine)]' : 'bg-[color:var(--studio-accent)]'"
           />
         </div>
       </div>

@@ -139,7 +139,7 @@ function safeRedirect(raw: unknown): string {
 
           <div v-if="localError" id="login-error" role="alert" class="login-error">
             <span class="login-error-icon" aria-hidden="true">
-              <AppIcon name="AlertCircle" size="sm" variant="pink" />
+              <AppIcon name="AlertCircle" size="sm" variant="purple" />
             </span>
             <span class="min-w-0 flex-1 text-xs leading-5">{{ localError }}</span>
             <button
@@ -148,7 +148,7 @@ function safeRedirect(raw: unknown): string {
               class="studio-btn studio-btn-quiet !min-h-11 !min-w-11 !px-0"
               :aria-label="t('login.dismissError')"
             >
-              <AppIcon name="X" size="sm" variant="pink" aria-hidden="true" />
+              <AppIcon name="X" size="sm" variant="purple" aria-hidden="true" />
             </button>
           </div>
 
@@ -410,11 +410,11 @@ function safeRedirect(raw: unknown): string {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  border: 1px solid rgba(var(--studio-accent-rgb), 0.24);
+  border: 1px solid rgba(var(--studio-plum-rgb), 0.24);
   border-radius: 13px;
-  background: var(--studio-accent-soft);
+  background: var(--studio-plum-soft);
   padding: 0.45rem 0.35rem 0.45rem 0.65rem;
-  color: var(--studio-accent-ink);
+  color: var(--studio-plum-ink);
 }
 
 .login-error-icon {

@@ -609,10 +609,10 @@ watch(filteredCases, async () => {
             </div>
             <div
               v-else-if="detailState[featuredCase.public_id] === 'error'"
-              class="flex flex-col items-center gap-3 rounded-xl bg-[color:var(--studio-accent-soft)] p-6 text-center"
+              class="flex flex-col items-center gap-3 rounded-xl bg-[color:var(--studio-plum-soft)] p-6 text-center"
               role="alert"
             >
-              <p class="text-sm font-medium text-[color:var(--studio-accent-ink)]">{{ t('replay.publicDetailFailed') }}</p>
+              <p class="text-sm font-medium text-[color:var(--studio-plum-ink)]">{{ t('replay.publicDetailFailed') }}</p>
               <button type="button" class="studio-btn studio-btn-ink studio-btn-sm" @click="retryFeaturedDetail">{{ t('replay.detailRetry') }}</button>
             </div>
             <PublicReplayResult v-else :result="caseDetail(featuredCase).result || caseDetail(featuredCase).result_preview" compact />
@@ -1324,33 +1324,20 @@ html.dark .showcase-studio::after {
 }
 
 .hero-case-card {
-  /* The dossier is a light paper artifact even when the public page uses the
-     dark canvas, so it pins the light token set for all of its children. */
-  --studio-canvas: #ffffff;
-  --studio-surface: #ffffff;
-  --studio-surface-soft: #f2f5f8;
-  --studio-ink: #111822;
-  --studio-ink-soft: #344254;
-  --studio-muted: #556477;
-  --studio-faint: #657487;
-  --studio-line: rgba(17, 24, 34, 0.1);
-  --studio-line-strong: rgba(17, 24, 34, 0.19);
-  --studio-accent: var(--studio-accent-fill);
-  --studio-accent-strong: var(--studio-accent-fill);
-  --studio-accent-soft: #e6f2f8;
-  --studio-accent-ink: #0e4c68;
-  --studio-pine-soft: #e3f5f1;
-  --studio-pine-ink: #0f5a4f;
-  --studio-gold-soft: #fdf3df;
-  --studio-gold-ink: #764609;
   position: relative;
+  border: 1px solid var(--studio-line);
   border-radius: 24px;
-  background: var(--studio-surface);
+  background: var(--studio-surface-raised);
   padding: clamp(1.15rem, 2.1vw, 1.65rem);
   color: var(--studio-ink);
-  box-shadow: 0 30px 54px -26px rgba(var(--studio-shadow-rgb), 0.28);
+  box-shadow: 0 30px 54px -26px rgba(var(--studio-shadow-rgb), 0.34);
   transform: rotate(-0.9deg);
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.dark .hero-case-card {
+  border-color: var(--studio-line-strong);
+  box-shadow: 0 32px 60px -24px rgba(var(--studio-shadow-rgb), 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .hero-case-card .studio-btn-ink :deep(svg) {
@@ -1483,7 +1470,7 @@ html.dark .showcase-studio::after {
   margin-top: 1.15rem;
   border-left: 2px solid var(--studio-accent);
   border-radius: 0 10px 10px 0;
-  background: var(--studio-gold-soft);
+  background: var(--studio-surface-soft);
   padding: 0.6rem 0.75rem;
   color: var(--studio-ink-soft);
   font-size: 0.75rem;
@@ -1512,11 +1499,15 @@ html.dark .showcase-studio::after {
   height: 3px;
   flex: 1;
   border-radius: 999px;
-  background: rgba(17, 24, 34, 0.14);
+  background: rgba(var(--studio-ink-rgb), 0.14);
 }
 
 .hero-case-track .hero-case-track-on {
   background: var(--studio-accent-fill);
+}
+
+html.dark .hero-case-track .hero-case-track-on {
+  background: var(--studio-accent);
 }
 
 /* Capability strip */

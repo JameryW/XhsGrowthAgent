@@ -83,15 +83,15 @@ const iconName = computed(() => {
 const iconVariant = computed(() => {
   switch (props.type) {
     case 'api':
-      return 'pink'
+      return 'purple'
     case 'timeout':
       return 'peach'
     case 'unknown':
-      return 'purple'
+      return 'pink'
     case 'retry_success':
       return 'cyan'
     default:
-      return 'pink'
+      return 'purple'
   }
 })
 const title = computed(() => {

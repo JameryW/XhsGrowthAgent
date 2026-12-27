@@ -1402,7 +1402,7 @@ const handleCancelConfirm = () => {
                         :value="getET(wf.thread_id)"
                         @input="setET(wf.thread_id, ($event.target as HTMLInputElement).value)"
                         :placeholder="t('review.editCopy.titlePlaceholder')"
-                        class="dark-explicit w-full px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-rose-500 font-bold text-sm focus:outline-none focus:border-violet-300 focus:ring-1 focus:ring-violet-200 transition-all dark:border-slate-600 dark:bg-slate-900 dark:text-rose-300"
+                        class="dark-explicit w-full px-2.5 py-1.5 rounded-md border border-[color:var(--studio-line-strong)] bg-[color:var(--studio-surface)] text-[color:var(--studio-ink)] font-bold text-sm focus:outline-none focus:border-[color:var(--studio-accent)] focus:ring-1 focus:ring-[color:var(--studio-accent-soft)] transition-all"
                       />
                     </div>
                     <!-- Body textarea -->
@@ -1413,7 +1413,7 @@ const handleCancelConfirm = () => {
                         @input="setEB(wf.thread_id, ($event.target as HTMLTextAreaElement).value)"
                         :placeholder="t('review.editCopy.bodyPlaceholder')"
                         rows="6"
-                        class="dark-explicit w-full px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 text-xs leading-relaxed resize-y focus:outline-none focus:border-violet-300 focus:ring-1 focus:ring-violet-200 transition-all dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+                        class="dark-explicit w-full px-2.5 py-1.5 rounded-md border border-[color:var(--studio-line-strong)] bg-[color:var(--studio-surface)] text-[color:var(--studio-ink-soft)] text-xs leading-relaxed resize-y focus:outline-none focus:border-[color:var(--studio-accent)] focus:ring-1 focus:ring-[color:var(--studio-accent-soft)] transition-all"
                       />
                     </div>
                     <!-- Tags input -->
@@ -1423,7 +1423,7 @@ const handleCancelConfirm = () => {
                         :value="getETG(wf.thread_id)"
                         @input="setETG(wf.thread_id, ($event.target as HTMLInputElement).value)"
                         :placeholder="t('review.editCopy.tagsPlaceholder')"
-                        class="dark-explicit w-full px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-slate-600 text-xs focus:outline-none focus:border-violet-300 focus:ring-1 focus:ring-violet-200 transition-all dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300"
+                        class="dark-explicit w-full px-2.5 py-1.5 rounded-md border border-[color:var(--studio-line-strong)] bg-[color:var(--studio-surface)] text-[color:var(--studio-ink-soft)] text-xs focus:outline-none focus:border-[color:var(--studio-accent)] focus:ring-1 focus:ring-[color:var(--studio-accent-soft)] transition-all"
                       />
                       <p class="text-[9px] text-slate-400 mt-0.5">{{ t('review.editCopy.tagsHint') }}</p>
                     </div>
@@ -1465,8 +1465,8 @@ const handleCancelConfirm = () => {
                     </div>
                     <span class="text-xs font-semibold text-slate-800">{{ t('review.visualPlan') }}</span>
                   </div>
-                  <div class="dark-explicit rounded-md p-2.5 md:p-3 bg-white/60 border-l-2 border-teal-400 dark:bg-slate-900/70">
-                    <div v-if="reviewStore.getQueueVisualPlan(wf.thread_id)?.layout_style" class="text-teal-500 font-bold text-sm mb-1">
+                  <div class="dark-explicit rounded-md p-2.5 md:p-3 bg-[color:var(--studio-surface)] border-l-2 border-[color:var(--studio-pine)]">
+                    <div v-if="reviewStore.getQueueVisualPlan(wf.thread_id)?.layout_style" class="text-[color:var(--studio-pine-ink)] font-bold text-sm mb-1">
                       {{ reviewStore.getQueueVisualPlan(wf.thread_id)!.layout_style }}
                     </div>
                     <div v-if="reviewStore.getQueueVisualPlan(wf.thread_id)?.cover_prompt" class="text-slate-600 text-xs leading-relaxed line-clamp-4">
@@ -1817,13 +1817,13 @@ const handleCancelConfirm = () => {
                   v-if="showReviewGateActions(wf.thread_id)"
                   variant="ghost"
                   size="sm"
-                  class="border border-rose-200 !text-rose-500 hover:bg-rose-50"
+                  class="border border-[rgba(var(--studio-plum-rgb),0.32)] !text-[color:var(--studio-plum-ink)] hover:bg-[color:var(--studio-plum-soft)]"
                   :loading="isDecisionPending(wf.thread_id, 'rejected')"
                   :disabled="reviewStore.isLoading || reviewStore.isQueueItemSubmitting(wf.thread_id)"
                   @click="setMSS(wf.thread_id, true); requestDecision(wf.thread_id, 'rejected')"
                 >
                   <span class="inline-flex items-center gap-1.5">
-                    <AppIcon name="XCircle" size="sm" variant="pink" />
+                    <AppIcon name="XCircle" size="sm" variant="purple" />
                     <span class="font-semibold text-xs">{{ t('review.reject') }}</span>
                   </span>
                 </NeonButton>
@@ -1956,7 +1956,7 @@ const handleCancelConfirm = () => {
               </div>
               <select
                 v-model="publishAccountId"
-                class="dark-explicit w-full px-2 py-1.5 text-sm rounded-lg border border-slate-200 bg-white focus:border-rose-400 outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+                class="dark-explicit w-full px-2 py-1.5 text-sm rounded-lg border border-slate-200 bg-white focus:border-[color:var(--studio-accent)] outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
               >
                 <option v-for="acc in accountsStore.accounts" :key="acc.id" :value="acc.id">
                   {{ acc.name }}{{ acc.is_active ? ` · ${t('review.publishConfirm.activeSuffix')}` : '' }}
@@ -1968,7 +1968,7 @@ const handleCancelConfirm = () => {
               <div class="flex items-center gap-1.5 mb-2">
                 <AppIcon name="Upload" size="sm" variant="pink" />
                 <span class="text-xs md:text-sm text-slate-700">{{ t('review.publishConfirm.modeLabel') }}</span>
-                <span class="text-[10px] text-rose-400">{{ t('review.publishConfirm.modeRequired') }}</span>
+                <span class="text-[10px] text-[color:var(--studio-accent)]">{{ t('review.publishConfirm.modeRequired') }}</span>
               </div>
               <div class="grid grid-cols-2 gap-2 md:gap-3">
                 <button
@@ -1988,7 +1988,7 @@ const handleCancelConfirm = () => {
                   type="button"
                   @click="publishMode = 'live'"
                   :aria-pressed="publishMode === 'live'"
-                  :class="['p-3 rounded-lg dark-explicit border text-left transition-all duration-200', publishMode === 'live' ? 'border-rose-400 bg-rose-50 ring-1 ring-rose-300 dark:bg-rose-950/40 dark:ring-rose-500/40' : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-slate-600']"
+                  :class="['p-3 rounded-lg dark-explicit border text-left transition-all duration-200', publishMode === 'live' ? 'border-[rgba(var(--studio-accent-rgb),0.45)] bg-[color:var(--studio-accent-soft)] ring-1 ring-[rgba(var(--studio-accent-rgb),0.3)]' : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-slate-600']"
                 >
                   <div class="flex items-center gap-1.5 mb-1">
                     <AppIcon name="Send" size="sm" variant="pink" />
@@ -2013,7 +2013,7 @@ const handleCancelConfirm = () => {
               <input
                 v-model="aiContentDeclared"
                 type="checkbox"
-                class="mt-0.5 rounded border-slate-300 text-rose-500 focus:ring-rose-400"
+                class="mt-0.5 rounded border-slate-300 text-[color:var(--studio-accent)] focus:ring-[rgba(var(--studio-accent-rgb),0.35)]"
               />
               <span class="text-xs text-slate-700 leading-relaxed">
                 {{ t('review.publishConfirm.aiContentLabel') }}
@@ -2027,7 +2027,7 @@ const handleCancelConfirm = () => {
               <input
                 v-model="disclosureConfirmed"
                 type="checkbox"
-                class="mt-0.5 rounded border-slate-300 text-rose-500 focus:ring-rose-400"
+                class="mt-0.5 rounded border-slate-300 text-[color:var(--studio-accent)] focus:ring-[rgba(var(--studio-accent-rgb),0.35)]"
               />
               <span class="text-xs text-slate-700 leading-relaxed">
                 {{ t('review.publishConfirm.disclosureLabel') }}

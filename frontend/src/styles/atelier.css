@@ -720,8 +720,8 @@ html.dark .studio-card-hover::after {
 }
 
 .liquid-glass-rose {
-  background: var(--studio-accent-soft);
-  border-color: rgba(var(--studio-accent-rgb), 0.22);
+  background: var(--studio-plum-soft);
+  border-color: rgba(var(--studio-plum-rgb), 0.24);
 }
 
 .liquid-glass-teal {
@@ -765,8 +765,8 @@ html.dark .liquid-glass-violet {
 }
 
 html.dark .liquid-glass-rose {
-  background: var(--studio-accent-soft) !important;
-  border-color: rgba(var(--studio-accent-rgb), 0.25) !important;
+  background: var(--studio-plum-soft) !important;
+  border-color: rgba(var(--studio-plum-rgb), 0.24) !important;
 }
 
 html.dark .liquid-glass-teal {
@@ -853,6 +853,12 @@ html.dark .shimmer-animation {
   color: var(--studio-gold-ink);
 }
 
+.studio-chip-plum {
+  border-color: rgba(var(--studio-plum-rgb), 0.24);
+  background: var(--studio-plum-soft);
+  color: var(--studio-plum-ink);
+}
+
 html.dark .studio-chip-accent {
   color: var(--studio-accent-ink);
 }
@@ -863,6 +869,10 @@ html.dark .studio-chip-pine {
 
 html.dark .studio-chip-gold {
   color: var(--studio-gold-ink);
+}
+
+html.dark .studio-chip-plum {
+  color: var(--studio-plum-ink);
 }
 
 /* --------------------------------------------------------------------------
@@ -981,27 +991,33 @@ html.dark .studio-btn-primary:hover {
   background: var(--studio-ink-soft);
 }
 
-/* In light mode the ink button uses the filled secondary tone; in dark mode
-   it becomes luminous gold with dark ink for strong focal hierarchy. */
+/* Neutral high-contrast secondary button that avoids jarring hue flips
+   between light and dark themes (never terracotta in light / yellow in dark). */
 html:not(.dark) .studio-btn-ink {
-  background: var(--studio-plum-fill);
-  color: var(--studio-on-fill);
-  box-shadow: 0 12px 24px -15px rgba(var(--studio-plum-rgb), 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  background: var(--studio-ink);
+  color: var(--studio-surface);
+  box-shadow: 0 12px 24px -15px rgba(var(--studio-shadow-rgb), 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 html:not(.dark) .studio-btn-ink:hover {
-  background: var(--studio-plum-fill-hover);
+  background: var(--studio-ink-soft);
+}
+
+html:not(.dark) .studio-btn-ink svg {
+  color: currentColor !important;
 }
 
 html.dark .studio-btn-ink {
-  background: var(--studio-gold);
-  color: var(--studio-on-gold) !important;
-  box-shadow: 0 12px 24px -15px rgba(var(--studio-shadow-rgb), 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  border-color: rgba(var(--studio-ink-rgb), 0.24);
+  background: var(--studio-surface-strong);
+  color: var(--studio-ink) !important;
+  box-shadow: 0 10px 22px -14px rgba(var(--studio-shadow-rgb), 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 html.dark .studio-btn-ink:hover {
-  background: #f5cd7c;
-  color: var(--studio-on-gold) !important;
+  border-color: var(--studio-accent-fill);
+  background: var(--studio-accent-fill);
+  color: var(--studio-on-fill) !important;
 }
 
 html.dark .studio-btn-ink svg {

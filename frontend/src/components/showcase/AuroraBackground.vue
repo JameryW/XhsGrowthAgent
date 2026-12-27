@@ -110,27 +110,27 @@ onUnmounted(() => {
 }
 
 .aurora-rose .aurora-blob-a {
-  background: radial-gradient(circle, rgb(244 63 94 / 0.55), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-accent-rgb), 0.42), transparent 68%);
 }
 
 .aurora-rose .aurora-blob-b {
-  background: radial-gradient(circle, rgb(251 146 60 / 0.5), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-gold-rgb), 0.36), transparent 68%);
 }
 
 .aurora-rose .aurora-blob-c {
-  background: radial-gradient(circle, rgb(20 184 166 / 0.4), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-pine-rgb), 0.32), transparent 68%);
 }
 
 .aurora-teal .aurora-blob-a {
-  background: radial-gradient(circle, rgb(20 184 166 / 0.5), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-pine-rgb), 0.4), transparent 68%);
 }
 
 .aurora-teal .aurora-blob-b {
-  background: radial-gradient(circle, rgb(139 92 246 / 0.42), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-accent-rgb), 0.34), transparent 68%);
 }
 
 .aurora-teal .aurora-blob-c {
-  background: radial-gradient(circle, rgb(244 63 94 / 0.36), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-plum-rgb), 0.28), transparent 68%);
 }
 
 /* Aurora curtain — a wide skewed light band sweeping slowly across the top. */
@@ -140,7 +140,7 @@ onUnmounted(() => {
   left: 15%;
   width: 70%;
   height: 70%;
-  background: linear-gradient(115deg, transparent 15%, rgb(244 63 94 / 0.14) 42%, rgb(251 146 60 / 0.12) 55%, rgb(20 184 166 / 0.1) 68%, transparent 88%);
+  background: linear-gradient(115deg, transparent 15%, rgba(var(--studio-accent-rgb), 0.14) 42%, rgba(var(--studio-gold-rgb), 0.11) 55%, rgba(var(--studio-pine-rgb), 0.1) 68%, transparent 88%);
   filter: blur(28px);
   transform: rotate(-10deg);
   animation: aurora-curtain-sweep 13s ease-in-out infinite;
@@ -148,7 +148,7 @@ onUnmounted(() => {
 }
 
 .aurora-teal .aurora-curtain {
-  background: linear-gradient(115deg, transparent 15%, rgb(20 184 166 / 0.15) 42%, rgb(139 92 246 / 0.12) 58%, transparent 85%);
+  background: linear-gradient(115deg, transparent 15%, rgba(var(--studio-pine-rgb), 0.15) 42%, rgba(var(--studio-accent-rgb), 0.12) 58%, transparent 85%);
 }
 
 /* Floating glow particles. */
@@ -162,20 +162,20 @@ onUnmounted(() => {
   width: 5px;
   height: 5px;
   border-radius: 9999px;
-  background: rgb(244 63 94 / 0.75);
-  box-shadow: 0 0 10px 2px rgb(244 63 94 / 0.45);
+  background: rgba(var(--studio-accent-rgb), 0.72);
+  box-shadow: 0 0 10px 2px rgba(var(--studio-accent-rgb), 0.38);
   animation: particle-rise 9s ease-in-out infinite;
   opacity: 0;
 }
 
 .aurora-particles i:nth-child(3n) {
-  background: rgb(20 184 166 / 0.8);
-  box-shadow: 0 0 10px 2px rgb(20 184 166 / 0.45);
+  background: rgba(var(--studio-pine-rgb), 0.75);
+  box-shadow: 0 0 10px 2px rgba(var(--studio-pine-rgb), 0.38);
 }
 
 .aurora-particles i:nth-child(4n) {
-  background: rgb(251 146 60 / 0.8);
-  box-shadow: 0 0 10px 2px rgb(251 146 60 / 0.45);
+  background: rgba(var(--studio-gold-rgb), 0.75);
+  box-shadow: 0 0 10px 2px rgba(var(--studio-gold-rgb), 0.38);
 }
 
 .aurora-particles i:nth-child(5n) {
@@ -201,18 +201,18 @@ onUnmounted(() => {
 .aurora-spotlight {
   position: absolute;
   inset: 0;
-  background: radial-gradient(30rem circle at var(--mx) var(--my), rgb(244 63 94 / 0.16), transparent 68%);
+  background: radial-gradient(30rem circle at var(--mx) var(--my), rgba(var(--studio-accent-rgb), 0.14), transparent 68%);
 }
 
 .aurora-teal .aurora-spotlight {
-  background: radial-gradient(30rem circle at var(--mx) var(--my), rgb(20 184 166 / 0.18), transparent 68%);
+  background: radial-gradient(30rem circle at var(--mx) var(--my), rgba(var(--studio-pine-rgb), 0.16), transparent 68%);
 }
 
 .aurora-fade {
   position: absolute;
   inset: auto 0 0;
   height: 14rem;
-  background: linear-gradient(to bottom, transparent, #f8fbfc);
+  background: linear-gradient(to bottom, transparent, var(--studio-canvas));
 }
 
 .dark .aurora-blob {
@@ -220,43 +220,43 @@ onUnmounted(() => {
 }
 
 .dark .aurora-rose .aurora-blob-a {
-  background: radial-gradient(circle, rgb(244 63 94 / 0.38), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-accent-rgb), 0.34), transparent 68%);
 }
 
 .dark .aurora-rose .aurora-blob-b {
-  background: radial-gradient(circle, rgb(251 146 60 / 0.3), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-gold-rgb), 0.26), transparent 68%);
 }
 
 .dark .aurora-rose .aurora-blob-c {
-  background: radial-gradient(circle, rgb(20 184 166 / 0.28), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-pine-rgb), 0.25), transparent 68%);
 }
 
 .dark .aurora-teal .aurora-blob-a {
-  background: radial-gradient(circle, rgb(20 184 166 / 0.36), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-pine-rgb), 0.32), transparent 68%);
 }
 
 .dark .aurora-teal .aurora-blob-b {
-  background: radial-gradient(circle, rgb(139 92 246 / 0.32), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-accent-rgb), 0.28), transparent 68%);
 }
 
 .dark .aurora-teal .aurora-blob-c {
-  background: radial-gradient(circle, rgb(244 63 94 / 0.26), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--studio-plum-rgb), 0.24), transparent 68%);
 }
 
 .dark .aurora-curtain {
-  background: linear-gradient(115deg, transparent 15%, rgb(244 63 94 / 0.18) 42%, rgb(251 146 60 / 0.14) 55%, rgb(20 184 166 / 0.12) 68%, transparent 88%);
+  background: linear-gradient(115deg, transparent 15%, rgba(var(--studio-accent-rgb), 0.16) 42%, rgba(var(--studio-gold-rgb), 0.12) 55%, rgba(var(--studio-pine-rgb), 0.1) 68%, transparent 88%);
 }
 
 .dark .aurora-teal .aurora-curtain {
-  background: linear-gradient(115deg, transparent 15%, rgb(20 184 166 / 0.2) 42%, rgb(139 92 246 / 0.16) 58%, transparent 85%);
+  background: linear-gradient(115deg, transparent 15%, rgba(var(--studio-pine-rgb), 0.18) 42%, rgba(var(--studio-accent-rgb), 0.14) 58%, transparent 85%);
 }
 
 .dark .aurora-spotlight {
-  background: radial-gradient(30rem circle at var(--mx) var(--my), rgb(244 63 94 / 0.12), transparent 68%);
+  background: radial-gradient(30rem circle at var(--mx) var(--my), rgba(var(--studio-accent-rgb), 0.12), transparent 68%);
 }
 
 .dark .aurora-teal .aurora-spotlight {
-  background: radial-gradient(30rem circle at var(--mx) var(--my), rgb(20 184 166 / 0.13), transparent 68%);
+  background: radial-gradient(30rem circle at var(--mx) var(--my), rgba(var(--studio-pine-rgb), 0.13), transparent 68%);
 }
 
 .dark .aurora-fade {

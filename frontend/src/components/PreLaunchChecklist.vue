@@ -158,7 +158,7 @@ defineExpose({ readiness })
         <span v-if="readiness.status === 'full'" class="studio-chip studio-chip-pine">
           {{ t('checklist.readyFull') }}
         </span>
-        <span v-else-if="readiness.status === 'blocked'" class="studio-chip studio-chip-accent">
+        <span v-else-if="readiness.status === 'blocked'" class="studio-chip studio-chip-plum">
           {{ t('checklist.blocked') }}
         </span>
       </div>
@@ -171,14 +171,14 @@ defineExpose({ readiness })
 
     <!-- Error -->
     <div v-else-if="error" class="p-4">
-      <div class="rounded-xl border border-[rgba(var(--studio-accent-rgb),0.22)] bg-[color:var(--studio-accent-soft)] p-3">
+      <div class="rounded-xl border border-[rgba(var(--studio-plum-rgb),0.24)] bg-[color:var(--studio-plum-soft)] p-3">
         <div class="mb-1 flex items-center gap-2">
-          <AppIcon name="WifiOff" size="sm" variant="pink" aria-hidden="true" />
-          <span class="text-sm font-medium text-[color:var(--studio-accent-ink)]">{{ t('checklist.apiError') }}</span>
+          <AppIcon name="WifiOff" size="sm" variant="purple" aria-hidden="true" />
+          <span class="text-sm font-medium text-[color:var(--studio-plum-ink)]">{{ t('checklist.apiError') }}</span>
         </div>
-        <p class="text-xs leading-5 text-[color:var(--studio-accent-ink)]">{{ error }}</p>
+        <p class="text-xs leading-5 text-[color:var(--studio-plum-ink)]">{{ error }}</p>
         <NeonButton variant="ghost" size="sm" class="mt-2" @click="fetchHealth({ fresh: true })">
-          <AppIcon name="RefreshCw" size="sm" variant="pink" aria-hidden="true" />
+          <AppIcon name="RefreshCw" size="sm" variant="purple" aria-hidden="true" />
           <span>{{ t('common.retry') }}</span>
         </NeonButton>
       </div>
