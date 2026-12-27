@@ -127,3 +127,26 @@ async def get_adaptive_harness_gate(
     _ = user
     result = await evaluate_adaptive_harness_gate()
     return success(data=result)
+
+
+@router.get("/adaptive-harness/variant")
+async def get_adaptive_harness_variant(
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Describe the controlled growth-budget variant and whether the gate allows it.
+
+    This endpoint never applies the variant; loading remains explicit through
+    ``XHS_HARNESS_POLICY`` or ``scripts/eval/run_gate.py --variant``.
+    """
+    _ = user
+    from backend.harness.adaptive import resolve_controlled_adaptive_policy, variant_manifest
+
+    resolved = await resolve_controlled_adaptive_policy()
+    return success(
+        data={
+            **variant_manifest(),
+            "allowed": resolved["allowed"],
+            "policy_available": resolved["policy"] is not None,
+            "gate": resolved["gate"],
+        }
+    )

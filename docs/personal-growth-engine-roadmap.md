@@ -477,6 +477,19 @@ class ChannelAdapter(Protocol):
   - 非法委托头被 401 拒绝；JWT 请求不受头影响；默认无头仍为 `service:omp`；
   - `XHS_OWNER_USER_ID` 在环境模板与部署透传登记，omp 扩展 tsc 通过。
 
+### M16：受控 Growth-Budget Adaptive Harness 变体（2026-12-27 续作）
+
+- **目标**：为 Plane 5 的 Adaptive Harness 提供一个真实、受限、可经 E2/E3 注入链验证的变体，同时严守「离线四门禁 + 显式 opt-in、默认策略不变」红线。
+- **关键交付**：
+  - 变体策略：`backend/harness/adaptive.py::GrowthBudgetPolicy` 继承 `DefaultHarnessPolicy`，仅覆盖 8 个阶段（briefing/scouting/planning/creating/reviewing/publishing/analyzing/engaging）的 `context_budget`，全部预算位于 1500–6000 界内；其余阶段返回默认 None，模型路由/工具限额/升级目标继承不变。
+  - 显式注入：工厂 `make_growth_budget_policy` 可通过 `XHS_HARNESS_POLICY=backend.harness.adaptive:make_growth_budget_policy` 或 `scripts/eval/run_gate.py --variant backend.harness.adaptive:make_growth_budget_policy` 加载；仅 `load_policy` 校验不会修改进程级当前策略。
+  - 门禁联动：`resolve_controlled_adaptive_policy()` 仅在离线四门禁全过且 `XHS_ADAPTIVE_HARNESS=1` 显式 opt-in 时返回 `GrowthBudgetPolicy`，否则 `allowed=false / policy=None`，从不调用 `configure_policy`；新增只读 `GET /api/growth/adaptive-harness/variant` 返回 manifest、gate 决策与 policy_available。
+  - 验证：E3 `run_gate.py --variant ... --fail-on-red` 实测 `variant` PASS 且 diff 仅 `context_budgets`；单元测试断言单轴 diff、预算上下界、门禁阻止/放行与全局默认策略不变；文档补齐 ADR-0025。
+- **验收门禁（Exit Gate）**：
+  - evaluate gate 未通过或未 opt-in 时 `policy_available=false`，通过且 opt-in 时 available=true，且进程 `get_policy()` 仍为 `DefaultHarnessPolicy`；
+  - 变体 `describe` 与基线相比只差 `context_budgets`，所有预算在安全范围内；`load_policy(POLICY_SPEC)` 返回 `GrowthBudgetPolicy`；
+  - `run_gate.py --variant` 通过并只报告 context_budgets 变化。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -567,7 +580,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M15）
+## 9. 架构升级实施状态矩阵（M0–M16）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -587,3 +600,4 @@ frontend/src/
 | **M13** | 已完成（2026-12-27 续作） | MCP Server 扩展为 9 工具（7 只读 + 2 意图级）：新增 `list_captures`（status/source_kind/tag/query/limit 过滤的知识卡读面）、`get_growth_scorecard`（四维计分卡诚实空态）、`list_periodic_reviews`（周期复盘）；全部 owner 作用域、自动经 REST/JSON-RPC/SSE 暴露，仍零直写审计通过 | ADR-0022 | `backend/mcp/server.py`、`/api/mcp/tools`、`POST /api/mcp`、`GET /api/mcp/sse` | 9 工具 surface audit、owner 隔离/过滤/空态/非法参数测试全绿 |
 | **M14** | 已完成（2026-12-27 续作） | Capture 知识卡 → `CanonicalAsset` 生成服务与 `POST /api/captures/{id}/canonical-asset`；Capture Inbox「生成思想母本」按钮并 emit asset-created；`ModelRevisionSource.PROPOSAL_ADOPTION` + `save_model(source=...)` 默认路径不变，提案采纳 revision 标记为 proposal_adoption | ADR-0023 | `backend/services/capture_to_asset.py`、`POST /api/captures/{id}/canonical-asset`、`frontend/src/components/CaptureInboxPanel.vue`、`backend/creator_agent/models.py` | 生成 lineage/隐私/未蒸馏拒绝/owner 隔离测试、proposal_adoption 来源测试、前端组件测试全绿 |
 | **M15** | 已完成（2026-12-27 续作） | 服务令牌可信 Owner 委托：`X-XHS-Owner-User-Id` 仅对有效 `XHS_SERVICE_TOKEN` 生效（JWT 忽略）；无头保持 `service:omp`；委托身份受普通 owner 隔离；`XHS_OWNER_USER_ID` 经 `.env.example`/deploy 透传到 omp bridge host tools 与 omp 扩展 api_client；非法头 401 | ADR-0024 | `backend/api/deps.py`、`backend/services/omp_bridge.py`、`backend/omp/extensions/xhsagent-ext/src/{config,api_client}.ts` | 委托捕获落真实 owner 收件箱、跨 owner 404、非法头拒绝、JWT 忽略、无头旧身份、omp tsc 测试全绿 |
+| **M16** | 已完成（2026-12-27 续作） | 受控 Adaptive Harness 变体：`GrowthBudgetPolicy` 仅调整 8 个阶段的上下文预算（1500–6000 有界），其余决策继承默认；`XHS_HARNESS_POLICY` / `run_gate --variant` 显式注入；`resolve_controlled_adaptive_policy` + 只读 `GET /api/growth/adaptive-harness/variant` 需离线四门禁 + 显式 opt-in，从不改全局默认策略 | ADR-0025 | `backend/harness/adaptive.py`、`GET /api/growth/adaptive-harness/variant`、`scripts/eval/run_gate.py --variant` | 单轴 diff/预算上下界/门禁放行与阻止/默认策略不变测试、E3 gate 实测 PASS 且仅 context_budgets 变化 |

@@ -97,3 +97,34 @@ def test_adaptive_harness_route_returns_decision(monkeypatch: pytest.MonkeyPatch
         "native_fit": True,
         "compliance_zero_leak": True,
     }
+
+
+def test_adaptive_harness_variant_route_reports_gate_without_applying(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from backend.harness.adaptive import POLICY_SPEC
+
+    app = FastAPI()
+    app.middleware("http")(error_handler_middleware)
+    app.include_router(growth_routes.router, prefix="/api/growth")
+    app.dependency_overrides[get_current_user] = lambda: {"id": "alice", "username": "alice"}
+    client = TestClient(app)
+
+    monkeypatch.delenv("XHS_ADAPTIVE_HARNESS", raising=False)
+    closed = client.get("/api/growth/adaptive-harness/variant")
+    assert closed.status_code == 200
+    closed_data = closed.json()["data"]
+    assert closed_data["policy_spec"] == POLICY_SPEC
+    assert closed_data["allowed"] is False
+    assert closed_data["policy_available"] is False
+    assert closed_data["gate"]["status"] == "awaiting_opt_in"
+    assert closed_data["default_policy_unchanged"] is True
+    assert "planning" in closed_data["budgets"]
+
+    monkeypatch.setenv("XHS_ADAPTIVE_HARNESS", "1")
+    opened = client.get("/api/growth/adaptive-harness/variant")
+    assert opened.status_code == 200
+    opened_data = opened.json()["data"]
+    assert opened_data["allowed"] is True
+    assert opened_data["policy_available"] is True
+    assert opened_data["gate"]["status"] == "enabled_for_ab"
