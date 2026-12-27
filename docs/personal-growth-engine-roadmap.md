@@ -328,6 +328,21 @@ class ChannelAdapter(Protocol):
   - 离线评测集在升级前后对比报告绿灯（Voice Fidelity / Grounding 不退化、合规零漏检）。
 - **本阶段不做**：不因追求自动进化而放弃人工审核闸门；在没有稳定评测集前绝不开启全自动 prompt/权重改写。
 
+### M5：运行时收口与 Tier 2 全渠道扩展（2026-12-27 续作）
+
+- **目标**：把 M0–M4 已交付的数据模型与服务接入真实运行闭环，补齐 M1/M4 的遗留验收缺口，并按 Plane 3 演进梯度落地 Tier 2 渠道。
+- **关键交付**：
+  - 调度运行时：`backend/scheduler/runtime.py` 提供进程级共享 `SchedulerService`，生产注册 `PERIODIC_REVIEW` 处理器；按 ISO 周/自然月幂等自动排期 `auto_review:{cadence}:{period}` 任务；`backend/api/app.py` lifespan 启停常驻 tick 循环，`XHS_SCHEDULER_TICK_SECONDS` 控制间隔（空=60s，≤0 关闭循环但保留手动 `/api/scheduler/tick`）。手动 tick 路由复用同一已注册处理器的服务。
+  - omp 捕获闭环：`xhsagent-ext` 新增 `xhs_capture` / `xhs_capture_distill` / `xhs_capture_list` / `xhs_capture_proposals` 四个工具与 `/xhs-capture` 命令；在普通与自由创作两种模式下均可用，捕获物仍只入待审队列，不直写 `PersonalModel`。
+  - 受控 Adaptive Harness 门禁：`backend/services/adaptive_harness_gate.py` 要求「离线四门禁全通过 + 显式 `XHS_ADAPTIVE_HARNESS=1` opt-in」才返回 `enabled_for_ab`；只授权 `scripts/eval/run_gate.py --variant` 的 A/B 实验，绝不修改默认 `DefaultHarnessPolicy` / 路由 / 发布闸门。API：`GET /api/growth/adaptive-harness`，前端 Growth Scorecard Panel 展示当前门禁状态。
+  - Tier 2 渠道：`backend/channels/local_bundle.py` 本地导出基类；新增 `podcast`（口播稿 + 章节 + Show Notes + 时长估算）、`video`（9:16 分镜表 + 口播/画面/时长）、`notion` / `obsidian`（YAML frontmatter 知识卡片 + 来源/证据回溯，Obsidian 含反链）适配器并注册进默认注册表。全部仅写入显式 `export_dir`，Markdown + JSON sidecar 摘要可对账，指标诚实返回 `has_data=false`。
+  - 文档：补齐 ADR-0014；`.env.example` 与 `scripts/deploy.sh` 登记两个新环境变量。
+- **验收门禁（Exit Gate）**：
+  - 常驻循环按周/月幂等生成并执行周期复盘；重跑不重复建任务，手动 tick 能执行已注册的 `periodic_review` 处理器；
+  - omp 扩展 `tsc --noEmit` 通过，四个捕获工具与 `/xhs-capture` 均注册且可在自由创作模式使用；
+  - Adaptive Harness 门禁仅在「四门禁通过 + 显式 opt-in」时放行，默认保持 `awaiting_opt_in`；
+  - Tier 2 本地导出可发布、可摘要对账、合规词表拦截有效，默认注册表暴露全部 9 个平台。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -418,7 +433,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M4）
+## 9. 架构升级实施状态矩阵（M0–M5）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -427,3 +442,4 @@ frontend/src/
 | **M2** | 已完成 | `ChannelCredential` SPI、`ChannelAdapter` SPI（`xhs`、`own_site`、`wechat_mp`、`jike`、`x`）、`CanonicalAsset` 写隔离并行适配与 `EffectLedger` 预占/对账、有序 DAG `PlanVerifier`、轻量调度器与硬配额上限 | ADR-0009、ADR-0010、ADR-0011 | `/api/channels/*`、`/api/scheduler/*`、`/review`（工坊模式）、`/settings`（渠道治理） | 重复发布拦截、配额熔断、目录审计与静态锚点全绿 |
 | **M3** | 已完成 | 有据问答与诚实拒答的数字分身、双向 MCP 网关（6 个只读/意图工具 + 出站 L5 不可信沙盒）、SHA-256 可携带个人档案导出/核验与分级擦除 | ADR-0012 | `/api/creator-agent/digital-twin/ask`、`/api/mcp/*`、`/api/personal/archive/export`、`/audience`、`/settings`（数据主权） | 零直写审计、篡改检测、警告透传诚实性全绿 |
 | **M4** | 已完成 | 四维个人增长计分卡（30/25/25/20，诚实空状态）、只读周期复盘与 `PERIODIC_REVIEW` 调度钩子、Model Gateway v2（预算硬限 + 恢复审计链）、零联网四门禁离线评测基准 | ADR-0013 | `/api/growth/*`、`/analytics`、`/evaluation`、`scripts/benchmarks/personal_growth_eval.py` | 4 项硬门禁全 PASS、`adaptive_harness_eligible=true` |
+| **M5** | 已完成（2026-12-27 续作） | 调度器常驻自动 loop + `PERIODIC_REVIEW` 生产注册 + 周/月复盘幂等自动排期；omp 捕获工具与 `/xhs-capture`；受控 Adaptive Harness 门禁（离线四门禁 + 显式 opt-in，仅限 A/B variant）；Tier 2 本地渠道包 `podcast` / `video` / `notion` / `obsidian` | ADR-0014 | `backend/scheduler/runtime.py`、`/api/scheduler/tick`、`/api/growth/adaptive-harness`、omp 扩展、`backend/channels/{podcast,video,knowledge}/` | 自动复盘幂等与路由执行测试、门禁 opt-in 测试、Tier 2 导出摘要对账、omp `tsc --noEmit` 全绿 |

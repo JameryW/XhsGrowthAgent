@@ -3411,6 +3411,12 @@
     "evalGateTitle": "Offline 4-Gate Eval (Adaptive Harness Eligibility)",
     "harnessEligible": "All 4 Gates PASS · Eligible",
     "harnessBlocked": "Gate Failed · Locked",
+    "adaptiveGateLabel": "Adaptive Harness Activation Gate (explicit opt-in)",
+    "adaptiveStatus": {
+      "blocked_gate_failed": "Offline gates failed · Locked",
+      "awaiting_opt_in": "Awaiting explicit opt-in",
+      "enabled_for_ab": "Opted in · A/B variants only"
+    },
     "latestReviewTitle": "Latest Periodic Review Brief (Read-only)",
     "dimensions": {
       "cognitive_compounding": "Cognitive Compounding",

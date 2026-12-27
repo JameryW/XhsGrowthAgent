@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   listPeriodicReviews: vi.fn(),
   generatePeriodicReview: vi.fn(),
   getPersonalGrowthEvalGate: vi.fn(),
+  getAdaptiveHarnessGate: vi.fn(),
 }))
 
 vi.mock('@/api/growth', () => mocks)
@@ -95,6 +96,23 @@ describe('GrowthScorecardPanel', () => {
       model_suggestions: [],
       markdown_brief: '# Growth Review (7d)',
     })
+    mocks.getAdaptiveHarnessGate.mockResolvedValue({
+      version: 1,
+      status: 'awaiting_opt_in',
+      allowed: false,
+      eligible: true,
+      opted_in: false,
+      reason: 'offline gates passed; set XHS_ADAPTIVE_HARNESS=1',
+      gates_passed: {
+        voice_fidelity: true,
+        grounding_rate: true,
+        native_fit: true,
+        compliance_zero_leak: true,
+      },
+      failed_gates: [],
+      default_policy_unchanged: true,
+      env_flag: 'XHS_ADAPTIVE_HARNESS',
+    })
   })
 
   it('shows honest empty states, eval gate pass chip, and generates periodic review', async () => {
@@ -109,6 +127,7 @@ describe('GrowthScorecardPanel', () => {
     expect(wrapper.text()).toContain(en.growth.noDataYet)
     expect(wrapper.text()).toContain('no_captures_or_model_evidence')
     expect(wrapper.text()).toContain(en.growth.harnessEligible)
+    expect(wrapper.text()).toContain(en.growth.adaptiveStatus.awaiting_opt_in)
 
     const genBtn = wrapper.findAll('button').find(b => b.text().includes(en.growth.generateReviewBtn))
     expect(genBtn).toBeTruthy()

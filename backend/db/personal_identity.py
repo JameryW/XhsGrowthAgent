@@ -28,6 +28,7 @@ __all__ = [
     "get_personal_identity",
     "get_personal_identity_by_owner",
     "list_channel_bindings",
+    "list_personal_identities",
     "sync_xhs_account_bindings",
     "unbind_channel",
     "update_channel_binding",
@@ -273,6 +274,28 @@ async def get_personal_identity_by_owner(owner_user_id: str) -> PersonalIdentity
             )
             row = await cur.fetchone()
     return _identity_from_dict(row) if row else None
+
+
+async def list_personal_identities(limit: int = 500) -> list[PersonalIdentityRow]:
+    """Return personal identities in creation order (bounded) for runtime jobs."""
+    bounded = max(1, min(2000, int(limit)))
+    if not is_pool_ready():
+        rows = sorted(
+            _mem_identities.values(),
+            key=lambda item: (item.created_at, item.person_id),
+        )
+        return rows[:bounded]
+    pool = get_pool()
+    async with pool.connection() as conn:
+        from psycopg.rows import dict_row
+
+        async with conn.cursor(row_factory=dict_row) as cur:
+            await cur.execute(
+                "SELECT * FROM personal_identities ORDER BY created_at ASC, person_id ASC LIMIT %s",
+                (bounded,),
+            )
+            rows = await cur.fetchall()
+    return [_identity_from_dict(row) for row in rows]
 
 
 async def update_personal_identity(

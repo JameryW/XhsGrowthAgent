@@ -41,11 +41,16 @@ import registerCreatorAnalysis from "./tools/creator_analysis.js";
 import registerCreatorSuggestions from "./tools/creator_suggestions.js";
 import registerCreatorQuality from "./tools/creator_quality.js";
 import registerSystemHealth from "./tools/system_health.js";
+import registerCaptureCreate from "./tools/capture_create.js";
+import registerCaptureDistill from "./tools/capture_distill.js";
+import registerCaptureList from "./tools/capture_list.js";
+import registerCaptureProposals from "./tools/capture_proposals.js";
 
 import registerXhsCommand from "./commands/xhs.js";
 import registerXhsReviewCommand from "./commands/xhs_review.js";
 import registerXhsAnalyticsCommand from "./commands/xhs_analytics.js";
 import registerXhsEvaluateCommand from "./commands/xhs_evaluate.js";
+import registerXhsCaptureCommand from "./commands/xhs_capture.js";
 
 import registerEvents from "./events.js";
 
@@ -109,9 +114,16 @@ export default function xhsagentExt(pi: ExtensionAPI) {
   // System tools
   registerSystemHealth(pi);
 
+  // Personal Growth Capture Inbox tools (available in every mode)
+  registerCaptureCreate(pi);
+  registerCaptureDistill(pi);
+  registerCaptureList(pi);
+  registerCaptureProposals(pi);
+
   // Commands
   registerXhsCommand(pi);
   registerXhsAnalyticsCommand(pi);
+  registerXhsCaptureCommand(pi);
   if (!isFreeCreationMode) {
     registerXhsReviewCommand(pi);
     registerXhsEvaluateCommand(pi);

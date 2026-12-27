@@ -242,6 +242,12 @@ GATE_SPECS: tuple[GateSpec, ...] = (
         "governance",
         "发布后义务账本：审批时记录置顶评论 / 10 次快照 / 蒲公英回执的到期义务",
     ),
+    GateSpec(
+        "adaptive_harness",
+        "XHS_ADAPTIVE_HARNESS",
+        "governance",
+        "Adaptive Harness 激活门：离线四门禁通过后仍需显式 opt-in 才允许 A/B 变体实验",
+    ),
 )
 
 

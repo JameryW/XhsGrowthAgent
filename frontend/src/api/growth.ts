@@ -49,6 +49,19 @@ export interface PersonalGrowthEvalGate {
   adaptive_harness_eligible: boolean
 }
 
+export interface AdaptiveHarnessGate {
+  version: number
+  status: 'blocked_gate_failed' | 'awaiting_opt_in' | 'enabled_for_ab'
+  allowed: boolean
+  eligible: boolean
+  opted_in: boolean
+  reason: string
+  gates_passed: Record<string, boolean>
+  failed_gates: string[]
+  default_policy_unchanged: boolean
+  env_flag: string
+}
+
 export async function getGrowthScorecard(periodDays = 7): Promise<GrowthScorecard> {
   return client.get('/growth/scorecard', {
     params: { period_days: periodDays },
@@ -73,4 +86,8 @@ export async function generatePeriodicReview(periodDays = 7): Promise<PeriodicRe
 
 export async function getPersonalGrowthEvalGate(): Promise<PersonalGrowthEvalGate> {
   return client.get('/growth/eval-gate', { suppressToast: true })
+}
+
+export async function getAdaptiveHarnessGate(): Promise<AdaptiveHarnessGate> {
+  return client.get('/growth/adaptive-harness', { suppressToast: true })
 }

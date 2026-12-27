@@ -1,0 +1,42 @@
+"""Static contract tests for the omp Capture Inbox entry points (M5-2)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+SRC = (
+    Path(__file__).resolve().parents[3] / "backend" / "omp" / "extensions" / "xhsagent-ext" / "src"
+)
+
+
+def test_omp_extension_registers_capture_tools_and_command() -> None:
+    index = (SRC / "index.ts").read_text(encoding="utf-8")
+    assert 'from "./tools/capture_create.js"' in index
+    assert 'from "./tools/capture_distill.js"' in index
+    assert 'from "./tools/capture_list.js"' in index
+    assert 'from "./tools/capture_proposals.js"' in index
+    assert 'from "./commands/xhs_capture.js"' in index
+    assert "registerCaptureCreate(pi)" in index
+    assert "registerCaptureDistill(pi)" in index
+    assert "registerCaptureList(pi)" in index
+    assert "registerCaptureProposals(pi)" in index
+    assert "registerXhsCaptureCommand(pi)" in index
+
+
+def test_capture_tools_target_capture_inbox_endpoints() -> None:
+    create = (SRC / "tools" / "capture_create.ts").read_text(encoding="utf-8")
+    distill = (SRC / "tools" / "capture_distill.ts").read_text(encoding="utf-8")
+    listing = (SRC / "tools" / "capture_list.ts").read_text(encoding="utf-8")
+    proposals = (SRC / "tools" / "capture_proposals.ts").read_text(encoding="utf-8")
+    command = (SRC / "commands" / "xhs_capture.ts").read_text(encoding="utf-8")
+
+    assert 'name: "xhs_capture"' in create
+    assert 'post("/captures", body)' in create
+    assert 'name: "xhs_capture_distill"' in distill
+    assert "/captures/${encodeURIComponent(params.capture_id)}/distill" in distill
+    assert 'name: "xhs_capture_list"' in listing
+    assert 'get("/captures", query)' in listing
+    assert 'name: "xhs_capture_proposals"' in proposals
+    assert 'get("/captures/proposals"' in proposals
+    assert 'registerCommand("xhs-capture"' in command
+    assert 'post("/captures"' in command

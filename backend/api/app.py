@@ -1509,6 +1509,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await _close_dev_sqlite_checkpointer(getattr(app.state, "graph", None))
         raise
 
+    from backend.scheduler.runtime import start_scheduler_runtime
+
+    growth_scheduler_task = start_scheduler_runtime(app)
     yield
     # ── Cleanup ──
     # Graceful drain first (arXiv:2610.34620 mid-drain contract): stop taking
@@ -1536,6 +1539,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         takeover_task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await takeover_task
+
+    from backend.scheduler.runtime import stop_scheduler_runtime
+
+    await stop_scheduler_runtime(growth_scheduler_task)
 
     # Stop omp bridge manager
     if getattr(app.state, "omp_bridge_manager", None):

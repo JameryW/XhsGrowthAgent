@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from backend.channels.knowledge.adapter import KnowledgeVaultAdapter
 from backend.channels.own_site.adapter import OwnSiteChannelAdapter
+from backend.channels.podcast.adapter import PodcastChannelAdapter
 from backend.channels.protocol import ChannelAdapter, ChannelPlatform
 from backend.channels.short_insight.adapter import ShortInsightChannelAdapter
+from backend.channels.video.adapter import VideoChannelAdapter
 from backend.channels.wechat_mp.adapter import WechatMpChannelAdapter
 from backend.channels.xhs.adapter import XhsChannelAdapter
 
@@ -52,5 +55,9 @@ def get_default_channel_registry() -> ChannelRegistry:
         reg.register(WechatMpChannelAdapter())
         reg.register(ShortInsightChannelAdapter("jike"))
         reg.register(ShortInsightChannelAdapter("x"))
+        reg.register(PodcastChannelAdapter())
+        reg.register(VideoChannelAdapter())
+        reg.register(KnowledgeVaultAdapter("notion"))
+        reg.register(KnowledgeVaultAdapter("obsidian"))
         _DEFAULT_REGISTRY = reg
     return _DEFAULT_REGISTRY

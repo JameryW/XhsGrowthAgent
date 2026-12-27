@@ -15,6 +15,7 @@ from backend.db.growth_scorecard import (
     list_scorecard_snapshots,
     new_snapshot_id,
 )
+from backend.services.adaptive_harness_gate import evaluate_adaptive_harness_gate
 from backend.services.growth_scorecard import compute_growth_scorecard
 from backend.services.periodic_review import generate_periodic_review
 from backend.services.personal_growth_eval import run_personal_growth_eval
@@ -111,4 +112,18 @@ async def get_eval_gate(
     """Run the deterministic offline 4-gate personal growth eval summary."""
     _ = user
     result = await run_personal_growth_eval()
+    return success(data=result)
+
+
+@router.get("/adaptive-harness")
+async def get_adaptive_harness_gate(
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Return the explicit, opt-in Adaptive Harness gate decision.
+
+    Passing the offline gates is necessary but not sufficient: the gate stays
+    closed until ``XHS_ADAPTIVE_HARNESS=1`` is set by the operator.
+    """
+    _ = user
+    result = await evaluate_adaptive_harness_gate()
     return success(data=result)

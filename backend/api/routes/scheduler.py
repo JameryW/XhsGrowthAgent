@@ -12,11 +12,16 @@ from backend.api.errors import APIError, ErrorCode
 from backend.api.responses import ApiResponse, success
 from backend.db.personal_identity import ensure_personal_identity_for_owner
 from backend.scheduler.models import JobKind, JobStatus, QuotaPolicy
+from backend.scheduler.runtime import get_runtime_service
 from backend.scheduler.service import SchedulerService
 from backend.scheduler.store import list_jobs
 
 router = APIRouter()
-_SERVICE = SchedulerService()
+
+
+def _service() -> SchedulerService:
+    """Shared runtime service so manual ticks see production job handlers."""
+    return get_runtime_service()
 
 
 class EnqueueJobRequest(BaseModel):
@@ -54,7 +59,7 @@ async def create_job(
 ) -> ApiResponse[dict[str, Any]]:
     owner_id = str(user["id"]).strip()
     identity = await ensure_personal_identity_for_owner(owner_id)
-    job = await _SERVICE.enqueue(
+    job = await _service().enqueue(
         person_id=identity.person_id,
         owner_user_id=owner_id,
         kind=request.kind,
@@ -73,7 +78,7 @@ async def cancel_job(
     job_id: str,
     user: dict[str, Any] = Depends(get_current_user),
 ) -> ApiResponse[dict[str, Any]]:
-    job = await _SERVICE.cancel(job_id, owner_user_id=str(user["id"]).strip())
+    job = await _service().cancel(job_id, owner_user_id=str(user["id"]).strip())
     if job is None:
         raise APIError(
             code=ErrorCode.WORKFLOW_NOT_FOUND,
@@ -89,8 +94,8 @@ async def get_my_quotas(
 ) -> ApiResponse[dict[str, Any]]:
     owner_id = str(user["id"]).strip()
     identity = await ensure_personal_identity_for_owner(owner_id)
-    policy = await _SERVICE.get_quota(identity.person_id, owner_user_id=owner_id)
-    usage = await _SERVICE.compute_usage(owner_user_id=owner_id)
+    policy = await _service().get_quota(identity.person_id, owner_user_id=owner_id)
+    usage = await _service().compute_usage(owner_user_id=owner_id)
     return success(
         data={
             "policy": policy.model_dump(mode="json"),
@@ -115,7 +120,7 @@ async def put_my_quotas(
         max_concurrent_jobs=request.max_concurrent_jobs,
         daily_llm_budget_usd=request.daily_llm_budget_usd,
     )
-    saved = await _SERVICE.set_quota(policy)
+    saved = await _service().set_quota(policy)
     return success(data=saved.model_dump(mode="json"))
 
 
@@ -123,5 +128,5 @@ async def put_my_quotas(
 async def run_scheduler_tick(
     user: dict[str, Any] = Depends(get_current_user),
 ) -> ApiResponse[list[dict[str, Any]]]:
-    processed = await _SERVICE.tick(str(user["id"]).strip())
+    processed = await _service().tick(str(user["id"]).strip())
     return success(data=[j.model_dump(mode="json") for j in processed])

@@ -17,6 +17,7 @@ __all__ = [
     "get_quota_policy",
     "insert_job",
     "list_jobs",
+    "list_queued_owner_ids",
     "save_job",
     "upsert_quota_policy",
 ]
@@ -181,6 +182,23 @@ async def list_jobs(
     return [ScheduledJob.model_validate_json(str(r[0])) for r in db_rows]
 
 
+async def list_queued_owner_ids(limit: int = 500) -> list[str]:
+    """Distinct owners that currently have queued work, for the runtime loop."""
+    bounded = max(1, min(2000, int(limit)))
+    if not is_pool_ready():
+        owners = {job.owner_user_id for job in _mem_jobs.values() if job.status is JobStatus.QUEUED}
+        return sorted(owners)[:bounded]
+    pool = get_pool()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            "SELECT DISTINCT owner_user_id FROM scheduled_jobs "
+            "WHERE status = %s ORDER BY owner_user_id ASC LIMIT %s",
+            (JobStatus.QUEUED.value, bounded),
+        )
+        rows = await cur.fetchall()
+    return [str(row[0]) for row in rows]
+
+
 async def save_job(job: ScheduledJob) -> ScheduledJob:
     now = datetime.now(UTC).isoformat()
     updated = job.model_copy(update={"updated_at": now})
@@ -261,9 +279,7 @@ async def delete_person_scheduler_data(person_id: str, *, owner_user_id: str) ->
         removed = 0
         async with _mem_lock:
             for jid in [
-                k
-                for k, v in _mem_jobs.items()
-                if v.person_id == pid and v.owner_user_id == owner
+                k for k, v in _mem_jobs.items() if v.person_id == pid and v.owner_user_id == owner
             ]:
                 del _mem_jobs[jid]
                 removed += 1

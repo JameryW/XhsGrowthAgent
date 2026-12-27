@@ -6,9 +6,11 @@ import { useToastStore } from '@/stores'
 import {
   createScorecardSnapshot,
   generatePeriodicReview,
+  getAdaptiveHarnessGate,
   getGrowthScorecard,
   getPersonalGrowthEvalGate,
   listPeriodicReviews,
+  type AdaptiveHarnessGate,
   type GrowthScorecard,
   type PeriodicReview,
   type PersonalGrowthEvalGate,
@@ -21,6 +23,7 @@ const periodDays = ref<7 | 30>(7)
 const scorecard = ref<GrowthScorecard | null>(null)
 const reviews = ref<PeriodicReview[]>([])
 const evalGate = ref<PersonalGrowthEvalGate | null>(null)
+const adaptiveGate = ref<AdaptiveHarnessGate | null>(null)
 const isLoading = ref(false)
 const isGenerating = ref(false)
 const isSnapshotting = ref(false)
@@ -35,14 +38,16 @@ const latestReview = computed(() => reviews.value[0] || null)
 async function loadAll() {
   isLoading.value = true
   try {
-    const [scRes, revRes, gateRes] = await Promise.allSettled([
+    const [scRes, revRes, gateRes, adaptiveRes] = await Promise.allSettled([
       getGrowthScorecard(periodDays.value),
       listPeriodicReviews(5),
       getPersonalGrowthEvalGate(),
+      getAdaptiveHarnessGate(),
     ])
     scorecard.value = scRes.status === 'fulfilled' ? scRes.value : null
     reviews.value = revRes.status === 'fulfilled' ? revRes.value : []
     evalGate.value = gateRes.status === 'fulfilled' ? gateRes.value : null
+    adaptiveGate.value = adaptiveRes.status === 'fulfilled' ? adaptiveRes.value : null
   } finally {
     isLoading.value = false
   }
@@ -186,6 +191,15 @@ onMounted(() => {
             {{ gate.score.toFixed(2) }} / ≥ {{ gate.threshold.toFixed(2) }}
           </div>
         </div>
+      </div>
+      <div
+        v-if="adaptiveGate"
+        class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--studio-line)] bg-[var(--studio-surface)] px-3 py-2 text-xs"
+      >
+        <span class="text-[var(--studio-ink-soft)]">{{ t('growth.adaptiveGateLabel') }}</span>
+        <span class="studio-chip" :class="adaptiveGate.allowed ? 'studio-chip-pine' : 'studio-chip-plum'">
+          {{ t(`growth.adaptiveStatus.${adaptiveGate.status}`) }}
+        </span>
       </div>
     </div>
 

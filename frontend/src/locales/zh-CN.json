@@ -3411,6 +3411,12 @@
     "evalGateTitle": "离线四门禁评测（Adaptive Harness 准入）",
     "harnessEligible": "四门禁全通过 · 允许启用",
     "harnessBlocked": "存在未通过门禁 · 已锁定",
+    "adaptiveGateLabel": "Adaptive Harness 激活门（需显式 opt-in）",
+    "adaptiveStatus": {
+      "blocked_gate_failed": "离线门禁未通过 · 已锁定",
+      "awaiting_opt_in": "等待显式启用",
+      "enabled_for_ab": "已显式启用 · 仅限 A/B 变体"
+    },
     "latestReviewTitle": "最新周期复盘简报（只读，不自动修改个人模型）",
     "dimensions": {
       "cognitive_compounding": "认知复利",
