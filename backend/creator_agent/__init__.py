@@ -5,6 +5,13 @@ from backend.creator_agent.dataset import (
     build_decision_dataset_page,
     project_decision_dataset,
 )
+from backend.creator_agent.digital_twin import (
+    DigitalTwinCitation,
+    DigitalTwinRequest,
+    DigitalTwinResponse,
+    DigitalTwinStatus,
+    ask_digital_twin,
+)
 from backend.creator_agent.execution import (
     PUBLISH_CAPABILITY,
     PublishContent,
@@ -177,6 +184,11 @@ __all__ = [
     "DecisionRecord",
     "DecisionRequest",
     "DecisionStatus",
+    "DigitalTwinCitation",
+    "DigitalTwinRequest",
+    "DigitalTwinResponse",
+    "DigitalTwinStatus",
+    "ask_digital_twin",
     "decode_decision_dataset_cursor",
     "decode_dataset_cursor",
     "Evidence",

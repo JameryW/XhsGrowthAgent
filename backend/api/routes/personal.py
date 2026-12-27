@@ -195,3 +195,58 @@ async def delete_my_channel(
     if not deleted:
         raise _channel_not_found(channel_id)
     return success(data={"deleted": True, "channel_id": channel_id})
+
+
+class ErasePersonRequest(BaseModel):
+    confirm_person_id: str = Field(min_length=1, max_length=128)
+
+
+@router.post("/archive/export")
+async def export_my_archive(
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Export a portable SHA-256-checksummed JSON+Markdown archive for the caller."""
+    from backend.services.personal_archive import (
+        export_personal_archive,
+        verify_personal_archive,
+    )
+
+    owner_id = str(user["id"]).strip()
+    archive = await export_personal_archive(owner_user_id=owner_id)
+    verification = verify_personal_archive(archive)
+    return success(data={"archive": archive, "verification": verification})
+
+
+@router.delete("/channels/{channel_id}/erase")
+async def erase_my_channel(
+    channel_id: str,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Erase one channel's derived data and binding while preserving other channels."""
+    from backend.services.personal_archive import erase_channel_data
+
+    owner_id = str(user["id"]).strip()
+    try:
+        report = await erase_channel_data(owner_user_id=owner_id, channel_id=channel_id)
+    except LookupError as exc:
+        raise _channel_not_found(channel_id) from exc
+    return success(data=report)
+
+
+@router.delete("/erase")
+async def erase_me(
+    request: ErasePersonRequest,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Erase all personal data after exact ``confirm_person_id`` confirmation."""
+    from backend.services.personal_archive import erase_person_data
+
+    owner_id = str(user["id"]).strip()
+    try:
+        report = await erase_person_data(
+            owner_user_id=owner_id,
+            confirm_person_id=request.confirm_person_id,
+        )
+    except ValueError as exc:
+        raise ValidationError("confirm_person_id", str(exc)) from exc
+    return success(data=report)

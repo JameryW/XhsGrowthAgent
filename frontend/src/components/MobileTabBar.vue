@@ -39,7 +39,7 @@ const tabs = computed(() => [
 ])
 
 const currentPath = computed(() => route.path)
-const moreActive = computed(() => ['/brain', '/settings', '/analytics', '/evaluation', '/history'].some(path => currentPath.value === path || currentPath.value.startsWith(`${path}/`)))
+const moreActive = computed(() => ['/brain', '/audience', '/settings', '/analytics', '/evaluation', '/history'].some(path => currentPath.value === path || currentPath.value.startsWith(`${path}/`)))
 const isActiveTab = (path: string) => currentPath.value === path || currentPath.value.startsWith(`${path}/`)
 const activeAccountName = computed(() => accountsStore.activeAccount?.name || t('nav.accountSelect'))
 const accountInitial = computed(() => accountsStore.activeAccount?.name?.trim().slice(0, 1).toUpperCase() || t('nav.accountInitialFallback'))
@@ -237,6 +237,16 @@ const handleLogout = async () => {
         >
           <AppIcon name="Brain" size="sm" variant="cyan" aria-hidden="true" />
           <span>{{ t('nav.brain') }}</span>
+        </button>
+        <button
+          type="button"
+          class="dark-explicit flex min-h-11 w-full items-center gap-2 px-4 py-3 text-left text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+          @mouseenter="warmNavPath('/audience')"
+          @focus="warmNavPath('/audience')"
+          @click="navigate('/audience')"
+        >
+          <AppIcon name="Users" size="sm" variant="peach" aria-hidden="true" />
+          <span>{{ t('nav.audience') }}</span>
         </button>
         <button
           type="button"

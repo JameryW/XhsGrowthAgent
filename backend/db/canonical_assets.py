@@ -347,3 +347,73 @@ async def update_distribution_run(
             (updated.status, _dump(updated), now, updated.run_id, owner_user_id),
         )
     return updated
+
+
+async def delete_channel_canonical_data(
+    person_id: str,
+    channel_id: str,
+    *,
+    owner_user_id: str,
+) -> int:
+    """Delete distribution runs scoped to a single channel (retaining canonical assets)."""
+    pid = (person_id or "").strip()
+    cid = (channel_id or "").strip()
+    owner = (owner_user_id or "").strip()
+    if not pid or not cid or not owner:
+        return 0
+    if not is_pool_ready():
+        removed = 0
+        async with _mem_lock:
+            for rid in [
+                k
+                for k, v in _mem_runs.items()
+                if v.person_id == pid and v.channel_id == cid and v.owner_user_id == owner
+            ]:
+                del _mem_runs[rid]
+                removed += 1
+        return removed
+    pool = get_pool()
+    async with pool.connection() as conn:
+        cur = await conn.execute(
+            "DELETE FROM channel_distribution_runs "
+            "WHERE person_id = %s AND channel_id = %s AND owner_user_id = %s",
+            (pid, cid, owner),
+        )
+    return int(cur.rowcount or 0)
+
+
+async def delete_person_canonical_assets(person_id: str, *, owner_user_id: str) -> int:
+    """Delete all canonical assets and distribution runs owned by ``person_id``."""
+    pid = (person_id or "").strip()
+    owner = (owner_user_id or "").strip()
+    if not pid or not owner:
+        return 0
+    if not is_pool_ready():
+        removed = 0
+        async with _mem_lock:
+            for rid in [
+                k
+                for k, v in _mem_runs.items()
+                if v.person_id == pid and v.owner_user_id == owner
+            ]:
+                del _mem_runs[rid]
+                removed += 1
+            for aid in [
+                k
+                for k, v in _mem_assets.items()
+                if v.person_id == pid and v.owner_user_id == owner
+            ]:
+                del _mem_assets[aid]
+                removed += 1
+        return removed
+    pool = get_pool()
+    async with pool.connection() as conn:
+        c1 = await conn.execute(
+            "DELETE FROM channel_distribution_runs WHERE person_id = %s AND owner_user_id = %s",
+            (pid, owner),
+        )
+        c2 = await conn.execute(
+            "DELETE FROM canonical_assets WHERE person_id = %s AND owner_user_id = %s",
+            (pid, owner),
+        )
+    return int((c1.rowcount or 0) + (c2.rowcount or 0))

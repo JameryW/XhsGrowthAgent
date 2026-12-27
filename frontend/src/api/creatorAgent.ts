@@ -21,6 +21,7 @@ export type ActionCapability =
 export type ActionStatus =
   | 'pending_confirmation'
   | 'confirmed'
+  | 'cancelled'
   | 'rejected'
   | 'executed'
   | 'failed'
@@ -217,11 +218,15 @@ export interface RelationshipMemory {
   account_id: string
   audience_id: string
   interaction_count: number
-  summary: string
-  preferred_topics: string[]
-  last_decision_id: string | null
-  last_outcome: string | null
-  updated_at: string
+  summary?: string
+  preferred_topics?: string[]
+  last_decision_id?: string | null
+  last_outcome?: string | null
+  updated_at?: string
+  accepted_candidate_ids?: string[]
+  rejected_candidate_ids?: string[]
+  latest_correction?: string
+  last_interaction_at?: string
 }
 
 export interface ActionIntent {
@@ -383,6 +388,25 @@ export async function getRelationship(
   })
 }
 
+export async function exportAudienceMember(
+  accountId: string,
+  audienceId: string,
+): Promise<Record<string, unknown>> {
+  return client.get(`/creator-agent/audience/${encodeURIComponent(audienceId)}/export`, {
+    params: { account_id: accountId },
+    suppressToast: true,
+  })
+}
+
+export async function deleteAudienceMember(
+  accountId: string,
+  audienceId: string,
+): Promise<Record<string, unknown>> {
+  return client.delete(`/creator-agent/audience/${encodeURIComponent(audienceId)}`, {
+    params: { account_id: accountId },
+  })
+}
+
 export async function listActions(
   accountId: string,
   status?: ActionStatus,
@@ -396,7 +420,7 @@ export async function listActions(
 export async function resolveAction(
   accountId: string,
   actionId: string,
-  disposition: 'confirmed' | 'rejected',
+  disposition: 'confirmed' | 'cancelled',
 ): Promise<ActionIntent> {
   return client.post(`/creator-agent/actions/${encodeURIComponent(actionId)}/resolve`, {
     account_id: accountId,

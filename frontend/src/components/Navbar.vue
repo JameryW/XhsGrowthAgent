@@ -85,6 +85,13 @@ const navSections = computed<NavSection[]>(() => [
         hint: t('nav.hints.brain'),
         color: 'cyan',
       },
+      {
+        path: '/audience',
+        icon: 'Users',
+        label: t('nav.audience'),
+        hint: t('nav.hints.audience'),
+        color: 'peach',
+      },
     ],
   },
   {

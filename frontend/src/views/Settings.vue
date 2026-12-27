@@ -6,6 +6,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import AcceptanceSignoffPanel from '@/components/settings/AcceptanceSignoffPanel.vue'
 import ChannelsGovernancePanel from '@/components/settings/ChannelsGovernancePanel.vue'
+import DataSovereigntyPanel from '@/components/settings/DataSovereigntyPanel.vue'
 import ConsoleUsersPanel from '@/components/settings/ConsoleUsersPanel.vue'
 import XhsAccountsPanel from '@/components/settings/XhsAccountsPanel.vue'
 import SystemConfigPanel from '@/components/settings/SystemConfigPanel.vue'
@@ -115,7 +116,11 @@ const currentTab = computed(() => TABS.find(t => t.id === activeTab.value)!)
       <main class="settings-content min-w-0 flex-1">
         <ConsoleUsersPanel v-if="currentTab.id === 'console-users'" />
         <XhsAccountsPanel v-else-if="currentTab.id === 'xhs-accounts'" />
-        <ChannelsGovernancePanel v-else-if="currentTab.id === 'channels-governance'" />
+        <ChannelsGovernancePanel v-else-if="currentTab.id === 'channels-governance'">
+          <template #sovereignty>
+            <DataSovereigntyPanel />
+          </template>
+        </ChannelsGovernancePanel>
         <SystemConfigPanel v-else-if="currentTab.id === 'system-config'" />
         <PublicUxTelemetryPanel v-else-if="currentTab.id === 'public-ux-telemetry'" />
         <SafetyGatesPanel v-else-if="currentTab.id === 'safety-gates'" />

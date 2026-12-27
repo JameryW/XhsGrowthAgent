@@ -57,6 +57,12 @@ const router = createRouter({
       meta: { transition: 'fade-slide', requiresAuth: true },
     },
     {
+      path: '/audience',
+      name: 'audience',
+      component: () => import('@/views/AudienceView.vue'),
+      meta: { transition: 'fade-slide', requiresAuth: true },
+    },
+    {
       path: '/analytics',
       name: 'analytics',
       component: () => import('@/views/Analytics.vue'),

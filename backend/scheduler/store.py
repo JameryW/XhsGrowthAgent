@@ -249,3 +249,37 @@ async def upsert_quota_policy(policy: QuotaPolicy) -> QuotaPolicy:
             (updated.person_id, updated.owner_user_id, _dump(updated), now),
         )
     return updated
+
+
+async def delete_person_scheduler_data(person_id: str, *, owner_user_id: str) -> int:
+    """Delete all scheduled jobs and quota policies owned by ``person_id``."""
+    pid = (person_id or "").strip()
+    owner = (owner_user_id or "").strip()
+    if not pid or not owner:
+        return 0
+    if not is_pool_ready():
+        removed = 0
+        async with _mem_lock:
+            for jid in [
+                k
+                for k, v in _mem_jobs.items()
+                if v.person_id == pid and v.owner_user_id == owner
+            ]:
+                del _mem_jobs[jid]
+                removed += 1
+            existing_q = _mem_quotas.get(pid)
+            if existing_q is not None and existing_q.owner_user_id == owner:
+                del _mem_quotas[pid]
+                removed += 1
+        return removed
+    pool = get_pool()
+    async with pool.connection() as conn:
+        c1 = await conn.execute(
+            "DELETE FROM scheduled_jobs WHERE person_id = %s AND owner_user_id = %s",
+            (pid, owner),
+        )
+        c2 = await conn.execute(
+            "DELETE FROM quota_policies WHERE person_id = %s AND owner_user_id = %s",
+            (pid, owner),
+        )
+    return int((c1.rowcount or 0) + (c2.rowcount or 0))

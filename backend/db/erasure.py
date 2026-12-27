@@ -28,9 +28,13 @@ logger = logging.getLogger("xhs_growth.db.erasure")
 
 __all__ = [
     "ACCOUNT_TABLES",
+    "CHANNEL_SCOPED_TABLES",
+    "PERSONAL_TABLES",
     "THREAD_TABLES",
     "list_thread_ids_for_account",
     "purge_account_rows",
+    "purge_channel_rows",
+    "purge_person_rows",
     "purge_thread_rows",
 ]
 
@@ -61,6 +65,25 @@ THREAD_TABLES: tuple[str, ...] = (
     "evaluator_samples",
     "execution_leases",
     "engagement_effects",
+)
+
+#: Tables scoped by ``(person_id, channel_id)`` for single-channel erasure (M3-3).
+CHANNEL_SCOPED_TABLES: tuple[str, ...] = (
+    "channel_distribution_runs",
+    "channel_bindings",
+)
+
+#: Tables holding Personal Growth Engine rows keyed by ``person_id`` (identity deleted last).
+PERSONAL_TABLES: tuple[str, ...] = (
+    "channel_distribution_runs",
+    "canonical_assets",
+    "capture_items",
+    "scheduled_jobs",
+    "quota_policies",
+    "growth_scorecard_snapshots",
+    "periodic_growth_reviews",
+    "channel_bindings",
+    "personal_identities",
 )
 
 
@@ -186,4 +209,47 @@ async def purge_account_rows(account_id: str) -> dict[str, int]:
         deleted["workflows"] = await _delete_count(
             conn, "DELETE FROM workflows WHERE account_id = %s", (account_id,)
         )
+    return deleted
+
+
+async def purge_channel_rows(person_id: str, channel_id: str) -> dict[str, int]:
+    """Delete channel-scoped Personal Growth rows for ``(person_id, channel_id)``."""
+    pid = (person_id or "").strip()
+    cid = (channel_id or "").strip()
+    if not pid or not cid or not is_pool_ready():
+        return {}
+    pool = get_pool()
+    deleted: dict[str, int] = {}
+    async with pool.connection() as conn:
+        existing = await _existing_tables(conn, CHANNEL_SCOPED_TABLES)
+        for table in CHANNEL_SCOPED_TABLES:
+            if table not in existing:
+                continue
+            removed = await _delete_count(
+                conn,
+                f"DELETE FROM {table} WHERE person_id = %s AND channel_id = %s",
+                (pid, cid),
+            )
+            if removed:
+                deleted[table] = removed
+    return deleted
+
+
+async def purge_person_rows(person_id: str) -> dict[str, int]:
+    """Delete all Personal Growth Engine rows for ``person_id`` (identity deleted last)."""
+    pid = (person_id or "").strip()
+    if not pid or not is_pool_ready():
+        return {}
+    pool = get_pool()
+    deleted: dict[str, int] = {}
+    async with pool.connection() as conn:
+        existing = await _existing_tables(conn, PERSONAL_TABLES)
+        for table in PERSONAL_TABLES:
+            if table not in existing:
+                continue
+            removed = await _delete_count(
+                conn, f"DELETE FROM {table} WHERE person_id = %s", (pid,)
+            )
+            if removed:
+                deleted[table] = removed
     return deleted

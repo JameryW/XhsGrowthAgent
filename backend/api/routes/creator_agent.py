@@ -756,3 +756,28 @@ async def get_creator_evidence(
     if entry is None:
         raise CreatorEvidenceNotFoundError(evidence_id)
     return success(data=entry.model_dump(mode="json"))
+
+
+@router.post("/digital-twin/ask")
+async def ask_creator_digital_twin(
+    request: dict[str, Any],
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Query the evidence-grounded Digital Twin for an owned account."""
+    from backend.creator_agent.digital_twin import DigitalTwinRequest, ask_digital_twin
+
+    try:
+        parsed = DigitalTwinRequest.model_validate(request)
+    except Exception as exc:
+        raise ValidationError("digital_twin", str(exc)) from exc
+    account_id = parsed.account_id.strip()
+    await require_owned_account(str(user["id"]), account_id)
+    try:
+        response = await ask_digital_twin(_advisor(), parsed)
+    except CreatorModelMissingError as exc:
+        raise CreatorModelNotFoundError(account_id) from exc
+    except DecisionRecordMissingError as exc:
+        raise CreatorDecisionNotFoundError(str(exc)) from exc
+    except ActionValidationError as exc:
+        raise ValidationError("propose_action_kind", str(exc)) from exc
+    return success(data=response.model_dump(mode="json"))

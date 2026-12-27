@@ -316,3 +316,29 @@ async def delete_capture_item(capture_id: str, *, owner_user_id: str) -> bool:
             (cid, owner),
         )
     return cur.rowcount == 1
+
+
+async def delete_person_captures(person_id: str, *, owner_user_id: str) -> int:
+    """Delete every capture owned by ``person_id`` (memory or Postgres)."""
+    pid = (person_id or "").strip()
+    owner = (owner_user_id or "").strip()
+    if not pid or not owner:
+        return 0
+    if not is_pool_ready():
+        removed = 0
+        async with _mem_lock:
+            for cid in [
+                k
+                for k, v in _mem_captures.items()
+                if v.person_id == pid and v.owner_user_id == owner
+            ]:
+                del _mem_captures[cid]
+                removed += 1
+        return removed
+    pool = get_pool()
+    async with pool.connection() as conn:
+        cur = await conn.execute(
+            "DELETE FROM capture_items WHERE person_id = %s AND owner_user_id = %s",
+            (pid, owner),
+        )
+    return int(cur.rowcount or 0)

@@ -630,3 +630,38 @@ async def sync_xhs_account_bindings(
         )
         results.append(binding)
     return results
+
+
+async def delete_person_identity(person_id: str, *, owner_user_id: str) -> int:
+    """Delete a person's bindings and identity row (memory or Postgres)."""
+    pid = (person_id or "").strip()
+    owner = (owner_user_id or "").strip()
+    if not pid or not owner:
+        return 0
+    if not is_pool_ready():
+        removed = 0
+        async with _mem_lock:
+            for cid in [
+                k
+                for k, v in _mem_channels.items()
+                if v.person_id == pid and v.owner_user_id == owner
+            ]:
+                del _mem_channels[cid]
+                removed += 1
+            ident = _mem_identities.get(pid)
+            if ident is not None and ident.owner_user_id == owner:
+                del _mem_identities[pid]
+                _mem_owner_index.pop(owner, None)
+                removed += 1
+        return removed
+    pool = get_pool()
+    async with pool.connection() as conn:
+        c1 = await conn.execute(
+            "DELETE FROM channel_bindings WHERE person_id = %s AND owner_user_id = %s",
+            (pid, owner),
+        )
+        c2 = await conn.execute(
+            "DELETE FROM personal_identities WHERE person_id = %s AND owner_user_id = %s",
+            (pid, owner),
+        )
+    return int((c1.rowcount or 0) + (c2.rowcount or 0))

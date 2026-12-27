@@ -26,9 +26,10 @@ async def ensure_personal_growth_tables() -> None:
 
 def register_personal_growth_routes(app: FastAPI) -> None:
     """Mount Personal Growth Engine routers onto the FastAPI application."""
-    from backend.api.routes import captures, channels, personal, scheduler
+    from backend.api.routes import captures, channels, mcp, personal, scheduler
 
     app.include_router(personal.router, prefix="/api/personal", tags=["personal"])
     app.include_router(captures.router, prefix="/api/captures", tags=["captures"])
     app.include_router(channels.router, prefix="/api/channels", tags=["channels"])
     app.include_router(scheduler.router, prefix="/api/scheduler", tags=["scheduler"])
+    app.include_router(mcp.router, prefix="/api/mcp", tags=["mcp"])
