@@ -1,4 +1,4 @@
-# XhsGrowthAgent 架构规范
+# Personal Growth OS 架构规范
 
 ## 目录结构规范
 

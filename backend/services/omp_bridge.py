@@ -350,7 +350,7 @@ XHS_HOST_TOOLS: list[dict[str, Any]] = [
         "name": "xhs_system_health",
         "label": "XHS System Health",
         "description": (
-            "Check XhsGrowthAgent system health — "
+            "Check Personal Growth OS system health — "
             "LLM providers, XHS platform, Ripple, database, memory store"
         ),
         "parameters": {"type": "object", "properties": {}},

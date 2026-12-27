@@ -1,5 +1,7 @@
 # 本地部署功能测试与缺陷修复报告（2026-11）
 
+> 说明：本文件是更名前的历史测试报告，文中的 XhsGrowthAgent 为当时产品名称；现产品与仓库已升级为 Personal Growth OS（`JameryW/PersonalGrowthOS`），历史记录保留原貌。
+
 > 范围：在开发者本机（Windows）对 XhsGrowthAgent 做"拉取最新代码 → 本地部署 → 全面功能测试 →
 > 修复所有发现问题"的完整闭环。本文只记录**已实际执行并有输出证据**的结果，便于复核与交接。
 > 提交均在 `origin/main`；本文件本身通过 PR 合并。
@@ -101,7 +103,7 @@ $env:XHS_PG_PARITY_URI='postgresql://postgres:@127.0.0.1:<port>/postgres'
 
 | 项 | 结果 |
 |---|---|
-| CI（GitHub Actions） | run [41865404568](https://github.com/JameryW/XhsGrowthAgent/actions/runs/41865404568) **success**（10/10 job）；此前 `7a5049fa` run 41859697819、`e2df95bc` run 41863073532 均 success |
+| CI（GitHub Actions） | run [41865404568](https://github.com/JameryW/PersonalGrowthOS/actions/runs/41865404568) **success**（10/10 job）；此前 `7a5049fa` run 41859697819、`e2df95bc` run 41863073532 均 success |
 | 生产路径冒烟（默认模型 + 干净 PG） | **28 checks: 28 pass / 0 fail / 0 blocked / 0 skip** |
 | 全 gate 链路（默认模型） | `GATE_CHAIN_OK=True`：9 次状态迁移，timeline 含 `evaluator`/`publisher`，`publish_result.status=mock_published`，225.5s |
 | 额外覆盖 | `paused / evaluator_fail_closed` → `POST /api/workflow/resume {"human_decision":"approve"}` → `completed`（人工恢复路径） |

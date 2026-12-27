@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: XHS Growth Engine API
+  title: Personal Growth OS API
   version: 1.0.0
   description: |
-    API specification for XHS Growth Engine - a LangGraph-based multi-agent system
+    API specification for Personal Growth OS - a LangGraph-based multi-agent system
     for automating content growth on Xiaohongshu (小红书). Orchestrates workflow:
     trend scouting → content strategy → copywriting → visual design → human review
     → publishing → analytics → engagement.

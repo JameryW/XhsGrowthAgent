@@ -2,7 +2,7 @@
 
 默认关闭（``enabled=False``）：不配置 LLM/Embedder 端点时整个集成是零成本的
 no-op，import 也不会发生（SDK 是可选依赖，见 pyproject ``memory-hy`` extra）。
-启用后 XhsGrowthAgent 的记忆体系变成两层：
+启用后 Personal Growth OS 的记忆体系变成两层：
 
 - 既有层：LangGraph BaseStore 命名空间记忆（``backend.memory.store`` /
   ``backend.memory.creative``）——结构化记录，SQL/向量检索。

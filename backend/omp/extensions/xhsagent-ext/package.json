@@ -1,7 +1,7 @@
 {
   "name": "xhsagent-ext",
   "version": "0.1.0",
-  "description": "XhsGrowthAgent domain tools and commands for oh-my-pi",
+  "description": "Personal Growth OS domain tools and commands for oh-my-pi",
   "scripts": {
     "typecheck": "tsc --noEmit"
   },

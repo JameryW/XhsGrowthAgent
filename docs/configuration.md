@@ -1,6 +1,6 @@
 # Configuration Reference
 
-本文档说明 XHS Growth Agent 的所有配置选项。
+本文档说明 Personal Growth OS 的所有配置选项。
 
 ## 环境变量
 

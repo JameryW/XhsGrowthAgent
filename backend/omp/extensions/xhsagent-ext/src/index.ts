@@ -1,8 +1,8 @@
 /**
- * xhsagent-ext — XhsGrowthAgent domain tools and commands for oh-my-pi.
+ * xhsagent-ext — Personal Growth OS domain tools and commands for oh-my-pi.
  *
  * Registers XHS domain tools, commands, and event hooks that connect omp to the
- * XhsGrowthAgent Python API service.
+ * Personal Growth OS Python API service.
  */
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 

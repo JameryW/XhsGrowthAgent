@@ -41,7 +41,7 @@ def _ensure_utf8_console_streams() -> None:
 
 _ensure_utf8_console_streams()
 
-app = typer.Typer(name="xhs-growth", help="小红书增长引擎 Agent")
+app = typer.Typer(name="pgos", help="Personal Growth OS — AI 时代的个人增长操作系统")
 console = Console()
 
 
@@ -152,7 +152,7 @@ def run(
         console.print(Panel(str(exc), title="❌ 合规硬拒绝", style="red"))
         raise typer.Exit(2) from exc
 
-    console.print(Panel("🚀 小红书增长引擎", style="bold green"))
+    console.print(Panel("🚀 Personal Growth OS · 个人增长操作系统", style="bold green"))
 
     async def _run() -> None:
         from backend.graph.builder import dev_graph
@@ -669,14 +669,17 @@ def version() -> None:
     from importlib.metadata import version as get_version
 
     try:
-        v = get_version("xhs-growth-engine")
+        v = get_version("personal-growth-os")
     except Exception:
-        v = "0.1.0 (dev)"
+        try:
+            v = get_version("xhs-growth-engine")
+        except Exception:
+            v = "0.1.0 (dev)"
 
     console.print(
         Panel(
             f"版本: {v}\nPython: 3.11+",
-            title="📦 XhsGrowthEngine",
+            title="📦 Personal Growth OS",
             style="bold green",
         )
     )

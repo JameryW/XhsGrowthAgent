@@ -1,4 +1,4 @@
-"""小红书增长引擎 — Multi-agent system for XHS content growth.
+"""Personal Growth OS（个人增长操作系统）— AI-era personal growth engine.
 
 核心模块:
 - graph: LangGraph 工作流构建

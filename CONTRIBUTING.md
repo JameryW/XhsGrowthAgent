@@ -1,14 +1,14 @@
-# Contributing to XHS Growth Agent
+# Contributing to Personal Growth OS
 
-感谢你对 XHS Growth Agent 的贡献兴趣！本文档说明如何参与项目开发。
+感谢你对 Personal Growth OS 的贡献兴趣！本文档说明如何参与项目开发。
 
 ## 开发环境设置
 
 ### 1. 克隆仓库
 
 ```bash
-git clone https://github.com/JameryW/XhsGrowthAgent.git
-cd XhsGrowthAgent
+git clone https://github.com/JameryW/PersonalGrowthOS.git
+cd PersonalGrowthOS
 ```
 
 ### 2. 安装依赖

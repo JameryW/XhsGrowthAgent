@@ -1,4 +1,4 @@
-"""Ripple tools for XHS Growth Agent."""
+"""Ripple tools for Personal Growth OS."""
 
 from backend.tools.ripple.client import (
     ripple_cancel_simulation,

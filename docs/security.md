@@ -1,6 +1,6 @@
 # 安全注意事项
 
-本文档说明 XHS Growth Agent 的安全考量和最佳实践。
+本文档说明 Personal Growth OS 的安全考量和最佳实践。
 
 ## 环境变量管理
 

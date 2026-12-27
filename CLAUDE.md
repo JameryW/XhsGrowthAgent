@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-XhsGrowthAgent is a LangGraph-based multi-agent system for automating content growth on Xiaohongshu (小红书). It orchestrates a full workflow: trend scouting → content strategy → copywriting → visual design → human review → publishing → analytics → engagement.
+Personal Growth OS is a LangGraph-based multi-agent system for automating content growth on Xiaohongshu (小红书). It orchestrates a full workflow: trend scouting → content strategy → copywriting → visual design → human review → publishing → analytics → engagement.
 
 ## Development Commands
 
@@ -93,7 +93,7 @@ backend/
 ├── config/         # Model routing, prompts
 └── omp/            # oh-my-pi terminal agent extensions
     └── extensions/
-        └── xhsagent-ext/  # XhsGrowthAgent tools for omp TUI
+        └── xhsagent-ext/  # Personal Growth OS tools for omp TUI
 
 frontend/
 ├── src/

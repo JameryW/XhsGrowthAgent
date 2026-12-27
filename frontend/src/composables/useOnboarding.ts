@@ -10,8 +10,8 @@ import { ONBOARDING_STORAGE_KEY } from '@/types/onboarding'
 export const TOUR_STEPS: TourStep[] = [
   {
     step: 1,
-    title: 'Welcome to XhsGrowthAgent',
-    description: 'This tool helps you automate content growth on Xiaohongshu. Let\'s take a quick tour to get you started.',
+    title: 'Welcome to Personal Growth OS',
+    description: 'Personal Growth OS helps you capture, distill, and grow across channels with human approval. Let\'s take a quick tour to get you started.',
     targetElement: '#app',
     position: 'top',
   },

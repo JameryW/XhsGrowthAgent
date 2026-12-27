@@ -1,4 +1,4 @@
-# 从「小红书增长引擎」到「AI 时代个人增长引擎」架构升级路线图
+# 从「小红书增长引擎」到 Personal Growth OS（个人增长操作系统）架构升级路线图
 
 > **文档定位**：本文档是基于本仓库现有代码与架构记录（`CONTEXT.md`、`docs/agent-os-upgrade-2026q4.md`、`docs/creator-agent.md`、`docs/planning.md`、`docs/outcome-learning.md`、`docs/publish-action-protocol.md` 及 ADR-0001 至 ADR-0007）撰写的演进路线图。
 >
@@ -606,7 +606,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M18）
+## 9. 架构升级实施状态矩阵（M0–M19）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -629,3 +629,16 @@ frontend/src/
 | **M16** | 已完成（2026-12-27 续作） | 受控 Adaptive Harness 变体：`GrowthBudgetPolicy` 仅调整 8 个阶段的上下文预算（1500–6000 有界），其余决策继承默认；`XHS_HARNESS_POLICY` / `run_gate --variant` 显式注入；`resolve_controlled_adaptive_policy` + 只读 `GET /api/growth/adaptive-harness/variant` 需离线四门禁 + 显式 opt-in，从不改全局默认策略 | ADR-0025 | `backend/harness/adaptive.py`、`GET /api/growth/adaptive-harness/variant`、`scripts/eval/run_gate.py --variant` | 单轴 diff/预算上下界/门禁放行与阻止/默认策略不变测试、E3 gate 实测 PASS 且仅 context_budgets 变化 |
 | **M17** | 已完成（2026-12-27 续作） | Growth Scorecard 消费渠道指标快照：每渠道取最新快照、仅 `has_data=true` 计入曝光/互动；有 runs 保持旧公式并附加指标明细，仅指标时按广度+互动率（≤8% 归一）或广度评分；前端 Cross-Channel Reach 卡片显示同步指标 chip | ADR-0026 | `backend/services/growth_scorecard.py`、`frontend/src/components/GrowthScorecardPanel.vue` | 每渠道最新/空快照诚实/无 impressions 退化/公式与前端 chip 测试全绿 |
 | **M18** | 已完成（2026-12-27 续作） | CLI 新增 `scorecard`/`reviews`/`generate-review`/`archive-export`/`archive-restore`/`adaptive-harness`（--json、archive dry-run 默认 + --apply）；omp 扩展新增 `xhs_growth_scorecard`、`xhs_growth_reviews`、`xhs_growth_generate_review`、`xhs_adaptive_harness` 与 `/xhs-growth`，复用 api_client 认证/owner 委托 | ADR-0027 | `backend/cli/main.py`、`backend/omp/extensions/xhsagent-ext/src/tools/growth_*.ts`、`backend/omp/extensions/xhsagent-ext/src/tools/adaptive_harness.ts` | CLI 6 命令与 archive 往返/dry-run/篡改测试、omp 静态契约与 tsc 全绿 |
+| **M19** | 已完成（2026-12-27 续作） | 产品与仓库全面升级为 Personal Growth OS：GitHub 仓库更名 `PersonalGrowthOS`、Python 包 `personal-growth-os`、前端包 `personal-growth-os-frontend`、CLI 主名 `pgos`（保留 `xhs-growth` 别名）、API 标题更新；中英文 README 重写并新增品牌横幅；公开 Showcase 升级为新定位与「六大增长平面」双语产品介绍区，全局品牌/SEO/登录/引导文案同步 | ADR-0028 | `README.md`、`README.zh-CN.md`、`pyproject.toml`、`backend/cli/main.py`、`frontend/src/views/Showcase.vue`、`frontend/src/locales/*.json`、`docs/assets/brand/personal-growth-os-banner.svg` | 后端/前端全量回归、CLI 与 omp 契约、OpenAPI/引用校验、i18n 对称与生产构建全绿 |
+
+### M19 品牌与定位升级（2026-12-27）
+
+架构升级完成后，产品实际能力已覆盖个人认知主权、跨渠道表达、受众关系与四维复利，但仓库名、包元数据、README 与公开产品介绍页仍停留在单平台叙事。M19 以兼容方式完成全站定位升级：
+
+- **仓库与产品**：GitHub 仓库更名为 `JameryW/PersonalGrowthOS`，产品名统一为 **Personal Growth OS / 个人增长操作系统**；定位语为「AI 时代的个人增长操作系统」。
+- **元数据**：`pyproject.toml` 发行包改为 `personal-growth-os`，前端包改为 `personal-growth-os-frontend`，FastAPI 标题改为 `Personal Growth OS`；CLI 主命令改为 `pgos`，保留 `xhs-growth` 别名与既有数据/API/环境变量契约。
+- **README**：中英文 README 重写为新产品定位，覆盖六大增长平面、四维计分卡、确定性内核保证、四端入口、架构与快速开始，并嵌入品牌横幅。
+- **产品介绍页**：公开 Showcase 更新 hero、SEO、页脚与全局品牌，新增双语 `#platform` 六大增长平面区块；中文与英文 key 保持完全对称。
+- **兼容承诺**：数据库 schema、API 路由与响应结构、归档格式、`XHS_*` 环境变量、`xhs_*` MCP/omp 工具名、`xhsagent-ext` 目录均不变；旧 GitHub 链接自动跳转，现有数据无需迁移。
+
+验收要求：后端全量 pytest 与 ruff、前端 type-check / i18n check / vitest / build、omp `tsc --noEmit`、文档引用与锚点检查、`pgos --help` 与 `xhs-growth` 别名均通过；仓库远端与本地 `origin/main` 指向 `JameryW/PersonalGrowthOS`。

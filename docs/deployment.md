@@ -1,6 +1,6 @@
 # 生产部署指南
 
-本文档说明如何将 XHS Growth Agent 部署到生产环境。
+本文档说明如何将 Personal Growth OS 部署到生产环境。
 
 ## 架构概览
 

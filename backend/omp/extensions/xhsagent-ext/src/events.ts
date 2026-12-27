@@ -8,11 +8,11 @@ export default function register(pi: ExtensionAPI) {
     const healthy = await checkApiHealth();
     if (!healthy && ctx.hasUI) {
       ctx.ui.notify(
-        "⚠️ XhsGrowthAgent API is not reachable. Run `xhs-growth serve --port 8889` to start it.",
+        "⚠️ Personal Growth OS API is not reachable. Run `xhs-growth serve --port 8889` to start it.",
         "warning",
       );
     }
-    pi.logger.debug("XhsGrowthAgent extension loaded", { apiHealthy: healthy });
+    pi.logger.debug("Personal Growth OS extension loaded", { apiHealthy: healthy });
   });
 
   // ── before_agent_start: inject mode-specific XHS context ──
@@ -20,7 +20,7 @@ export default function register(pi: ExtensionAPI) {
     const isFreeCreationMode = process.env.XHS_AGENT_MODE === "free";
     const systemPrompt = isFreeCreationMode
       ? [
-          "You have access to XhsGrowthAgent tools for Xiaohongshu (小红书) Free Creation mode.",
+          "You have access to Personal Growth OS tools for Xiaohongshu (小红书) Free Creation mode.",
           "Use the thread-less xhs_free_* tools for conversational creation; do not start the fixed workflow from this session.",
           "Commands: /xhs (free creation), /xhs-analytics (view analytics).",
           "",
@@ -33,7 +33,7 @@ export default function register(pi: ExtensionAPI) {
           "Use xhs_system_health to check API status. For imported Creator Center notes, use xhs_creator_stats, xhs_creator_analysis, xhs_creator_suggestions, and xhs_creator_quality.",
         ]
       : [
-          "You have access to XhsGrowthAgent workflow tools for Xiaohongshu (小红书).",
+          "You have access to Personal Growth OS workflow tools for Xiaohongshu (小红书).",
           "Use the fixed workflow tools for workflow sessions; the Free Creation entry is isolated to its own session.",
           "Commands: /xhs-review (review content), /xhs-analytics (view analytics), /xhs-evaluate (run RQGM evaluation).",
           "Use xhs_system_health to check API status and xhs_workflow_list to find workflows.",

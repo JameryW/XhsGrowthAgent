@@ -75,7 +75,7 @@ def _keyword_filter(items: list[Any], keywords: list[str]) -> list[Any]:
 
 
 class MemoryManager:
-    """管理小红书增长引擎的长期记忆"""
+    """管理个人增长操作系统的长期记忆"""
 
     def __init__(self, account_id: str):
         self.account_id = account_id

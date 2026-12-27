@@ -1,4 +1,4 @@
-"""Functional smoke test against a *running* XhsGrowthAgent API instance.
+"""Functional smoke test against a *running* Personal Growth OS API instance.
 
 Why: unit tests mock the FastAPI app, so they cannot catch deployment-level
 breakage (health reporting the wrong providers, a server that boots without its

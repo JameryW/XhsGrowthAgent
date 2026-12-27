@@ -1,6 +1,6 @@
 # Testing Guide
 
-本文档说明 XHS Growth Agent 的测试策略和编写指南。
+本文档说明 Personal Growth OS 的测试策略和编写指南。
 
 ## 测试结构
 

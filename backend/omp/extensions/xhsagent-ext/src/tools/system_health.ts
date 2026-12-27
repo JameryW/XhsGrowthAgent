@@ -20,7 +20,7 @@ export default function register(pi: ExtensionAPI) {
   const tool: ToolDefinition<typeof schema> = {
     name: "xhs_system_health",
     label: "XHS System Health",
-    description: "Check XhsGrowthAgent system health — LLM providers, Ripple, database, memory store",
+    description: "Check Personal Growth OS system health — LLM providers, Ripple, database, memory store",
     parameters: schema,
     async execute(_id, _params, _signal, _onUpdate, _ctx) {
       try {

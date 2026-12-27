@@ -69,6 +69,7 @@ const detailAbortControllers = new Map<string, AbortController>()
 const SHOWCASE_PAGE_SIZE = 20
 const marqueeBadges = ['badgeTrend', 'badgeStrategy', 'badgeCopy', 'badgeShooting', 'badgeVisual', 'badgePublish', 'badgeAnalytics'] as const
 const guideItems = ['source', 'replay', 'available', 'results'] as const
+const platformPillars = ['capture', 'studio', 'audience', 'kernel', 'scorecard', 'sovereignty'] as const
 
 const isAuthenticated = computed(() => authStore.isAuthenticated)
 const featuredCase = computed(() => {
@@ -463,6 +464,7 @@ watch(filteredCases, async () => {
           </span>
         </button>
         <div class="flex items-center gap-2">
+          <a href="#platform" class="showcase-nav-link">{{ t('showcase.navPlatform') }}</a>
           <a href="#studio-tour" class="showcase-nav-link">{{ t('showcase.navTour') }}</a>
           <a href="#cases" class="showcase-nav-link">{{ t('showcase.navCases') }}</a>
           <span class="hidden sm:inline-flex">
@@ -567,6 +569,28 @@ watch(filteredCases, async () => {
           </div>
         </div>
       </div>
+
+      <!-- Personal Growth OS platform pillars -->
+      <section id="platform" class="showcase-section" aria-labelledby="platform-heading">
+        <div class="section-heading-row">
+          <div class="min-w-0">
+            <p class="studio-eyebrow">{{ t('showcase.platform.eyebrow') }}</p>
+            <h2 id="platform-heading" class="section-title mt-2">{{ t('showcase.platform.title') }}</h2>
+            <p class="guide-desc">{{ t('showcase.platform.description') }}</p>
+          </div>
+          <span class="section-index" aria-hidden="true">OS</span>
+        </div>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <article v-for="(pillar, index) in platformPillars" :key="pillar" class="studio-card-soft p-5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="studio-eyebrow text-[11px]">{{ t(`showcase.platform.pillars.${pillar}.tag`) }}</span>
+              <span class="section-index" aria-hidden="true">0{{ index + 1 }}</span>
+            </div>
+            <h3 class="text-base font-semibold text-[var(--studio-ink)]">{{ t(`showcase.platform.pillars.${pillar}.title`) }}</h3>
+            <p class="text-sm leading-relaxed text-[var(--studio-muted)]">{{ t(`showcase.platform.pillars.${pillar}.description`) }}</p>
+          </article>
+        </div>
+      </section>
 
       <!-- Signature feature tour: interactive six-stage pipeline -->
       <WorkflowTheatre />

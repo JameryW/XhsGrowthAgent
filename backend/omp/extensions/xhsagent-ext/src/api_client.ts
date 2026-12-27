@@ -1,4 +1,4 @@
-/** HTTP client for XhsGrowthAgent API. */
+/** HTTP client for Personal Growth OS API. */
 import { config } from "./config.js";
 import type { HealthResponse } from "./types.js";
 
@@ -15,7 +15,7 @@ interface ApiEnvelope {
 
 let _apiAvailable: boolean | null = null;
 
-/** Check if the XhsGrowthAgent API is reachable. */
+/** Check if the Personal Growth OS API is reachable. */
 export async function checkApiHealth(): Promise<boolean> {
   try {
     const res = await fetch(`${BASE}/system/health`, {
@@ -92,17 +92,17 @@ async function request(
   return envelope.data;
 }
 
-/** GET request to XhsGrowthAgent API. Returns unwrapped data. */
+/** GET request to Personal Growth OS API. Returns unwrapped data. */
 export async function get(path: string, params?: Record<string, unknown>): Promise<unknown> {
   return request("GET", path, params);
 }
 
-/** POST request to XhsGrowthAgent API. Returns unwrapped data. */
+/** POST request to Personal Growth OS API. Returns unwrapped data. */
 export async function post(path: string, body?: Record<string, unknown>): Promise<unknown> {
   return request("POST", path, body);
 }
 
-/** DELETE request to XhsGrowthAgent API. Returns unwrapped data. */
+/** DELETE request to Personal Growth OS API. Returns unwrapped data. */
 export async function del(path: string): Promise<unknown> {
   return request("DELETE", path);
 }

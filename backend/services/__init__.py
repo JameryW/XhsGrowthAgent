@@ -1,4 +1,4 @@
-"""Service layer for XHS Growth Agent.
+"""Service layer for Personal Growth OS.
 
 Services orchestrate multiple tools and handle errors/caching.
 They sit between Agents (business logic) and Tools (atomic operations).

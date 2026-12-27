@@ -1,4 +1,4 @@
-"""测试套件 — XHS Growth Engine 单元测试.
+"""测试套件 — Personal Growth OS 单元测试.
 
 测试模块:
 - test_agents: Agent 测试

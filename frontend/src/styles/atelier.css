@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Atelier — the unified visual language for XHS Growth Studio
+   Atelier — the unified visual language for Personal Growth OS
    --------------------------------------------------------------------------
    Warm paper canvas · graphite ink · cinnabar accent · editorial typography.
    Loaded last from main.ts so it can refine the legacy glass layer without
@@ -1770,4 +1770,3 @@ html.dark[data-palette="nocturne"] {
   --tw-ring-offset-color: #0c0e11;
 }
 html.dark[data-palette="nocturne"] { color-scheme: dark; }
-

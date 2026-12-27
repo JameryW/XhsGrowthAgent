@@ -1,6 +1,6 @@
 # API Reference
 
-本文档详细说明 XHS Growth Agent 的所有 API 端点。
+本文档详细说明 Personal Growth OS 的所有 API 端点。
 
 ## Base URL
 

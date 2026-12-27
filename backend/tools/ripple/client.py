@@ -1,4 +1,4 @@
-"""Ripple MCP client — wraps Ripple HTTP API as LangChain tools for XHS Growth Agent."""
+"""Ripple MCP client — wraps Ripple HTTP API as LangChain tools for Personal Growth OS."""
 
 from __future__ import annotations
 

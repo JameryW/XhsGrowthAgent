@@ -145,10 +145,24 @@ describe('Showcase public UX contract', () => {
     expect(cards[2].text()).toContain('自由创作模式')
     expect(wrapper.find('#signature-modes .feature-tags').findAll('li')).toHaveLength(3)
     expect(wrapper.findAll('#public-guide details')).toHaveLength(4)
-    expect(wrapper.findAll('.showcase-nav-link').map(link => link.text())).toEqual(['特色展示', '精选案例'])
+    expect(wrapper.findAll('.showcase-nav-link').map(link => link.text())).toEqual(['产品全景', '特色展示', '精选案例'])
 
     await wrapper.find('#signature-modes button.studio-btn-primary').trigger('click')
     expect(routerMock.push).toHaveBeenCalledWith({ name: 'login', query: { redirect: '/start?source=showcase' } })
+    wrapper.unmount()
+  })
+
+  it('presents the six Personal Growth OS growth planes in the public introduction', async () => {
+    const wrapper = mountShowcase()
+    await flushPromises()
+
+    const platform = wrapper.find('#platform')
+    expect(platform.exists()).toBe(true)
+    expect(platform.text()).toContain('六大增长平面')
+    expect(platform.findAll('article')).toHaveLength(6)
+    expect(wrapper.find('a[href="#platform"]').exists()).toBe(true)
+    expect(platform.text()).toContain('个人主权认知核')
+    expect(platform.text()).toContain('数据主权与 MCP')
     wrapper.unmount()
   })
 
@@ -210,8 +224,9 @@ describe('Showcase public UX contract', () => {
     const wrapper = mountShowcase()
     await flushPromises()
 
-    expect(document.title).toContain('真实案例')
-    expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toContain('真实案例')
+    expect(document.title).toContain('Personal Growth OS')
+    expect(document.title).toContain('个人增长操作系统')
+    expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toContain('Personal Growth OS')
     wrapper.unmount()
   })
 
@@ -222,7 +237,7 @@ describe('Showcase public UX contract', () => {
     const wrapper = mountShowcase()
     await flushPromises()
 
-    const startButtons = wrapper.findAll('button').filter(button => button.text().includes('开始创作'))
+    const startButtons = wrapper.findAll('button').filter(button => button.text().includes('打开工作台'))
     expect(startButtons.length).toBeGreaterThan(0)
     await startButtons[0].trigger('click')
     expect(routerMock.push).toHaveBeenCalledWith({ name: 'login', query: { redirect: '/start?source=showcase' } })
@@ -236,7 +251,7 @@ describe('Showcase public UX contract', () => {
     const wrapper = mountShowcase()
     await flushPromises()
 
-    const startButtons = wrapper.findAll('button').filter(button => button.text().includes('开始创作'))
+    const startButtons = wrapper.findAll('button').filter(button => button.text().includes('打开工作台'))
     expect(startButtons.length).toBeGreaterThan(0)
     await startButtons[0].trigger('click')
     expect(routerMock.push).toHaveBeenCalledWith({ name: 'home', query: { source: 'showcase' } })

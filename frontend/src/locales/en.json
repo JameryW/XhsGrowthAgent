@@ -100,14 +100,14 @@
       "llmMissing": "Set at least one LLM API key (e.g. ANTHROPIC_API_KEY) in .env to enable AI features.",
       "rippleMissing": "Set RIPPLE_BASE_URL and RIPPLE_API_TOKEN in .env (optional, for content spread prediction).",
       "rippleDisabled": "Ripple engine is not enabled. Set RIPPLE_ENABLED=true in .env to enable it.",
-      "apiUnreachable": "Ensure the backend server is running: xhs-growth serve --port 8000"
+      "apiUnreachable": "Ensure the backend server is running: pgos serve --port 8000 (legacy alias: xhs-growth serve --port 8000)"
     },
     "required": "Required",
     "optional": "Optional"
   },
   "login": {
     "title": "Login",
-    "subtitle": "XHS Growth Engine",
+    "subtitle": "Personal Growth OS — your growth cockpit",
     "username": "Username",
     "password": "Password",
     "usernamePlaceholder": "Enter username",
@@ -120,7 +120,7 @@
     },
     "logoutSuccess": "You have been logged out",
     "dismissError": "Dismiss error",
-    "version": "XHS Growth Engine v0.1.0"
+    "version": "Personal Growth OS v0.1.0"
   },
   "nav": {
     "home": "Home",
@@ -147,14 +147,14 @@
       "disconnected": "Disconnected",
       "reconnect": "Reconnect"
     },
-    "appName": "Growth Engine",
-    "appSubtitle": "XHS Growth Agent",
+    "appName": "Personal Growth OS",
+    "appSubtitle": "Personal Growth Operating System",
     "versionValue": "v0.2.0",
     "systemInfo": "System Info",
     "settings": "Settings",
     "tui": "TUI",
     "evaluation": "Evaluation",
-    "brandEyebrow": "XHS CREATION WORKSPACE",
+    "brandEyebrow": "PERSONAL GROWTH OS",
     "sections": {
       "workspace": "Workspace",
       "insights": "Insights & history"
@@ -188,11 +188,11 @@
     "audience": "Audience & Twin"
   },
   "home": {
-    "title": "XHS Growth Engine",
-    "subtitle": "AI-powered automated content creation platform",
-    "eyebrow": "XHS GROWTH STUDIO",
-    "welcomeTitle": "Turn an idea into your next note",
-    "welcomeSubtitle": "Choose a creation path and the studio will make the next step clear at every stage.",
+    "title": "Personal Growth OS",
+    "subtitle": "The AI-era personal growth operating system",
+    "eyebrow": "PERSONAL GROWTH OS",
+    "welcomeTitle": "Capture. Distill. Compound your growth.",
+    "welcomeSubtitle": "Turn scattered notes and ideas into evidence-backed judgement, native multi-channel expression, and a durable growth flywheel.",
     "currentContext": "Current creation context",
     "noAccountSelected": "Select an account to continue",
     "accountReady": "Ready to start creating",
@@ -1781,7 +1781,7 @@
     "feedbackRequired": "Please enter feedback first",
     "feedbackCopied": "Feedback report copied",
     "feedbackCopyFailed": "Could not access the clipboard; please copy the text manually",
-    "feedbackTemplateTitle": "XHS Growth Engine feedback",
+    "feedbackTemplateTitle": "Personal Growth OS feedback",
     "shortcutDescriptions": {
       "show": "Show shortcut help",
       "close": "Close the current panel",
@@ -1920,37 +1920,37 @@
     "copyTitle": "Copywriting"
   },
   "showcase": {
-    "title": "XHS Growth Engine",
-    "subtitle": "AI-powered automated content creation platform",
+    "title": "Personal Growth OS",
+    "subtitle": "The AI-era personal growth operating system",
     "seo": {
-      "title": "Real Cases · XHS Growth Engine",
-      "description": "Browse approved real cases and follow the key decisions from trend insight to finished content."
+      "title": "Personal Growth OS — AI-era personal growth operating system",
+      "description": "Capture what you learn, distill your own thinking, adapt one idea natively across channels, grow trusted reader relationships, and compound your growth with human-approved AI."
     },
-    "heroTagline": "Real cases · An explainable creative process",
-    "heroTitle": "See how AI turns one brief into a finished piece",
-    "heroTitleA": "See how AI turns",
-    "heroTitleB": "one brief into",
-    "heroTitleC": "a finished piece",
-    "heroDesc": "Browse approved cases and follow the key decisions from insight and strategy to the final output.",
+    "heroTagline": "AI-era Personal Growth OS · Capture → Distill → Multi-channel → Audience → Compounding",
+    "heroTitle": "Own your thinking. Compound your growth.",
+    "heroTitleA": "Own your thinking.",
+    "heroTitleB": "Compound your",
+    "heroTitleC": "growth.",
+    "heroDesc": "Personal Growth OS turns what you learn into durable evidence, one canonical idea into native multi-channel expression, and reader relationships into compounding growth — with deterministic execution, human approval, and portable data sovereignty.",
     "closedLoop": "Self-evolving Loop",
-    "closedLoopDesc": "Analytics drives the next round of trend scouting",
-    "sectionTitle": "Featured cases",
+    "closedLoopDesc": "Measured outcomes feed the next capture, channel adaptation, and review cycle",
+    "sectionTitle": "Public proof",
     "howItWorks": "How It Works",
     "steps": {
-      "scouting": "Discover trending topics and keywords",
-      "planning": "AI crafts content strategy: topic, angle, audience",
-      "creating": "AI generates titles, copy, hashtags and visuals",
-      "reviewing": "Human review ensures content quality and compliance",
-      "publishing": "One-click publish to Xiaohongshu with scheduling",
-      "analyzing": "Track performance in real-time with AI analytics"
+      "scouting": "Capture signals across sources and distill what matters",
+      "planning": "Turn one idea into a strategy, angle, and channel plan",
+      "creating": "Shape a canonical asset and native channel variants",
+      "reviewing": "Human review keeps quality, voice, and boundaries in view",
+      "publishing": "Publish only after approval, with deterministic gates and receipts",
+      "analyzing": "Fold real metrics into the 4D scorecard and periodic review"
     },
     "dashboard": "Go Create",
     "navAction": "Open Workspace",
-    "navShowcase": "Case showcase",
+    "navShowcase": "Public showcase",
     "signIn": "Sign in",
-    "startCreating": "Start creating",
-    "browseCases": "Browse cases",
-    "heroProof": "Every case keeps a readable replay of its key steps",
+    "startCreating": "Open workspace",
+    "browseCases": "Explore public proof",
+    "heroProof": "Deterministic kernel · Human approval · Portable data sovereignty",
     "liveWorkspace": "Live Workspace",
     "liveWorkspaceDesc": "See active workflow status, progress, and content outputs in one place.",
     "workspaceOverview": "Run Overview",
@@ -1963,7 +1963,7 @@
     "featuredReason": "High progress · Recently updated",
     "featuredOnly": "The recommended case is shown above",
     "resetFilters": "Clear filters",
-    "footer": "XHS Growth Engine — AI-powered automated content creation platform",
+    "footer": "Personal Growth OS — the AI-era personal growth operating system",
     "detail": {
       "topic": "Topic Direction",
       "hotTopics": "Hot Topics",
@@ -2086,6 +2086,44 @@
     "loadingCases": "Loading cases…",
     "navTour": "Feature tour",
     "navCases": "Featured cases",
+    "navPlatform": "Platform",
+    "platform": {
+      "eyebrow": "The AI-era Personal Growth OS",
+      "title": "Six growth planes. One sovereign compounding loop.",
+      "description": "Beyond a single-platform content tool: capture and distill your own thinking, fan one canonical idea across channels, grow trusted relationships with a grounded Digital Twin, and let deterministic execution and a four-dimensional scorecard compound what matters.",
+      "pillars": {
+        "capture": {
+          "tag": "Capture → Distill → Evidence",
+          "title": "Sovereign Personal Core",
+          "description": "PersonalIdentity, Capture Inbox, distilled knowledge cards, append-only PersonalModel revisions and human-approved evidence adoption — your judgement stays yours."
+        },
+        "studio": {
+          "tag": "One idea · native everywhere",
+          "title": "Multi-Channel Studio",
+          "description": "Turn a distilled capture into a read-only CanonicalAsset, then adapt it natively across 11 channel plugins — from Xiaohongshu to own site, newsletter, WeChat, podcast, video, Notion, Obsidian and GitHub."
+        },
+        "audience": {
+          "tag": "Relationship memory · Digital Twin",
+          "title": "Audience & Digital Twin",
+          "description": "Accumulate cross-channel reader relationships, ask a grounded Digital Twin that cites evidence or declines honestly, and keep every outreach action behind pending human confirmation."
+        },
+        "kernel": {
+          "tag": "Deterministic kernel · EffectLedger",
+          "title": "Trusted Execution Kernel",
+          "description": "LangGraph checkpoints are the single recovery authority; a deterministic scheduler, human approval gates, shared EffectLedger and automatic UNKNOWN reconciliation guard every external side effect."
+        },
+        "scorecard": {
+          "tag": "4D scorecard · Periodic review",
+          "title": "Compounding Learning",
+          "description": "Measure cognitive compounding, cross-channel reach, relationship trust and leverage ROI with honest empty states, synced channel metrics, periodic reviews and a gated Adaptive Harness."
+        },
+        "sovereignty": {
+          "tag": "Portable archive · Open ecosystem",
+          "title": "Data Sovereignty & MCP",
+          "description": "Export a checksum-verified Portable Archive, restore it incrementally, erase by channel or person, and connect external AI assistants through a read-only / intent-only MCP gateway and trusted owner delegation."
+        }
+      }
+    },
     "workflowShowcase": {
       "eyebrow": "Feature tour · An explainable creative pipeline",
       "title": "Six stages that turn a spark into an explainable result",
@@ -2240,7 +2278,7 @@
   "replay": {
     "title": "Workflow Replay",
     "seo": {
-      "title": "Workflow Replay · XHS Growth Engine",
+      "title": "Workflow Replay · Personal Growth OS",
       "description": "Follow the key steps, results, and decisions behind a real content workflow case."
     },
     "workflowStatus": {
@@ -2773,10 +2811,10 @@
     }
   },
   "tui": {
-    "welcome": "XhsGrowthAgent TUI v0.1",
-    "bannerName": "XHS Growth Agent",
+    "welcome": "Personal Growth OS TUI v0.1",
+    "bannerName": "Personal Growth OS",
     "bannerVersion": "v1.0",
-    "bannerSubtitle": "XHS content growth workspace",
+    "bannerSubtitle": "Personal growth operating system",
     "statusLabel": "xhs-agent",
     "defaultAccount": "default account",
     "freeAccountUnbound": "no account bound",
@@ -2845,7 +2883,7 @@
     "modeSwitchingToAgent": "Switching to agent mode...",
     "helpSwitchToCommand": "Switch to command mode",
     "helpSwitchToAgent": "Switch to agent mode",
-    "helpTitle": "XHS Growth Agent — Help",
+    "helpTitle": "Personal Growth OS — Help",
     "helpAgentMode": "Agent Mode",
     "helpCommandMode": "Command Mode",
     "helpFreeDrafts": "Free Draft Commands",

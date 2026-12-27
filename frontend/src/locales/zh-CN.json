@@ -100,14 +100,14 @@
       "llmMissing": "请在 .env 文件中设置至少一个 LLM API Key（如 ANTHROPIC_API_KEY）以启用 AI 功能。",
       "rippleMissing": "请在 .env 文件中设置 RIPPLE_BASE_URL 和 RIPPLE_API_TOKEN（可选，用于内容传播预测）。",
       "rippleDisabled": "Ripple 引擎未启用。如需使用，请在 .env 中设置 RIPPLE_ENABLED=true。",
-      "apiUnreachable": "请确保后端服务已启动：xhs-growth serve --port 8000"
+      "apiUnreachable": "请确保后端服务已启动：pgos serve --port 8000（兼容别名：xhs-growth serve --port 8000）"
     },
     "required": "必需",
     "optional": "可选"
   },
   "login": {
     "title": "登录",
-    "subtitle": "小红书增长引擎",
+    "subtitle": "Personal Growth OS · 个人增长操作系统",
     "username": "用户名",
     "password": "密码",
     "usernamePlaceholder": "请输入用户名",
@@ -120,7 +120,7 @@
     },
     "logoutSuccess": "已安全退出登录",
     "dismissError": "关闭错误提示",
-    "version": "小红书增长引擎 v0.1.0"
+    "version": "Personal Growth OS v0.1.0"
   },
   "nav": {
     "home": "首页",
@@ -147,14 +147,14 @@
       "disconnected": "未连接",
       "reconnect": "重新连接"
     },
-    "appName": "增长引擎",
-    "appSubtitle": "小红书增长智能体",
+    "appName": "个人增长 OS",
+    "appSubtitle": "Personal Growth OS",
     "versionValue": "v0.2.0",
     "systemInfo": "系统信息",
     "settings": "设置",
     "tui": "TUI",
     "evaluation": "质量评估",
-    "brandEyebrow": "小红书创作工作区",
+    "brandEyebrow": "个人增长工作区",
     "sections": {
       "workspace": "工作区",
       "insights": "洞察与历史"
@@ -188,11 +188,11 @@
     "audience": "受众与分身"
   },
   "home": {
-    "title": "小红书增长引擎",
-    "subtitle": "AI驱动的自动化内容创作平台",
-    "eyebrow": "XHS GROWTH STUDIO",
-    "welcomeTitle": "把灵感变成下一篇笔记",
-    "welcomeSubtitle": "选择适合你的创作路径，系统会在每一步告诉你接下来做什么。",
+    "title": "个人增长操作系统",
+    "subtitle": "AI 时代的个人增长操作系统",
+    "eyebrow": "PERSONAL GROWTH OS",
+    "welcomeTitle": "沉淀认知，复利增长",
+    "welcomeSubtitle": "把零散笔记与灵感，变成有证据支撑的个人判断、一思多端的原生表达与可持续的增长飞轮。",
     "currentContext": "当前创作上下文",
     "noAccountSelected": "请选择一个账号",
     "accountReady": "已准备好开始创作",
@@ -1781,7 +1781,7 @@
     "feedbackRequired": "请先填写反馈内容",
     "feedbackCopied": "反馈报告已复制",
     "feedbackCopyFailed": "无法访问剪贴板，请手动复制文本",
-    "feedbackTemplateTitle": "小红书增长引擎反馈",
+    "feedbackTemplateTitle": "个人增长操作系统反馈",
     "shortcutDescriptions": {
       "show": "打开快捷键帮助",
       "close": "关闭当前面板",
@@ -1920,37 +1920,37 @@
     "copyTitle": "文案创作"
   },
   "showcase": {
-    "title": "小红书增长引擎",
-    "subtitle": "AI 驱动的自动化内容创作平台",
+    "title": "个人增长操作系统",
+    "subtitle": "AI 时代的个人增长操作系统",
     "seo": {
-      "title": "真实案例｜小红书增长引擎",
-      "description": "浏览经过授权的真实案例，查看从趋势洞察到内容产出的关键决策和完整回放。"
+      "title": "Personal Growth OS｜AI 时代的个人增长操作系统",
+      "description": "捕获所学、蒸馏个人认知、把一份思想母本原生适配多渠道、经营可信读者关系，并以人工审批与确定性内核复利你的增长。"
     },
-    "heroTagline": "真实案例 · 可解释的创作过程",
-    "heroTitle": "从一个真实案例，看懂 AI 如何完成创作",
-    "heroTitleA": "从一个真实案例，",
-    "heroTitleB": "看懂 AI 如何",
-    "heroTitleC": "完成创作",
-    "heroDesc": "浏览经过授权的案例，查看从洞察、策略到成稿的关键决策和最终产出。",
+    "heroTagline": "AI 时代个人增长操作系统 · 捕获 → 蒸馏 → 一思多端 → 读者关系 → 复利增长",
+    "heroTitle": "沉淀你的认知，复利你的增长",
+    "heroTitleA": "沉淀你的认知",
+    "heroTitleB": "复利你的",
+    "heroTitleC": "增长",
+    "heroDesc": "Personal Growth OS 把日常所学沉淀为可溯源证据，把一份思想母本原生分发到多渠道，把读者关系转化为长期复利——以确定性内核执行、人工审批把关，并让数据主权始终属于你。",
     "closedLoop": "闭环自我进化",
-    "closedLoopDesc": "数据分析驱动下一轮趋势洞察",
-    "sectionTitle": "精选案例",
+    "closedLoopDesc": "真实结果回流到下一轮捕获、渠道适配与周期复盘",
+    "sectionTitle": "公开案例",
     "howItWorks": "工作原理",
     "steps": {
-      "scouting": "发现热门趋势和关键词，洞察内容方向",
-      "planning": "AI制定内容策略，选题、定角度、选受众",
-      "creating": "AI生成文案标题、正文、标签和视觉方案",
-      "reviewing": "人工审核确认，确保内容质量和合规性",
-      "publishing": "一键发布到小红书平台，支持定时发布",
-      "analyzing": "实时追踪内容表现，AI分析优化策略"
+      "scouting": "跨源捕获信号，并蒸馏出真正重要的部分",
+      "planning": "把一个想法变成策略、角度与渠道计划",
+      "creating": "打磨思想母本与各渠道原生变体",
+      "reviewing": "人工审核，守住质量、语气与边界",
+      "publishing": "审批通过后才发布，由确定性闸门与收据护航",
+      "analyzing": "把真实指标汇入四维计分卡与周期复盘"
     },
     "dashboard": "去创作",
     "navAction": "进入工作台",
-    "navShowcase": "案例展示",
+    "navShowcase": "公开展示",
     "signIn": "登录",
-    "startCreating": "开始创作",
-    "browseCases": "浏览案例",
-    "heroProof": "每个案例都保留完整的关键步骤回放",
+    "startCreating": "打开工作台",
+    "browseCases": "查看公开案例",
+    "heroProof": "确定性内核 · 人工审批 · 可携带数据主权",
     "liveWorkspace": "实时工作区",
     "liveWorkspaceDesc": "公开展示正在运行的工作流状态、进度与内容产出。",
     "workspaceOverview": "运行概览",
@@ -1963,7 +1963,7 @@
     "featuredReason": "高进度 · 最近更新",
     "featuredOnly": "推荐案例已展示在上方",
     "resetFilters": "清除筛选",
-    "footer": "小红书增长引擎 — AI 驱动的自动化内容创作平台",
+    "footer": "Personal Growth OS — AI 时代的个人增长操作系统",
     "detail": {
       "topic": "选题方向",
       "hotTopics": "热门话题",
@@ -2086,6 +2086,44 @@
     "loadingCases": "正在加载案例…",
     "navTour": "特色展示",
     "navCases": "精选案例",
+    "navPlatform": "产品全景",
+    "platform": {
+      "eyebrow": "AI 时代的个人增长操作系统",
+      "title": "六大增长平面，一个主权复利飞轮",
+      "description": "不止是单平台内容工具：捕获并蒸馏自己的认知，把一份思想母本原生适配到多渠道，用有据的数字分身经营可信读者关系，并让确定性执行与四维计分卡复利真正重要的事。",
+      "pillars": {
+        "capture": {
+          "tag": "捕获 → 蒸馏 → 证据",
+          "title": "个人主权认知核",
+          "description": "PersonalIdentity、Capture Inbox、知识卡、只增不改的 PersonalModel revision 与人工确认的证据采纳——你的判断始终属于你。"
+        },
+        "studio": {
+          "tag": "一思多端 · 原生表达",
+          "title": "多渠道工坊",
+          "description": "把已蒸馏捕获生成只读 CanonicalAsset，再原生适配到 11 个渠道插件——从小红书到自有站点、Newsletter、公众号、播客、短视频、Notion、Obsidian 与 GitHub。"
+        },
+        "audience": {
+          "tag": "关系记忆 · 数字分身",
+          "title": "受众与数字分身",
+          "description": "跨渠道沉淀读者关系，向有据的数字分身提问（引用证据或诚实拒答），所有外发触达都停在待人工确认的 ActionIntent。"
+        },
+        "kernel": {
+          "tag": "确定性内核 · EffectLedger",
+          "title": "可信执行内核",
+          "description": "LangGraph checkpoint 是唯一恢复权威；确定性调度器、人工审批闸门、共享 EffectLedger 与 UNKNOWN 自动对账守护每一个外部副作用。"
+        },
+        "scorecard": {
+          "tag": "四维计分卡 · 周期复盘",
+          "title": "复利学习闭环",
+          "description": "以诚实空态、同步渠道指标、周期复盘与受控 Adaptive Harness 衡量认知复利、跨端触达、关系信任与杠杆 ROI。"
+        },
+        "sovereignty": {
+          "tag": "可携带档案 · 开放生态",
+          "title": "数据主权与 MCP",
+          "description": "导出经 SHA-256 校验的可携带档案、增量幂等恢复、按渠道或主体彻底擦除，并通过只读/意图级 MCP 网关与可信 Owner 委托连接外部 AI 助手。"
+        }
+      }
+    },
     "workflowShowcase": {
       "eyebrow": "特色展示 · 可解释的创作链路",
       "title": "六个阶段，把灵感变成可解释的成品",
@@ -2240,7 +2278,7 @@
   "replay": {
     "title": "工作流回放",
     "seo": {
-      "title": "工作流回放｜小红书增长引擎",
+      "title": "工作流回放｜Personal Growth OS",
       "description": "查看真实案例从洞察、策略到内容产出的关键步骤、结果和决策依据。"
     },
     "workflowStatus": {
@@ -2773,10 +2811,10 @@
     }
   },
   "tui": {
-    "welcome": "XhsGrowthAgent TUI v0.1",
-    "bannerName": "小红书增长智能体",
+    "welcome": "Personal Growth OS TUI v0.1",
+    "bannerName": "Personal Growth OS",
     "bannerVersion": "v1.0",
-    "bannerSubtitle": "小红书内容增长工作台",
+    "bannerSubtitle": "个人增长操作系统",
     "statusLabel": "xhs-agent",
     "defaultAccount": "默认账号",
     "freeAccountUnbound": "未绑定账号",
@@ -2845,7 +2883,7 @@
     "modeSwitchingToAgent": "正在切换到对话模式...",
     "helpSwitchToCommand": "切换到命令模式",
     "helpSwitchToAgent": "切换到对话模式",
-    "helpTitle": "XHS Growth Agent — 帮助",
+    "helpTitle": "Personal Growth OS — 帮助",
     "helpAgentMode": "对话模式",
     "helpCommandMode": "命令模式",
     "helpFreeDrafts": "自由草稿命令",

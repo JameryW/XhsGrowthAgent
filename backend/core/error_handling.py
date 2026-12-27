@@ -1,4 +1,4 @@
-"""Unified error handling for XHS Growth Agent."""
+"""Unified error handling for Personal Growth OS."""
 
 from typing import Any, Literal
 

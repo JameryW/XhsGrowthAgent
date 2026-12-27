@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# deploy.sh — 容器化部署脚本 for XhsGrowthAgent
+# deploy.sh — 容器化部署脚本 for Personal Growth OS
 # 用法: ./scripts/deploy.sh [rebuild|deploy|start|stop|restart|status|backup|restore]
 
 set -euo pipefail
@@ -255,7 +255,7 @@ LLMEOF
         exit 1
     fi
 
-    echo ">>> 启动 XhsGrowthAgent 后端..."
+    echo ">>> 启动 Personal Growth OS 后端..."
     # Production defaults: Creator Center only, list-first, no public-note-page crawl.
     podman run -d \
         --name xhs-growth \

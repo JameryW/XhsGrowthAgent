@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * AgentTUI — xterm.js-powered terminal page for XhsGrowthAgent.
+ * AgentTUI — xterm.js-powered terminal page for Personal Growth OS.
  *
  * Two modes:
  * 1. Agent mode (default): WebSocket to omp bridge for AI agent conversation

@@ -34,7 +34,7 @@ class TestCliRun:
         """run shows startup panel."""
         result = runner.invoke(app, ["run", "--dry-run"])
         assert result.exit_code == 0
-        assert "小红书增长引擎" in result.stdout
+        assert "Personal Growth OS" in result.stdout
 
     def test_run_dev_mode_true_by_default(self):
         """run defaults to dev=True."""
@@ -97,7 +97,7 @@ class TestCliApp:
 
     def test_app_name(self):
         """app has correct name."""
-        assert app.info.name == "xhs-growth"
+        assert app.info.name == "pgos"
 
 
 class TestCliLogin:

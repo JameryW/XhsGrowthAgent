@@ -41,7 +41,7 @@ describe('useOnboarding', () => {
     it('has step 1 as welcome', () => {
       const step1 = TOUR_STEPS.find(s => s.step === 1)
       expect(step1).toBeDefined()
-      expect(step1?.title).toBe('Welcome to XhsGrowthAgent')
+      expect(step1?.title).toBe('Welcome to Personal Growth OS')
       expect(step1?.targetElement).toBe('#app')
     })
 
@@ -222,7 +222,7 @@ describe('useOnboarding', () => {
       onboarding.startTour()
 
       expect(onboarding.currentTourStep.value?.step).toBe(1)
-      expect(onboarding.currentTourStep.value?.title).toBe('Welcome to XhsGrowthAgent')
+      expect(onboarding.currentTourStep.value?.title).toBe('Welcome to Personal Growth OS')
     })
 
     it('isFirstStep returns true on step 1', () => {

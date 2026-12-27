@@ -1,6 +1,6 @@
 # Error Handling Guide
 
-本文档说明 XHS Growth Agent 的错误处理策略。
+本文档说明 Personal Growth OS 的错误处理策略。
 
 ## 错误类型
 

@@ -114,7 +114,7 @@ def _add_nodes(builder: StateGraph[XHSGrowthState], allowed: set[str] | None = N
 
 
 def build_graph(mode: WorkflowMode | None = None) -> StateGraph[XHSGrowthState]:
-    """构建小红书增长引擎的 LangGraph 状态图。
+    """构建个人增长操作系统的 LangGraph 状态图。
 
     ``mode`` 为空时保持完整图（生产默认路径）。传入 ``WorkflowMode`` 时，
     使用 ``backend.graph.plan.export_plan(mode)`` 的可达节点集裁剪节点与边，

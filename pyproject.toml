@@ -1,7 +1,7 @@
 [project]
-name = "xhs-growth-engine"
+name = "personal-growth-os"
 version = "0.1.0"
-description = "小红书增长引擎 Agent — 全链路自动化内容增长系统"
+description = "Personal Growth OS — AI 时代的个人增长操作系统（跨渠道认知沉淀、一思多端、数字分身与复利增长）"
 requires-python = ">=3.11"
 dependencies = [
     "langgraph>=0.4",
@@ -46,6 +46,7 @@ dev = [
 ]
 
 [project.scripts]
+pgos = "backend.cli.main:app"
 xhs-growth = "backend.cli.main:app"
 
 [build-system]

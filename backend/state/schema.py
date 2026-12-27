@@ -1,4 +1,4 @@
-"""Main state schema for XHS Growth Agent."""
+"""Main state schema for Personal Growth OS."""
 
 from typing import Annotated, Any, TypedDict
 
@@ -32,7 +32,7 @@ from backend.state.substates import (
 
 
 class XHSGrowthState(TypedDict, total=False):
-    """XHS Growth Agent global state."""
+    """Personal Growth OS global state."""
 
     # Workflow control
     phase: WorkflowPhase

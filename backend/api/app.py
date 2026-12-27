@@ -1,4 +1,4 @@
-"""FastAPI application — XHS Growth Engine API."""
+"""FastAPI application — Personal Growth OS API."""
 
 from __future__ import annotations
 
@@ -1606,8 +1606,8 @@ async def _close_dev_sqlite_checkpointer(graph: CompiledStateGraph[Any] | None) 
 
 
 app = FastAPI(
-    title="小红书增长引擎",
-    description="XHS Growth Engine Agent API",
+    title="Personal Growth OS",
+    description="Personal Growth OS — AI-era personal growth operating system API",
     version="0.1.0",
     lifespan=lifespan,
 )

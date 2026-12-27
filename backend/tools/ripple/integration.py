@@ -1,4 +1,4 @@
-"""Ripple integration layer — connects Ripple CAS engine to XHS Growth Agent workflow.
+"""Ripple integration layer — connects Ripple CAS engine to Personal Growth OS workflow.
 
 Ripple provides:
 - Content spread prediction (social-media skill)
