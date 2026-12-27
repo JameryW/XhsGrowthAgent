@@ -213,8 +213,8 @@ function safeRedirect(raw: unknown): string {
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(rgba(255, 245, 230, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 245, 230, 0.055) 1px, transparent 1px);
+    linear-gradient(rgba(236, 222, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 222, 255, 0.055) 1px, transparent 1px);
   background-size: 48px 48px;
   -webkit-mask-image: linear-gradient(160deg, #000 0%, transparent 78%);
   mask-image: linear-gradient(160deg, #000 0%, transparent 78%);
@@ -228,7 +228,7 @@ function safeRedirect(raw: unknown): string {
   width: 34rem;
   height: 34rem;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 107, 93, 0.25) 0%, rgba(255, 107, 93, 0.09) 40%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 143, 131, 0.25) 0%, rgba(255, 143, 131, 0.09) 40%, transparent 70%);
 }
 
 .login-stage::after {
@@ -237,7 +237,7 @@ function safeRedirect(raw: unknown): string {
   right: 2rem;
   top: 30%;
   z-index: -1;
-  color: rgba(255, 245, 230, 0.055);
+  color: rgba(236, 222, 255, 0.055);
   font-family: var(--studio-font-display);
   font-size: 15rem;
   line-height: 1;
@@ -260,7 +260,7 @@ function safeRedirect(raw: unknown): string {
   justify-content: center;
   border-radius: 14px;
   background: var(--studio-accent);
-  box-shadow: 0 14px 28px -14px rgba(255, 107, 93, 0.8);
+  box-shadow: 0 14px 28px -14px rgba(255, 143, 131, 0.8);
 }
 
 .login-stage-brand-name {
@@ -331,7 +331,7 @@ function safeRedirect(raw: unknown): string {
 .login-stage-rule {
   width: 2rem;
   height: 1px;
-  background: rgba(255, 245, 230, 0.25);
+  background: rgba(236, 222, 255, 0.25);
 }
 
 .login-panel {

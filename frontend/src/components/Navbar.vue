@@ -485,8 +485,8 @@ watch(
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(220px 220px at 0% 0%, rgba(255, 107, 93, 0.13), transparent 72%),
-    radial-gradient(220px 240px at 100% 100%, rgba(113, 197, 178, 0.07), transparent 72%);
+    radial-gradient(220px 220px at 0% 0%, rgba(255, 143, 131, 0.13), transparent 72%),
+    radial-gradient(220px 240px at 100% 100%, rgba(131, 227, 209, 0.12), transparent 72%);
 }
 
 .sidebar-brand {
@@ -504,7 +504,7 @@ watch(
   justify-content: center;
   border-radius: 14px;
   background: var(--studio-accent);
-  box-shadow: 0 14px 26px -14px rgba(255, 107, 93, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 14px 26px -14px rgba(255, 143, 131, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .sidebar-brand-eyebrow {
@@ -541,7 +541,7 @@ watch(
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: rgba(255, 107, 93, 0.15);
+  background: rgba(255, 143, 131, 0.15);
   color: #fff7ed;
 }
 
@@ -567,7 +567,7 @@ watch(
 }
 
 .sidebar-current {
-  color: #ffa397;
+  color: #ffb0a8;
   font-weight: 600;
 }
 
@@ -589,7 +589,7 @@ watch(
 
 .sidebar-nav-item:hover {
   border-color: var(--studio-sidebar-line);
-  background: rgba(255, 245, 230, 0.05);
+  background: rgba(231, 218, 255, 0.05);
 }
 
 .sidebar-nav-item:not(.sidebar-nav-active):hover {
@@ -600,7 +600,7 @@ watch(
 .sidebar-nav-active:hover {
   border-color: var(--studio-sidebar-line);
   background: var(--studio-sidebar-raised);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 14px 28px -22px rgba(10, 6, 2, 0.45);
+  box-shadow: inset 0 1px 0 rgba(236, 222, 255, 0.08), 0 14px 28px -22px rgba(8, 5, 22, 0.5);
 }
 
 .sidebar-nav-marker {
@@ -610,7 +610,7 @@ watch(
   width: 3px;
   height: 1.45rem;
   border-radius: 0 4px 4px 0;
-  background: #ff7568;
+  background: #ff8f83;
   transform: translateY(-50%);
   transform-origin: left center;
   animation: sidebar-marker-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -631,20 +631,20 @@ watch(
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 11px;
-  background: rgba(255, 245, 230, 0.055);
+  background: rgba(231, 218, 255, 0.055);
   transition: background-color 0.2s ease;
 }
 
 .sidebar-nav-item:hover .sidebar-icon {
-  background: rgba(255, 245, 230, 0.09);
+  background: rgba(231, 218, 255, 0.09);
 }
 
 .sidebar-nav-active .sidebar-icon {
-  background: rgba(255, 107, 93, 0.13);
+  background: rgba(255, 143, 131, 0.13);
 }
 
 .sidebar-nav-label {
-  color: #d8cec1;
+  color: #e3d9f4;
   font-size: 0.82rem;
   font-weight: 650;
   line-height: 1.45;
@@ -668,7 +668,7 @@ watch(
 
 .sidebar-nav-item :deep(.text-slate-400),
 .sidebar-nav-item :deep(.dark\:text-slate-500) {
-  color: #958d80;
+  color: #a498c0;
 }
 
 .sidebar-badge {
@@ -742,7 +742,7 @@ watch(
   min-height: 2.75rem;
   border: 1px solid var(--studio-sidebar-line);
   border-radius: 12px;
-  background: rgba(255, 245, 230, 0.035);
+  background: rgba(231, 218, 255, 0.035);
   padding: 0.25rem 0.55rem;
 }
 
@@ -757,7 +757,7 @@ watch(
 }
 
 .sidebar-utils :deep(.theme-toggle:hover) {
-  background: rgba(255, 245, 230, 0.08);
+  background: rgba(231, 218, 255, 0.08);
 }
 
 .sidebar-utils :deep(.theme-toggle svg) {
@@ -779,22 +779,22 @@ watch(
 }
 
 .sidebar-utils :deep(.flex.items-center.gap-1 > button:hover) {
-  background: rgba(255, 245, 230, 0.08) !important;
+  background: rgba(231, 218, 255, 0.08) !important;
   color: var(--studio-sidebar-ink) !important;
 }
 
 .sidebar-utils :deep(.flex.items-center.gap-1 > button.bg-teal-500) {
-  background: rgba(255, 107, 93, 0.18) !important;
-  color: #ffb4a7 !important;
+  background: rgba(255, 143, 131, 0.18) !important;
+  color: #ffd0c9 !important;
 }
 
 .sidebar-reconnect {
   min-height: 1.75rem;
-  color: #ff9a8e;
+  color: #ffb0a8;
 }
 
 .sidebar-reconnect:hover {
-  background: rgba(255, 107, 93, 0.12);
+  background: rgba(255, 143, 131, 0.12);
 }
 
 .sidebar-link {
@@ -803,17 +803,17 @@ watch(
 }
 
 .sidebar-link:hover {
-  background: rgba(255, 245, 230, 0.06);
+  background: rgba(231, 218, 255, 0.06);
   color: var(--studio-sidebar-ink);
 }
 
 .sidebar-link-danger:hover {
-  background: rgba(255, 107, 93, 0.12);
-  color: #ffb2a7;
+  background: rgba(255, 143, 131, 0.12);
+  color: #ffd0c9;
 }
 
 .sidebar-link :deep(svg) {
-  color: #c9bdae !important;
+  color: #c8bde0 !important;
 }
 
 .sidebar-help :deep(button) {
@@ -822,15 +822,15 @@ watch(
   border-color: transparent !important;
   border-radius: 10px !important;
   background: transparent !important;
-  color: #c9bdae !important;
+  color: #c8bde0 !important;
 }
 
 .sidebar-help :deep(button:hover) {
-  background: rgba(255, 245, 230, 0.06) !important;
+  background: rgba(231, 218, 255, 0.06) !important;
 }
 
 .sidebar-help :deep(button svg) {
-  color: #c9bdae !important;
+  color: #c8bde0 !important;
 }
 
 .sidebar-help :deep(.help-menu),
@@ -856,12 +856,12 @@ watch(
   justify-content: center;
   border-radius: 12px !important;
   background: transparent !important;
-  color: #cfc4b5 !important;
+  color: #d5c9e8 !important;
 }
 
 .sidebar-tablet-help :deep(button svg),
 .sidebar-tablet-btn :deep(svg) {
-  color: #d5c8b6 !important;
+  color: #d5c9e8 !important;
 }
 
 .app-sidebar :deep(.app-mobile-tabbar .text-slate-400) {

@@ -957,7 +957,7 @@ onMounted(() => {
 
 html.dark .replay-v2 {
   background-image:
-    radial-gradient(1100px 540px at 88% -6%, rgba(255, 107, 93, 0.1), transparent 64%),
+    radial-gradient(1100px 540px at 88% -6%, rgba(255, 143, 131, 0.13), transparent 64%),
     radial-gradient(rgba(246, 236, 220, 0.11) 0.7px, transparent 0.9px) !important;
 }
 

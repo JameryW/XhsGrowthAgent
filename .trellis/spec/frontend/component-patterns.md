@@ -796,26 +796,29 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   Home / Showcase / Login heroes and Showcase `.featured-side` / Dashboard
   `.dash-next` override it with pearl pastel gradients (see light-mode budget
   below). Light sidebar tokens are pearl `#fbf5f4` (raised `#fffdfc`, line
-  `rgba(64,44,55,.11)`, ink `#282127`, muted `#5f535b`, faint `#74666e`). Dark tokens: canvas `#211e26`, deep `#19161d`, surface
-  `#2d2932`, raised `#39343f`, soft `#332e39`, strong `#443d49`, ink `#fbf3f7`,
-  ink-soft `#e4d8e0`, muted `#c9bac5`, faint `#a595a3`, line
-  `rgba(252,240,247,.14)`; stage `#34303a`, sidebar `#1c1921`, lines brighter.
-  Accents light/dark: cinnabar `#cf3931` / `#ff897c`, pine `#157d70` /
-  `#87dccc`, gold `#b17a23` / `#f3ca80`, plum `#7f5b98` / `#d3b0ec`, plus
-  ocean `#1f758c` / `#8edaf0` (`--studio-ocean{,-soft,-ink}`; WorkflowTheatre
+  `rgba(64,44,55,.11)`, ink `#282127`, muted `#5f535b`, faint `#74666e`). Dark tokens (midnight indigo, final 2026-12-27): canvas `#1c1930`, deep
+  `#131122`, surface `#29243f`, raised `#373050`, soft `#2e2948`, strong
+  `#453d64`, ink `#faf4ff`, ink-soft `#e3d9f4`, muted `#c8bde0`, faint
+  `#a498c0`, line `rgba(231,218,255,.18)` / strong `.32`; stage `#2d2848`
+  (soft `#40385d`), sidebar `#151327` (raised `#2d2749`), ink `#fcf6ff`,
+  muted `#d5c9e8`, faint `#ac9fc7`; shadows indigo-black rgba(7,4,20,…).
+  Accents light/dark: cinnabar `#cf3931` / `#ff8f83`, pine `#157d70` /
+  `#83e3d1`, gold `#b17a23` / `#f6cc7e`, plum `#7f5b98` / `#d7b1f3`, plus
+  ocean `#1f758c` / `#84dff7` (`--studio-ocean{,-soft,-ink}`; WorkflowTheatre
   also uses ember/ocean local tones). Filled primary buttons keep
   `--studio-accent-fill` `#cb4339` light / `#cf3d34` dark with hover
   `#b3372e` / `#b8322a`; white text passes AA. `.studio-btn-gold` uses
-  `#94651f` / hover `#7f561a`. `tailwind.config.js` warmStone (50 `#FDFBFA`,
-  100 `#FAF6F4`, 200 `#F1EAE7`, 300 `#E1D6D3`, 400 `#C6B8B6`, 500 `#A09291`,
-  600 `#817374`, 700 `#655A5C`, 800 `#4D454C`, 900 `#38333D`, 950 `#26212B`)
-  and the legacy dark remap in `main.css` (rgba triples in lockstep, e.g.
-  45/41/50 surfaces, 51/46/57 raised, 68/61/73 pastels) must stay in sync with
+  `#94651f` / hover `#7f561a`. `tailwind.config.js` warmStone (50 `#FDFBFF`, 100 `#FAF6FC`, 200 `#F0E9F5`,
+  300 `#E0D5E8`, 400 `#C1B3CF`, 500 `#9C8EB0`, 600 `#7D6F8E`, 700 `#645775`,
+  800 `#4A4062`, 900 `#322B48`, 950 `#211C33`) and the legacy dark remap in
+  `main.css` (rgba triples in lockstep: 41/36/63 surfaces, 55/48/80 raised,
+  69/61/100 accents, 231/218/255 lines, 8/5/22 shadows) must stay in sync with
   `atelier.css`; `<meta name="theme-color">` / store meta are `#faf6f4` light
-  and `#211e26` dark. Measured contrast: light ink/canvas 14.62:1, muted/canvas
-  4.73:1, accent/canvas 4.57:1; dark ink/canvas 15.07:1, muted/canvas 8.85:1,
-  muted/surface 7.67:1; dark coral/gold/plum/ocean on canvas
-  7.14/10.62/8.75/10.51:1. Default dark + binary home theme remain unchanged.
+  and `#1c1930` dark. Measured contrast: light ink/canvas 14.62:1, muted/canvas
+  4.73:1, accent/canvas 4.57:1; dark ink/canvas 15.80:1, muted/canvas 9.59:1,
+  muted/surface 8.33:1, faint/raised 4.60:1; dark coral/gold/pine/plum/ocean
+  on canvas 7.72/11.26/11.27/9.32/11.27:1. Default dark + binary home theme
+  remain unchanged.
 - **Light-mode dark-area budget (2026-12-27 final)**: user feedback was
   "亮色模式下，暗部太多了". Light mode must never show a full dark sidebar,
   dark hero, dark login brand stage or dark next-action banner. Root
@@ -833,6 +836,22 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   Every change is gated with `html:not(.dark)`; verify dark screenshots still
   show the aubergine stage/sidebar. Never fix a light-mode contrast bug by
   darkening the whole surface; choose a tinted light semantic surface first.
+- **Dark-mode anti-haze rule (2026-12-27 final)**: user feedback was
+  "暗色模式下有点灰蒙蒙的感觉". The dark theme is midnight indigo, not grey
+  aubergine: keep canvas/surface chroma high enough (`#1c1930` / `#29243f` /
+  `#373050` / `#453d64`), use lavender-tinted lines/shadows and vivid jewel
+  accents; never reintroduce the old warm-grey `#211e26` / `#2d2932` /
+  `#332e39` / `#443d49` values or raw warm-alpha shadows. Dark aura/glow overlays may be
+  more chromatic than light ones (≥16–23% primary alpha, tinted secondary),
+  and `.studio-card` gets a stronger coral/plum glaze plus lavender top
+  highlight. `tailwind.config.js` warmStone 800–950 is indigo-shifted so
+  `dark-explicit` legacy inputs avoid warm-gray boxes; the 137 `html.dark`
+  remap blocks in `main.css` are converted with a dark-block-scoped script —
+  never global-replace triples there because `:root` light tokens/comments
+  share some literal colors. When touching dark tokens, audit `git diff` for
+  unintended light-theme lines, validate contrast, screenshot dark and light
+  side by side. Never carry dark-only modifications into `html:not(.dark)`
+  overrides or the TUI fixed Tokyo-night palette.
 - **Palette-wide compatibility**: `tailwind.config.js` remaps Tailwind's stock
   scales (`slate/gray`, `rose/red/pink`, `violet/purple/fuchsia/indigo`,
   `teal/cyan/emerald/green/sky/blue`, `amber/orange/yellow`) and `white/black`

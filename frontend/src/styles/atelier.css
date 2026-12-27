@@ -68,59 +68,59 @@
 
 html.dark {
   color-scheme: dark;
-  /* Lifted pearl-ink dark theme: a quiet aubergine-charcoal undertone replaces
-     flat warm grey, keeping surfaces bright enough without sepia saturation. */
-  --studio-canvas: #211e26;
-  --studio-canvas-deep: #19161d;
-  --studio-surface: #2d2932;
-  --studio-surface-raised: #39343f;
-  --studio-surface-soft: #332e39;
-  --studio-surface-strong: #443d49;
-  --studio-ink: #fbf3f7;
-  --studio-ink-soft: #e4d8e0;
-  --studio-muted: #c9bac5;
-  --studio-faint: #a595a3;
-  --studio-line: rgba(252, 240, 247, 0.14);
-  --studio-line-strong: rgba(252, 240, 247, 0.25);
-  --studio-accent: #ff897c;
-  --studio-accent-strong: #ffa89e;
+  /* Lifted midnight-indigo dark theme: saturated blue-violet surfaces replace
+     the greyish aubergine-charcoal veil while staying bright enough to read. */
+  --studio-canvas: #1c1930;
+  --studio-canvas-deep: #131122;
+  --studio-surface: #29243f;
+  --studio-surface-raised: #373050;
+  --studio-surface-soft: #2e2948;
+  --studio-surface-strong: #453d64;
+  --studio-ink: #faf4ff;
+  --studio-ink-soft: #e3d9f4;
+  --studio-muted: #c8bde0;
+  --studio-faint: #a498c0;
+  --studio-line: rgba(231, 218, 255, 0.18);
+  --studio-line-strong: rgba(231, 218, 255, 0.32);
+  --studio-accent: #ff8f83;
+  --studio-accent-strong: #ffb0a8;
   --studio-accent-fill: #cf3d34;
   --studio-accent-fill-hover: #b8322a;
-  --studio-accent-soft: rgba(255, 137, 124, 0.17);
-  --studio-accent-ink: #ffc9c1;
-  --studio-pine: #87dccc;
-  --studio-pine-soft: rgba(135, 220, 204, 0.14);
-  --studio-pine-ink: #b5f0e5;
-  --studio-gold: #f3ca80;
-  --studio-gold-soft: rgba(243, 202, 128, 0.15);
-  --studio-gold-ink: #fae0b4;
-  --studio-plum: #d3b0ec;
-  --studio-plum-soft: rgba(207, 167, 236, 0.17);
-  --studio-plum-ink: #ead2f6;
-  --studio-ocean: #8edaf0;
-  --studio-ocean-soft: rgba(142, 218, 240, 0.14);
-  --studio-ocean-ink: #bdecf9;
-  --studio-stage: #34303a;
-  --studio-stage-soft: #443d4b;
-  --studio-stage-line: rgba(255, 245, 250, 0.18);
-  --studio-stage-ink: #fff8fb;
-  --studio-stage-muted: #d8cbd5;
-  --studio-sidebar: #1c1921;
-  --studio-sidebar-raised: #332d39;
-  --studio-sidebar-line: rgba(255, 245, 250, 0.12);
-  --studio-sidebar-ink: #fff7fb;
-  --studio-sidebar-muted: #dccdd8;
-  --studio-sidebar-faint: #b5a6b3;
-  --studio-shadow-sm: 0 1px 2px rgba(12, 6, 16, 0.16), 0 10px 24px -16px rgba(12, 6, 16, 0.32);
-  --studio-shadow-md: 0 2px 4px rgba(12, 6, 16, 0.18), 0 22px 44px -26px rgba(12, 6, 16, 0.4);
-  --studio-shadow-lg: 0 28px 60px -34px rgba(12, 6, 16, 0.48);
-  --theme-bg: #211e26;
-  --theme-surface: #2d2932;
-  --theme-surface-strong: #39343f;
-  --theme-border: rgba(252, 240, 247, 0.18);
-  --theme-ink: #fbf3f7;
-  --theme-muted: #c9bac5;
-  --tw-ring-offset-color: #211e26;
+  --studio-accent-soft: rgba(255, 143, 131, 0.2);
+  --studio-accent-ink: #ffd0c9;
+  --studio-pine: #83e3d1;
+  --studio-pine-soft: rgba(131, 227, 209, 0.17);
+  --studio-pine-ink: #b9f5eb;
+  --studio-gold: #f6cc7e;
+  --studio-gold-soft: rgba(246, 204, 126, 0.17);
+  --studio-gold-ink: #fce4b6;
+  --studio-plum: #d7b1f3;
+  --studio-plum-soft: rgba(213, 175, 243, 0.2);
+  --studio-plum-ink: #edd4fc;
+  --studio-ocean: #84dff7;
+  --studio-ocean-soft: rgba(132, 223, 247, 0.17);
+  --studio-ocean-ink: #c1effb;
+  --studio-stage: #2d2848;
+  --studio-stage-soft: #40385d;
+  --studio-stage-line: rgba(236, 222, 255, 0.22);
+  --studio-stage-ink: #fff7ff;
+  --studio-stage-muted: #d9c9ea;
+  --studio-sidebar: #151327;
+  --studio-sidebar-raised: #2d2749;
+  --studio-sidebar-line: rgba(235, 221, 255, 0.15);
+  --studio-sidebar-ink: #fcf6ff;
+  --studio-sidebar-muted: #d5c9e8;
+  --studio-sidebar-faint: #ac9fc7;
+  --studio-shadow-sm: 0 1px 2px rgba(7, 4, 20, 0.2), 0 10px 24px -16px rgba(7, 4, 20, 0.38);
+  --studio-shadow-md: 0 2px 4px rgba(7, 4, 20, 0.24), 0 22px 44px -26px rgba(7, 4, 20, 0.48);
+  --studio-shadow-lg: 0 28px 60px -34px rgba(7, 4, 20, 0.58);
+  --theme-bg: #1c1930;
+  --theme-surface: #29243f;
+  --theme-surface-strong: #373050;
+  --theme-border: rgba(231, 218, 255, 0.22);
+  --theme-ink: #faf4ff;
+  --theme-muted: #c8bde0;
+  --tw-ring-offset-color: #1c1930;
 }
 
 /* --------------------------------------------------------------------------
@@ -185,9 +185,9 @@ html.dark ::selection {
 html.dark .liquid-mesh-bg {
   background-color: var(--studio-canvas);
   background-image:
-    radial-gradient(1100px 560px at 92% -8%, rgba(255, 137, 124, 0.075), transparent 64%),
-    radial-gradient(900px 560px at -8% 104%, rgba(135, 220, 204, 0.055), transparent 68%),
-    radial-gradient(rgba(252, 240, 247, 0.09) 0.7px, transparent 0.9px);
+    radial-gradient(1100px 560px at 92% -8%, rgba(255, 143, 131, 0.115), transparent 64%),
+    radial-gradient(900px 560px at -8% 104%, rgba(131, 227, 209, 0.09), transparent 68%),
+    radial-gradient(rgba(231, 218, 255, 0.115) 0.7px, transparent 0.9px);
   background-size: auto, auto, 22px 22px;
   background-position: 0 0, 0 0, 0 0;
 }
@@ -214,11 +214,11 @@ html.dark .liquid-mesh-bg {
 
 html.dark .app-shell-home .liquid-mesh-bg {
   background-image:
-    radial-gradient(66rem 46rem at 98% -8%, rgba(255, 137, 124, 0.06), transparent 64%),
-    radial-gradient(46rem 38rem at 14% 2%, rgba(243, 202, 128, 0.05), transparent 68%),
-    radial-gradient(56rem 44rem at 102% 88%, rgba(135, 220, 204, 0.055), transparent 68%),
-    radial-gradient(46rem 38rem at 28% 102%, rgba(207, 167, 236, 0.055), transparent 70%),
-    radial-gradient(rgba(252, 240, 247, 0.085) 0.7px, transparent 0.9px);
+    radial-gradient(66rem 46rem at 98% -8%, rgba(255, 143, 131, 0.095), transparent 64%),
+    radial-gradient(46rem 38rem at 14% 2%, rgba(246, 204, 126, 0.08), transparent 68%),
+    radial-gradient(56rem 44rem at 102% 88%, rgba(131, 227, 209, 0.09), transparent 68%),
+    radial-gradient(46rem 38rem at 28% 102%, rgba(213, 175, 243, 0.09), transparent 70%),
+    radial-gradient(rgba(231, 218, 255, 0.105) 0.7px, transparent 0.9px);
   background-size: auto, auto, auto, auto, 22px 22px;
 }
 
@@ -252,7 +252,7 @@ html.dark .app-shell-home .liquid-mesh-bg {
 
 html.dark .app-shell-home .liquid-mesh-bg::before,
 html.dark .app-shell-home .liquid-mesh-bg::after {
-  background-image: repeating-radial-gradient(circle, transparent 0 2.35rem, rgba(248, 236, 244, 0.045) 2.35rem 2.4rem);
+  background-image: repeating-radial-gradient(circle, transparent 0 2.35rem, rgba(226, 207, 255, 0.075) 2.35rem 2.4rem);
 }
 
 /* Animated colour fields for Start. Only transform/opacity animate, all
@@ -308,19 +308,19 @@ html.dark .app-shell-home .liquid-mesh-bg::after {
 }
 
 html.dark .home-aura-rose {
-  background: radial-gradient(circle at 46% 46%, rgba(255, 137, 124, 0.19), rgba(220, 69, 60, 0.075) 40%, transparent 72%);
+  background: radial-gradient(circle at 46% 46%, rgba(255, 143, 131, 0.23), rgba(226, 82, 74, 0.095) 40%, transparent 72%);
 }
 
 html.dark .home-aura-gold {
-  background: radial-gradient(circle, rgba(243, 202, 128, 0.15), rgba(224, 168, 74, 0.05) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(246, 204, 126, 0.2), rgba(226, 171, 80, 0.07) 42%, transparent 72%);
 }
 
 html.dark .home-aura-pine {
-  background: radial-gradient(circle, rgba(135, 220, 204, 0.16), rgba(21, 125, 112, 0.055) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(131, 227, 209, 0.21), rgba(27, 153, 137, 0.075) 42%, transparent 72%);
 }
 
 html.dark .home-aura-plum {
-  background: radial-gradient(circle, rgba(207, 167, 236, 0.15), rgba(127, 91, 152, 0.05) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(213, 175, 243, 0.2), rgba(133, 99, 190, 0.075) 42%, transparent 72%);
 }
 
 @keyframes home-aura-rose-drift {
@@ -413,19 +413,19 @@ html.dark .home-aura-plum {
 }
 
 html.dark .workspace-aura-rose {
-  background: radial-gradient(circle at 48% 48%, rgba(255, 137, 124, 0.16), rgba(207, 57, 49, 0.06) 40%, transparent 72%);
+  background: radial-gradient(circle at 48% 48%, rgba(255, 143, 131, 0.21), rgba(226, 82, 74, 0.08) 40%, transparent 72%);
 }
 
 html.dark .workspace-aura-gold {
-  background: radial-gradient(circle, rgba(243, 202, 128, 0.14), rgba(177, 122, 35, 0.05) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(246, 204, 126, 0.18), rgba(197, 143, 54, 0.065) 42%, transparent 72%);
 }
 
 html.dark .workspace-aura-pine {
-  background: radial-gradient(circle, rgba(135, 220, 204, 0.145), rgba(21, 125, 112, 0.05) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(131, 227, 209, 0.19), rgba(27, 153, 137, 0.065) 42%, transparent 72%);
 }
 
 html.dark .workspace-aura-plum {
-  background: radial-gradient(circle, rgba(207, 167, 236, 0.15), rgba(127, 91, 152, 0.05) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(213, 175, 243, 0.19), rgba(133, 99, 190, 0.065) 42%, transparent 72%);
 }
 
 @keyframes workspace-aura-rose {
@@ -573,9 +573,9 @@ html.dark .workspace-aura-plum {
 
 html.dark .studio-card {
   background-image:
-    linear-gradient(135deg, rgba(255, 137, 124, 0.052), transparent 34%),
-    linear-gradient(315deg, rgba(207, 167, 236, 0.05), transparent 34%);
-  box-shadow: inset 0 1px 0 rgba(255, 246, 250, 0.075), var(--studio-shadow-sm);
+    linear-gradient(135deg, rgba(255, 143, 131, 0.07), transparent 34%),
+    linear-gradient(315deg, rgba(213, 175, 243, 0.075), transparent 34%);
+  box-shadow: inset 0 1px 0 rgba(236, 222, 255, 0.105), var(--studio-shadow-sm);
 }
 
 /* Off-screen workhorse cards opt out of paint/style work until needed.
@@ -624,8 +624,8 @@ html.dark .studio-card {
 
 html.dark .studio-card-hover::after {
   box-shadow:
-    0 24px 48px -26px rgba(10, 6, 2, 0.36),
-    0 0 0 1px rgba(255, 150, 135, 0.05);
+    0 24px 48px -26px rgba(7, 4, 20, 0.56),
+    0 0 0 1px rgba(255, 166, 154, 0.1);
 }
 
 .studio-card-hover:hover {

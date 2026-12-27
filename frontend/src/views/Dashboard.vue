@@ -777,8 +777,8 @@ onUnmounted(() => {
   border-radius: 50%;
   pointer-events: none;
   background:
-    radial-gradient(circle at 42% 48%, rgba(135, 220, 204, 0.13), transparent 56%),
-    radial-gradient(circle at 68% 52%, rgba(207, 167, 236, 0.115), transparent 60%);
+    radial-gradient(circle at 42% 48%, rgba(131, 227, 209, 0.13), transparent 56%),
+    radial-gradient(circle at 68% 52%, rgba(213, 175, 243, 0.115), transparent 60%);
   opacity: 0.72;
   animation: dash-aura-cool-drift 24s ease-in-out infinite;
   will-change: transform, opacity;
@@ -800,9 +800,9 @@ onUnmounted(() => {
   background: radial-gradient(
     circle,
     rgba(255, 244, 250, 0.24),
-    rgba(255, 137, 124, 0.11) 26%,
-    rgba(243, 202, 128, 0.06) 43%,
-    rgba(135, 220, 204, 0.045) 57%,
+    rgba(255, 143, 131, 0.11) 26%,
+    rgba(246, 204, 126, 0.06) 43%,
+    rgba(131, 227, 209, 0.045) 57%,
     transparent 72%
   );
   opacity: 0;
@@ -1027,7 +1027,7 @@ onUnmounted(() => {
   width: 2.35rem;
   height: 2.35rem;
   border-radius: 12px;
-  background: rgba(255, 107, 93, 0.18);
+  background: rgba(255, 143, 131, 0.18);
   color: #fff;
 }
 

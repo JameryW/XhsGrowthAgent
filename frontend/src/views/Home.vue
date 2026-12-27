@@ -338,8 +338,8 @@ const confirmStart = async () => {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 246, 250, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 246, 250, 0.055) 1px, transparent 1px);
+    linear-gradient(rgba(236, 222, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 222, 255, 0.055) 1px, transparent 1px);
   background-size: 46px 46px;
   -webkit-mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.9), transparent 70%);
   mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.9), transparent 70%);
@@ -353,7 +353,7 @@ const confirmStart = async () => {
   width: 34rem;
   height: 34rem;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 137, 124, 0.24) 0%, rgba(255, 137, 124, 0.09) 38%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 143, 131, 0.24) 0%, rgba(255, 143, 131, 0.09) 38%, transparent 70%);
   pointer-events: none;
   animation: home-glow-drift 20s ease-in-out infinite;
   will-change: transform, opacity;
@@ -365,7 +365,7 @@ const confirmStart = async () => {
   top: -10rem;
   width: 32rem;
   height: 32rem;
-  background: radial-gradient(circle, rgba(243, 202, 128, 0.21), rgba(224, 168, 74, 0.06) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(246, 204, 126, 0.21), rgba(226, 171, 80, 0.06) 44%, transparent 72%);
   animation: home-glow-gold 24s ease-in-out infinite;
 }
 
@@ -375,7 +375,7 @@ const confirmStart = async () => {
   top: auto;
   width: 36rem;
   height: 36rem;
-  background: radial-gradient(circle, rgba(135, 220, 204, 0.21), rgba(21, 125, 112, 0.06) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(131, 227, 209, 0.21), rgba(27, 153, 137, 0.06) 44%, transparent 72%);
   animation: home-glow-pine 26s ease-in-out infinite;
 }
 
@@ -386,7 +386,7 @@ const confirmStart = async () => {
   top: auto;
   width: 34rem;
   height: 34rem;
-  background: radial-gradient(circle, rgba(207, 167, 236, 0.19), rgba(127, 91, 152, 0.055) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(213, 175, 243, 0.19), rgba(133, 99, 190, 0.055) 44%, transparent 72%);
   animation: home-glow-plum 29s ease-in-out infinite;
 }
 
@@ -402,10 +402,10 @@ const confirmStart = async () => {
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 246, 250, 0.16),
-    rgba(255, 137, 124, 0.09) 28%,
-    rgba(243, 202, 128, 0.06) 44%,
-    rgba(135, 220, 204, 0.05) 58%,
+    rgba(236, 222, 255, 0.16),
+    rgba(255, 143, 131, 0.09) 28%,
+    rgba(246, 204, 126, 0.06) 44%,
+    rgba(131, 227, 209, 0.05) 58%,
     transparent 72%
   );
   opacity: 0;
@@ -468,7 +468,7 @@ const confirmStart = async () => {
 }
 
 .home-hero-eyebrow {
-  color: #ff988b;
+  color: #ffb0a8;
 }
 
 .home-hero-title {
@@ -538,7 +538,7 @@ const confirmStart = async () => {
   padding: 0.25rem 0.55rem;
   border: 1px solid rgba(255, 245, 230, 0.13);
   border-radius: 999px;
-  color: #f4e9d9;
+  color: #e2f7f0;
   font-size: 10px;
   font-weight: 600;
 }
@@ -596,7 +596,7 @@ const confirmStart = async () => {
 }
 
 .home-hero-step-num {
-  color: #ff9a8d;
+  color: #ffb0a8;
   font-family: var(--studio-font-display);
   font-size: 0.85rem;
   font-weight: 700;

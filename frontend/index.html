@@ -25,7 +25,7 @@
           document.documentElement.classList.toggle('dark', dark)
           document.documentElement.dataset.theme = dark ? 'dark' : 'light'
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#211e26' : '#faf6f4')
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1c1930' : '#faf6f4')
           if (window.localStorage.getItem('language') === 'en') {
             document.documentElement.lang = 'en'
             document.title = 'XHS Growth Engine'

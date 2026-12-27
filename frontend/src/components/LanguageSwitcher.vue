@@ -159,8 +159,8 @@ html:not(.dark) .language-switcher--sidebar .lang-option:hover {
 
 .language-switcher--sidebar .lang-option[aria-pressed="true"] {
   color: var(--studio-pine-ink);
-  background: rgba(135, 220, 204, 0.15);
-  box-shadow: inset 0 0 0 1px rgba(135, 220, 204, 0.22);
+  background: rgba(131, 227, 209, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(131, 227, 209, 0.28);
 }
 
 /* Fixed dark terminal surface — independent from the page theme. */

@@ -253,9 +253,14 @@ watch(
   color: inherit;
 }
 
-html.dark .account-chip-active .account-workspace-badge {
-  background: rgba(30, 125, 108, 0.14);
-  color: #145f52;
+html.dark .account-chip-active:not(.account-chip-amber) .account-workspace-badge {
+  background: var(--studio-pine-soft);
+  color: #0f6558;
+}
+
+html.dark .account-chip-active.account-chip-amber .account-workspace-badge {
+  background: var(--studio-pine-soft);
+  color: var(--studio-pine-ink);
 }
 
 html:not(.dark) .account-chip-active:not(.account-chip-amber) {
