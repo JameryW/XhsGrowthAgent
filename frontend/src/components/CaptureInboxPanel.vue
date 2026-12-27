@@ -16,10 +16,12 @@ import type { EvidenceProposal } from '@/api/creatorAgent'
 
 const props = defineProps<{
   accountId: string
+  adoptingId?: string | null
 }>()
 
 const emit = defineEmits<{
   (e: 'copy-proposal', proposal: EvidenceProposal): void
+  (e: 'adopt-proposal', captureId: string): void
 }>()
 
 const { t } = useI18n()
@@ -116,6 +118,11 @@ function handleCopyProposal(item: CaptureItem) {
     },
     draft_preference: null,
   })
+}
+
+function handleAdoptProposal(item: CaptureItem) {
+  if (!props.accountId || props.adoptingId === item.capture_id) return
+  emit('adopt-proposal', item.capture_id)
 }
 
 onMounted(() => {
@@ -218,6 +225,16 @@ onMounted(() => {
         >
           <AppIcon name="Copy" size="xs" variant="muted" />
           <span>{{ t('brain.proposals.copyToDraft') }}</span>
+        </button>
+        <button
+          v-if="item.status === 'distilled'"
+          type="button"
+          class="studio-btn studio-btn-primary studio-btn-sm"
+          :disabled="!accountId || adoptingId === item.capture_id"
+          @click="handleAdoptProposal(item)"
+        >
+          <AppIcon name="Check" size="xs" variant="white" />
+          <span>{{ adoptingId === item.capture_id ? t('capture.adoptingBtn') : t('capture.adoptBtn') }}</span>
         </button>
       </div>
     </div>

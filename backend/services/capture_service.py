@@ -36,7 +36,9 @@ __all__ = [
     "capture_to_evidence_proposal",
     "create_capture",
     "distill_capture",
+    "distill_pending_captures",
     "list_capture_proposals",
+    "register_capture_digest_handler",
 ]
 
 EXTERNAL_SOURCE_KINDS: frozenset[CaptureSourceKind] = frozenset(
@@ -251,3 +253,47 @@ async def list_capture_proposals(
         limit=limit,
     )
     return [capture_to_evidence_proposal(it) for it in items]
+
+
+async def distill_pending_captures(
+    owner_user_id: str,
+    *,
+    limit: int = 50,
+) -> dict[str, Any]:
+    """Deterministically distill up to ``limit`` inbox captures for one owner."""
+    owner = (owner_user_id or "").strip()
+    if not owner:
+        raise ValueError("owner_user_id is required")
+    bounded = max(1, min(200, int(limit)))
+    items = await list_capture_items(owner, status=CaptureStatus.INBOX, limit=bounded)
+    capture_ids: list[str] = []
+    proposal_ids: list[str] = []
+    for item in items:
+        result = await distill_capture(item.capture_id, owner_user_id=owner)
+        if result is None:
+            continue
+        updated, proposal = result
+        capture_ids.append(updated.capture_id)
+        proposal_ids.append(proposal.proposal_id)
+    return {
+        "distilled": len(capture_ids),
+        "capture_ids": capture_ids,
+        "proposal_ids": proposal_ids,
+        "scanned": len(items),
+        "limited": len(items) >= bounded,
+    }
+
+
+def register_capture_digest_handler(service: Any) -> None:
+    """Register the ``JobKind.CAPTURE_DIGEST`` handler on a SchedulerService."""
+    from backend.scheduler.models import JobKind
+
+    async def _handle(job: Any) -> dict[str, Any]:
+        raw_limit = job.payload.get("limit", 50) if isinstance(job.payload, dict) else 50
+        try:
+            limit = int(raw_limit)
+        except (TypeError, ValueError):
+            limit = 50
+        return await distill_pending_captures(job.owner_user_id, limit=limit)
+
+    service.register_handler(JobKind.CAPTURE_DIGEST, _handle)

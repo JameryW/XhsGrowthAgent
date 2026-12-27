@@ -35,6 +35,7 @@ from backend.scheduler.store import (
 
 __all__ = [
     "DEFAULT_TICK_SECONDS",
+    "enqueue_due_capture_digests",
     "enqueue_due_periodic_reviews",
     "get_runtime_service",
     "reset_runtime_service",
@@ -81,6 +82,9 @@ def get_runtime_service() -> SchedulerService:
         from backend.services.periodic_review import register_periodic_review_handler
 
         register_periodic_review_handler(service)
+        from backend.services.capture_service import register_capture_digest_handler
+
+        register_capture_digest_handler(service)
         _runtime_service = service
     return _runtime_service
 
@@ -139,16 +143,57 @@ async def run_once(
     current = (now or datetime.now(UTC)).astimezone(UTC)
     service = get_runtime_service()
     enqueued = await enqueue_due_periodic_reviews(current)
+    digests = await enqueue_due_capture_digests(current)
+    enqueued_all = [*enqueued, *digests]
     owners = await list_queued_owner_ids()
     processed: list[ScheduledJob] = []
     for owner in owners:
         processed.extend(await service.tick(owner, worker_id=worker_id, now=current))
     return {
         "owners": len(owners),
-        "enqueued": len(enqueued),
+        "enqueued": len(enqueued_all),
         "processed": len(processed),
         "jobs": [job.model_dump(mode="json") for job in processed],
     }
+
+
+async def enqueue_due_capture_digests(
+    now: datetime | None = None,
+    *,
+    limit: int = 500,
+) -> list[ScheduledJob]:
+    """Idempotently enqueue one capture-digest job per owner per UTC day."""
+    current = (now or datetime.now(UTC)).astimezone(UTC)
+    service = get_runtime_service()
+    from backend.db.captures import CaptureStatus, list_capture_items
+
+    idempotency_key = f"auto_capture_digest:{current.date().isoformat()}"
+    created: list[ScheduledJob] = []
+    identities = await list_personal_identities(limit=limit)
+    for identity in identities:
+        existing = await get_job_by_idempotency_key(identity.owner_user_id, idempotency_key)
+        if existing is not None:
+            continue
+        inbox = await list_capture_items(
+            identity.owner_user_id,
+            status=CaptureStatus.INBOX,
+            limit=1,
+        )
+        if not inbox:
+            continue
+        job = await service.enqueue(
+            person_id=identity.person_id,
+            owner_user_id=identity.owner_user_id,
+            kind=JobKind.CAPTURE_DIGEST,
+            idempotency_key=idempotency_key,
+            run_at=current.isoformat(),
+            channel_id="",
+            estimated_cost_usd=0.0,
+            outreach_units=0,
+            payload={"limit": 50},
+        )
+        created.append(job)
+    return created
 
 
 async def runtime_loop(interval_seconds: float) -> None:

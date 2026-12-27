@@ -1,5 +1,5 @@
 import client from './client'
-import type { EvidenceProposal } from './creatorAgent'
+import type { CreatorModel, EvidenceProposal } from './creatorAgent'
 
 export type CaptureSourceKind = 'note' | 'url' | 'conversation' | 'reflection' | 'code' | 'rss'
 export type CaptureStatus = 'inbox' | 'distilled' | 'archived'
@@ -77,4 +77,23 @@ export async function deleteCapture(captureId: string): Promise<{ deleted: boole
 
 export async function listCaptureProposals(limit = 50): Promise<EvidenceProposal[]> {
   return client.get('/captures/proposals', { params: { limit }, suppressToast: true })
+}
+
+export interface AdoptCaptureProposalResult {
+  adopted: boolean
+  already_present: boolean
+  revision: number
+  model: CreatorModel
+  proposal: EvidenceProposal
+}
+
+export async function adoptCaptureProposal(
+  captureId: string,
+  accountId: string,
+  expectedRevision: number,
+): Promise<AdoptCaptureProposalResult> {
+  return client.post(`/captures/${encodeURIComponent(captureId)}/adopt`, {
+    account_id: accountId,
+    expected_revision: expectedRevision,
+  })
 }

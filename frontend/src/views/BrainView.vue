@@ -27,6 +27,7 @@ import {
   type SkillNode,
   type ValueBoundary,
 } from '@/api/creatorAgent'
+import { adoptCaptureProposal } from '@/api/captures'
 
 const { t } = useI18n()
 const accountsStore = useAccountsStore()
@@ -49,6 +50,7 @@ const signals = ref<LearningSignal[]>([])
 const signalFilter = ref<'all' | 'pending_review'>('pending_review')
 const evidenceEntries = ref<EvidenceGraphEntry[]>([])
 const proposals = ref<EvidenceProposal[]>([])
+const adoptingCaptureId = ref<string | null>(null)
 
 const reviewNotes = ref<Record<string, string>>({})
 const reviewingSignalId = ref<string | null>(null)
@@ -408,6 +410,38 @@ async function handleSaveModel() {
     }
   } finally {
     isSaving.value = false
+  }
+}
+
+async function handleAdoptProposal(captureId: string) {
+  if (!selectedAccountId.value) return
+  if (!currentModel.value) {
+    toastStore.warning(t('capture.adoptNeedsModel'))
+    return
+  }
+  adoptingCaptureId.value = captureId
+  conflictMessage.value = null
+  try {
+    const result = await adoptCaptureProposal(
+      captureId,
+      selectedAccountId.value,
+      currentModel.value.revision,
+    )
+    if (result.adopted) {
+      toastStore.success(t('capture.adoptSuccess', { rev: result.revision }))
+    } else {
+      toastStore.success(t('capture.adoptAlready'))
+    }
+    await loadAll()
+  } catch (err: unknown) {
+    const apiErr = err as { code?: string; message?: string }
+    if (apiErr?.code === 'ERROR_CREATOR_MODEL_REVISION_CONFLICT') {
+      conflictMessage.value = t('brain.errors.revisionConflict')
+    } else {
+      toastStore.error(apiErr?.message || t('capture.adoptFailed'))
+    }
+  } finally {
+    adoptingCaptureId.value = null
   }
 }
 
@@ -785,7 +819,12 @@ onMounted(async () => {
 
       <!-- TAB: Capture Inbox (M1) -->
       <section v-else-if="activeTab === 'captures'">
-        <CaptureInboxPanel :account-id="selectedAccountId" @copy-proposal="copyProposalToDraft" />
+        <CaptureInboxPanel
+          :account-id="selectedAccountId"
+          :adopting-id="adoptingCaptureId"
+          @copy-proposal="copyProposalToDraft"
+          @adopt-proposal="handleAdoptProposal"
+        />
       </section>
 
       <!-- TAB: Revision History -->

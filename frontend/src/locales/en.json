@@ -3285,6 +3285,12 @@
     "distilledToast": "Distilled into knowledge card and read-only proposal",
     "deletedToast": "Capture deleted",
     "distillBtn": "Distill Card",
+    "adoptBtn": "Adopt into PersonalModel",
+    "adoptingBtn": "Adopting...",
+    "adoptSuccess": "Adopted as Evidence in PersonalModel v{rev}",
+    "adoptAlready": "Proposal already adopted; no new revision needed",
+    "adoptNeedsModel": "Create a PersonalModel revision first, then adopt the proposal",
+    "adoptFailed": "Failed to adopt proposal",
     "distilledCardTitle": "Distilled Knowledge Card",
     "empty": "No captures match this filter",
     "filter": {

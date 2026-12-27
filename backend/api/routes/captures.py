@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
+from backend.api.account_scope import require_owned_account
 from backend.api.deps import get_current_user
 from backend.api.errors import APIError, ErrorCode
 from backend.api.responses import ApiResponse, success
@@ -24,6 +25,7 @@ from backend.services.capture_service import (
     distill_capture,
     list_capture_proposals,
 )
+from backend.services.proposal_adoption import adopt_capture_proposal
 
 router = APIRouter()
 
@@ -45,6 +47,11 @@ class UpdateCaptureRequest(BaseModel):
     tags: list[str] | None = None
     privacy_level: CapturePrivacy | None = None
     status: CaptureStatus | None = None
+
+
+class AdoptCaptureProposalRequest(BaseModel):
+    account_id: str = Field(min_length=1, max_length=128)
+    expected_revision: int = Field(ge=0)
 
 
 def _not_found(capture_id: str) -> APIError:
@@ -166,3 +173,43 @@ async def distill_my_capture(
             "proposal": proposal.model_dump(mode="json"),
         }
     )
+
+
+@router.post("/{capture_id}/adopt")
+async def adopt_my_capture_proposal(
+    capture_id: str,
+    request: AdoptCaptureProposalRequest,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Explicitly adopt a distilled capture's proposal into a new Model Revision."""
+    from backend.api.errors import (
+        CreatorModelNotFoundError,
+        ValidationError,
+    )
+    from backend.api.errors import (
+        CreatorModelRevisionConflictError as ApiModelRevisionConflictError,
+    )
+    from backend.creator_agent.repository import (
+        CreatorModelMissingError,
+        CreatorModelRevisionConflictError,
+    )
+
+    owner = str(user["id"]).strip()
+    account_id = request.account_id.strip()
+    await require_owned_account(owner, account_id)
+    try:
+        result = await adopt_capture_proposal(
+            owner_user_id=owner,
+            capture_id=capture_id,
+            account_id=account_id,
+            expected_revision=request.expected_revision,
+        )
+    except CreatorModelRevisionConflictError as exc:
+        raise ApiModelRevisionConflictError(exc.expected, exc.actual) from exc
+    except CreatorModelMissingError as exc:
+        raise CreatorModelNotFoundError(account_id) from exc
+    except ValueError as exc:
+        raise ValidationError("capture_id", str(exc)) from exc
+    if result is None:
+        raise _not_found(capture_id)
+    return success(data=result)

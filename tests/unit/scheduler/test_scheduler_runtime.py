@@ -19,6 +19,11 @@ from backend.db import personal_identity as pi_db
 from backend.scheduler import JobStatus
 from backend.scheduler import runtime as sched_runtime
 from backend.scheduler import store as sched_store
+from backend.services.capture_service import (
+    create_capture,
+    distill_pending_captures,
+    list_capture_proposals,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -75,6 +80,50 @@ async def test_next_week_enqueues_a_new_weekly_review_only() -> None:
     second = await sched_runtime.run_once(now=week_two)
     assert second["enqueued"] == 2  # new ISO week + new calendar month
     assert len(await gs_db.list_periodic_reviews("alice")) == 4
+
+
+async def test_run_once_auto_distills_inbox_captures_idempotently() -> None:
+    identity = await pi_db.ensure_personal_identity_for_owner("alice")
+    capture = await create_capture(owner_user_id="alice", content="Daily note to distill.")
+    now = datetime(2026, 12, 28, 9, 0, tzinfo=UTC)
+
+    first = await sched_runtime.run_once(now=now)
+    assert first["enqueued"] == 3  # weekly review + monthly review + capture digest
+    assert first["processed"] == 3
+    jobs = await sched_store.list_jobs(identity.owner_user_id)
+    digest_job = next(
+        job for job in jobs if job.idempotency_key == "auto_capture_digest:2026-12-28"
+    )
+    assert digest_job.status is JobStatus.COMPLETED
+    assert digest_job.result["distilled"] == 1
+    assert digest_job.result["capture_ids"] == [capture.capture_id]
+
+    from backend.db.captures import get_capture_item
+
+    updated = await get_capture_item(capture.capture_id, owner_user_id="alice")
+    assert updated is not None and updated.status.value == "distilled"
+    assert len(await list_capture_proposals("alice")) == 1
+
+    second = await sched_runtime.run_once(now=now)
+    assert second["enqueued"] == 0
+    assert second["processed"] == 0
+    assert len(await list_capture_proposals("alice")) == 1
+
+
+async def test_distill_pending_captures_is_bounded_and_reports_progress() -> None:
+    await pi_db.ensure_personal_identity_for_owner("alice")
+    await create_capture(owner_user_id="alice", content="First note.")
+    await create_capture(owner_user_id="alice", content="Second note.")
+
+    result = await distill_pending_captures("alice", limit=1)
+    assert result["distilled"] == 1
+    assert result["scanned"] == 1
+    assert result["limited"] is True
+    assert result["proposal_ids"][0].startswith("capprop_")
+
+    remaining = await distill_pending_captures("alice", limit=10)
+    assert remaining["distilled"] == 1
+    assert remaining["limited"] is False
 
 
 async def test_manual_tick_route_dispatches_registered_handler() -> None:

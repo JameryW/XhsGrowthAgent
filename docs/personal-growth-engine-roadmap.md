@@ -357,6 +357,19 @@ class ChannelAdapter(Protocol):
   - SSE session 跨 owner 发布被拒，`/messages` 将响应送达对应会话；
   - 出站 MCP 仅允许白名单工具，外部返回强制为 `external_document` / `verified=false` / L5；坏配置显式报错。
 
+### M7：认知沉淀审批闭环与自动蒸馏（2026-12-27 续作）
+
+- **目标**：把 Capture Inbox 的「捕获 → 蒸馏 → 只读 EvidenceProposal」与 PersonalModel 的 append-only revision 真正连成人工审批闭环，并让待蒸馏捕获自动沉淀。
+- **关键交付**：
+  - 提案采纳服务：`backend/services/proposal_adoption.py` 的 `adopt_capture_proposal()` 以 `expected_revision` 乐观锁把已蒸馏捕获的确定性 `EvidenceProposal` 采纳为模型 Evidence（含可选 draft preference），经既有 `CreatorModelStore.save()` 写入新 revision；同证据重复采纳幂等返回 `adopted=false, already_present=true`，不产生多余 revision。
+  - 采纳 API：`POST /api/captures/{capture_id}/adopt`（请求体 `{account_id, expected_revision}`），校验账号归属、捕获归属与 distilled 状态，映射 404/409/400 错误。
+  - 自动蒸馏：`distill_pending_captures(owner, limit)` 有界蒸馏 inbox 捕获；`CAPTURE_DIGEST` 处理器注册到共享调度运行时，运行时按 UTC 日幂等入队 `auto_capture_digest:{YYYY-MM-DD}`（仅当 owner 仍有 inbox 捕获时）；全程确定性、不调用 LLM、不直接改写模型。
+  - 前端 `/brain`：Capture Inbox 对已蒸馏条目新增「采纳为模型证据」按钮（展示采纳中态），BrainView 携带当前 revision 调用采纳 API，处理成功/已采纳/版本冲突并刷新模型、revision、证据与提案。
+- **验收门禁（Exit Gate）**：
+  - 采纳生成 v+1 revision 且旧 revision 快照保持不变；过期版本返回 409；重复采纳不新增 revision；
+  - 未蒸馏捕获不可采纳；跨 owner 不可见；无模型账号返回 404；
+  - 定时 run_once 对含 inbox 捕获的 owner 入队并执行一次 CAPTURE_DIGEST，重复运行不重复蒸馏；有界限制正确报告 `limited`。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -447,7 +460,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M6）
+## 9. 架构升级实施状态矩阵（M0–M7）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -458,3 +471,4 @@ frontend/src/
 | **M4** | 已完成 | 四维个人增长计分卡（30/25/25/20，诚实空状态）、只读周期复盘与 `PERIODIC_REVIEW` 调度钩子、Model Gateway v2（预算硬限 + 恢复审计链）、零联网四门禁离线评测基准 | ADR-0013 | `/api/growth/*`、`/analytics`、`/evaluation`、`scripts/benchmarks/personal_growth_eval.py` | 4 项硬门禁全 PASS、`adaptive_harness_eligible=true` |
 | **M5** | 已完成（2026-12-27 续作） | 调度器常驻自动 loop + `PERIODIC_REVIEW` 生产注册 + 周/月复盘幂等自动排期；omp 捕获工具与 `/xhs-capture`；受控 Adaptive Harness 门禁（离线四门禁 + 显式 opt-in，仅限 A/B variant）；Tier 2 本地渠道包 `podcast` / `video` / `notion` / `obsidian` | ADR-0014 | `backend/scheduler/runtime.py`、`/api/scheduler/tick`、`/api/growth/adaptive-harness`、omp 扩展、`backend/channels/{podcast,video,knowledge}/` | 自动复盘幂等与路由执行测试、门禁 opt-in 测试、Tier 2 导出摘要对账、omp `tsc --noEmit` 全绿 |
 | **M6** | 已完成（2026-12-27 续作） | 调度器租约过期回收 + `PAUSED_QUOTA` 到期自动重试 + tick 时钟确定性；标准 MCP 原生 JSON-RPC `POST /api/mcp` 与 HTTP+SSE `/api/mcp/sse`、`/api/mcp/messages`；`HttpMcpInvoker` + `XHS_MCP_SERVERS_JSON` 出站 Client 与 `/api/mcp/client/*` 接口（L5 不可信隔离） | ADR-0015 | `/api/mcp`、`/api/mcp/sse`、`/api/mcp/client/servers`、`/api/mcp/client/invoke`、`backend/mcp/transports.py` | 租约回收/配额恢复测试、原生 JSON-RPC/SSE 测试、allowlist 与不可信观测测试全绿 |
+| **M7** | 已完成（2026-12-27 续作） | Capture `EvidenceProposal` 人工确认采纳为 PersonalModel 新 revision（乐观锁 + 幂等）；每日有界自动蒸馏 `CAPTURE_DIGEST` 调度处理器与运行时入队；`/brain` Capture Inbox 采纳按钮与冲突反馈 | ADR-0016 | `POST /api/captures/{id}/adopt`、`backend/services/proposal_adoption.py`、`backend/scheduler/runtime.py`、`frontend/src/components/CaptureInboxPanel.vue`、`frontend/src/views/BrainView.vue` | 采纳 revision/幂等/冲突/越权测试、自动蒸馏幂等与有界测试、前端采纳组件测试与 type-check 全绿 |
