@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/AppIcon.vue'
+import CaptureInboxPanel from '@/components/CaptureInboxPanel.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useAccountsStore, useToastStore } from '@/stores'
 import {
@@ -14,21 +15,24 @@ import {
   saveCreatorModel,
   type CreatorModel,
   type CreatorModelDefinition,
+  type DecisionPolicy,
   type Evidence,
   type EvidenceGraphEntry,
   type EvidenceProposal,
+  type GrowthGoal,
   type KnowledgeClaim,
   type LearningSignal,
   type ModelRevision,
   type Preference,
-  type DecisionPolicy,
+  type SkillNode,
+  type ValueBoundary,
 } from '@/api/creatorAgent'
 
 const { t } = useI18n()
 const accountsStore = useAccountsStore()
 const toastStore = useToastStore()
 
-type BrainTab = 'model' | 'revisions' | 'signals' | 'evidence'
+type BrainTab = 'model' | 'captures' | 'revisions' | 'signals' | 'evidence'
 
 const activeTab = ref<BrainTab>('model')
 const selectedAccountId = ref<string>('')
@@ -56,6 +60,9 @@ const draftEvidence = ref<Evidence[]>([])
 const draftPreferences = ref<Preference[]>([])
 const draftKnowledge = ref<KnowledgeClaim[]>([])
 const draftPolicies = ref<DecisionPolicy[]>([])
+const draftBoundaries = ref<ValueBoundary[]>([])
+const draftGoals = ref<GrowthGoal[]>([])
+const draftSkills = ref<SkillNode[]>([])
 
 // Quick-add forms inside model editor
 const newEvidenceClaim = ref('')
@@ -67,9 +74,14 @@ const newPrefRationale = ref('')
 const newClaimStatement = ref('')
 const newPolicyLabel = ref('')
 const newPolicyRationale = ref('')
+const newBoundaryPrinciple = ref('')
+const newGoalTitle = ref('')
+const newGoalTarget = ref('')
+const newSkillName = ref('')
 
 const tabs = computed<{ id: BrainTab; icon: string; label: string; count?: number }[]>(() => [
   { id: 'model', icon: 'Brain', label: t('brain.tabs.model') },
+  { id: 'captures', icon: 'Inbox', label: t('brain.tabs.captures') },
   { id: 'revisions', icon: 'History', label: t('brain.tabs.revisions'), count: revisions.value.length || undefined },
   {
     id: 'signals',
@@ -103,6 +115,9 @@ function hydrateDraft(model: CreatorModel | null) {
     draftPreferences.value = []
     draftKnowledge.value = []
     draftPolicies.value = []
+    draftBoundaries.value = []
+    draftGoals.value = []
+    draftSkills.value = []
     return
   }
   draftIdentitySummary.value = model.identity_summary
@@ -115,6 +130,13 @@ function hydrateDraft(model: CreatorModel | null) {
     preferred_tags: [...p.preferred_tags],
     excluded_tags: [...p.excluded_tags],
     evidence_ids: [...p.evidence_ids],
+  }))
+  draftBoundaries.value = (model.values_and_boundaries || []).map(b => ({ ...b, evidence_ids: [...b.evidence_ids] }))
+  draftGoals.value = (model.growth_goals || []).map(g => ({ ...g }))
+  draftSkills.value = (model.skill_graph || []).map(s => ({
+    ...s,
+    signature_works: [...s.signature_works],
+    blind_spots: [...s.blind_spots],
   }))
 }
 
@@ -131,6 +153,9 @@ function buildDefinitionFromDraft(): CreatorModelDefinition {
     preferences: draftPreferences.value,
     knowledge: draftKnowledge.value,
     policies: draftPolicies.value,
+    values_and_boundaries: draftBoundaries.value,
+    growth_goals: draftGoals.value,
+    skill_graph: draftSkills.value,
   }
 }
 
@@ -279,6 +304,59 @@ function addPolicyItem() {
 
 function removePolicyItem(id: string) {
   draftPolicies.value = draftPolicies.value.filter(p => p.policy_id !== id)
+}
+
+function addBoundaryItem() {
+  if (!newBoundaryPrinciple.value.trim()) return
+  draftBoundaries.value.push({
+    boundary_id: `bnd_${Date.now().toString(36)}`,
+    principle: newBoundaryPrinciple.value.trim(),
+    category: 'editorial',
+    non_negotiable: true,
+    rationale: '',
+    evidence_ids: [],
+  })
+  newBoundaryPrinciple.value = ''
+}
+
+function removeBoundaryItem(id: string) {
+  draftBoundaries.value = draftBoundaries.value.filter(b => b.boundary_id !== id)
+}
+
+function addGoalItem() {
+  if (!newGoalTitle.value.trim()) return
+  draftGoals.value.push({
+    goal_id: `goal_${Date.now().toString(36)}`,
+    title: newGoalTitle.value.trim(),
+    horizon: 'quarterly',
+    target_audience: '',
+    metric_target: newGoalTarget.value.trim(),
+    cadence: 'weekly',
+    status: 'active',
+  })
+  newGoalTitle.value = ''
+  newGoalTarget.value = ''
+}
+
+function removeGoalItem(id: string) {
+  draftGoals.value = draftGoals.value.filter(g => g.goal_id !== id)
+}
+
+function addSkillItem() {
+  if (!newSkillName.value.trim()) return
+  draftSkills.value.push({
+    skill_id: `skill_${Date.now().toString(36)}`,
+    name: newSkillName.value.trim(),
+    domain: '',
+    proficiency: 0.6,
+    signature_works: [],
+    blind_spots: [],
+  })
+  newSkillName.value = ''
+}
+
+function removeSkillItem(id: string) {
+  draftSkills.value = draftSkills.value.filter(s => s.skill_id !== id)
 }
 
 function copyProposalToDraft(proposal: EvidenceProposal) {
@@ -645,7 +723,69 @@ onMounted(async () => {
               </div>
             </div>
           </div>
+
+          <!-- Values & Boundaries, Growth Goals, Skill Graph (M1) -->
+          <div class="grid gap-4 lg:grid-cols-3">
+            <div class="studio-card p-5 space-y-3">
+              <h3 class="text-sm font-semibold text-[var(--studio-ink)]">{{ t('brain.editor.boundariesSection') }}</h3>
+              <div v-for="b in draftBoundaries" :key="b.boundary_id" class="brain-list-row">
+                <div class="min-w-0 flex-1 text-sm text-[var(--studio-ink)]">{{ b.principle }}</div>
+                <button type="button" class="studio-btn studio-btn-quiet studio-btn-sm" @click="removeBoundaryItem(b.boundary_id)">
+                  <AppIcon name="X" size="xs" variant="muted" />
+                </button>
+              </div>
+              <div class="flex gap-2">
+                <input v-model="newBoundaryPrinciple" class="brain-input flex-1" :placeholder="t('brain.editor.boundaryPlaceholder')" />
+                <button type="button" class="studio-btn studio-btn-line studio-btn-sm" @click="addBoundaryItem">
+                  <AppIcon name="Plus" size="xs" variant="muted" />
+                </button>
+              </div>
+            </div>
+
+            <div class="studio-card p-5 space-y-3">
+              <h3 class="text-sm font-semibold text-[var(--studio-ink)]">{{ t('brain.editor.goalsSection') }}</h3>
+              <div v-for="g in draftGoals" :key="g.goal_id" class="brain-list-row">
+                <div class="min-w-0 flex-1">
+                  <div class="text-sm font-medium text-[var(--studio-ink)]">{{ g.title }}</div>
+                  <div v-if="g.metric_target" class="text-xs text-[var(--studio-muted)]">{{ g.metric_target }}</div>
+                </div>
+                <button type="button" class="studio-btn studio-btn-quiet studio-btn-sm" @click="removeGoalItem(g.goal_id)">
+                  <AppIcon name="X" size="xs" variant="muted" />
+                </button>
+              </div>
+              <div class="space-y-2">
+                <input v-model="newGoalTitle" class="brain-input" :placeholder="t('brain.editor.goalTitlePlaceholder')" />
+                <div class="flex gap-2">
+                  <input v-model="newGoalTarget" class="brain-input flex-1" :placeholder="t('brain.editor.goalTargetPlaceholder')" />
+                  <button type="button" class="studio-btn studio-btn-line studio-btn-sm" @click="addGoalItem">
+                    <AppIcon name="Plus" size="xs" variant="muted" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-card p-5 space-y-3">
+              <h3 class="text-sm font-semibold text-[var(--studio-ink)]">{{ t('brain.editor.skillsSection') }}</h3>
+              <div v-for="s in draftSkills" :key="s.skill_id" class="brain-list-row">
+                <div class="min-w-0 flex-1 text-sm text-[var(--studio-ink)]">{{ s.name }}</div>
+                <button type="button" class="studio-btn studio-btn-quiet studio-btn-sm" @click="removeSkillItem(s.skill_id)">
+                  <AppIcon name="X" size="xs" variant="muted" />
+                </button>
+              </div>
+              <div class="flex gap-2">
+                <input v-model="newSkillName" class="brain-input flex-1" :placeholder="t('brain.editor.skillPlaceholder')" />
+                <button type="button" class="studio-btn studio-btn-line studio-btn-sm" @click="addSkillItem">
+                  <AppIcon name="Plus" size="xs" variant="muted" />
+                </button>
+              </div>
+            </div>
+          </div>
         </template>
+      </section>
+
+      <!-- TAB: Capture Inbox (M1) -->
+      <section v-else-if="activeTab === 'captures'">
+        <CaptureInboxPanel :account-id="selectedAccountId" @copy-proposal="copyProposalToDraft" />
       </section>
 
       <!-- TAB: Revision History -->

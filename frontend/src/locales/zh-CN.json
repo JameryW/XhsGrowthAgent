@@ -3166,7 +3166,8 @@
       "model": "判断模型",
       "revisions": "修订历史",
       "signals": "学习信号",
-      "evidence": "证据与提案"
+      "evidence": "证据与提案",
+      "captures": "认知捕获"
     },
     "stats": {
       "revision": "当前版本",
@@ -3218,7 +3219,14 @@
       "addPolicy": "添加政策",
       "needEvidenceFirst": "请先至少添加一条证据节点。",
       "summaryRequired": "身份与长期判断摘要不能为空。",
-      "savedSuccess": "已保存不可变快照 v{rev}"
+      "savedSuccess": "已保存不可变快照 v{rev}",
+      "boundariesSection": "价值观与边界",
+      "goalsSection": "成长目标 (OKR)",
+      "skillsSection": "能力图谱",
+      "boundaryPlaceholder": "添加一条长期不妥协的原则...",
+      "goalTitlePlaceholder": "季度/月度目标标题...",
+      "goalTargetPlaceholder": "衡量标准...",
+      "skillPlaceholder": "核心技能名称..."
     },
     "revisions": {
       "title": "Append-only 版本历史",
@@ -3246,6 +3254,37 @@
     "evidenceGraph": {
       "title": "证据图谱投影 (EvidenceGraph)",
       "empty": "暂无证据引用记录"
+    }
+  },
+  "pulse": {
+    "title": "今日脉搏 · Personal Pulse",
+    "subtitle": "先沉淀真实思考，再触发一思多端或工作流创作",
+    "inboxBadge": "收件箱 {count}",
+    "signalsBadge": "待审信号 {count}",
+    "placeholder": "记下刚才的观察、对话洞见、反例或链接...",
+    "saveInbox": "存入收件箱",
+    "saveAndDistill": "保存并蒸馏",
+    "capturedToast": "已存入认知收件箱",
+    "distilledToast": "已保存并生成只读证据提案"
+  },
+  "capture": {
+    "title": "认知捕获收件箱",
+    "subtitle": "外部来源（URL/RSS/对话/代码）强制标记为 external_document 且未核验，永不自动改写模型。",
+    "titlePlaceholder": "标题（可选）",
+    "sourceRefPlaceholder": "来源链接/引用（可选）",
+    "contentPlaceholder": "粘贴或输入你的观察、阅读摘录、反思或灵感...",
+    "tagsPlaceholder": "标签（逗号分隔）",
+    "saveBtn": "存入收件箱",
+    "createdToast": "已新增捕获条目",
+    "distilledToast": "已蒸馏为知识卡片与只读提案",
+    "deletedToast": "已删除捕获条目",
+    "distillBtn": "蒸馏为知识卡",
+    "distilledCardTitle": "已蒸馏知识卡",
+    "empty": "当前筛选下暂无捕获条目",
+    "filter": {
+      "all": "全部",
+      "inbox": "待蒸馏",
+      "distilled": "已蒸馏"
     }
   }
 }

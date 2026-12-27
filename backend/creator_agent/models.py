@@ -7,7 +7,7 @@ import binascii
 import json
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_serializer, model_validator
 
@@ -324,6 +324,40 @@ class DecisionPolicy(BaseModel):
         return value
 
 
+class ValueBoundary(BaseModel):
+    """A durable personal value, non-negotiable boundary, or editorial red line."""
+
+    boundary_id: str = Field(min_length=1, max_length=128)
+    principle: str = Field(min_length=1, max_length=1000)
+    category: str = Field(default="editorial", max_length=64)
+    non_negotiable: bool = True
+    rationale: str = Field(default="", max_length=2000)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=50)
+
+
+class GrowthGoal(BaseModel):
+    """A time-boxed personal growth OKR or cadence commitment."""
+
+    goal_id: str = Field(min_length=1, max_length=128)
+    title: str = Field(min_length=1, max_length=300)
+    horizon: Literal["weekly", "monthly", "quarterly", "yearly"] = "quarterly"
+    target_audience: str = Field(default="", max_length=300)
+    metric_target: str = Field(default="", max_length=300)
+    cadence: str = Field(default="", max_length=120)
+    status: Literal["active", "paused", "achieved"] = "active"
+
+
+class SkillNode(BaseModel):
+    """One capability node in the creator's personal skill graph."""
+
+    skill_id: str = Field(min_length=1, max_length=128)
+    name: str = Field(min_length=1, max_length=200)
+    domain: str = Field(default="", max_length=120)
+    proficiency: float = Field(default=0.5, ge=0.0, le=1.0)
+    signature_works: list[str] = Field(default_factory=list, max_length=20)
+    blind_spots: list[str] = Field(default_factory=list, max_length=20)
+
+
 class CreatorModelDefinition(BaseModel):
     identity_summary: str = Field(min_length=1, max_length=2000)
     domains: list[str] = Field(default_factory=list, max_length=50)
@@ -331,6 +365,9 @@ class CreatorModelDefinition(BaseModel):
     knowledge: list[KnowledgeClaim] = Field(default_factory=list, max_length=500)
     policies: list[DecisionPolicy] = Field(default_factory=list, max_length=200)
     evidence: list[Evidence] = Field(default_factory=list, max_length=1000)
+    values_and_boundaries: list[ValueBoundary] = Field(default_factory=list, max_length=100)
+    growth_goals: list[GrowthGoal] = Field(default_factory=list, max_length=50)
+    skill_graph: list[SkillNode] = Field(default_factory=list, max_length=200)
 
     @model_validator(mode="after")
     def validate_identity_and_evidence(self) -> CreatorModelDefinition:
@@ -339,6 +376,9 @@ class CreatorModelDefinition(BaseModel):
             ("knowledge claim", [item.claim_id for item in self.knowledge]),
             ("decision policy", [item.policy_id for item in self.policies]),
             ("evidence", [item.evidence_id for item in self.evidence]),
+            ("value boundary", [item.boundary_id for item in self.values_and_boundaries]),
+            ("growth goal", [item.goal_id for item in self.growth_goals]),
+            ("skill node", [item.skill_id for item in self.skill_graph]),
         )
         for label, identifiers in collections:
             if len(identifiers) != len(set(identifiers)):
@@ -353,6 +393,11 @@ class CreatorModelDefinition(BaseModel):
         )
         references.extend(
             ("decision policy", item.policy_id, item.evidence_ids) for item in self.policies
+        )
+        references.extend(
+            ("value boundary", item.boundary_id, item.evidence_ids)
+            for item in self.values_and_boundaries
+            if item.evidence_ids
         )
         for kind, item_id, evidence_ids in references:
             unknown = sorted(set(evidence_ids) - known_evidence)
@@ -919,6 +964,7 @@ __all__ = [
     "FeedbackInput",
     "FeedbackOutcome",
     "FeedbackResult",
+    "GrowthGoal",
     "CreatorReviewDisposition",
     "HardConstraint",
     "KnowledgeClaim",
@@ -934,6 +980,8 @@ __all__ = [
     "PreferenceStance",
     "RankedCandidate",
     "RelationshipMemory",
+    "SkillNode",
     "UserFeedback",
+    "ValueBoundary",
     "utc_now_iso",
 ]

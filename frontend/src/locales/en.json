@@ -3166,7 +3166,8 @@
       "model": "Model",
       "revisions": "Revisions",
       "signals": "Signals",
-      "evidence": "Evidence & Proposals"
+      "evidence": "Evidence & Proposals",
+      "captures": "Capture Inbox"
     },
     "stats": {
       "revision": "Revision",
@@ -3218,7 +3219,14 @@
       "addPolicy": "Add Policy",
       "needEvidenceFirst": "Add at least one evidence node first.",
       "summaryRequired": "Identity & judgement summary is required.",
-      "savedSuccess": "Saved immutable snapshot v{rev}"
+      "savedSuccess": "Saved immutable snapshot v{rev}",
+      "boundariesSection": "Values & Boundaries",
+      "goalsSection": "Growth Goals (OKR)",
+      "skillsSection": "Skill Graph",
+      "boundaryPlaceholder": "Add a non-negotiable principle...",
+      "goalTitlePlaceholder": "Quarterly/monthly goal title...",
+      "goalTargetPlaceholder": "Target metric...",
+      "skillPlaceholder": "Core skill name..."
     },
     "revisions": {
       "title": "Append-only Revision History",
@@ -3246,6 +3254,37 @@
     "evidenceGraph": {
       "title": "Evidence Graph Projection",
       "empty": "No evidence graph entries yet"
+    }
+  },
+  "pulse": {
+    "title": "Today · Personal Pulse",
+    "subtitle": "Capture real thinking first, then turn it into multi-channel assets or workflows",
+    "inboxBadge": "Inbox {count}",
+    "signalsBadge": "Pending {count}",
+    "placeholder": "Jot down an observation, insight, counter-example, or link...",
+    "saveInbox": "Save to Inbox",
+    "saveAndDistill": "Save & Distill",
+    "capturedToast": "Saved to Capture Inbox",
+    "distilledToast": "Saved and distilled into a read-only proposal"
+  },
+  "capture": {
+    "title": "Capture Inbox",
+    "subtitle": "External sources (URL/RSS/conversation/code) are forced to external_document and unverified; they never auto-mutate the model.",
+    "titlePlaceholder": "Title (optional)",
+    "sourceRefPlaceholder": "Source URL/ref (optional)",
+    "contentPlaceholder": "Paste or write an observation, reading excerpt, reflection, or idea...",
+    "tagsPlaceholder": "Tags (comma-separated)",
+    "saveBtn": "Save Capture",
+    "createdToast": "Capture saved",
+    "distilledToast": "Distilled into knowledge card and read-only proposal",
+    "deletedToast": "Capture deleted",
+    "distillBtn": "Distill Card",
+    "distilledCardTitle": "Distilled Knowledge Card",
+    "empty": "No captures match this filter",
+    "filter": {
+      "all": "All",
+      "inbox": "Inbox",
+      "distilled": "Distilled"
     }
   }
 }

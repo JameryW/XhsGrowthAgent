@@ -873,5 +873,59 @@ def login(
     asyncio.run(_login())
 
 
+@app.command("capture")
+def capture_command(
+    content: str = typer.Argument(..., help="Captured note, reflection, URL, or excerpt"),
+    title: str = typer.Option("", "--title", "-t", help="Optional capture title"),
+    source: str = typer.Option(
+        "note", "--source", "-s", help="note | url | conversation | reflection | code | rss"
+    ),
+    tags: str = typer.Option("", "--tags", help="Comma-separated tags"),
+    source_ref: str = typer.Option("", "--ref", help="Optional source URL or reference"),
+    owner: str = typer.Option("local", "--owner", help="Owner user id"),
+    distill: bool = typer.Option(False, "--distill", help="Immediately distill to proposal"),
+) -> None:
+    """Quickly capture an idea or observation into the Personal Growth Capture Inbox."""
+    from backend.db.captures import CaptureSourceKind
+    from backend.services.capture_service import create_capture, distill_capture
+
+    try:
+        source_kind = CaptureSourceKind(source.strip().lower())
+    except ValueError as exc:
+        raise typer.BadParameter(f"Invalid source kind: {source}") from exc
+
+    parsed_tags = [t.strip() for t in tags.replace("，", ",").split(",") if t.strip()]
+
+    async def _run() -> None:
+        item = await create_capture(
+            owner_user_id=owner,
+            content=content,
+            source_kind=source_kind,
+            title=title,
+            source_ref=source_ref,
+            tags=parsed_tags,
+        )
+        summary_lines = [
+            f"ID: {item.capture_id}",
+            f"Title: {item.title}",
+            (
+                f"Source: {item.source_kind.value} "
+                f"(trust={item.trust_class}, verified={item.verified})"
+            ),
+        ]
+        if item.tags:
+            summary_lines.append(f"Tags: {', '.join(item.tags)}")
+        if distill:
+            result = await distill_capture(item.capture_id, owner_user_id=owner)
+            if result is not None:
+                updated, proposal = result
+                thesis = (updated.distilled_card or {}).get("thesis", "")
+                summary_lines.append(f"Status: {updated.status.value}")
+                summary_lines.append(f"Proposal: {proposal.proposal_id} ({thesis})")
+        console.print(Panel("\n".join(summary_lines), title="Capture Saved", style="cyan"))
+
+    asyncio.run(_run())
+
+
 if __name__ == "__main__":
     app()

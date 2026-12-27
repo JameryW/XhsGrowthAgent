@@ -232,6 +232,8 @@ const confirmStart = async () => {
       </button>
     </div>
 
+    <PersonalPulseStrip :account-id="formConfig.accountId" />
+
     <div class="home-layout">
       <div class="home-main">
         <!-- Configuration canvas -->

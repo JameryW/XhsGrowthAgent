@@ -13,13 +13,16 @@ __all__ = ["ensure_personal_growth_tables", "register_personal_growth_routes"]
 
 async def ensure_personal_growth_tables() -> None:
     """Idempotently ensure all Personal Growth Engine DB tables exist."""
+    from backend.db.captures import ensure_tables as ensure_captures
     from backend.db.personal_identity import ensure_tables as ensure_personal_identity
 
     await ensure_personal_identity()
+    await ensure_captures()
 
 
 def register_personal_growth_routes(app: FastAPI) -> None:
     """Mount Personal Growth Engine routers onto the FastAPI application."""
-    from backend.api.routes import personal
+    from backend.api.routes import captures, personal
 
     app.include_router(personal.router, prefix="/api/personal", tags=["personal"])
+    app.include_router(captures.router, prefix="/api/captures", tags=["captures"])
