@@ -260,3 +260,17 @@ class TestTheGoalIsFrozen:
         goal = _goal()
         with pytest.raises(FrozenInstanceError):
             goal.mode = WorkflowMode.BRIEF  # type: ignore[misc]
+
+
+class TestPersonalGrowthDimensions:
+    def test_person_and_channels_are_emitted_only_when_set(self) -> None:
+        plain = _goal().compile_initial_state()
+        assert "person_id" not in plain
+        assert "channel_ids" not in plain
+
+        enriched = _goal(
+            person_id="person_1", channel_ids=("ch_xhs", "ch_site")
+        ).compile_initial_state()
+        assert enriched["person_id"] == "person_1"
+        assert enriched["channel_ids"] == ["ch_xhs", "ch_site"]
+

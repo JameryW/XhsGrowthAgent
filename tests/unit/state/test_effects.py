@@ -11,6 +11,7 @@ from backend.state.effects import (
     EffectLedger,
     EffectStatus,
     StaleEffectWriteError,
+    compute_channel_effect_key,
 )
 
 
@@ -42,6 +43,34 @@ class TestNormalization:
         record = await ledger.get("e1")
         assert record is not None
         assert record.extra == {"post_id": "p9", "account_id": "a"}
+
+    @pytest.mark.asyncio
+    async def test_channel_dimensions_round_trip_and_omit_when_empty(self, ledger: EffectLedger):
+        await ledger.begin("legacy")
+        raw_legacy = (await ledger._store.aget(("effects",), "legacy")).value
+        assert "person_id" not in raw_legacy
+        assert "channel_id" not in raw_legacy
+        assert "effect_kind" not in raw_legacy
+
+        key = compute_channel_effect_key("person_1", "ch_1", "publish", "asset_1:v1")
+        assert key.startswith("ceff_")
+        assert key == compute_channel_effect_key("person_1", "ch_1", "publish", "asset_1:v1")
+        assert key != compute_channel_effect_key("person_1", "ch_2", "publish", "asset_1:v1")
+
+        rec = await ledger.begin(
+            key,
+            tool_name="channel.publish",
+            person_id="person_1",
+            channel_id="ch_1",
+            effect_kind="publish",
+        )
+        assert rec.person_id == "person_1"
+        assert rec.channel_id == "ch_1"
+        assert rec.effect_kind == "publish"
+        updated = await ledger.mark(key, EffectStatus.CONFIRMED, result_ref="ref-1")
+        assert updated.person_id == "person_1"
+        assert updated.channel_id == "ch_1"
+        assert updated.effect_kind == "publish"
 
 
 class TestBegin:

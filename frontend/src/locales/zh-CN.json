@@ -165,7 +165,8 @@
       "analytics": "查看账号表现与增长数据",
       "evaluation": "分析内容质量与创作者能力",
       "history": "恢复、回放和查看过往工作流",
-      "reviewOtherAccounts": "其他账号有 {count} 条待审核"
+      "reviewOtherAccounts": "其他账号有 {count} 条待审核",
+      "brain": "管理个人判断模型、修订历史与学习信号"
     },
     "workspaceStatus": "工作区状态",
     "status": {
@@ -181,7 +182,8 @@
     "accountPending": "选择账号后即可开始",
     "accountNiche": "赛道：{niche}",
     "accountManage": "管理账号",
-    "accountInitialFallback": "X"
+    "accountInitialFallback": "X",
+    "brain": "个人大脑"
   },
   "home": {
     "title": "小红书增长引擎",
@@ -3154,6 +3156,96 @@
       "failed": "趋势加载失败",
       "retry": "重试",
       "dimAverages": "维度均值："
+    }
+  },
+  "brain": {
+    "eyebrow": "主权认知核",
+    "title": "个人大脑",
+    "subtitle": "管理不可变的 PersonalModel 快照、溯源证据图谱与人工审阅学习信号",
+    "tabs": {
+      "model": "判断模型",
+      "revisions": "修订历史",
+      "signals": "学习信号",
+      "evidence": "证据与提案"
+    },
+    "stats": {
+      "revision": "当前版本",
+      "evidence": "证据节点",
+      "pendingSignals": "待审信号",
+      "proposals": "只读提案"
+    },
+    "actions": {
+      "refresh": "刷新",
+      "reloadLatest": "重新加载最新",
+      "add": "添加"
+    },
+    "empty": {
+      "noAccount": "请先在设置中创建或选择一个账号以加载个人大脑。"
+    },
+    "errors": {
+      "loadFailed": "加载个人大脑数据失败",
+      "saveFailed": "保存模型修订失败",
+      "revisionConflict": "检测到并发版本冲突，请重新加载最新版本后再保存。"
+    },
+    "editor": {
+      "title": "PersonalModel 编辑器",
+      "immutableNotice": "每次保存都会追加生成不可变的新 Revision 快照，外部信号不会静默改写。",
+      "uninitializedTitle": "尚未初始化个人判断模型",
+      "uninitializedDesc": "创建一个起始快照以启用证据溯源、决策记忆与学习审阅闭环。",
+      "initializeBtn": "初始化个人模型",
+      "starterSummary": "{name} 的长期判断与创作偏好模型",
+      "starterEvidenceClaim": "创作者显式声明的初始立场与表达边界",
+      "saveNewRevision": "保存为 v{next}",
+      "createV1": "创建 v1",
+      "identitySummary": "身份与长期判断摘要",
+      "identitySummaryPlaceholder": "描述你的核心立场、目标读者、长期判断标准与表达风格...",
+      "domains": "核心领域（逗号分隔）",
+      "domainsPlaceholder": "例如：AI 产品, 个人增长, 独立开发",
+      "evidenceSection": "证据节点 (Evidence)",
+      "addEvidenceClaim": "输入证据陈述...",
+      "addEvidenceRef": "来源引用 (可选)",
+      "preferencesSection": "偏好 (Preferences)",
+      "prefLabel": "偏好标签",
+      "prefTags": "关联标签",
+      "prefRationale": "原因说明",
+      "addPreference": "添加偏好",
+      "knowledgeSection": "知识主张 (Claims)",
+      "claimPlaceholder": "写下一条你经过验证的观点或原则...",
+      "addClaim": "添加主张",
+      "policiesSection": "决策政策 (Policies)",
+      "policyLabel": "政策名称",
+      "policyRationale": "适用说明",
+      "addPolicy": "添加政策",
+      "needEvidenceFirst": "请先至少添加一条证据节点。",
+      "summaryRequired": "身份与长期判断摘要不能为空。",
+      "savedSuccess": "已保存不可变快照 v{rev}"
+    },
+    "revisions": {
+      "title": "Append-only 版本历史",
+      "empty": "暂无历史快照",
+      "snapshotTitle": "快照 v{rev}"
+    },
+    "signals": {
+      "title": "学习信号审阅队列",
+      "filterPending": "仅看待审",
+      "filterAll": "全部",
+      "empty": "当前没有待处理的学习信号",
+      "reviewNotePlaceholder": "填写审阅备注（可选）...",
+      "approve": "采纳并生成新版本",
+      "dismiss": "忽略",
+      "approvedToast": "已采纳学习信号并写入新修订",
+      "dismissedToast": "已忽略该学习信号"
+    },
+    "proposals": {
+      "title": "只读证据提案 (EvidenceProposal)",
+      "readonlyNotice": "提案永远只读，必须显式复制到模型草稿并保存后才会生效。",
+      "empty": "暂无来自创意记忆的提案",
+      "copyToDraft": "复制到模型草稿",
+      "copiedToDraft": "已复制到模型草稿，请核对后点击保存。"
+    },
+    "evidenceGraph": {
+      "title": "证据图谱投影 (EvidenceGraph)",
+      "empty": "暂无证据引用记录"
     }
   }
 }

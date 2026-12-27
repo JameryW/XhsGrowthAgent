@@ -94,6 +94,11 @@ class Goal:
     #: text arrives later by upload).
     brief: BriefInput | None
     created_at: str
+    #: Optional Personal Growth OS subject root and target channel bindings.
+    #: Kept defaulted and omitted from compiled state when empty so the legacy
+    #: 28-key initial state contract stays unchanged.
+    person_id: str = ""
+    channel_ids: tuple[str, ...] = ()
 
     @property
     def spec(self) -> ModeSpec:
@@ -161,4 +166,8 @@ class Goal:
         }
         if self.brief is not None:
             state.update(self.brief.as_state_fragment())
+        if self.person_id:
+            state["person_id"] = self.person_id
+        if self.channel_ids:
+            state["channel_ids"] = list(self.channel_ids)
         return state

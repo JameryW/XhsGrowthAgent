@@ -257,6 +257,9 @@ async def ensure_tables() -> None:
                     _INSERT_MODEL_REVISION_SQL,
                     DurableCreatorAgentRepository._model_revision_params(snapshot),
                 )
+    from backend.api.personal_growth_wiring import ensure_personal_growth_tables
+
+    await ensure_personal_growth_tables()
 
 
 def _dumps(

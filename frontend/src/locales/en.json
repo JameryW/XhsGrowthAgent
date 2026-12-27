@@ -165,7 +165,8 @@
       "analytics": "See account performance and growth data",
       "evaluation": "Analyze content quality and creator capability",
       "history": "Resume, replay, and revisit past workflows",
-      "reviewOtherAccounts": "{count} pending reviews on other accounts"
+      "reviewOtherAccounts": "{count} pending reviews on other accounts",
+      "brain": "Manage personal model, revisions, and learning signals"
     },
     "workspaceStatus": "Workspace status",
     "status": {
@@ -181,7 +182,8 @@
     "accountPending": "Choose an account to get started",
     "accountNiche": "Track: {niche}",
     "accountManage": "Manage account",
-    "accountInitialFallback": "X"
+    "accountInitialFallback": "X",
+    "brain": "Personal Brain"
   },
   "home": {
     "title": "XHS Growth Engine",
@@ -3154,6 +3156,96 @@
       "failed": "Trend failed to load",
       "retry": "Retry",
       "dimAverages": "Dimension averages:"
+    }
+  },
+  "brain": {
+    "eyebrow": "SOVEREIGN COGNITIVE CORE",
+    "title": "Personal Brain",
+    "subtitle": "Manage immutable PersonalModel snapshots, traceable evidence graph, and reviewed learning signals",
+    "tabs": {
+      "model": "Model",
+      "revisions": "Revisions",
+      "signals": "Signals",
+      "evidence": "Evidence & Proposals"
+    },
+    "stats": {
+      "revision": "Revision",
+      "evidence": "Evidence Nodes",
+      "pendingSignals": "Pending Signals",
+      "proposals": "Read-only Proposals"
+    },
+    "actions": {
+      "refresh": "Refresh",
+      "reloadLatest": "Reload Latest",
+      "add": "Add"
+    },
+    "empty": {
+      "noAccount": "Create or select an account in Settings to load your Personal Brain."
+    },
+    "errors": {
+      "loadFailed": "Failed to load Personal Brain data",
+      "saveFailed": "Failed to save model revision",
+      "revisionConflict": "Revision conflict detected. Reload the latest version before saving."
+    },
+    "editor": {
+      "title": "PersonalModel Editor",
+      "immutableNotice": "Every save appends a new immutable revision snapshot. External signals never mutate the model silently.",
+      "uninitializedTitle": "Personal Model not initialized yet",
+      "uninitializedDesc": "Create an initial snapshot to enable evidence traceability, decision memory, and reviewed learning.",
+      "initializeBtn": "Initialize Personal Model",
+      "starterSummary": "Long-term judgement and voice model for {name}",
+      "starterEvidenceClaim": "Creator-declared initial stance and editorial boundary",
+      "saveNewRevision": "Save as v{next}",
+      "createV1": "Create v1",
+      "identitySummary": "Identity & Judgement Summary",
+      "identitySummaryPlaceholder": "Describe your core stance, audience, long-term principles, and voice...",
+      "domains": "Core Domains (comma-separated)",
+      "domainsPlaceholder": "e.g. AI Products, Personal Growth, Indie Hacking",
+      "evidenceSection": "Evidence Nodes",
+      "addEvidenceClaim": "Enter evidence statement...",
+      "addEvidenceRef": "Source ref (optional)",
+      "preferencesSection": "Preferences",
+      "prefLabel": "Preference label",
+      "prefTags": "Tags",
+      "prefRationale": "Rationale",
+      "addPreference": "Add Preference",
+      "knowledgeSection": "Knowledge Claims",
+      "claimPlaceholder": "Record a verified thesis or principle...",
+      "addClaim": "Add Claim",
+      "policiesSection": "Decision Policies",
+      "policyLabel": "Policy name",
+      "policyRationale": "Policy rationale",
+      "addPolicy": "Add Policy",
+      "needEvidenceFirst": "Add at least one evidence node first.",
+      "summaryRequired": "Identity & judgement summary is required.",
+      "savedSuccess": "Saved immutable snapshot v{rev}"
+    },
+    "revisions": {
+      "title": "Append-only Revision History",
+      "empty": "No revision snapshots yet",
+      "snapshotTitle": "Snapshot v{rev}"
+    },
+    "signals": {
+      "title": "Learning Signal Review Queue",
+      "filterPending": "Pending only",
+      "filterAll": "All",
+      "empty": "No learning signals to review",
+      "reviewNotePlaceholder": "Optional review note...",
+      "approve": "Approve & Save Revision",
+      "dismiss": "Dismiss",
+      "approvedToast": "Signal approved and saved as a new revision",
+      "dismissedToast": "Learning signal dismissed"
+    },
+    "proposals": {
+      "title": "Read-only Evidence Proposals",
+      "readonlyNotice": "Proposals are strictly read-only. Copy to draft and explicitly save to adopt.",
+      "empty": "No proposals from creative memory yet",
+      "copyToDraft": "Copy to Model Draft",
+      "copiedToDraft": "Copied to model draft. Review and click Save to adopt."
+    },
+    "evidenceGraph": {
+      "title": "Evidence Graph Projection",
+      "empty": "No evidence graph entries yet"
     }
   }
 }

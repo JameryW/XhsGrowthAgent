@@ -51,6 +51,12 @@ const router = createRouter({
       meta: { transition: 'fade-slide', requiresAuth: true },
     },
     {
+      path: '/brain',
+      name: 'brain',
+      component: () => import('@/views/BrainView.vue'),
+      meta: { transition: 'fade-slide', requiresAuth: true },
+    },
+    {
       path: '/analytics',
       name: 'analytics',
       component: () => import('@/views/Analytics.vue'),

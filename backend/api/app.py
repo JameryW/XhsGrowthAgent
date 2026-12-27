@@ -1774,6 +1774,10 @@ async def health() -> ApiResponse[Any]:
     )
 
 
+from backend.api.personal_growth_wiring import register_personal_growth_routes  # noqa: E402
+
+register_personal_growth_routes(app)
+
 # 托管前端静态文件（生产环境）
 frontend_dist = Path(__file__).parent.parent.parent / "frontend" / "dist"
 

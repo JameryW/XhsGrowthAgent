@@ -78,6 +78,13 @@ const navSections = computed<NavSection[]>(() => [
           ? multiAccountReviewCount.value
           : undefined,
       },
+      {
+        path: '/brain',
+        icon: 'Brain',
+        label: t('nav.brain'),
+        hint: t('nav.hints.brain'),
+        color: 'cyan',
+      },
     ],
   },
   {

@@ -36,6 +36,7 @@ database-level unique constraint on ``effect_id`` (the design note's
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -51,6 +52,7 @@ __all__ = [
     "EffectRecord",
     "EffectStatus",
     "StaleEffectWriteError",
+    "compute_channel_effect_key",
 ]
 
 #: Ledger namespace for tools that do not pass their own (publish keeps its
@@ -146,6 +148,9 @@ class EffectRecord:
     error: str = ""
     updated_at: str = ""
     version: int = 1
+    person_id: str = ""
+    channel_id: str = ""
+    effect_kind: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -167,6 +172,12 @@ class EffectRecord:
             "updated_at": self.updated_at,
             "version": self.version,
         }
+        if self.person_id:
+            data["person_id"] = self.person_id
+        if self.channel_id:
+            data["channel_id"] = self.channel_id
+        if self.effect_kind:
+            data["effect_kind"] = self.effect_kind
         data.update(self.extra)
         return data
 
@@ -190,6 +201,9 @@ class EffectRecord:
             "error",
             "updated_at",
             "version",
+            "person_id",
+            "channel_id",
+            "effect_kind",
         }
         extra = {k: v for k, v in raw.items() if k not in known}
         return cls(
@@ -204,8 +218,22 @@ class EffectRecord:
             error=str(raw.get("error") or ""),
             updated_at=str(raw.get("updated_at") or ""),
             version=max(0, int(raw.get("version") or 0)),
+            person_id=str(raw.get("person_id") or ""),
+            channel_id=str(raw.get("channel_id") or ""),
+            effect_kind=str(raw.get("effect_kind") or ""),
             extra=extra,
         )
+
+
+def compute_channel_effect_key(
+    person_id: str,
+    channel_id: str,
+    effect_kind: str,
+    idempotency_key: str,
+) -> str:
+    """Deterministic cross-channel effect key for the unified EffectLedger."""
+    raw = f"{person_id}|{channel_id}|{effect_kind}|{idempotency_key}"
+    return f"ceff_{hashlib.sha256(raw.encode('utf-8')).hexdigest()[:24]}"
 
 
 class EffectLedger:
@@ -271,6 +299,9 @@ class EffectLedger:
         task_id: str = "",
         step_id: str = "",
         request_digest: str = "",
+        person_id: str = "",
+        channel_id: str = "",
+        effect_kind: str = "",
         force: bool = False,
     ) -> EffectRecord:
         """Claim the right to submit this effect, or raise :class:`EffectBlockedError`.
@@ -292,6 +323,9 @@ class EffectLedger:
             request_digest=request_digest or (prior.request_digest if prior else ""),
             updated_at=_now(),
             version=(prior.version + 1) if prior else 1,
+            person_id=person_id or (prior.person_id if prior else ""),
+            channel_id=channel_id or (prior.channel_id if prior else ""),
+            effect_kind=effect_kind or (prior.effect_kind if prior else ""),
             extra=dict(prior.extra) if prior else {},
         )
         await self._write(record)
@@ -350,6 +384,9 @@ class EffectLedger:
             error=error,
             updated_at=_now(),
             version=prior.version + 1,
+            person_id=prior.person_id,
+            channel_id=prior.channel_id,
+            effect_kind=prior.effect_kind,
             extra=merged_extra,
         )
         await self._write(record)

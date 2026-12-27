@@ -10,6 +10,7 @@ export type ChunkName =
   | 'tui'
   | 'dashboard'
   | 'review'
+  | 'brain'
   | 'history'
   | 'analytics'
   | 'evaluation'
@@ -21,6 +22,7 @@ const loaders: Record<ChunkName, () => Promise<unknown>> = {
   tui: () => import('@/views/AgentTUI.vue'),
   dashboard: () => import('@/views/Dashboard.vue'),
   review: () => import('@/views/Review.vue'),
+  brain: () => import('@/views/BrainView.vue'),
   history: () => import('@/views/History.vue'),
   analytics: () => import('@/views/Analytics.vue'),
   evaluation: () => import('@/views/EvaluationView.vue'),
@@ -34,6 +36,7 @@ const PATH_CHUNKS: Array<{ prefix: string; chunk: ChunkName }> = [
   { prefix: '/tui', chunk: 'tui' },
   { prefix: '/dashboard', chunk: 'dashboard' },
   { prefix: '/review', chunk: 'review' },
+  { prefix: '/brain', chunk: 'brain' },
   { prefix: '/history', chunk: 'history' },
   { prefix: '/analytics', chunk: 'analytics' },
   { prefix: '/evaluation', chunk: 'evaluation' },
