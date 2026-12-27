@@ -88,9 +88,12 @@ __all__ = [
     "PLAN_TEMPLATES",
     "ExcludedHop",
     "ModeTemplate",
+    "OrderedPlanStep",
     "Plan",
     "PlanExportError",
     "PlanStep",
+    "PlanVerificationReport",
+    "export_ordered_plan",
     "export_plan",
     "get_plan_template",
     "graph_nodes",
@@ -98,6 +101,7 @@ __all__ = [
     "orchestrator_destinations",
     "plan_registry_complaints",
     "reachable_nodes",
+    "verify_plan",
 ]
 
 #: The node every run starts from. Named here because it is the seed of every
@@ -638,3 +642,131 @@ def plan_registry_complaints() -> dict[str, list[str]]:
     }
     own = {key: sorted(rows) for key, rows in complaints.items() if rows}
     return {**mode_registry_complaints(), **own}
+
+
+@dataclass(frozen=True, slots=True)
+class OrderedPlanStep:
+    """One plan step annotated with deterministic BFS stage order and hazard class."""
+
+    node: str
+    stage_order: int
+    depends_on: tuple[str, ...]
+    followed_by: tuple[str, ...]
+    hazard: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PlanVerificationReport:
+    """Static verification result for a workflow mode's plan."""
+
+    mode: WorkflowMode
+    ok: bool
+    ordered_steps: tuple[OrderedPlanStep, ...]
+    issues: tuple[str, ...]
+    preserves_human_publish_gate: bool
+    hazard_summary: dict[str, str]
+
+
+def export_ordered_plan(mode: WorkflowMode) -> tuple[OrderedPlanStep, ...]:
+    """Export one mode's plan with deterministic BFS stage ordering from mode entry.
+
+    Leaves :func:`export_plan` untouched (still sorted by node name) so existing
+    ``docs/planning.md`` claim invariants stay exact.
+    """
+    from collections import deque
+
+    from backend.graph.takeover_safety import TAKEOVER_HAZARDS
+
+    plan = export_plan(mode)
+    step_by_node = {step.node: step for step in plan.steps}
+    entry = PLAN_TEMPLATES[mode].entry
+
+    depths: dict[str, int] = {}
+    queue: deque[str] = deque()
+    if entry in step_by_node:
+        depths[entry] = 0
+        queue.append(entry)
+    while queue:
+        current = queue.popleft()
+        cur_depth = depths[current]
+        for nxt in step_by_node[current].followed_by:
+            if nxt in step_by_node and nxt not in depths:
+                depths[nxt] = cur_depth + 1
+                queue.append(nxt)
+
+    max_depth = max(depths.values(), default=0)
+    ordered = [
+        OrderedPlanStep(
+            node=step.node,
+            stage_order=depths.get(step.node, max_depth + 1),
+            depends_on=step.preceded_by,
+            followed_by=step.followed_by,
+            hazard=(
+                TAKEOVER_HAZARDS[step.node].value if step.node in TAKEOVER_HAZARDS else None
+            ),
+        )
+        for step in plan.steps
+    ]
+    ordered.sort(key=lambda item: (item.stage_order, item.node))
+    return tuple(ordered)
+
+
+def _human_publish_gate_preserved(mode: WorkflowMode) -> bool:
+    """True when ``publisher`` is unreachable from entry if ``publish_gate`` is removed."""
+    from collections import deque
+
+    plan = export_plan(mode)
+    step_by_node = {step.node: step for step in plan.steps}
+    if "publisher" not in step_by_node:
+        return True
+    if "publish_gate" not in step_by_node:
+        return False
+
+    entry = PLAN_TEMPLATES[mode].entry
+    seen: set[str] = {entry}
+    queue: deque[str] = deque([entry])
+    while queue:
+        current = queue.popleft()
+        if current == "publish_gate":
+            continue
+        if current == "publisher":
+            return False
+        for nxt in step_by_node.get(current, PlanStep(current, (), ())).followed_by:
+            if nxt in step_by_node and nxt != "publish_gate" and nxt not in seen:
+                seen.add(nxt)
+                queue.append(nxt)
+    return True
+
+
+def verify_plan(mode: WorkflowMode) -> PlanVerificationReport:
+    """Verify registry completeness, takeover hazard coverage, and human publish gate."""
+    from backend.graph.takeover_safety import TAKEOVER_HAZARDS
+
+    issues: list[str] = []
+    complaints = plan_registry_complaints()
+    if complaints:
+        for key, vals in sorted(complaints.items()):
+            issues.append(f"registry:{key}:{','.join(vals)}")
+
+    ordered = export_ordered_plan(mode)
+    hazard_summary: dict[str, str] = {}
+    for step in ordered:
+        hazard = TAKEOVER_HAZARDS.get(step.node)
+        if hazard is None:
+            issues.append(f"missing_takeover_hazard:{step.node}")
+        else:
+            hazard_summary[step.node] = hazard.value
+
+    gate_ok = _human_publish_gate_preserved(mode)
+    if not gate_ok:
+        issues.append("human_publish_gate_bypassed")
+
+    return PlanVerificationReport(
+        mode=mode,
+        ok=not issues,
+        ordered_steps=ordered,
+        issues=tuple(issues),
+        preserves_human_publish_gate=gate_ok,
+        hazard_summary=hazard_summary,
+    )
+

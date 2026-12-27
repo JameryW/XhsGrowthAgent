@@ -4,11 +4,12 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/AppIcon.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import AcceptanceSignoffPanel from '@/components/settings/AcceptanceSignoffPanel.vue'
+import ChannelsGovernancePanel from '@/components/settings/ChannelsGovernancePanel.vue'
 import ConsoleUsersPanel from '@/components/settings/ConsoleUsersPanel.vue'
 import XhsAccountsPanel from '@/components/settings/XhsAccountsPanel.vue'
 import SystemConfigPanel from '@/components/settings/SystemConfigPanel.vue'
 import PublicUxTelemetryPanel from '@/components/settings/PublicUxTelemetryPanel.vue'
-import AcceptanceSignoffPanel from '@/components/settings/AcceptanceSignoffPanel.vue'
 import SafetyGatesPanel from '@/components/settings/SafetyGatesPanel.vue'
 import MaturityPanel from '@/components/settings/MaturityPanel.vue'
 
@@ -16,11 +17,12 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-type TabId = 'console-users' | 'xhs-accounts' | 'system-config' | 'public-ux-telemetry' | 'safety-gates' | 'maturity' | 'acceptance'
+type TabId = 'console-users' | 'xhs-accounts' | 'channels-governance' | 'system-config' | 'public-ux-telemetry' | 'safety-gates' | 'maturity' | 'acceptance'
 
 const TABS: { id: TabId; labelKey: string; icon: string; descKey: string }[] = [
   { id: 'console-users', labelKey: 'settings.nav.consoleUsers', icon: 'User', descKey: 'settings.nav.consoleUsersDesc' },
   { id: 'xhs-accounts', labelKey: 'settings.nav.xhsAccounts', icon: 'Users', descKey: 'settings.nav.xhsAccountsDesc' },
+  { id: 'channels-governance', labelKey: 'settings.nav.channelsGovernance', icon: 'Globe', descKey: 'settings.nav.channelsGovernanceDesc' },
   { id: 'system-config', labelKey: 'settings.nav.systemConfig', icon: 'Settings', descKey: 'settings.nav.systemConfigDesc' },
   { id: 'public-ux-telemetry', labelKey: 'settings.nav.publicUxTelemetry', icon: 'BarChart3', descKey: 'settings.nav.publicUxTelemetryDesc' },
   { id: 'safety-gates', labelKey: 'settings.nav.safetyGates', icon: 'Lock', descKey: 'settings.nav.safetyGatesDesc' },
@@ -113,6 +115,7 @@ const currentTab = computed(() => TABS.find(t => t.id === activeTab.value)!)
       <main class="settings-content min-w-0 flex-1">
         <ConsoleUsersPanel v-if="currentTab.id === 'console-users'" />
         <XhsAccountsPanel v-else-if="currentTab.id === 'xhs-accounts'" />
+        <ChannelsGovernancePanel v-else-if="currentTab.id === 'channels-governance'" />
         <SystemConfigPanel v-else-if="currentTab.id === 'system-config'" />
         <PublicUxTelemetryPanel v-else-if="currentTab.id === 'public-ux-telemetry'" />
         <SafetyGatesPanel v-else-if="currentTab.id === 'safety-gates'" />

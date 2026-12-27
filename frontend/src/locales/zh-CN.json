@@ -960,7 +960,9 @@
       "similarity": "相似度",
       "reasons": "原因",
       "actions": "建议动作"
-    }
+    },
+    "modeWorkflow": "单篇工作流审核",
+    "modeStudio": "一思多端母本工坊"
   },
   "analytics": {
     "title": "数据分析中心",
@@ -2485,7 +2487,9 @@
       "safetyGates": "安全门禁",
       "safetyGatesDesc": "查看各 opt-in 守卫是否开启与最近阻断",
       "maturity": "台账成熟度",
-      "maturityDesc": "已接线 scheme 与缺口一览"
+      "maturityDesc": "已接线 scheme 与缺口一览",
+      "channelsGovernance": "渠道与治理",
+      "channelsGovernanceDesc": "主体身份、多渠道绑定与配额调度"
     },
     "acceptance": {
       "title": "Acceptance 签字看板",
@@ -3286,5 +3290,50 @@
       "inbox": "待蒸馏",
       "distilled": "已蒸馏"
     }
+  },
+  "studio": {
+    "title": "一思多端母本工坊 (CanonicalAsset)",
+    "subtitle": "母本只读共享、各渠道产物严格写隔离，发布前均须通过合规与人工批准。",
+    "thesisPlaceholder": "核心主张（一句话）...",
+    "pointsPlaceholder": "核心论点（每行一条）...",
+    "audiencePlaceholder": "目标读者与阅读预期...",
+    "createAssetBtn": "创建思想母本",
+    "adaptAllBtn": "并行派生多渠道稿",
+    "noRuns": "尚未派生渠道草稿，点击上方按钮并行生成。",
+    "compliancePass": "合规通过",
+    "complianceFail": "合规拦截",
+    "approveBtn": "批准此渠道",
+    "rejectBtn": "驳回",
+    "publishDryRunBtn": "演练发布",
+    "reconcileBtn": "对账核验",
+    "createdToast": "已创建不可变思想母本",
+    "adaptedToast": "已并行派生各渠道原生草稿",
+    "approvedToast": "已批准该渠道发布",
+    "rejectedToast": "已驳回该渠道草稿",
+    "publishedDryRunToast": "已完成演练发布并写入幂等账本"
+  },
+  "governance": {
+    "identityTitle": "个人主权身份 (PersonalIdentity)",
+    "displayName": "显示名称",
+    "bio": "个人简介",
+    "saveIdentity": "保存身份",
+    "identitySaved": "已保存个人身份",
+    "channelsTitle": "多渠道绑定 (ChannelBinding)",
+    "accountRef": "账号引用 / ID",
+    "channelName": "显示名",
+    "exportDir": "自有阵地导出目录 (可选)",
+    "bindBtn": "绑定渠道",
+    "channelBound": "已绑定新渠道",
+    "quotaTitle": "调度队列与硬配额上限",
+    "usageLine": "今日发布 {pubs} · 今日消耗 ${spend}",
+    "cooldown": "渠道冷却 (秒)",
+    "dailyPublish": "日发布上限",
+    "dailyOutreach": "日触达上限",
+    "maxConcurrent": "最大并发租约",
+    "dailyBudget": "日 LLM 预算 ($)",
+    "saveQuotas": "保存配额",
+    "quotasSaved": "已更新配额策略",
+    "tickBtn": "执行调度 Tick",
+    "cancelJob": "取消"
   }
 }

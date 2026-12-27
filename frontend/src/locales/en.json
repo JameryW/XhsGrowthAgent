@@ -960,7 +960,9 @@
       "similarity": "Similarity",
       "reasons": "Reasons",
       "actions": "Suggested actions"
-    }
+    },
+    "modeWorkflow": "Workflow Review",
+    "modeStudio": "Multi-Channel Studio"
   },
   "analytics": {
     "title": "Analytics Center",
@@ -2485,7 +2487,9 @@
       "safetyGates": "Safety gates",
       "safetyGatesDesc": "Which opt-in guards are on and what recently blocked",
       "maturity": "Ledger maturity",
-      "maturityDesc": "Wired schemes and remaining gaps"
+      "maturityDesc": "Wired schemes and remaining gaps",
+      "channelsGovernance": "Channels & Governance",
+      "channelsGovernanceDesc": "Identity, channel bindings, and quotas"
     },
     "acceptance": {
       "title": "Acceptance signoff board",
@@ -3286,5 +3290,50 @@
       "inbox": "Inbox",
       "distilled": "Distilled"
     }
+  },
+  "studio": {
+    "title": "Multi-Channel Studio (CanonicalAsset)",
+    "subtitle": "Read-only idea masters fan out into strictly isolated channel drafts with mandatory compliance and human approval.",
+    "thesisPlaceholder": "Core thesis (one sentence)...",
+    "pointsPlaceholder": "Key points (one per line)...",
+    "audiencePlaceholder": "Target audience & intent...",
+    "createAssetBtn": "Create Canonical Asset",
+    "adaptAllBtn": "Adapt Channels in Parallel",
+    "noRuns": "No channel drafts yet. Adapt across bound channels above.",
+    "compliancePass": "Compliant",
+    "complianceFail": "Blocked",
+    "approveBtn": "Approve Channel",
+    "rejectBtn": "Reject",
+    "publishDryRunBtn": "Dry-Run Publish",
+    "reconcileBtn": "Reconcile",
+    "createdToast": "Immutable canonical asset created",
+    "adaptedToast": "Parallel native channel drafts generated",
+    "approvedToast": "Channel draft approved",
+    "rejectedToast": "Channel draft rejected",
+    "publishedDryRunToast": "Dry-run published with EffectLedger guard"
+  },
+  "governance": {
+    "identityTitle": "Sovereign PersonalIdentity",
+    "displayName": "Display Name",
+    "bio": "Bio",
+    "saveIdentity": "Save Identity",
+    "identitySaved": "Personal identity saved",
+    "channelsTitle": "Channel Bindings",
+    "accountRef": "Account ref / ID",
+    "channelName": "Display name",
+    "exportDir": "Own-site export dir (optional)",
+    "bindBtn": "Bind Channel",
+    "channelBound": "Channel bound",
+    "quotaTitle": "Scheduler Queue & Hard Quotas",
+    "usageLine": "Publishes today {pubs} · Spend today ${spend}",
+    "cooldown": "Cooldown (sec)",
+    "dailyPublish": "Daily publishes",
+    "dailyOutreach": "Daily outreach",
+    "maxConcurrent": "Max leases",
+    "dailyBudget": "Daily LLM budget ($)",
+    "saveQuotas": "Save Quotas",
+    "quotasSaved": "Quota policy saved",
+    "tickBtn": "Run Scheduler Tick",
+    "cancelJob": "Cancel"
   }
 }

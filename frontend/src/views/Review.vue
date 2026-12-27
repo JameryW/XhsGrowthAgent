@@ -22,6 +22,7 @@ import ReviewVersionHistory from '@/components/ReviewVersionHistory.vue'
 import ReviewWorkspaceSnapshot from '@/components/ReviewWorkspaceSnapshot.vue'
 import AccountScopeBar from '@/components/AccountScopeBar.vue'
 import AccountViewNotice from '@/components/AccountViewNotice.vue'
+import MultiChannelStudioPanel from '@/components/MultiChannelStudioPanel.vue'
 import EvaluationRadar from '@/components/charts/EvaluationRadar.vue'
 import { ReviewSkeleton } from '@/components/skeletons'
 import { useReviewStore, useToastStore, useAccountsStore } from '@/stores'
@@ -54,6 +55,7 @@ const toastStore = useToastStore()
 const accountsStore = useAccountsStore()
 
 // ── Queue state ──
+const reviewMode = ref<'workflow' | 'studio'>('workflow')
 const destroyed = ref(false)
 const workflows = ref<WorkflowListItem[]>([])
 const workflowDetails = ref<Map<string, WorkflowStateResponse>>(new Map())
@@ -1172,6 +1174,37 @@ const handleCancelConfirm = () => {
     </template>
   </PageHeader>
 
+  <div class="flex flex-wrap items-center gap-2" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      :aria-selected="reviewMode === 'workflow'"
+      class="studio-btn studio-btn-sm"
+      :class="reviewMode === 'workflow' ? 'studio-btn-primary' : 'studio-btn-line'"
+      @click="reviewMode = 'workflow'"
+    >
+      <AppIcon name="CheckCircle" size="xs" :variant="reviewMode === 'workflow' ? 'white' : 'muted'" />
+      <span>{{ t('review.modeWorkflow') }}</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      :aria-selected="reviewMode === 'studio'"
+      class="studio-btn studio-btn-sm"
+      :class="reviewMode === 'studio' ? 'studio-btn-primary' : 'studio-btn-line'"
+      @click="reviewMode = 'studio'"
+    >
+      <AppIcon name="Globe" size="xs" :variant="reviewMode === 'studio' ? 'white' : 'muted'" />
+      <span>{{ t('review.modeStudio') }}</span>
+    </button>
+  </div>
+
+  <MultiChannelStudioPanel
+    v-if="reviewMode === 'studio'"
+    :account-id="reviewAccountId || accountsStore.activeAccountId || ''"
+  />
+
+  <template v-else>
   <AccountScopeBar
     v-if="hasMultipleAccounts"
     :chips="reviewAccountChips"
@@ -2062,6 +2095,7 @@ const handleCancelConfirm = () => {
   <div class="relative">
     <CelebrationEffect :is-active="showCelebration" type="confetti" :duration="3000" />
   </div>
+  </template>
   </div>
 </template>
 
