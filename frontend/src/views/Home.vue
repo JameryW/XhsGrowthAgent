@@ -338,8 +338,8 @@ const confirmStart = async () => {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(236, 222, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(236, 222, 255, 0.055) 1px, transparent 1px);
+    linear-gradient(rgba(213,236,245, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(213,236,245, 0.055) 1px, transparent 1px);
   background-size: 46px 46px;
   -webkit-mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.9), transparent 70%);
   mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.9), transparent 70%);
@@ -353,7 +353,7 @@ const confirmStart = async () => {
   width: 34rem;
   height: 34rem;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 143, 131, 0.24) 0%, rgba(255, 143, 131, 0.09) 38%, transparent 70%);
+  background: radial-gradient(circle, rgba(121,208,234, 0.24) 0%, rgba(121,208,234, 0.09) 38%, transparent 70%);
   pointer-events: none;
   animation: home-glow-drift 20s ease-in-out infinite;
   will-change: transform, opacity;
@@ -365,7 +365,7 @@ const confirmStart = async () => {
   top: -10rem;
   width: 32rem;
   height: 32rem;
-  background: radial-gradient(circle, rgba(246, 204, 126, 0.21), rgba(226, 171, 80, 0.06) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(241,197,111, 0.21), rgba(204,143,39, 0.06) 44%, transparent 72%);
   animation: home-glow-gold 24s ease-in-out infinite;
 }
 
@@ -375,7 +375,7 @@ const confirmStart = async () => {
   top: auto;
   width: 36rem;
   height: 36rem;
-  background: radial-gradient(circle, rgba(131, 227, 209, 0.21), rgba(27, 153, 137, 0.06) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(118,217,195, 0.21), rgba(55,170,148, 0.06) 44%, transparent 72%);
   animation: home-glow-pine 26s ease-in-out infinite;
 }
 
@@ -386,7 +386,7 @@ const confirmStart = async () => {
   top: auto;
   width: 34rem;
   height: 34rem;
-  background: radial-gradient(circle, rgba(213, 175, 243, 0.19), rgba(133, 99, 190, 0.055) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(240,158,143, 0.19), rgba(200,110,95, 0.055) 44%, transparent 72%);
   animation: home-glow-plum 29s ease-in-out infinite;
 }
 
@@ -402,10 +402,10 @@ const confirmStart = async () => {
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(236, 222, 255, 0.16),
-    rgba(255, 143, 131, 0.09) 28%,
-    rgba(246, 204, 126, 0.06) 44%,
-    rgba(131, 227, 209, 0.05) 58%,
+    rgba(213,236,245, 0.16),
+    rgba(121,208,234, 0.09) 28%,
+    rgba(241,197,111, 0.06) 44%,
+    rgba(118,217,195, 0.05) 58%,
     transparent 72%
   );
   opacity: 0;
@@ -468,7 +468,7 @@ const confirmStart = async () => {
 }
 
 .home-hero-eyebrow {
-  color: #ffb0a8;
+  color: #9ce0f3;
 }
 
 .home-hero-title {
@@ -489,9 +489,9 @@ const confirmStart = async () => {
 
 .home-context {
   align-self: end;
-  border: 1px solid rgba(255, 245, 230, 0.12);
+  border: 1px solid rgba(230,244,248, 0.12);
   border-radius: 20px;
-  background: rgba(255, 245, 230, 0.08);
+  background: rgba(230,244,248, 0.08);
   padding: 1rem 1.05rem;
 }
 
@@ -503,7 +503,7 @@ const confirmStart = async () => {
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  background: rgba(255, 107, 93, 0.2);
+  background: rgba(121,208,234, 0.2);
   color: #fff;
 }
 
@@ -536,7 +536,7 @@ const confirmStart = async () => {
   align-items: center;
   gap: 0.35rem;
   padding: 0.25rem 0.55rem;
-  border: 1px solid rgba(255, 245, 230, 0.13);
+  border: 1px solid rgba(230,244,248, 0.13);
   border-radius: 999px;
   color: #e2f7f0;
   font-size: 10px;
@@ -552,7 +552,7 @@ const confirmStart = async () => {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgba(52, 211, 153, 0.55);
+  background: rgba(47,165,143, 0.55);
   animation: home-ready-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   pointer-events: none;
 }
@@ -596,7 +596,7 @@ const confirmStart = async () => {
 }
 
 .home-hero-step-num {
-  color: #ffb0a8;
+  color: #9ce0f3;
   font-family: var(--studio-font-display);
   font-size: 0.85rem;
   font-weight: 700;
@@ -681,7 +681,7 @@ const confirmStart = async () => {
   border-radius: 14px;
   background: var(--studio-accent);
   color: #fff;
-  box-shadow: 0 16px 30px -18px rgba(190, 51, 45, 0.7);
+  box-shadow: 0 16px 30px -18px rgba(29,106,138, 0.7);
 }
 
 .home-blocked-hint {
@@ -689,7 +689,7 @@ const confirmStart = async () => {
   align-items: flex-start;
   gap: 0.45rem;
   margin-top: 1rem;
-  border: 1px solid rgba(181, 127, 44, 0.22);
+  border: 1px solid rgba(166,111,31, 0.22);
   border-radius: 12px;
   background: var(--studio-gold-soft);
   padding: 0.65rem 0.8rem;
@@ -822,35 +822,35 @@ html:not(.dark) .home-hero {
   --studio-stage-ink: var(--studio-ink);
   --studio-stage-muted: var(--studio-muted);
   --studio-stage-line: var(--studio-line);
-  border-color: rgba(127, 91, 152, 0.15);
+  border-color: rgba(173,91,78, 0.15);
   background:
-    radial-gradient(32rem 26rem at 96% -12%, rgba(255, 137, 124, 0.18), transparent 70%),
-    radial-gradient(28rem 24rem at 2% 108%, rgba(135, 220, 204, 0.15), transparent 70%),
-    linear-gradient(135deg, #fffdfc 0%, #fff7f4 48%, #f7f2fb 100%);
+    radial-gradient(32rem 26rem at 96% -12%, rgba(121,208,234, 0.18), transparent 70%),
+    radial-gradient(28rem 24rem at 2% 108%, rgba(118,217,195, 0.15), transparent 70%),
+    linear-gradient(135deg, #fffefc 0%, #f3f8fa 48%, #eef5f8 100%);
   color: var(--studio-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 28px 52px -38px rgba(104, 72, 98, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 28px 52px -38px rgba(20,44,58, 0.34);
 }
 
 html:not(.dark) .home-hero-grid {
   background-image:
-    linear-gradient(rgba(64, 44, 55, 0.075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(64, 44, 55, 0.075) 1px, transparent 1px);
+    linear-gradient(rgba(23,50,62, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23,50,62, 0.075) 1px, transparent 1px);
 }
 
 html:not(.dark) .home-hero-glow {
-  background: radial-gradient(circle, rgba(255, 137, 124, 0.2) 0%, rgba(255, 137, 124, 0.075) 38%, transparent 70%);
+  background: radial-gradient(circle, rgba(121,208,234, 0.2) 0%, rgba(121,208,234, 0.075) 38%, transparent 70%);
 }
 
 html:not(.dark) .home-hero-glow-gold {
-  background: radial-gradient(circle, rgba(243, 202, 128, 0.21), rgba(224, 168, 74, 0.055) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(241,197,111, 0.21), rgba(204,143,39, 0.055) 44%, transparent 72%);
 }
 
 html:not(.dark) .home-hero-glow-pine {
-  background: radial-gradient(circle, rgba(135, 220, 204, 0.21), rgba(21, 125, 112, 0.055) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(118,217,195, 0.21), rgba(55,170,148, 0.055) 44%, transparent 72%);
 }
 
 html:not(.dark) .home-hero-glow-plum {
-  background: radial-gradient(circle, rgba(207, 167, 236, 0.2), rgba(127, 91, 152, 0.05) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(240,158,143, 0.2), rgba(173,91,78, 0.05) 44%, transparent 72%);
 }
 
 html:not(.dark) .home-hero-eyebrow {
@@ -863,8 +863,8 @@ html:not(.dark) .home-hero-subtitle {
 
 html:not(.dark) .home-context {
   border-color: var(--studio-line);
-  background: rgba(255, 253, 252, 0.74);
-  box-shadow: 0 16px 30px -24px rgba(104, 72, 98, 0.35);
+  background: rgba(255,254,252, 0.74);
+  box-shadow: 0 16px 30px -24px rgba(20,44,58, 0.35);
 }
 
 html:not(.dark) .home-context-icon {
@@ -886,22 +886,22 @@ html:not(.dark) .home-context-name {
 }
 
 html:not(.dark) .home-context-ready {
-  border-color: rgba(21, 125, 112, 0.2);
-  background: rgba(255, 253, 252, 0.58);
+  border-color: rgba(55,170,148, 0.2);
+  background: rgba(255,254,252, 0.58);
   color: var(--studio-pine-ink);
 }
 
 html:not(.dark) .home-context-ready > span:first-child::after {
-  background: rgba(21, 125, 112, 0.34);
+  background: rgba(55,170,148, 0.34);
 }
 
 html:not(.dark) .home-hero .pointer-glow-layer {
   background: radial-gradient(
     circle,
-    rgba(255, 137, 124, 0.18),
-    rgba(243, 202, 128, 0.14) 28%,
-    rgba(135, 220, 204, 0.11) 45%,
-    rgba(207, 167, 236, 0.08) 60%,
+    rgba(121,208,234, 0.18),
+    rgba(241,197,111, 0.14) 28%,
+    rgba(118,217,195, 0.11) 45%,
+    rgba(240,158,143, 0.08) 60%,
     transparent 74%
   );
 }

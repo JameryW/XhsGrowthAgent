@@ -234,7 +234,7 @@ watch(
 }
 
 .account-chip-count-active {
-  background: rgba(255, 253, 248, 0.16);
+  background: rgba(255,254,252, 0.16);
   color: inherit;
 }
 
@@ -249,7 +249,7 @@ watch(
 }
 
 .account-chip-active .account-workspace-badge {
-  background: rgba(255, 247, 236, 0.15);
+  background: rgba(230,244,248, 0.15);
   color: inherit;
 }
 
@@ -265,7 +265,7 @@ html.dark .account-chip-active.account-chip-amber .account-workspace-badge {
 
 /* Midnight-indigo selection: a coral-lit chip replaces the stark white pill. */
 html.dark .account-chip-active:not(.account-chip-amber) {
-  border-color: rgba(255, 143, 131, 0.56);
+  border-color: rgba(121,208,234, 0.56);
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -276,12 +276,12 @@ html.dark .account-chip-active:not(.account-chip-amber):hover:not(:disabled) {
 }
 
 html.dark .account-chip-active:not(.account-chip-amber) .account-chip-count {
-  background: rgba(10, 6, 24, 0.28);
+  background: rgba(4,15,24, 0.28);
   color: var(--studio-accent-ink);
 }
 
 html:not(.dark) .account-chip-active:not(.account-chip-amber) {
-  border-color: rgba(207, 57, 49, 0.32);
+  border-color: rgba(121,208,234, 0.32);
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
 }
@@ -291,7 +291,7 @@ html:not(.dark) .account-chip-active:not(.account-chip-amber):hover:not(:disable
 }
 
 html:not(.dark) .account-chip-active:not(.account-chip-amber) .account-chip-count {
-  background: rgba(255, 253, 252, 0.68);
+  background: rgba(255,254,252, 0.68);
   color: var(--studio-accent-ink);
 }
 

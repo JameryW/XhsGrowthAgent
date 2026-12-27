@@ -368,7 +368,7 @@ function formatDataAsOf(value: string | null | undefined): string {
 
 .ov-grade {
   margin-bottom: 0.2rem;
-  border: 1px solid rgba(223, 70, 61, 0.18);
+  border: 1px solid rgba(121,208,234, 0.18);
   border-radius: 999px;
   background: var(--studio-accent-soft);
   padding: 0.2rem 0.6rem;
@@ -442,7 +442,7 @@ function formatDataAsOf(value: string | null | undefined): string {
   border-radius: 999px;
   background: var(--studio-accent);
   padding: 0.25rem 1rem;
-  color: #fffaf4;
+  color: #f7fbfc;
   font-size: 0.75rem;
   font-weight: 650;
   cursor: pointer;
@@ -476,19 +476,19 @@ function formatDataAsOf(value: string | null | undefined): string {
 }
 
 .dim-avg-chip.score-pass {
-  border-color: rgba(30, 125, 108, 0.2);
+  border-color: rgba(36,122,109, 0.2);
   background: var(--studio-pine-soft);
   color: var(--studio-pine-ink);
 }
 
 .dim-avg-chip.score-warn {
-  border-color: rgba(181, 127, 44, 0.22);
+  border-color: rgba(166,111,31, 0.22);
   background: var(--studio-gold-soft);
   color: var(--studio-gold-ink);
 }
 
 .dim-avg-chip.score-fail {
-  border-color: rgba(223, 70, 61, 0.2);
+  border-color: rgba(121,208,234, 0.2);
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
 }

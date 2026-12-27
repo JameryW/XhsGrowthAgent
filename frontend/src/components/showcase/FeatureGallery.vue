@@ -170,23 +170,23 @@ const { t } = useI18n()
 }
 
 .tone-coral {
-  --mode-accent: #cf3931;
-  --mode-soft: rgba(207, 57, 49, 0.11);
-  --mode-rim: rgba(207, 57, 49, 0.25);
+  --mode-accent: #1d6a8a;
+  --mode-soft: rgba(121,208,234, 0.11);
+  --mode-rim: rgba(121,208,234, 0.25);
 }
 .tone-gold {
-  --mode-accent: #b17a23;
-  --mode-soft: rgba(243, 202, 128, 0.16);
-  --mode-rim: rgba(177, 122, 35, 0.28);
+  --mode-accent: #a66f1f;
+  --mode-soft: rgba(241,197,111, 0.16);
+  --mode-rim: rgba(166,111,31, 0.28);
 }
 .tone-plum {
-  --mode-accent: #7f5b98;
-  --mode-soft: rgba(207, 167, 236, 0.15);
-  --mode-rim: rgba(127, 91, 152, 0.28);
+  --mode-accent: #ad5b4e;
+  --mode-soft: rgba(240,158,143, 0.15);
+  --mode-rim: rgba(173,91,78, 0.28);
 }
-:global(html.dark) .tone-coral { --mode-accent: #ff897c; --mode-soft: rgba(255, 137, 124, 0.14); --mode-rim: rgba(255, 137, 124, 0.3); }
-:global(html.dark) .tone-gold { --mode-accent: #f3ca80; --mode-soft: rgba(243, 202, 128, 0.13); --mode-rim: rgba(243, 202, 128, 0.3); }
-:global(html.dark) .tone-plum { --mode-accent: #d3b0ec; --mode-soft: rgba(207, 167, 236, 0.13); --mode-rim: rgba(207, 167, 236, 0.3); }
+:global(html.dark) .tone-coral { --mode-accent: #79d0ea; --mode-soft: rgba(121,208,234, 0.14); --mode-rim: rgba(121,208,234, 0.3); }
+:global(html.dark) .tone-gold { --mode-accent: #f1c56f; --mode-soft: rgba(241,197,111, 0.13); --mode-rim: rgba(241,197,111, 0.3); }
+:global(html.dark) .tone-plum { --mode-accent: #f09e8f; --mode-soft: rgba(240,158,143, 0.13); --mode-rim: rgba(240,158,143, 0.3); }
 
 .feature-grid {
   display: grid;
@@ -216,7 +216,7 @@ const { t } = useI18n()
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(72, 62, 50, 0.14) 0.65px, transparent 0.85px);
+  background-image: radial-gradient(rgba(95,120,130, 0.14) 0.65px, transparent 0.85px);
   background-size: 16px 16px;
   -webkit-mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.65), transparent 75%);
   mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.65), transparent 75%);
@@ -224,7 +224,7 @@ const { t } = useI18n()
 }
 
 :global(html.dark) .feature-art::before {
-  background-image: radial-gradient(rgba(248, 244, 236, 0.12) 0.65px, transparent 0.85px);
+  background-image: radial-gradient(rgba(213,236,245, 0.12) 0.65px, transparent 0.85px);
 }
 
 .feature-art-index {

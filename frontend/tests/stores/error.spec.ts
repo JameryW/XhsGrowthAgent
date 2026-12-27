@@ -147,19 +147,19 @@ describe('error store', () => {
 
   describe('ERROR_TYPE_COLORS mapping', () => {
     it('maps api to rose color', () => {
-      expect(ERROR_TYPE_COLORS.api).toBe('#f43f5e')
+      expect(ERROR_TYPE_COLORS.api).toBe('#b94d3d')
     })
 
     it('maps timeout to amber color', () => {
-      expect(ERROR_TYPE_COLORS.timeout).toBe('#f59e0b')
+      expect(ERROR_TYPE_COLORS.timeout).toBe('#cc8f27')
     })
 
     it('maps unknown to violet color', () => {
-      expect(ERROR_TYPE_COLORS.unknown).toBe('#8b5cf6')
+      expect(ERROR_TYPE_COLORS.unknown).toBe('#267d9f')
     })
 
     it('maps retry_success to green color', () => {
-      expect(ERROR_TYPE_COLORS.retry_success).toBe('#22c55e')
+      expect(ERROR_TYPE_COLORS.retry_success).toBe('#1f8876')
     })
 
     it('covers all error types', () => {

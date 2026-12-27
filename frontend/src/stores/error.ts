@@ -9,10 +9,10 @@ import type { ErrorState, ErrorType } from '@/types/error'
  * Used for visual feedback in UI components
  */
 export const ERROR_TYPE_COLORS: Record<ErrorType, string> = {
-  api: '#f43f5e',        // rose-500
-  timeout: '#f59e0b',    // amber-500
-  unknown: '#8b5cf6',    // violet-500
-  retry_success: '#22c55e' // green-500
+  api: '#b94d3d',        // rose-500
+  timeout: '#cc8f27',    // amber-500
+  unknown: '#267d9f',    // violet-500
+  retry_success: '#1f8876' // green-500
 }
 
 /**

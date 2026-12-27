@@ -34,9 +34,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 // Cinnabar / pine / aubergine — matches the warm studio canvas.
 const neonColors = {
-  pink: { main: '#cf3931', gradient: ['rgba(207,57,49,0.2)', 'rgba(207,57,49,0)'] },
-  cyan: { main: '#157d70', gradient: ['rgba(21,125,112,0.2)', 'rgba(21,125,112,0)'] },
-  purple: { main: '#7f5b98', gradient: ['rgba(127,91,152,0.18)', 'rgba(127,91,152,0)'] },
+  pink: { main: '#1d6a8a', gradient: ['rgba(121,208,234,0.2)', 'rgba(121,208,234,0)'] },
+  cyan: { main: '#247a6d', gradient: ['rgba(55,170,148,0.2)', 'rgba(55,170,148,0)'] },
+  purple: { main: '#ad5b4e', gradient: ['rgba(173,91,78,0.18)', 'rgba(173,91,78,0)'] },
 }
 
 // Static variant → border-class map. Interpolated classes like

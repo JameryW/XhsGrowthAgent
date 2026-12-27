@@ -851,7 +851,7 @@ onMounted(() => {
 .timeline-fill {
   width: 100%;
   border-radius: inherit;
-  background: linear-gradient(to bottom, #14b8a6, #22d3ee, #34d399);
+  background: linear-gradient(to bottom, #1f8876, #2b86a8, #2fa58f);
   box-shadow: 0 0 12px rgb(20 184 166 / 0.55);
   transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -893,7 +893,7 @@ onMounted(() => {
 }
 
 .timeline-node-active {
-  background: linear-gradient(135deg, #0d9488, #22d3ee);
+  background: linear-gradient(135deg, #1f8876, #2b86a8);
   border-color: transparent;
   color: #fff;
   box-shadow: 0 0 0 4px rgb(20 184 166 / 0.22), 0 0 18px rgb(20 184 166 / 0.55);
@@ -949,16 +949,16 @@ onMounted(() => {
 .replay-v2 {
   background-color: var(--studio-canvas) !important;
   background-image:
-    radial-gradient(1100px 540px at 88% -6%, rgba(223, 70, 61, 0.09), transparent 64%),
-    radial-gradient(rgba(50, 37, 21, 0.12) 0.7px, transparent 0.9px) !important;
+    radial-gradient(1100px 540px at 88% -6%, rgba(121,208,234, 0.09), transparent 64%),
+    radial-gradient(rgba(20,44,58, 0.12) 0.7px, transparent 0.9px) !important;
   background-size: auto, 22px 22px !important;
   color: var(--studio-ink) !important;
 }
 
 html.dark .replay-v2 {
   background-image:
-    radial-gradient(1100px 540px at 88% -6%, rgba(255, 143, 131, 0.13), transparent 64%),
-    radial-gradient(rgba(246, 236, 220, 0.11) 0.7px, transparent 0.9px) !important;
+    radial-gradient(1100px 540px at 88% -6%, rgba(121,208,234, 0.13), transparent 64%),
+    radial-gradient(rgba(213,236,245, 0.11) 0.7px, transparent 0.9px) !important;
 }
 
 .replay-v2 .aurora-bg {
@@ -974,8 +974,8 @@ html.dark .replay-v2 {
 
 .replay-v2 > nav :is(.bg-rose-600, .bg-rose-500) {
   background: var(--studio-accent) !important;
-  color: #fffaf4 !important;
-  box-shadow: 0 12px 24px -14px rgba(190, 51, 45, 0.65) !important;
+  color: #f7fbfc !important;
+  box-shadow: 0 12px 24px -14px rgba(29,106,138, 0.65) !important;
 }
 
 .replay-v2 > nav :is(.bg-rose-600, .bg-rose-500):hover {
@@ -1028,12 +1028,12 @@ html.dark .replay-v2 {
 .replay-v2 .timeline-node-active {
   border-color: var(--studio-accent);
   background: var(--studio-accent);
-  color: #fffaf4;
-  box-shadow: 0 12px 22px -14px rgba(190, 51, 45, 0.65);
+  color: #f7fbfc;
+  box-shadow: 0 12px 22px -14px rgba(29,106,138, 0.65);
 }
 
 .replay-v2 .timeline-node-done {
-  border-color: rgba(30, 125, 108, 0.35);
+  border-color: rgba(36,122,109, 0.35);
   background: var(--studio-pine-soft);
   color: var(--studio-pine-ink);
 }
@@ -1043,11 +1043,11 @@ html.dark .replay-v2 {
 html:not(.dark) .replay-v2 button.bg-slate-900 {
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
-  box-shadow: inset 0 0 0 1px rgba(207, 57, 49, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(121,208,234, 0.24);
 }
 
 html:not(.dark) .replay-v2 button.bg-slate-900:hover {
-  background: #fbe0dc;
+  background: #dceff6;
   color: var(--studio-accent-ink);
 }
 
@@ -1055,11 +1055,11 @@ html:not(.dark) .replay-v2 button.bg-slate-900:hover {
 html.dark .replay-v2 button.bg-slate-900 {
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
-  box-shadow: inset 0 0 0 1px rgba(255, 143, 131, 0.48);
+  box-shadow: inset 0 0 0 1px rgba(121,208,234, 0.48);
 }
 
 html.dark .replay-v2 button.bg-slate-900:hover {
-  background: rgba(255, 143, 131, 0.25);
-  color: #ffe4df;
+  background: rgba(121,208,234, 0.25);
+  color: #c4effb;
 }
 </style>

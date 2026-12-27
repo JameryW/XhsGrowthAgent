@@ -777,8 +777,8 @@ onUnmounted(() => {
   border-radius: 50%;
   pointer-events: none;
   background:
-    radial-gradient(circle at 42% 48%, rgba(131, 227, 209, 0.13), transparent 56%),
-    radial-gradient(circle at 68% 52%, rgba(213, 175, 243, 0.115), transparent 60%);
+    radial-gradient(circle at 42% 48%, rgba(118,217,195, 0.13), transparent 56%),
+    radial-gradient(circle at 68% 52%, rgba(240,158,143, 0.115), transparent 60%);
   opacity: 0.72;
   animation: dash-aura-cool-drift 24s ease-in-out infinite;
   will-change: transform, opacity;
@@ -799,10 +799,10 @@ onUnmounted(() => {
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 244, 250, 0.24),
-    rgba(255, 143, 131, 0.11) 26%,
-    rgba(246, 204, 126, 0.06) 43%,
-    rgba(131, 227, 209, 0.045) 57%,
+    rgba(230,244,248, 0.24),
+    rgba(121,208,234, 0.11) 26%,
+    rgba(241,197,111, 0.06) 43%,
+    rgba(118,217,195, 0.045) 57%,
     transparent 72%
   );
   opacity: 0;
@@ -959,7 +959,7 @@ onUnmounted(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 22%, rgba(255, 250, 240, 0.46) 50%, transparent 78%);
+  background: linear-gradient(100deg, transparent 22%, rgba(230,244,248, 0.46) 50%, transparent 78%);
   transform: translate3d(-110%, 0, 0);
   animation: dash-progress-sheen 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   pointer-events: none;
@@ -997,7 +997,7 @@ onUnmounted(() => {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  border: 1px solid rgba(223, 70, 61, 0.24);
+  border: 1px solid rgba(121,208,234, 0.24);
   border-radius: 999px;
   background: var(--studio-accent-soft);
   padding: 0.35rem 0.95rem;
@@ -1027,7 +1027,7 @@ onUnmounted(() => {
   width: 2.35rem;
   height: 2.35rem;
   border-radius: 12px;
-  background: rgba(255, 143, 131, 0.18);
+  background: rgba(121,208,234, 0.18);
   color: #fff;
 }
 
@@ -1046,12 +1046,12 @@ onUnmounted(() => {
 }
 
 html:not(.dark) .dash-next {
-  border-color: rgba(207, 57, 49, 0.16);
+  border-color: rgba(121,208,234, 0.16);
   background:
-    radial-gradient(20rem 12rem at 96% 10%, rgba(243, 202, 128, 0.17), transparent 68%),
-    linear-gradient(135deg, #fff8f6 0%, #fdf2ed 55%, #f8f2fb 100%);
+    radial-gradient(20rem 12rem at 96% 10%, rgba(241,197,111, 0.17), transparent 68%),
+    linear-gradient(135deg, #f3f8f9 0%, #f1f7f9 55%, #eef5f8 100%);
   color: var(--studio-ink);
-  box-shadow: 0 20px 38px -28px rgba(104, 72, 98, 0.38);
+  box-shadow: 0 20px 38px -28px rgba(20,44,58, 0.38);
 }
 
 html:not(.dark) .dash-next-icon {

@@ -140,7 +140,7 @@ function hasResult(): boolean {
 }
 
 .pr-alert {
-  border: 1px solid rgba(181, 127, 44, 0.24);
+  border: 1px solid rgba(166,111,31, 0.24);
   border-radius: 12px;
   background: var(--studio-gold-soft);
   padding: 0.7rem 0.8rem;
@@ -236,7 +236,7 @@ function hasResult(): boolean {
 .pr-tag {
   display: inline-flex;
   align-items: center;
-  border: 1px solid rgba(30, 125, 108, 0.2);
+  border: 1px solid rgba(36,122,109, 0.2);
   border-radius: 999px;
   background: var(--studio-pine-soft);
   padding: 0.2rem 0.6rem;
@@ -282,7 +282,7 @@ function hasResult(): boolean {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  border: 1px solid rgba(30, 125, 108, 0.2);
+  border: 1px solid rgba(36,122,109, 0.2);
   border-radius: 13px;
   background: var(--studio-pine-soft);
   padding: 0.55rem 0.75rem;
@@ -308,7 +308,7 @@ function hasResult(): boolean {
 }
 
 .pr-link:hover {
-  background: rgba(30, 125, 108, 0.1);
+  background: rgba(36,122,109, 0.1);
 }
 
 .pr-metrics {

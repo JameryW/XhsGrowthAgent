@@ -24,7 +24,7 @@ describe('PageHeader', () => {
     expect(wrapper.find('button').classes()).toContain('min-h-11')
     expect(wrapper.find('header').attributes('aria-labelledby')).toBe('page-title')
     const header = wrapper.find('header').element as HTMLElement
-    expect(header.style.getPropertyValue('--page-tone')).toBe('#157d70')
-    expect(header.style.getPropertyValue('--page-tone-soft')).toBe('rgba(21, 125, 112, 0.15)')
+    expect(header.style.getPropertyValue('--page-tone')).toBe('#247a6d')
+    expect(header.style.getPropertyValue('--page-tone-soft')).toBe('rgba(55,170,148, 0.15)')
   })
 })

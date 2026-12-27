@@ -13,8 +13,8 @@
   position: relative;
   isolation: isolate;
   box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 14px 32px rgba(15, 23, 42, 0.055),
+    0 1px 2px rgba(19,43,58, 0.04),
+    0 14px 32px rgba(19,43,58, 0.055),
     inset 0 1px 0 rgba(255, 255, 255, 0.78);
   transition: transform 0.28s ease, box-shadow 0.28s ease;
 }
@@ -27,7 +27,7 @@
   left: 1.5rem;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(207, 57, 49, 0.44), rgba(21, 125, 112, 0.38), rgba(127, 91, 152, 0.38));
+  background: linear-gradient(90deg, rgba(121,208,234, 0.44), rgba(55,170,148, 0.38), rgba(173,91,78, 0.38));
   opacity: 0.72;
   pointer-events: none;
 }
@@ -53,8 +53,8 @@
 .page-header-shell:hover {
   transform: translateY(-1px);
   box-shadow:
-    0 4px 8px rgba(15, 23, 42, 0.045),
-    0 20px 40px rgba(15, 23, 42, 0.075),
+    0 4px 8px rgba(19,43,58, 0.045),
+    0 20px 40px rgba(19,43,58, 0.075),
     inset 0 1px 0 rgba(255, 255, 255, 0.84);
 }
 
@@ -74,10 +74,10 @@
 
 .card:hover {
   box-shadow:
-    0 4px 8px rgba(15, 23, 42, 0.045),
-    0 18px 38px rgba(15, 23, 42, 0.075),
+    0 4px 8px rgba(19,43,58, 0.045),
+    0 18px 38px rgba(19,43,58, 0.075),
     inset 0 1px 0 rgba(255, 255, 255, 0.78),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.035);
+    inset 0 -1px 0 rgba(19,43,58, 0.035);
 }
 
 /* Button styles */

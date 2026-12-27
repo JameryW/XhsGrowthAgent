@@ -112,7 +112,7 @@ const chartOption = computed(() => {
   return ({
   tooltip: {
     backgroundColor: th.tooltipBg,
-    borderColor: '#F43F5E',
+    borderColor: '#b94d3d',
     textStyle: { color: th.tooltipText },
     formatter: tooltipFormatter,
   },
@@ -122,7 +122,7 @@ const chartOption = computed(() => {
     axisName: { color: th.axisLabel, fontSize: isNarrowViewport.value ? 10 : 12 },
     splitArea: {
       areaStyle: {
-        color: ['rgba(244,63,94,0.04)', 'rgba(244,63,94,0.08)'],
+        color: ['rgba(213,100,82,0.04)', 'rgba(213,100,82,0.08)'],
       },
     },
     splitLine: { lineStyle: { color: th.splitLine } },
@@ -135,9 +135,9 @@ const chartOption = computed(() => {
         {
           value: values.value,
           name: t('evaluation.radarSeries'),
-          areaStyle: { color: 'rgba(244,63,94,0.25)' },
-          lineStyle: { color: '#F43F5E', width: 2 },
-          itemStyle: { color: '#F43F5E' },
+          areaStyle: { color: 'rgba(213,100,82,0.25)' },
+          lineStyle: { color: '#b94d3d', width: 2 },
+          itemStyle: { color: '#b94d3d' },
         },
       ],
     },

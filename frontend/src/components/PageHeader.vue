@@ -27,19 +27,19 @@ const slots = useSlots()
 // The mark keeps one editorial accent per section instead of a four-colour
 // gradient tile. Colour still comes from the semantic `tone` prop.
 const toneColors: Record<HeaderTone, string> = {
-  pink: '#cf3931',
-  cyan: '#157d70',
-  purple: '#7f5b98',
-  peach: '#b17a23',
-  slate: '#584d54',
+  pink: '#1d6a8a',
+  cyan: '#247a6d',
+  purple: '#ad5b4e',
+  peach: '#a66f1f',
+  slate: '#40565f',
 }
 
 const toneSoftColors: Record<HeaderTone, string> = {
-  pink: 'rgba(207, 57, 49, 0.16)',
-  cyan: 'rgba(21, 125, 112, 0.15)',
-  purple: 'rgba(127, 91, 152, 0.16)',
-  peach: 'rgba(177, 122, 35, 0.16)',
-  slate: 'rgba(88, 77, 84, 0.14)',
+  pink: 'rgba(121,208,234, 0.16)',
+  cyan: 'rgba(55,170,148, 0.15)',
+  purple: 'rgba(173,91,78, 0.16)',
+  peach: 'rgba(166,111,31, 0.16)',
+  slate: 'rgba(95,120,130, 0.14)',
 }
 
 const tone = computed(() => toneColors[props.tone])

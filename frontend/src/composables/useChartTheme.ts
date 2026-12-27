@@ -24,10 +24,10 @@ export function useChartTheme() {
   const theme = computed<ChartTheme>(() =>
     isDark.value
       ? {
-          axisLabel: '#94A3B8', // slate-400
+          axisLabel: '#7699a7', // slate-400
           axisLine: 'rgba(148,163,184,0.25)',
           splitLine: 'rgba(148,163,184,0.15)',
-          tooltipBg: '#1E293B', // slate-800
+          tooltipBg: '#203642', // slate-800
           tooltipText: '#E2E8F0', // slate-200
           tooltipShadow: 'rgba(0,0,0,0.4)',
         }
@@ -36,7 +36,7 @@ export function useChartTheme() {
           axisLine: 'rgba(0,0,0,0.1)',
           splitLine: 'rgba(0,0,0,0.05)',
           tooltipBg: '#FFFFFF',
-          tooltipText: '#1E293B', // slate-800
+          tooltipText: '#203642', // slate-800
           tooltipShadow: 'rgba(0,0,0,0.1)',
         },
   )

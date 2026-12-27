@@ -26,19 +26,19 @@ const PHASE_PERCENT_MAP: Record<WorkflowPhase, number> = {
  * Tailwind CSS color hex values for each phase
  */
 const PHASE_COLOR_MAP: Record<WorkflowPhase, string> = {
-  idle: '#94a3b8',      // slate-400
-  scouting: '#f43f5e',  // rose-500
-  planning: '#8b5cf6',  // violet-500
-  creating: '#14b8a6',  // teal-500
-  briefing: '#8b5cf6',  // violet-500
-  reviewing: '#f59e0b', // amber-500
-  publishing: '#3b82f6', // blue-500
-  analyzing: '#22c55e', // green-500
-  engaging: '#22c55e',  // green-500
+  idle: '#7699a7',      // slate-400
+  scouting: '#b94d3d',  // rose-500
+  planning: '#267d9f',  // violet-500
+  creating: '#1f8876',  // teal-500
+  briefing: '#267d9f',  // violet-500
+  reviewing: '#cc8f27', // amber-500
+  publishing: '#267d9f', // blue-500
+  analyzing: '#1f8876', // green-500
+  engaging: '#1f8876',  // green-500
   completed: '#10b981', // emerald-500
-  error: '#f43f5e',     // rose-500
-  paused: '#f59e0b',    // amber-500
-  cancelled: '#94a3b8'  // slate-400
+  error: '#b94d3d',     // rose-500
+  paused: '#cc8f27',    // amber-500
+  cancelled: '#7699a7'  // slate-400
 }
 
 /** Phases whose work is long-running enough to show a blocking overlay. */
@@ -64,7 +64,7 @@ export function useLoading() {
    * @returns Hex color string
    */
   const phaseToColor = (phase: WorkflowPhase): string => {
-    return PHASE_COLOR_MAP[phase] || '#94a3b8'
+    return PHASE_COLOR_MAP[phase] || '#7699a7'
   }
 
   const isOverlayPhase = (phase: WorkflowPhase): boolean => {

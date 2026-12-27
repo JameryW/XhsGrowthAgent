@@ -31,10 +31,10 @@ describe('useLoading', () => {
   it('provides phase color mapping', () => {
     const { phaseToColor } = useLoading()
 
-    expect(phaseToColor('scouting')).toBe('#f43f5e')
-    expect(phaseToColor('planning')).toBe('#8b5cf6')
-    expect(phaseToColor('creating')).toBe('#14b8a6')
-    expect(phaseToColor('reviewing')).toBe('#f59e0b')
+    expect(phaseToColor('scouting')).toBe('#b94d3d')
+    expect(phaseToColor('planning')).toBe('#267d9f')
+    expect(phaseToColor('creating')).toBe('#1f8876')
+    expect(phaseToColor('reviewing')).toBe('#cc8f27')
   })
 
   it('returns 0 for error phase', () => {
@@ -44,7 +44,7 @@ describe('useLoading', () => {
 
   it('returns error color for error phase', () => {
     const { phaseToColor } = useLoading()
-    expect(phaseToColor('error')).toBe('#f43f5e')
+    expect(phaseToColor('error')).toBe('#b94d3d')
   })
 
   it('exposes PHASE_PERCENT_MAP for external use', () => {
@@ -59,7 +59,7 @@ describe('useLoading', () => {
     const { PHASE_COLOR_MAP } = useLoading()
 
     expect(PHASE_COLOR_MAP).toBeDefined()
-    expect(PHASE_COLOR_MAP.idle).toBe('#94a3b8')
+    expect(PHASE_COLOR_MAP.idle).toBe('#7699a7')
     expect(PHASE_COLOR_MAP.completed).toBe('#10b981')
   })
 

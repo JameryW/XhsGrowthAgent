@@ -627,14 +627,14 @@ onUnmounted(() => {
 }
 
 .substep-icon-completed {
-  border-color: rgba(30, 125, 108, 0.2);
+  border-color: rgba(36,122,109, 0.2);
   background: var(--studio-pine-soft);
 }
 
 .substep-icon-running {
   border-color: transparent;
   background: var(--studio-accent);
-  box-shadow: 0 10px 18px -12px rgba(190, 51, 45, 0.65);
+  box-shadow: 0 10px 18px -12px rgba(29,106,138, 0.65);
 }
 
 .substep-icon-pending {

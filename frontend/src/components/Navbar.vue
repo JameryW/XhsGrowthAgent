@@ -182,9 +182,9 @@ const accountInitial = computed(() =>
 )
 
 const statusDotClass = computed(() => ({
-  'bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.14)]': realtimeStore.connectionStatus === 'connected',
+  'bg-emerald-400 shadow-[0_0_0_4px_rgba(47,165,143,0.14)]': realtimeStore.connectionStatus === 'connected',
   'bg-amber-400 shadow-[0_0_0_4px_rgba(251,191,36,0.14)]': realtimeStore.connectionStatus === 'connecting' || realtimeStore.connectionStatus === 'reconnecting',
-  'bg-rose-400 shadow-[0_0_0_4px_rgba(251,113,133,0.14)]': realtimeStore.connectionStatus === 'disconnected',
+  'bg-rose-400 shadow-[0_0_0_4px_rgba(229,130,114,0.14)]': realtimeStore.connectionStatus === 'disconnected',
 }))
 
 const connectionLabel = computed(() => {
@@ -485,8 +485,8 @@ watch(
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(220px 220px at 0% 0%, rgba(255, 143, 131, 0.13), transparent 72%),
-    radial-gradient(220px 240px at 100% 100%, rgba(131, 227, 209, 0.12), transparent 72%);
+    radial-gradient(220px 220px at 0% 0%, rgba(121,208,234, 0.13), transparent 72%),
+    radial-gradient(220px 240px at 100% 100%, rgba(118,217,195, 0.12), transparent 72%);
 }
 
 .sidebar-brand {
@@ -504,7 +504,7 @@ watch(
   justify-content: center;
   border-radius: 14px;
   background: var(--studio-accent);
-  box-shadow: 0 14px 26px -14px rgba(255, 143, 131, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 14px 26px -14px rgba(121,208,234, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .sidebar-brand-eyebrow {
@@ -541,8 +541,8 @@ watch(
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: rgba(255, 143, 131, 0.15);
-  color: #fff7ed;
+  background: rgba(121,208,234, 0.15);
+  color: #f2f9fb;
 }
 
 .sidebar-status-label {
@@ -567,7 +567,7 @@ watch(
 }
 
 .sidebar-current {
-  color: #ffb0a8;
+  color: #9ce0f3;
   font-weight: 600;
 }
 
@@ -589,7 +589,7 @@ watch(
 
 .sidebar-nav-item:hover {
   border-color: var(--studio-sidebar-line);
-  background: rgba(231, 218, 255, 0.05);
+  background: rgba(213,236,245, 0.05);
 }
 
 .sidebar-nav-item:not(.sidebar-nav-active):hover {
@@ -600,7 +600,7 @@ watch(
 .sidebar-nav-active:hover {
   border-color: var(--studio-sidebar-line);
   background: var(--studio-sidebar-raised);
-  box-shadow: inset 0 1px 0 rgba(236, 222, 255, 0.08), 0 14px 28px -22px rgba(8, 5, 22, 0.5);
+  box-shadow: inset 0 1px 0 rgba(213,236,245, 0.08), 0 14px 28px -22px rgba(4,15,24, 0.5);
 }
 
 .sidebar-nav-marker {
@@ -610,7 +610,7 @@ watch(
   width: 3px;
   height: 1.45rem;
   border-radius: 0 4px 4px 0;
-  background: #ff8f83;
+  background: #79d0ea;
   transform: translateY(-50%);
   transform-origin: left center;
   animation: sidebar-marker-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -631,20 +631,20 @@ watch(
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 11px;
-  background: rgba(231, 218, 255, 0.055);
+  background: rgba(213,236,245, 0.055);
   transition: background-color 0.2s ease;
 }
 
 .sidebar-nav-item:hover .sidebar-icon {
-  background: rgba(231, 218, 255, 0.09);
+  background: rgba(213,236,245, 0.09);
 }
 
 .sidebar-nav-active .sidebar-icon {
-  background: rgba(255, 143, 131, 0.13);
+  background: rgba(121,208,234, 0.13);
 }
 
 .sidebar-nav-label {
-  color: #e3d9f4;
+  color: #d7e7ec;
   font-size: 0.82rem;
   font-weight: 650;
   line-height: 1.45;
@@ -668,7 +668,7 @@ watch(
 
 .sidebar-nav-item :deep(.text-slate-400),
 .sidebar-nav-item :deep(.dark\:text-slate-500) {
-  color: #a498c0;
+  color: #8fb0bd;
 }
 
 .sidebar-badge {
@@ -679,9 +679,9 @@ watch(
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #c93d34;
+  background: #1b6482;
   padding: 0 0.35rem;
-  color: #fffaf2;
+  color: #f7fbfc;
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
@@ -710,8 +710,8 @@ watch(
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #e9dac3;
-  color: #392817;
+  background: #f1e5d2;
+  color: #55401e;
   font-family: var(--studio-font-display);
   font-size: 0.85rem;
   font-weight: 700;
@@ -742,7 +742,7 @@ watch(
   min-height: 2.75rem;
   border: 1px solid var(--studio-sidebar-line);
   border-radius: 12px;
-  background: rgba(231, 218, 255, 0.035);
+  background: rgba(213,236,245, 0.035);
   padding: 0.25rem 0.55rem;
 }
 
@@ -757,11 +757,11 @@ watch(
 }
 
 .sidebar-utils :deep(.theme-toggle:hover) {
-  background: rgba(231, 218, 255, 0.08);
+  background: rgba(213,236,245, 0.08);
 }
 
 .sidebar-utils :deep(.theme-toggle svg) {
-  color: #f1e3d0 !important;
+  color: #d7e7ec !important;
 }
 
 .sidebar-utils :deep(button) {
@@ -779,22 +779,22 @@ watch(
 }
 
 .sidebar-utils :deep(.flex.items-center.gap-1 > button:hover) {
-  background: rgba(231, 218, 255, 0.08) !important;
+  background: rgba(213,236,245, 0.08) !important;
   color: var(--studio-sidebar-ink) !important;
 }
 
 .sidebar-utils :deep(.flex.items-center.gap-1 > button.bg-teal-500) {
-  background: rgba(255, 143, 131, 0.18) !important;
-  color: #ffd0c9 !important;
+  background: rgba(121,208,234, 0.18) !important;
+  color: #bce9f6 !important;
 }
 
 .sidebar-reconnect {
   min-height: 1.75rem;
-  color: #ffb0a8;
+  color: #9ce0f3;
 }
 
 .sidebar-reconnect:hover {
-  background: rgba(255, 143, 131, 0.12);
+  background: rgba(121,208,234, 0.12);
 }
 
 .sidebar-link {
@@ -803,17 +803,17 @@ watch(
 }
 
 .sidebar-link:hover {
-  background: rgba(231, 218, 255, 0.06);
+  background: rgba(213,236,245, 0.06);
   color: var(--studio-sidebar-ink);
 }
 
 .sidebar-link-danger:hover {
-  background: rgba(255, 143, 131, 0.12);
-  color: #ffd0c9;
+  background: rgba(121,208,234, 0.12);
+  color: #bce9f6;
 }
 
 .sidebar-link :deep(svg) {
-  color: #c8bde0 !important;
+  color: #b6d0da !important;
 }
 
 .sidebar-help :deep(button) {
@@ -822,15 +822,15 @@ watch(
   border-color: transparent !important;
   border-radius: 10px !important;
   background: transparent !important;
-  color: #c8bde0 !important;
+  color: #b6d0da !important;
 }
 
 .sidebar-help :deep(button:hover) {
-  background: rgba(231, 218, 255, 0.06) !important;
+  background: rgba(213,236,245, 0.06) !important;
 }
 
 .sidebar-help :deep(button svg) {
-  color: #c8bde0 !important;
+  color: #b6d0da !important;
 }
 
 .sidebar-help :deep(.help-menu),
@@ -856,12 +856,12 @@ watch(
   justify-content: center;
   border-radius: 12px !important;
   background: transparent !important;
-  color: #d5c9e8 !important;
+  color: #c7dce6 !important;
 }
 
 .sidebar-tablet-help :deep(button svg),
 .sidebar-tablet-btn :deep(svg) {
-  color: #d5c9e8 !important;
+  color: #c7dce6 !important;
 }
 
 .app-sidebar :deep(.app-mobile-tabbar .text-slate-400) {
@@ -883,19 +883,19 @@ watch(
 /* Light theme uses a pearl paper sidebar instead of a large dark slab.
    Dark mode keeps the aubergine-ink chrome above unchanged. */
 html:not(.dark) .app-sidebar {
-  background: linear-gradient(180deg, var(--studio-sidebar) 0%, #f8f0f1 100%);
+  background: linear-gradient(180deg, var(--studio-sidebar) 0%, #edf2ef 100%);
   color: var(--studio-sidebar-ink);
-  box-shadow: 10px 0 34px -28px rgba(72, 42, 58, 0.3);
+  box-shadow: 10px 0 34px -28px rgba(20,44,58, 0.3);
 }
 
 html:not(.dark) .sidebar-ambient {
   background:
-    radial-gradient(230px 220px at 0% 0%, rgba(255, 137, 124, 0.18), transparent 72%),
-    radial-gradient(240px 260px at 100% 100%, rgba(135, 220, 204, 0.17), transparent 72%);
+    radial-gradient(230px 220px at 0% 0%, rgba(121,208,234, 0.18), transparent 72%),
+    radial-gradient(240px 260px at 100% 100%, rgba(118,217,195, 0.17), transparent 72%);
 }
 
 html:not(.dark) .sidebar-logo {
-  box-shadow: 0 12px 24px -16px rgba(207, 57, 49, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: 0 12px 24px -16px rgba(121,208,234, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 html:not(.dark) .sidebar-status-icon {
@@ -908,14 +908,14 @@ html:not(.dark) .sidebar-current {
 }
 
 html:not(.dark) .sidebar-nav-item:hover {
-  background: rgba(127, 91, 152, 0.065);
+  background: rgba(173,91,78, 0.065);
 }
 
 html:not(.dark) .sidebar-nav-active,
 html:not(.dark) .sidebar-nav-active:hover {
-  border-color: rgba(127, 91, 152, 0.18);
+  border-color: rgba(173,91,78, 0.18);
   background: var(--studio-sidebar-raised);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 26px -22px rgba(104, 72, 98, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 26px -22px rgba(20,44,58, 0.42);
 }
 
 html:not(.dark) .sidebar-nav-marker {
@@ -923,11 +923,11 @@ html:not(.dark) .sidebar-nav-marker {
 }
 
 html:not(.dark) .sidebar-icon {
-  background: rgba(64, 44, 55, 0.055);
+  background: rgba(23,50,62, 0.055);
 }
 
 html:not(.dark) .sidebar-nav-item:hover .sidebar-icon {
-  background: rgba(127, 91, 152, 0.09);
+  background: rgba(173,91,78, 0.09);
 }
 
 html:not(.dark) .sidebar-nav-active .sidebar-icon {
@@ -952,17 +952,17 @@ html:not(.dark) .sidebar-nav-item :deep(.dark\:text-slate-500) {
 }
 
 html:not(.dark) .sidebar-avatar {
-  border: 1px solid rgba(127, 91, 152, 0.16);
-  background: linear-gradient(145deg, #f9e7e2, #ead2da);
-  color: #6a3b47;
+  border: 1px solid rgba(173,91,78, 0.16);
+  background: linear-gradient(145deg, #d7e7ec, #c1d8e2);
+  color: #2e586a;
 }
 
 html:not(.dark) .sidebar-utils {
-  background: rgba(255, 253, 252, 0.72);
+  background: rgba(255,254,252, 0.72);
 }
 
 html:not(.dark) .sidebar-utils :deep(.theme-toggle:hover) {
-  background: rgba(127, 91, 152, 0.08);
+  background: rgba(173,91,78, 0.08);
 }
 
 html:not(.dark) .sidebar-utils :deep(.theme-toggle svg) {
@@ -970,7 +970,7 @@ html:not(.dark) .sidebar-utils :deep(.theme-toggle svg) {
 }
 
 html:not(.dark) .sidebar-utils :deep(.flex.items-center.gap-1 > button:hover) {
-  background: rgba(127, 91, 152, 0.08) !important;
+  background: rgba(173,91,78, 0.08) !important;
   color: var(--studio-sidebar-ink) !important;
 }
 
@@ -988,7 +988,7 @@ html:not(.dark) .sidebar-reconnect:hover {
 }
 
 html:not(.dark) .sidebar-link:hover {
-  background: rgba(127, 91, 152, 0.07);
+  background: rgba(173,91,78, 0.07);
   color: var(--studio-sidebar-ink);
 }
 
@@ -1006,7 +1006,7 @@ html:not(.dark) .sidebar-link-danger:hover :deep(svg) {
 }
 
 html:not(.dark) .sidebar-help :deep(button:hover) {
-  background: rgba(127, 91, 152, 0.08) !important;
+  background: rgba(173,91,78, 0.08) !important;
 }
 
 html:not(.dark) .sidebar-help :deep(button),

@@ -212,7 +212,7 @@ onUnmounted(() => {
   position: absolute;
   inset: auto 0 0;
   height: 14rem;
-  background: linear-gradient(to bottom, transparent, #f8fafc);
+  background: linear-gradient(to bottom, transparent, #f8fbfc);
 }
 
 .dark .aurora-blob {
@@ -260,7 +260,7 @@ onUnmounted(() => {
 }
 
 .dark .aurora-fade {
-  background: linear-gradient(to bottom, transparent, #020617);
+  background: linear-gradient(to bottom, transparent, #0d2230);
 }
 
 @keyframes aurora-drift-a {

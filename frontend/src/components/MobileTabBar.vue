@@ -156,7 +156,7 @@ const handleLogout = async () => {
           <AppIcon :name="tab.icon" size="md" :variant="isActiveTab(tab.path) ? 'pink' : 'muted'" />
           <span
             v-if="tab.badgeCount"
-            class="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#c93d34] px-1 text-[9px] font-bold text-white"
+            class="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#1b6482] px-1 text-[9px] font-bold text-white"
           >
             {{ tab.badgeCount > 99 ? '99+' : tab.badgeCount }}
           </span>
@@ -285,8 +285,8 @@ const handleLogout = async () => {
   border-top: 1px solid var(--studio-line);
   background: var(--studio-surface);
   box-shadow:
-    0 -1px 2px rgba(49, 35, 18, 0.04),
-    0 -12px 26px -22px rgba(49, 35, 18, 0.3);
+    0 -1px 2px rgba(20,44,58, 0.04),
+    0 -12px 26px -22px rgba(20,44,58, 0.3);
 }
 
 .app-mobile-tabbar::before {
@@ -303,8 +303,8 @@ const handleLogout = async () => {
   background: var(--studio-surface);
   color: var(--studio-ink);
   box-shadow:
-    0 12px 24px rgba(49, 35, 18, 0.08),
-    0 28px 56px rgba(49, 35, 18, 0.16),
+    0 12px 24px rgba(20,44,58, 0.08),
+    0 28px 56px rgba(20,44,58, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
   animation: mobile-menu-in 0.2s ease-out;
 }

@@ -106,7 +106,7 @@ function toggleLanguage() {
 .lang-option[aria-pressed="true"] {
   color: var(--studio-pine-ink);
   background: var(--studio-pine-soft);
-  box-shadow: inset 0 0 0 1px rgba(21, 125, 112, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(55,170,148, 0.16);
 }
 
 .lang-option:focus-visible,
@@ -150,22 +150,22 @@ function toggleLanguage() {
 
 .language-switcher--sidebar .lang-option:hover {
   color: var(--studio-sidebar-ink);
-  background: rgba(255, 249, 240, 0.07);
+  background: rgba(230,244,248, 0.07);
 }
 
 html:not(.dark) .language-switcher--sidebar .lang-option:hover {
-  background: rgba(127, 91, 152, 0.075);
+  background: rgba(173,91,78, 0.075);
 }
 
 .language-switcher--sidebar .lang-option[aria-pressed="true"] {
   color: var(--studio-pine-ink);
-  background: rgba(131, 227, 209, 0.18);
-  box-shadow: inset 0 0 0 1px rgba(131, 227, 209, 0.28);
+  background: rgba(118,217,195, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(118,217,195, 0.28);
 }
 
 /* Fixed dark terminal surface — independent from the page theme. */
 .language-compact.language-switcher--onDark {
-  border-color: rgba(192, 202, 245, 0.2);
+  border-color: rgba(198,224,239, 0.2);
   background: rgba(122, 162, 247, 0.1);
   color: #c0caf5;
   box-shadow: none;

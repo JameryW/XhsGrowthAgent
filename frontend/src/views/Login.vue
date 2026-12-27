@@ -213,8 +213,8 @@ function safeRedirect(raw: unknown): string {
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(rgba(236, 222, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(236, 222, 255, 0.055) 1px, transparent 1px);
+    linear-gradient(rgba(213,236,245, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(213,236,245, 0.055) 1px, transparent 1px);
   background-size: 48px 48px;
   -webkit-mask-image: linear-gradient(160deg, #000 0%, transparent 78%);
   mask-image: linear-gradient(160deg, #000 0%, transparent 78%);
@@ -228,7 +228,7 @@ function safeRedirect(raw: unknown): string {
   width: 34rem;
   height: 34rem;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 143, 131, 0.25) 0%, rgba(255, 143, 131, 0.09) 40%, transparent 70%);
+  background: radial-gradient(circle, rgba(121,208,234, 0.25) 0%, rgba(121,208,234, 0.09) 40%, transparent 70%);
 }
 
 .login-stage::after {
@@ -237,7 +237,7 @@ function safeRedirect(raw: unknown): string {
   right: 2rem;
   top: 30%;
   z-index: -1;
-  color: rgba(236, 222, 255, 0.055);
+  color: rgba(213,236,245, 0.055);
   font-family: var(--studio-font-display);
   font-size: 15rem;
   line-height: 1;
@@ -260,7 +260,7 @@ function safeRedirect(raw: unknown): string {
   justify-content: center;
   border-radius: 14px;
   background: var(--studio-accent);
-  box-shadow: 0 14px 28px -14px rgba(255, 143, 131, 0.8);
+  box-shadow: 0 14px 28px -14px rgba(121,208,234, 0.8);
 }
 
 .login-stage-brand-name {
@@ -287,7 +287,7 @@ function safeRedirect(raw: unknown): string {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  color: #ff9b8e;
+  color: #79d0ea;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -331,7 +331,7 @@ function safeRedirect(raw: unknown): string {
 .login-stage-rule {
   width: 2rem;
   height: 1px;
-  background: rgba(236, 222, 255, 0.25);
+  background: rgba(213,236,245, 0.25);
 }
 
 .login-panel {
@@ -409,7 +409,7 @@ function safeRedirect(raw: unknown): string {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  border: 1px solid rgba(223, 70, 61, 0.24);
+  border: 1px solid rgba(121,208,234, 0.24);
   border-radius: 13px;
   background: var(--studio-accent-soft);
   padding: 0.45rem 0.35rem 0.45rem 0.65rem;
@@ -424,7 +424,7 @@ function safeRedirect(raw: unknown): string {
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  background: rgba(255, 253, 248, 0.5);
+  background: rgba(255,254,252, 0.5);
 }
 
 .login-panel-foot {
@@ -466,34 +466,34 @@ function safeRedirect(raw: unknown): string {
 /* Light theme: the brand cover shares the pearl-paper hero language instead
    of leaving a dark half-panel on an otherwise bright sign-in page. */
 html:not(.dark) .login-shell {
-  border-color: rgba(127, 91, 152, 0.14);
-  box-shadow: 0 34px 74px -42px rgba(104, 72, 98, 0.32);
+  border-color: rgba(173,91,78, 0.14);
+  box-shadow: 0 34px 74px -42px rgba(20,44,58, 0.32);
 }
 
 html:not(.dark) .login-stage {
   --studio-stage-ink: var(--studio-ink);
   --studio-stage-muted: var(--studio-muted);
   background:
-    radial-gradient(24rem 22rem at 8% 104%, rgba(135, 220, 204, 0.15), transparent 68%),
-    linear-gradient(145deg, #fffdfc 0%, #fff4f2 46%, #f4f0fa 100%);
+    radial-gradient(24rem 22rem at 8% 104%, rgba(118,217,195, 0.15), transparent 68%),
+    linear-gradient(145deg, #fffefc 0%, #f2f8fa 46%, #f0f6f9 100%);
   color: var(--studio-ink);
 }
 
 html:not(.dark) .login-stage-grid {
   background-image:
-    linear-gradient(rgba(64, 44, 55, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(64, 44, 55, 0.07) 1px, transparent 1px);
+    linear-gradient(rgba(23,50,62, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23,50,62, 0.07) 1px, transparent 1px);
 }
 
 html:not(.dark) .login-stage-glow {
   background:
-    radial-gradient(circle at 26% 78%, rgba(255, 137, 124, 0.22), transparent 45%),
-    radial-gradient(circle at 80% 16%, rgba(207, 167, 236, 0.19), transparent 48%),
-    radial-gradient(circle at 82% 86%, rgba(135, 220, 204, 0.16), transparent 48%);
+    radial-gradient(circle at 26% 78%, rgba(121,208,234, 0.22), transparent 45%),
+    radial-gradient(circle at 80% 16%, rgba(240,158,143, 0.19), transparent 48%),
+    radial-gradient(circle at 82% 86%, rgba(118,217,195, 0.16), transparent 48%);
 }
 
 html:not(.dark) .login-stage::after {
-  color: rgba(127, 91, 152, 0.075);
+  color: rgba(173,91,78, 0.075);
 }
 
 html:not(.dark) .login-stage-eyebrow {
@@ -505,6 +505,6 @@ html:not(.dark) .login-stage-rule {
 }
 
 html:not(.dark) .login-stage-mark {
-  box-shadow: 0 14px 28px -16px rgba(207, 57, 49, 0.55);
+  box-shadow: 0 14px 28px -16px rgba(121,208,234, 0.55);
 }
 </style>
