@@ -33,7 +33,7 @@ def test_mcp_and_archive_erasure_routes_with_owner_isolation() -> None:
 
     tools = alice.get("/api/mcp/tools")
     assert tools.status_code == 200
-    assert len(tools.json()["data"]) == 6
+    assert len(tools.json()["data"]) == 9
 
     audit = alice.get("/api/mcp/audit")
     assert audit.status_code == 200

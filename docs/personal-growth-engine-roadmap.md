@@ -438,6 +438,19 @@ class ChannelAdapter(Protocol):
   - 主体解析失败时启动仍成功且初始状态保持旧 28 键（无 person_id/channel_ids）；
   - 带归因的发布 EffectLedger 记录持久化 `person_id`/`channel_id`，旧状态调用 attribution helper 返回空 dict。
 
+### M13：MCP Server 只读知识面扩展（2026-12-27 续作）
+
+- **目标**：兑现 Plane 3 的「只读认知检索、知识卡片/母本查询、决策建议」外部可访问承诺，把 Capture 知识卡、四维 Scorecard 与周期复盘加入 MCP 读面，同时保持零直写边界。
+- **关键交付**：
+  - `MCP_SERVER_TOOLS` 由 6 个扩展为 9 个（7 只读 + 2 意图级）：新增 `list_captures`（按 status/source_kind/tag/query/limit 1–100 过滤 owner 范围内的 Captures 与已蒸馏知识卡）、`get_growth_scorecard`（按 period_days 1–365 计算四维诚实计分卡）、`list_periodic_reviews`（limit 1–50 列出周期复盘简报）。
+  - 三个新工具均 `access=read_only`、`mutates_external_state=False`，经既有 `_dispatch_tool` owner 作用域分发；非法枚举/参数返回 JSON-RPC -32602；`audit_mcp_server_surface` 仍证明零直写工具。
+  - 既有 REST `/api/mcp/tools`、原生 JSON-RPC `POST /api/mcp` 与 HTTP+SSE 传输自动暴露扩展后的 9 个工具；ADR-0022 修订 ADR-0012 的工具数量约定。
+  - 文档补齐 ADR-0022；测试更新为 9 工具并新增读面测试（owner 隔离、过滤、空态计分卡、复盘读取、非法参数）。
+- **验收门禁（Exit Gate）**：
+  - tools/list 返回 9 个工具且包含 3 个新只读工具，surface audit `passed=true`、`direct_write_tools=[]`；
+  - `list_captures` 只返回调用 owner 的条目并支持 status/tag/query 过滤，已蒸馏条目携带知识卡；
+  - `get_growth_scorecard` 无数据时诚实空态，`list_periodic_reviews` 仅返回 owner 复盘；非法 status 返回 -32602。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -528,7 +541,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M12）
+## 9. 架构升级实施状态矩阵（M0–M13）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -545,3 +558,4 @@ frontend/src/
 | **M10** | 已完成（2026-12-27 续作） | 共享进程级 EffectLedger runtime（API 与后台调度共用，lifespan 绑定/解绑 graph store）；`POST /api/channels/runs/{id}/schedule` 仅批准 run 可排期（ISO run_at/幂等 key）；`scheduled_publish` handler 接入 `JobKind.PUBLISH`，经既有批准/合规/预占守卫执行并拦截重复副作用；工坊新增「排期发布」按钮 | ADR-0019 | `backend/services/effect_ledger_runtime.py`、`backend/services/scheduled_publish.py`、`POST /api/channels/runs/{id}/schedule`、`frontend/src/components/MultiChannelStudioPanel.vue` | 未批准拒绝、审批后调度完成、重复撞账本零副作用、跨 owner/坏时间/未来时间与幂等排期测试全绿 |
 | **M11** | 已完成（2026-12-27 续作） | `ChannelMetricSnapshot` 持久化（内存+Postgres）；`METRICS_SYNC` 处理器自动对账 UNKNOWN 分发运行（共享账本 CONFIRMED/FAILED/UNKNOWN）并按 active 渠道绑定写入 `sync_metrics` 诚实快照；每日 `auto_metrics_sync` 幂等排期；`/api/channels/metrics/snapshots` 与 `/metrics/sync`；治理面板同步按钮与快照 chip | ADR-0020 | `backend/db/channel_metrics.py`、`backend/services/metrics_sync.py`、`GET/POST /api/channels/metrics/*`、`frontend/src/components/settings/ChannelsGovernancePanel.vue` | UNKNOWN 对账确认/失败、快照真实/空值、每日幂等入队、owner 隔离测试全绿 |
 | **M12** | 已完成（2026-12-27 续作） | `POST /api/workflow/start` 解析 owner `PersonalIdentity` 与 xhs `ChannelBinding`（幂等创建/复用）写入 `Goal.person_id/channel_ids`；`XHSGrowthState` 可选声明主体字段；`publisher` 将 `person_id/channel_id` 写入发布 `EffectLedger.begin`（无归因保持旧记录不变）；解析失败安全降级 | ADR-0021 | `backend/api/routes/_wf_application.py`、`backend/state/schema.py`、`backend/agents/publisher.py` | 启动注入/复用绑定/失败降级测试、attribution helper 与 EffectLedger 落盘测试全绿 |
+| **M13** | 已完成（2026-12-27 续作） | MCP Server 扩展为 9 工具（7 只读 + 2 意图级）：新增 `list_captures`（status/source_kind/tag/query/limit 过滤的知识卡读面）、`get_growth_scorecard`（四维计分卡诚实空态）、`list_periodic_reviews`（周期复盘）；全部 owner 作用域、自动经 REST/JSON-RPC/SSE 暴露，仍零直写审计通过 | ADR-0022 | `backend/mcp/server.py`、`/api/mcp/tools`、`POST /api/mcp`、`GET /api/mcp/sse` | 9 工具 surface audit、owner 隔离/过滤/空态/非法参数测试全绿 |

@@ -95,9 +95,9 @@ async def test_mcp_server_six_tools_audit_and_boundaries() -> None:
     server = PersonalGrowthMcpServer(advisor_factory=lambda: advisor)
     audit = audit_mcp_server_surface(server)
     assert audit.passed is True
-    assert audit.tool_count == 6
+    assert audit.tool_count == 9
     assert audit.direct_write_tools == []
-    assert len(MCP_SERVER_TOOLS) == 6
+    assert len(MCP_SERVER_TOOLS) == 9
 
     init = await server.handle_rpc(
         McpJsonRpcRequest(id=1, method="initialize"), owner_user_id="alice"
@@ -108,7 +108,7 @@ async def test_mcp_server_six_tools_audit_and_boundaries() -> None:
     listed = await server.handle_rpc(
         McpJsonRpcRequest(id=2, method="tools/list"), owner_user_id="alice"
     )
-    assert len(listed.result["tools"]) == 6
+    assert len(listed.result["tools"]) == 9
 
     model_res = await server.handle_rpc(
         McpJsonRpcRequest(

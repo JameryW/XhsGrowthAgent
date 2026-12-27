@@ -1,12 +1,15 @@
 """PersonalGrowthMcpServer — strictly read_only & intent_only JSON-RPC 2.0 server (M3-2).
 
-Exposes exactly 6 tools:
+Exposes exactly 9 tools:
 1. ``get_personal_model`` (read_only)
 2. ``search_evidence`` (read_only)
 3. ``list_canonical_assets`` (read_only)
 4. ``ask_digital_twin`` (read_only)
-5. ``submit_capture`` (intent_only — forces EXTERNAL_DOCUMENT / verified=False)
-6. ``propose_action_intent`` (intent_only — strictly pending_confirmation, rejects publish)
+5. ``list_captures`` (read_only — Capture Inbox / distilled knowledge cards)
+6. ``get_growth_scorecard`` (read_only — 4D scorecard with honest empty states)
+7. ``list_periodic_reviews`` (read_only — periodic review briefs)
+8. ``submit_capture`` (intent_only — forces EXTERNAL_DOCUMENT / verified=False)
+9. ``propose_action_intent`` (intent_only — strictly pending_confirmation, rejects publish)
 
 Zero external-write, publish, execute, or delete tools are exposed.
 """
@@ -21,7 +24,8 @@ from backend.creator_agent.digital_twin import DigitalTwinRequest, ask_digital_t
 from backend.creator_agent.models import ActionCapability, ActionIntentRequest, ActionStatus
 from backend.creator_agent.repository import ActionValidationError, CreatorModelMissingError
 from backend.db.canonical_assets import list_canonical_assets
-from backend.db.captures import CaptureSourceKind
+from backend.db.captures import CaptureSourceKind, CaptureStatus, list_capture_items
+from backend.db.growth_scorecard import list_periodic_reviews
 from backend.mcp.models import (
     McpJsonRpcRequest,
     McpJsonRpcResponse,
@@ -30,6 +34,7 @@ from backend.mcp.models import (
     McpToolDescriptor,
 )
 from backend.services.capture_service import create_capture
+from backend.services.growth_scorecard import compute_growth_scorecard
 
 __all__ = [
     "MCP_SERVER_TOOLS",
@@ -99,6 +104,56 @@ MCP_SERVER_TOOLS: tuple[McpToolDescriptor, ...] = (
                 "max_citations": {"type": "integer", "minimum": 1, "maximum": 20},
             },
             "required": ["account_id", "question"],
+        },
+        mutates_external_state=False,
+    ),
+    McpToolDescriptor(
+        name="list_captures",
+        description=(
+            "List or search the owner's Capture Inbox items and distilled knowledge cards "
+            "(read-only, owner-scoped)."
+        ),
+        access=McpToolAccess.READ_ONLY,
+        input_schema={
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": ["inbox", "distilled", "archived"],
+                },
+                "source_kind": {
+                    "type": "string",
+                    "enum": [kind.value for kind in CaptureSourceKind],
+                },
+                "tag": {"type": "string"},
+                "query": {"type": "string"},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+            },
+        },
+        mutates_external_state=False,
+    ),
+    McpToolDescriptor(
+        name="get_growth_scorecard",
+        description=(
+            "Compute the owner's 4D Personal Growth Scorecard from durable records "
+            "(read-only, honest empty states)."
+        ),
+        access=McpToolAccess.READ_ONLY,
+        input_schema={
+            "type": "object",
+            "properties": {
+                "period_days": {"type": "integer", "minimum": 1, "maximum": 365},
+            },
+        },
+        mutates_external_state=False,
+    ),
+    McpToolDescriptor(
+        name="list_periodic_reviews",
+        description="List the owner's saved periodic growth review briefs (read-only).",
+        access=McpToolAccess.READ_ONLY,
+        input_schema={
+            "type": "object",
+            "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 50}},
         },
         mutates_external_state=False,
     ),
@@ -302,6 +357,36 @@ class PersonalGrowthMcpServer:
                 ),
             )
             return resp.model_dump(mode="json")
+
+        if name == "list_captures":
+            limit = max(1, min(100, int(args.get("limit") or 20)))
+            raw_status = args.get("status")
+            status = CaptureStatus(str(raw_status).strip()) if raw_status else None
+            raw_source = args.get("source_kind")
+            source_kind = CaptureSourceKind(str(raw_source).strip().lower()) if raw_source else None
+            tag = str(args.get("tag") or "").strip() or None
+            query = str(args.get("query") or "").strip() or None
+            items = await list_capture_items(
+                owner_user_id=owner_user_id,
+                status=status,
+                source_kind=source_kind,
+                tag=tag,
+                query=query,
+                limit=limit,
+            )
+            return [item.model_dump(mode="json") for item in items]
+
+        if name == "get_growth_scorecard":
+            days = max(1, min(365, int(args.get("period_days") or 7)))
+            scorecard = await compute_growth_scorecard(
+                owner_user_id=owner_user_id,
+                period_days=days,
+            )
+            return scorecard.model_dump(mode="json")
+
+        if name == "list_periodic_reviews":
+            limit = max(1, min(50, int(args.get("limit") or 10)))
+            return await list_periodic_reviews(owner_user_id, limit=limit)
 
         if name == "submit_capture":
             content = str(args.get("content") or "").strip()

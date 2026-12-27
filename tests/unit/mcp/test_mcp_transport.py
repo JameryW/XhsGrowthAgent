@@ -66,6 +66,9 @@ def test_streamable_http_raw_jsonrpc_lifecycle() -> None:
         "search_evidence",
         "list_canonical_assets",
         "ask_digital_twin",
+        "list_captures",
+        "get_growth_scorecard",
+        "list_periodic_reviews",
         "submit_capture",
         "propose_action_intent",
     }
@@ -166,7 +169,7 @@ def test_legacy_sse_messages_route_publishes_rpc_response() -> None:
     assert resp.status_code == 202
     message = session.queue.get_nowait()
     assert message["id"] == 21
-    assert len(message["result"]["tools"]) == 6
+    assert len(message["result"]["tools"]) == 9
 
     # A different authenticated owner cannot post into alice's session.
     bob = _client("bob")
