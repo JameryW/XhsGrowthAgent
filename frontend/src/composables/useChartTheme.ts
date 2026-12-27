@@ -8,6 +8,18 @@
 import { computed } from 'vue'
 import { useThemeStore } from '@/stores/theme'
 
+/** Canvas APIs cannot parse `var(...)`, so resolve the active palette first. */
+export function cssColor(name: string, fallback: string): string {
+  if (typeof document === 'undefined') return fallback
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
+}
+
+export function cssRgba(name: string, alpha: number, fallbackRgb: string): string {
+  if (typeof document === 'undefined') return `rgba(${fallbackRgb}, ${alpha})`
+  const rgb = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallbackRgb
+  return `rgba(${rgb}, ${alpha})`
+}
+
 export interface ChartTheme {
   axisLabel: string
   axisLine: string
@@ -21,25 +33,19 @@ export function useChartTheme() {
   const themeStore = useThemeStore()
   const isDark = computed(() => themeStore.isDark)
 
-  const theme = computed<ChartTheme>(() =>
-    isDark.value
-      ? {
-          axisLabel: '#7699a7', // slate-400
-          axisLine: 'rgba(148,163,184,0.25)',
-          splitLine: 'rgba(148,163,184,0.15)',
-          tooltipBg: '#203642', // slate-800
-          tooltipText: '#E2E8F0', // slate-200
-          tooltipShadow: 'rgba(0,0,0,0.4)',
-        }
-      : {
-          axisLabel: '#64748B', // slate-500
-          axisLine: 'rgba(0,0,0,0.1)',
-          splitLine: 'rgba(0,0,0,0.05)',
-          tooltipBg: '#FFFFFF',
-          tooltipText: '#203642', // slate-800
-          tooltipShadow: 'rgba(0,0,0,0.1)',
-        },
-  )
+  const theme = computed<ChartTheme>(() => {
+    // Register both theme and scheme dependencies so charts redraw live.
+    const dark = isDark.value
+    void themeStore.palette
+    return {
+      axisLabel: cssColor('--studio-muted', dark ? '#b6d0da' : '#5f747c'),
+      axisLine: cssColor('--studio-line-strong', dark ? 'rgba(213,236,245,.34)' : 'rgba(23,50,62,.24)'),
+      splitLine: cssColor('--studio-line', dark ? 'rgba(213,236,245,.2)' : 'rgba(23,50,62,.13)'),
+      tooltipBg: cssColor('--studio-surface-raised', dark ? '#23475c' : '#ffffff'),
+      tooltipText: cssColor('--studio-ink', dark ? '#f5fafb' : '#17272f'),
+      tooltipShadow: dark ? 'rgba(4, 15, 24, 0.45)' : 'rgba(23, 50, 62, 0.16)',
+    }
+  })
 
   return { theme, isDark }
 }

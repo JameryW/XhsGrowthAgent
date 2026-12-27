@@ -66,7 +66,7 @@ interface PulseRing {
 const pulseRings = ref<PulseRing[]>([])
 
 // Colors for effects
-const COLORS = ['#b94d3d', '#267d9f', '#1f8876', '#cc8f27', '#267d9f', '#1f8876', '#b94d3d']
+const COLORS = ['#b94d3d', '#267d9f', 'var(--studio-pine)', 'var(--studio-gold)', '#267d9f', 'var(--studio-pine)', '#b94d3d']
 
 // Initialize particles for confetti
 function initConfetti(width: number, height: number) {
@@ -168,7 +168,7 @@ function drawStars(ctx: CanvasRenderingContext2D, progress: number) {
     ctx.save()
     ctx.translate(s.x, s.y)
     ctx.globalAlpha = s.opacity
-    ctx.fillStyle = '#cc8f27' // Gold stars
+    ctx.fillStyle = 'var(--studio-gold)' // Gold stars
 
     // 5-pointed star
     ctx.beginPath()

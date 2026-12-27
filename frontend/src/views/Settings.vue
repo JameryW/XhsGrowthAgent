@@ -161,7 +161,7 @@ const currentTab = computed(() => TABS.find(t => t.id === activeTab.value)!)
   border-color: var(--studio-accent);
   background: var(--studio-accent);
   color: #f7fbfc;
-  box-shadow: 0 12px 22px -16px rgba(29,106,138, 0.65);
+  box-shadow: 0 12px 22px -16px rgba(var(--studio-accent-rgb), 0.65);
 }
 
 .settings-tab-icon {

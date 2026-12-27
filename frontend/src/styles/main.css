@@ -15,8 +15,8 @@
   html, body {
     margin: 0;
     padding: 0;
-    background: #f5f7f4;
-    color: #17272f;
+    background: var(--studio-canvas);
+    color: var(--studio-ink);
     font-family: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
@@ -142,7 +142,7 @@
     background:
       linear-gradient(135deg, rgba(240, 253, 250, 0.82), rgba(255, 255, 255, 0.5)),
       rgba(240, 253, 250, 0.58);
-    border: 1px solid rgba(47,165,143, 0.24);
+    border: 1px solid rgba(var(--studio-pine-rgb), 0.24);
   }
 
   .liquid-glass-violet {
@@ -156,7 +156,7 @@
     background:
       linear-gradient(135deg, rgba(230,244,248, 0.84), rgba(255, 255, 255, 0.52)),
       rgba(230,244,248, 0.58);
-    border: 1px solid rgba(204,143,39, 0.24);
+    border: 1px solid rgba(var(--studio-gold-rgb), 0.24);
   }
 
   .liquid-glass-rose,
@@ -252,8 +252,8 @@
     background: linear-gradient(
       135deg,
       rgba(213,100,82, 0.08),
-      rgba(31,136,118, 0.08),
-      rgba(38,125,159, 0.08)
+      rgba(var(--studio-pine-rgb), 0.08),
+      rgba(var(--studio-accent-rgb), 0.08)
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -284,9 +284,9 @@
   .shimmer-animation {
     background: linear-gradient(
       90deg,
-      #eaf0ec 0%,
+      var(--studio-canvas-deep) 0%,
       #e4d8e0 50%,
-      #eaf0ec 100%
+      var(--studio-canvas-deep) 100%
     );
     background-size: 200% 100%;
     animation: skeleton-shimmer 1.5s ease-in-out infinite;
@@ -357,7 +357,7 @@
   background:
     linear-gradient(rgba(35,71,92, 0.025) 1px, transparent 1px),
     linear-gradient(90deg, rgba(35,71,92, 0.025) 1px, transparent 1px),
-    linear-gradient(135deg, #f5f7f4 0%, #eaf0ec 100%);
+    linear-gradient(135deg, var(--studio-canvas) 0%, var(--studio-canvas-deep) 100%);
   background-size: 42px 42px, 42px 42px, auto;
 }
 
@@ -415,7 +415,7 @@
   height: 50vw;
   bottom: -10%;
   left: -10%;
-  background: radial-gradient(circle, rgba(31,136,118, 0.18) 0%, transparent 60%);
+  background: radial-gradient(circle, rgba(var(--studio-pine-rgb), 0.18) 0%, transparent 60%);
   animation: mesh-drift-2 25s ease-in-out infinite;
 }
 
@@ -479,21 +479,21 @@
  * - 无 dark-explicit 标记的元素渲染结果与本层引入豁免前完全一致。
  */
 :root {
-  --theme-bg: #f5f7f4;
+  --theme-bg: var(--studio-canvas);
   --theme-surface: rgba(255, 255, 255, 0.72);
   --theme-surface-strong: rgba(255, 255, 255, 0.88);
   --theme-border: rgba(143,176,189, 0.28);
-  --theme-ink: #17272f;
-  --theme-muted: #5f747c;
+  --theme-ink: var(--studio-ink);
+  --theme-muted: var(--studio-muted);
 }
 
 html.dark {
-  --theme-bg: #132b3a;
+  --theme-bg: var(--studio-canvas);
   --theme-surface: rgba(35,71,92, 0.92);
   --theme-surface-strong: rgba(35,71,92, 0.97);
   --theme-border: rgba(168, 154, 202, 0.48);
-  --theme-ink: #f5fafb;
-  --theme-muted: #b6d0da;
+  --theme-ink: var(--studio-ink);
+  --theme-muted: var(--studio-muted);
   color-scheme: dark;
 }
 
@@ -517,16 +517,16 @@ html.dark .liquid-mesh-bg {
   background:
     linear-gradient(rgba(213,236,245, 0.035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(213,236,245, 0.035) 1px, transparent 1px),
-    linear-gradient(135deg, #132b3a 0%, #1a3748 100%);
+    linear-gradient(135deg, var(--studio-canvas) 0%, var(--studio-surface) 100%);
 }
 
 /* Skeleton shimmer base colors were light-only slate tones. */
 html.dark .shimmer-animation {
   background: linear-gradient(
     90deg,
-    #40565f 0%,
+    var(--studio-ink-soft) 0%,
     #817374 50%,
-    #40565f 100%
+    var(--studio-ink-soft) 100%
   );
   background-size: 200% 100%;
 }
@@ -552,7 +552,7 @@ html.dark .liquid-glass-rose {
 
 html.dark .liquid-glass-teal {
   background: linear-gradient(135deg, rgba(4, 47, 46, 0.55), rgba(35,71,92, 0.72));
-  border-color: rgba(47,165,143, 0.34);
+  border-color: rgba(var(--studio-pine-rgb), 0.34);
 }
 
 html.dark .liquid-glass-violet {
@@ -562,7 +562,7 @@ html.dark .liquid-glass-violet {
 
 html.dark .liquid-glass-amber {
   background: linear-gradient(135deg, rgba(69, 26, 3, 0.5), rgba(35,71,92, 0.72));
-  border-color: rgba(204,143,39, 0.34);
+  border-color: rgba(var(--studio-gold-rgb), 0.34);
 }
 
 html.dark .scrollbar-thin {
@@ -663,15 +663,15 @@ html.dark :is(.text-slate-300, .text-gray-300):not(.dark-explicit) {
 
 /* Soft tint text on pastel badges — brighten for dark tinted backgrounds. */
 html.dark :is(.text-rose-700, .text-rose-600, .text-pink-700, .text-pink-600):not(.dark-explicit) {
-  color: #bce9f6 !important;
+  color: var(--studio-accent-ink) !important;
 }
 
 html.dark :is(.text-amber-800, .text-amber-700, .text-amber-600):not(.dark-explicit) {
-  color: #f9dda4 !important;
+  color: var(--studio-gold-ink) !important;
 }
 
 html.dark :is(.text-orange-700, .text-orange-600):not(.dark-explicit) {
-  color: #f1c56f !important;
+  color: var(--studio-gold) !important;
 }
 
 html.dark :is(
@@ -682,11 +682,11 @@ html.dark :is(
   .text-emerald-700,
   .text-emerald-600
 ):not(.dark-explicit) {
-  color: #afece0 !important;
+  color: var(--studio-pine-ink) !important;
 }
 
 html.dark :is(.text-blue-700, .text-blue-600, .text-sky-700, .text-sky-600):not(.dark-explicit) {
-  color: #afece0 !important;
+  color: var(--studio-pine-ink) !important;
 }
 
 html.dark :is(
@@ -697,16 +697,16 @@ html.dark :is(
   .text-fuchsia-700,
   .text-fuchsia-600
 ):not(.dark-explicit) {
-  color: #f9c9c0 !important;
+  color: var(--studio-plum-ink) !important;
 }
 
 html.dark :is(.text-red-700, .text-red-600):not(.dark-explicit) {
-  color: #bce9f6 !important;
+  color: var(--studio-accent-ink) !important;
 }
 
 /* Do not remap neon brand text — keep accent identity. */
 html.dark .text-neon-pinkDark:not(.dark-explicit) {
-  color: #bce9f6 !important;
+  color: var(--studio-accent-ink) !important;
 }
 
 html.dark :is(
@@ -754,7 +754,7 @@ html.dark :is(
   [class~="border-pink-100/50"],
   .border-pink-200
 ):not(.dark-explicit) {
-  border-color: rgba(121,208,234, 0.38) !important;
+  border-color: rgba(var(--studio-accent-rgb), 0.38) !important;
 }
 
 html.dark :is(
@@ -769,7 +769,7 @@ html.dark :is(
   .border-orange-100,
   .border-orange-200
 ):not(.dark-explicit) {
-  border-color: rgba(204,143,39, 0.38) !important;
+  border-color: rgba(var(--studio-gold-rgb), 0.38) !important;
 }
 
 html.dark :is(
@@ -787,7 +787,7 @@ html.dark :is(
   [class~="border-emerald-100/50"],
   .border-emerald-200
 ):not(.dark-explicit) {
-  border-color: rgba(55,170,148, 0.36) !important;
+  border-color: rgba(var(--studio-pine-rgb), 0.36) !important;
 }
 
 html.dark :is(
@@ -809,11 +809,11 @@ html.dark :is(
   .border-sky-100,
   .border-sky-200
 ):not(.dark-explicit) {
-  border-color: rgba(55,170,148, 0.36) !important;
+  border-color: rgba(var(--studio-pine-rgb), 0.36) !important;
 }
 
 html.dark :is(.border-red-100, [class~="border-red-200/50"], .border-red-200):not(.dark-explicit) {
-  border-color: rgba(121,208,234, 0.38) !important;
+  border-color: rgba(var(--studio-accent-rgb), 0.38) !important;
 }
 
 html.dark :is(
@@ -828,7 +828,7 @@ html.dark :is(
   .bg-pink-50,
   .bg-pink-100
 ):not(.dark-explicit) {
-  background-color: rgba(18,79,106, 0.55) !important;
+  background-color: rgba(var(--studio-accent-rgb), 0.55) !important;
 }
 
 html.dark :is(
@@ -845,7 +845,7 @@ html.dark :is(
   .bg-cyan-100,
   .bg-emerald-100
 ):not(.dark-explicit) {
-  background-color: rgba(36,122,109, 0.48) !important;
+  background-color: rgba(var(--studio-pine-rgb), 0.48) !important;
 }
 
 html.dark :is(
@@ -873,7 +873,7 @@ html.dark :is(
   .bg-orange-50,
   .bg-yellow-50
 ):not(.dark-explicit) {
-  background-color: rgba(122,80,15, 0.52) !important;
+  background-color: rgba(var(--studio-gold-rgb), 0.52) !important;
 }
 
 html.dark :is(
@@ -882,11 +882,11 @@ html.dark :is(
   .bg-sky-50,
   .bg-sky-100
 ):not(.dark-explicit) {
-  background-color: rgba(13,69,61, 0.5) !important;
+  background-color: rgba(var(--studio-pine-rgb), 0.5) !important;
 }
 
 html.dark :is(.bg-red-50, [class~="bg-red-50/80"], .bg-red-100):not(.dark-explicit) {
-  background-color: rgba(18,79,106, 0.55) !important;
+  background-color: rgba(var(--studio-accent-rgb), 0.55) !important;
 }
 
 html.dark :is(.bg-green-50, [class~="bg-green-50/80"], .bg-green-100):not(.dark-explicit) {
@@ -914,11 +914,11 @@ html.dark :is(
 }
 
 html.dark :is(.text-green-700, .text-green-600):not(.dark-explicit) {
-  color: #afece0 !important;
+  color: var(--studio-pine-ink) !important;
 }
 
 html.dark :is(.border-green-100, .border-green-200):not(.dark-explicit) {
-  border-color: rgba(55,170,148, 0.36) !important;
+  border-color: rgba(var(--studio-pine-rgb), 0.36) !important;
 }
 
 /* Base card system from cards.css (not liquid-glass). */
@@ -948,7 +948,7 @@ html.dark :is(.text-indigo-700, .text-indigo-600):not(.dark-explicit) {
 
 /* Focus ring offset must not flash light slate in dark mode. */
 html.dark {
-  --tw-ring-offset-color: #132b3a;
+  --tw-ring-offset-color: var(--studio-canvas);
 }
 
 html.dark .gradient-border {
@@ -966,8 +966,8 @@ html.dark input,
 html.dark textarea,
 html.dark select,
 html.dark option {
-  color: #f5fafb;
-  background-color: #1d3e51;
+  color: var(--studio-ink);
+  background-color: var(--studio-surface-soft);
   border-color: rgba(213,236,245, 0.4);
 }
 
@@ -989,7 +989,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 }
 
 html.dark ::selection {
-  background: rgba(121,208,234, 0.35);
+  background: rgba(var(--studio-accent-rgb), 0.35);
   color: #FCE2DC;
 }
 
@@ -1001,9 +1001,9 @@ html.dark body .replay-page {
   --replay-ink: #c7dbe1;
   --replay-muted: #9ebec9;
   background:
-    linear-gradient(135deg, rgba(18,79,106, 0.26), transparent 34%),
-    linear-gradient(225deg, rgba(13,69,61, 0.28), transparent 38%),
-    linear-gradient(180deg, #132b3a 0%, #132b3a 100%) !important;
+    linear-gradient(135deg, rgba(var(--studio-accent-rgb), 0.26), transparent 34%),
+    linear-gradient(225deg, rgba(var(--studio-pine-rgb), 0.28), transparent 38%),
+    linear-gradient(180deg, var(--studio-canvas) 0%, var(--studio-canvas) 100%) !important;
 }
 
 html.dark body .showcase-card-head,
@@ -1014,16 +1014,16 @@ html.dark body .replay-page .liquid-glass-inset {
 }
 
 html.dark body .showcase-stat-total { color: #9ebec9 !important; }
-html.dark body .showcase-stat-running { color: #afece0 !important; }
-html.dark body .showcase-stat-completed { color: #afece0 !important; }
-html.dark body .showcase-stat-attention { color: #bce9f6 !important; }
-html.dark body .showcase-stat-progress { color: #f9c9c0 !important; }
+html.dark body .showcase-stat-running { color: var(--studio-pine-ink) !important; }
+html.dark body .showcase-stat-completed { color: var(--studio-pine-ink) !important; }
+html.dark body .showcase-stat-attention { color: var(--studio-accent-ink) !important; }
+html.dark body .showcase-stat-progress { color: var(--studio-plum-ink) !important; }
 
-html.dark .replay-status-running { color: #bdebdd !important; background: rgba(36,122,109, 0.35) !important; border-color: rgba(55,170,148, 0.44) !important; }
-html.dark .replay-status-completed { color: #bdebdd !important; background: rgba(36,122,109, 0.34) !important; border-color: rgba(55,170,148, 0.42) !important; }
-html.dark .replay-status-error { color: #f7c9c0 !important; background: rgba(18,79,106, 0.34) !important; border-color: rgba(121,208,234, 0.44) !important; }
+html.dark .replay-status-running { color: var(--studio-pine-soft) !important; background: rgba(var(--studio-pine-rgb), 0.35) !important; border-color: rgba(var(--studio-pine-rgb), 0.44) !important; }
+html.dark .replay-status-completed { color: var(--studio-pine-soft) !important; background: rgba(var(--studio-pine-rgb), 0.34) !important; border-color: rgba(var(--studio-pine-rgb), 0.42) !important; }
+html.dark .replay-status-error { color: #f7c9c0 !important; background: rgba(var(--studio-accent-rgb), 0.34) !important; border-color: rgba(var(--studio-accent-rgb), 0.44) !important; }
 html.dark .replay-status-paused,
-html.dark .replay-status-stale { color: #f6e1aa !important; background: rgba(122,80,15, 0.34) !important; border-color: rgba(204,143,39, 0.42) !important; }
+html.dark .replay-status-stale { color: var(--studio-gold-soft) !important; background: rgba(var(--studio-gold-rgb), 0.34) !important; border-color: rgba(var(--studio-gold-rgb), 0.42) !important; }
 html.dark .replay-status-idle,
 html.dark .replay-status-cancelled { color: #c7dbe1 !important; background: rgba(95,120,130, 0.62) !important; border-color: rgba(143,176,189, 0.46) !important; }
 
@@ -1097,43 +1097,43 @@ html.dark .meta-sep {
 }
 
 html.dark .eval-item:hover {
-  border-color: rgba(121,208,234, 0.45) !important;
-  box-shadow: 0 1px 4px rgba(121,208,234, 0.16) !important;
+  border-color: rgba(var(--studio-accent-rgb), 0.45) !important;
+  box-shadow: 0 1px 4px rgba(var(--studio-accent-rgb), 0.16) !important;
 }
 
 html.dark .error-card {
-  background: rgba(18,79,106, 0.35) !important;
-  border-color: rgba(121,208,234, 0.4) !important;
+  background: rgba(var(--studio-accent-rgb), 0.35) !important;
+  border-color: rgba(var(--studio-accent-rgb), 0.4) !important;
   color: #f7c9c0 !important;
 }
 
 html.dark .decision-approved,
 html.dark .dim-avg-chip.score-pass {
-  background: rgba(36,122,109, 0.35) !important;
-  color: #afece0 !important;
+  background: rgba(var(--studio-pine-rgb), 0.35) !important;
+  color: var(--studio-pine-ink) !important;
 }
 
 html.dark .decision-revision,
 html.dark .dim-avg-chip.score-warn {
-  background: rgba(122,80,15, 0.38) !important;
-  color: #f9dda4 !important;
+  background: rgba(var(--studio-gold-rgb), 0.38) !important;
+  color: var(--studio-gold-ink) !important;
 }
 
 html.dark .decision-rejected,
 html.dark .dim-avg-chip.score-fail,
 html.dark .blocking-tag {
   background: rgba(135, 42, 37, 0.4) !important;
-  color: #bce9f6 !important;
+  color: var(--studio-accent-ink) !important;
 }
 
 /* Score tiers and decision badges from component scoped styles keep their
  * light palette in dark mode; brighten text for contrast on dark surfaces. */
 html.dark .score-pass {
-  color: #afece0 !important;
+  color: var(--studio-pine-ink) !important;
 }
 
 html.dark .score-warn {
-  color: #f9dda4 !important;
+  color: var(--studio-gold-ink) !important;
 }
 
 html.dark .score-fail {
@@ -1141,41 +1141,41 @@ html.dark .score-fail {
 }
 
 html.dark .decision-approved {
-  color: #afece0 !important;
+  color: var(--studio-pine-ink) !important;
 }
 
 html.dark .decision-revision {
-  color: #f9dda4 !important;
+  color: var(--studio-gold-ink) !important;
 }
 
 html.dark .decision-rejected {
-  color: #bce9f6 !important;
+  color: var(--studio-accent-ink) !important;
 }
 
 /* Version badges (ContentCards) use 200-step light backgrounds. */
 html.dark .bg-rose-200:not(.dark-explicit) {
-  background-color: rgba(121,208,234, 0.2) !important;
+  background-color: rgba(var(--studio-accent-rgb), 0.2) !important;
 }
 
 html.dark .bg-blue-200:not(.dark-explicit) {
-  background-color: rgba(55,170,148, 0.2) !important;
+  background-color: rgba(var(--studio-pine-rgb), 0.2) !important;
 }
 
 html.dark .bg-emerald-200:not(.dark-explicit) {
-  background-color: rgba(55,170,148, 0.2) !important;
+  background-color: rgba(var(--studio-pine-rgb), 0.2) !important;
 }
 
 html.dark .bias-card {
-  border-color: rgba(204,143,39, 0.4) !important;
+  border-color: rgba(var(--studio-gold-rgb), 0.4) !important;
   background: rgba(48, 28, 11, 0.42) !important;
 }
 
 html.dark .bias-header {
-  color: #f9dda4 !important;
+  color: var(--studio-gold-ink) !important;
 }
 
 html.dark .bias-text {
-  color: #f6e1aa !important;
+  color: var(--studio-gold-soft) !important;
 }
 
 html.dark .dim-row {
@@ -1194,13 +1194,13 @@ html.dark .replay-state-card {
 }
 
 html.dark .replay-state-warning {
-  border-color: rgba(166,111,31, 0.38) !important;
-  background: rgba(122,80,15, 0.32) !important;
+  border-color: rgba(var(--studio-gold-rgb), 0.38) !important;
+  background: rgba(var(--studio-gold-rgb), 0.32) !important;
 }
 
 html.dark .replay-state-error {
-  border-color: rgba(121,208,234, 0.36) !important;
-  background: rgba(18,79,106, 0.32) !important;
+  border-color: rgba(var(--studio-accent-rgb), 0.36) !important;
+  background: rgba(var(--studio-accent-rgb), 0.32) !important;
 }
 
 html.dark .replay-bg-grid {
@@ -1217,9 +1217,9 @@ html.dark .replay-orbit-node-label {
 }
 
 html.dark .replay-orbit-node-active .replay-orbit-node-label {
-  color: #afece0 !important;
-  border-color: rgba(55,170,148, 0.4) !important;
-  background: rgba(36,122,109, 0.28) !important;
+  color: var(--studio-pine-ink) !important;
+  border-color: rgba(var(--studio-pine-rgb), 0.4) !important;
+  background: rgba(var(--studio-pine-rgb), 0.28) !important;
 }
 
 html.dark .replay-rail-panel,
@@ -1234,7 +1234,7 @@ html.dark .replay-mobile-rail {
 
 html.dark .replay-detail-header {
   border-color: rgba(143,176,189, 0.4) !important;
-  background: linear-gradient(105deg, rgba(26,55,72, 0.82), rgba(36,122,109, 0.18)) !important;
+  background: linear-gradient(105deg, rgba(26,55,72, 0.82), rgba(var(--studio-pine-rgb), 0.18)) !important;
   box-shadow:
     0 1px 2px rgba(4,15,24, 0.3),
     0 8px 20px rgba(4,15,24, 0.22),
@@ -1281,7 +1281,7 @@ html.dark body .showcase-intro-signal::before {
 
 html.dark body .showcase-loop-section {
   background:
-    linear-gradient(135deg, rgba(26,55,72, 0.72), rgba(36,122,109, 0.12)),
+    linear-gradient(135deg, rgba(26,55,72, 0.72), rgba(var(--studio-pine-rgb), 0.12)),
     rgba(26,55,72, 0.62) !important;
   box-shadow:
     0 1px 2px rgba(4,15,24, 0.3),
@@ -1292,7 +1292,7 @@ html.dark body .showcase-loop-section {
 html.dark body .showcase-loop-section::before {
   background:
     radial-gradient(ellipse at center, rgba(43,82,105, 0.55), transparent 58%),
-    repeating-linear-gradient(0deg, transparent 0 30px, rgba(55,170,148, 0.04) 31px 32px) !important;
+    repeating-linear-gradient(0deg, transparent 0 30px, rgba(var(--studio-pine-rgb), 0.04) 31px 32px) !important;
 }
 
 html.dark body .node-center-glass {
@@ -1393,32 +1393,32 @@ html.dark .hover\:bg-slate-200:hover:not(.dark-explicit) {
 /* Colored hover remaps: light 50/100 washes become the 500 tone at low alpha. */
 html.dark .hover\:bg-rose-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-rose-100:hover:not(.dark-explicit) {
-  background-color: rgba(121,208,234, 0.2) !important;
+  background-color: rgba(var(--studio-accent-rgb), 0.2) !important;
 }
 
 html.dark .hover\:bg-cyan-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-cyan-100:hover:not(.dark-explicit) {
-  background-color: rgba(55,170,148, 0.2) !important;
+  background-color: rgba(var(--studio-pine-rgb), 0.2) !important;
 }
 
 html.dark .hover\:bg-teal-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-teal-100:hover:not(.dark-explicit) {
-  background-color: rgba(55,170,148, 0.2) !important;
+  background-color: rgba(var(--studio-pine-rgb), 0.2) !important;
 }
 
 html.dark .hover\:bg-amber-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-amber-100:hover:not(.dark-explicit) {
-  background-color: rgba(166,111,31, 0.2) !important;
+  background-color: rgba(var(--studio-gold-rgb), 0.2) !important;
 }
 
 html.dark .hover\:bg-violet-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-violet-100:hover:not(.dark-explicit) {
-  background-color: rgba(173,91,78, 0.2) !important;
+  background-color: rgba(var(--studio-plum-rgb), 0.2) !important;
 }
 
 html.dark .hover\:bg-emerald-50:hover:not(.dark-explicit),
 html.dark .hover\:bg-emerald-100:hover:not(.dark-explicit) {
-  background-color: rgba(55,170,148, 0.2) !important;
+  background-color: rgba(var(--studio-pine-rgb), 0.2) !important;
 }
 
 /* NOTE: the `html.dark .app-nav-section` override used to live here. Navbar.vue

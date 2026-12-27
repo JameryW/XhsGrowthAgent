@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n"
 import Toast from "@/components/Toast.vue"
 import ThemeToggle from "@/components/ThemeToggle.vue"
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue"
+import PalettePicker from "@/components/PalettePicker.vue"
 import ErrorBoundary from "@/components/ErrorBoundary.vue"
 import PageTransition from "@/components/PageTransition.vue"
 // ponytail: 以下组件仅在 showChrome（已登录、非 showcase 页）块内渲染，首屏（Showcase/Login）不渲染。
@@ -197,7 +198,7 @@ const handleErrorBoundaryRefresh = () => {
   >
     <!-- Liquid glass background mesh (hidden on showcase — it has its own) -->
     <div v-if="!isImmersivePage" class="liquid-mesh-bg">
-      <div class="mesh-drift-3 absolute w-[55vw] h-[55vw] top-[30%] left-[30%] rounded-full" style="background: radial-gradient(circle, rgba(38,125,159,0.20) 0%, transparent 60%);" />
+      <div class="mesh-drift-3 absolute w-[55vw] h-[55vw] top-[30%] left-[30%] rounded-full" style="background: radial-gradient(circle, rgba(var(--studio-accent-rgb),0.20) 0%, transparent 60%);" />
       <span v-if="route.name === 'home'" class="home-atmosphere" aria-hidden="true">
         <span class="home-aura home-aura-rose" />
         <span class="home-aura home-aura-gold" />
@@ -229,6 +230,7 @@ const handleErrorBoundaryRefresh = () => {
       v-if="!isImmersivePage && route.name !== 'tui' && !showChrome"
       class="fixed right-3 top-3 z-chrome flex items-center gap-1.5"
     >
+      <PalettePicker />
       <LanguageSwitcher />
       <ThemeToggle />
     </div>

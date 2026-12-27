@@ -166,6 +166,14 @@ frontend/
 
 > Headless 指标随宿主负载波动（曾观察到整体掉帧后复测恢复）。做回归判断前应多次采样并对比同机基线；详细结果保存在 `.trellis/tasks/*/research/perf-*.json`。
 
+## 可选配色方案（2026-12-27）
+
+- 配色改为运行时色板：`<html data-palette="harbor|cedar|camellia|nocturne">`，默认 `harbor` 港湾蓝 × 蜂蜜金；另外三套为 **雪松绿 × 杏桃**（林间自然）、**山茶红 × 香槟**（温润东方）、**曜石青 × 薄荷**（克制现代）。每套都完整定义亮色与暗色两套 Token，没有只换单个强调色。
+- `stores/theme.ts::PALETTE_PRESETS` 是 UI 的名称、说明、四色预览与 `theme-color` 元数据的唯一来源；`palette` ref 持久化到 `localStorage['xhs-palette']`，切换立即写入 `data-palette` 并沿用 `theme-switching` 首帧保护，`meta theme-color` 按当前明暗取对应值。`index.html` 在首屏前读取并验证同 key，避免闪回默认配色。
+- `components/PalettePicker.vue` 在 Showcase / Replay / Login / 404 / 工作区侧栏与移动端「更多」/ AgentTUI 均可用，图标按钮 `aria-haspopup="menu"` / `aria-expanded`；弹出菜单使用 Teleport + fixed 自适应视口，`role=menu`、每个选项 `role=menuitemradio` + `aria-checked`，支持 ↑↓ Home End、Escape 关闭并把焦点还给触发器、点击外部关闭；四格实时色样与中英文名称/描述可见。移动公共页 390px 仍未溢出。
+- 组件样式将主导硬编码色转换为语义 CSS 变量与 `--studio-*-rgb`（如 `rgba(var(--studio-accent-rgb), .18)`），因此渐变、光场、描边、悬浮与暗色覆盖会随色板变化。ECharts 的 canvas 不解析 CSS `var()`，`useChartTheme.ts` 提供 `cssColor/cssRgba` 用 `getComputedStyle` 解析变量，并依赖 `themeStore.palette` 重算，TrendChart / EngagementChart 在线切换色板即时重绘。
+- 测试：`tests/components/PalettePicker.spec.ts` 验证四项菜单、点击立即应用/持久化/关闭、Escape 还原焦点；`tests/stores/theme.spec.ts` 增加色板持久化、`data-palette`、明暗 `theme-color` 测试。Playwright 验证 4 套 × 明暗 8 个 `/start` 主题、实时选 cedar 后 token 与背景变化、刷新后仍为 cedar、`meta=#102720`；视觉对照见 [四套配色预览](../docs/assets/readme/color-schemes.png)。
+
 ## 多语言覆盖（2026-12-27）
 
 - 所有路由均可切换到简体中文 / English：Showcase 与 Replay 公共导航、Login / 404 右上角悬浮控件、工作区 Navbar / 移动端「更多」、AgentTUI 状态栏。`LanguageSwitcher` 分为完整双按钮分段控件与紧凑单按钮（公开页窄屏、TUI），带 `role="group"` / `aria-pressed`、本地化 `aria-label` / `title` 和 44px 触控目标；TUI / 侧栏使用独立 `onDark` / `sidebar` 调色，不读取亮色页面的白底导致突兀。
@@ -177,7 +185,7 @@ frontend/
 ## QA 与测试
 
 ```bash
-# 2026-12-27 全量：95 个测试文件 / 886 个测试通过；i18n 2672 keys 一致
+# 2026-12-27 全量：96 个测试文件 / 889 个测试通过；i18n 2683 keys 一致
 npm run test:run
 npm run i18n:check
 npm run type-check

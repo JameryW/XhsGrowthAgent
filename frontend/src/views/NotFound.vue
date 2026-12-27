@@ -107,7 +107,7 @@ const goBack = () => {
   margin-bottom: 1.2rem;
   border-radius: 16px;
   background: var(--studio-accent);
-  box-shadow: 0 18px 34px -18px rgba(29,106,138, 0.72);
+  box-shadow: 0 18px 34px -18px rgba(var(--studio-accent-rgb), 0.72);
 }
 
 .notfound-eyebrow {

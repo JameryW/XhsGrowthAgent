@@ -151,7 +151,7 @@ describe('error store', () => {
     })
 
     it('maps timeout to amber color', () => {
-      expect(ERROR_TYPE_COLORS.timeout).toBe('#cc8f27')
+      expect(ERROR_TYPE_COLORS.timeout).toBe('var(--studio-gold)')
     })
 
     it('maps unknown to violet color', () => {
@@ -159,7 +159,7 @@ describe('error store', () => {
     })
 
     it('maps retry_success to green color', () => {
-      expect(ERROR_TYPE_COLORS.retry_success).toBe('#1f8876')
+      expect(ERROR_TYPE_COLORS.retry_success).toBe('var(--studio-pine)')
     })
 
     it('covers all error types', () => {
@@ -167,7 +167,7 @@ describe('error store', () => {
 
       types.forEach(type => {
         expect(ERROR_TYPE_COLORS[type]).toBeDefined()
-        expect(ERROR_TYPE_COLORS[type]).toMatch(/^#[0-9a-f]{6}$/i)
+        expect(ERROR_TYPE_COLORS[type]).toMatch(/^(#[0-9a-f]{6}|var\(--studio-[a-z-]+\))$/i)
       })
     })
   })

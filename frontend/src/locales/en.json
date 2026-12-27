@@ -6,6 +6,19 @@
     "switchToEnglish": "Switch to English",
     "switchToChinese": "Switch to Chinese"
   },
+  "palette": {
+    "trigger": "Switch color scheme",
+    "choose": "Choose a color scheme",
+    "hint": "Applies instantly and is saved on this device; adapts to light and dark themes.",
+    "harbor": "Harbor Blue · Honey Gold",
+    "harborDesc": "Clear naval blue and honey gold — calm and refined",
+    "cedar": "Cedar Green · Apricot",
+    "cedarDesc": "Natural forest green and warm apricot — fresh and gentle",
+    "camellia": "Camellia Red · Champagne",
+    "camelliaDesc": "Eastern camellia red and champagne gold — classic and warm",
+    "nocturne": "Obsidian Teal · Mint",
+    "nocturneDesc": "Inky teal and mint shimmer — restrained and clear"
+  },
   "common": {
     "loading": "Loading...",
     "loadingPage": "Loading page",

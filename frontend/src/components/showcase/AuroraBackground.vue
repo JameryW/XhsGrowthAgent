@@ -260,7 +260,7 @@ onUnmounted(() => {
 }
 
 .dark .aurora-fade {
-  background: linear-gradient(to bottom, transparent, #0d2230);
+  background: linear-gradient(to bottom, transparent, var(--studio-canvas-deep));
 }
 
 @keyframes aurora-drift-a {

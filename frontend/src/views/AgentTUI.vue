@@ -14,6 +14,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
+import PalettePicker from '@/components/PalettePicker.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
@@ -2914,6 +2915,7 @@ onUnmounted(() => {
       <span v-if="activeThreadId" class="tui-thread-id">{{ activeThreadId.slice(0, 8) }}</span>
       <div class="flex-1" />
       <span v-if="isProcessing" class="tui-running-indicator">● {{ t('tui.processing') }}</span>
+      <PalettePicker compact tone="onDark" />
       <LanguageSwitcher compact tone="onDark" class="tui-language-switch" />
       <button
         class="tui-status-btn"

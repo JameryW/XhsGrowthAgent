@@ -3,7 +3,7 @@
 
 /* Animated gradient brand text */
 .text-gradient-brand {
-  background-image: linear-gradient(100deg, #e11d48 0%, #b94d3d 30%, #fb923c 65%, #cc8f27 100%);
+  background-image: linear-gradient(100deg, #e11d48 0%, #b94d3d 30%, #fb923c 65%, var(--studio-gold) 100%);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   background-clip: text;

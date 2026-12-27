@@ -6,7 +6,7 @@ import { use } from 'echarts/core'
 import { BarChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
-import { useChartTheme } from '@/composables/useChartTheme'
+import { cssColor, useChartTheme } from '@/composables/useChartTheme'
 import { formatNumber } from '@/utils/format'
 
 // Register ECharts modules
@@ -34,16 +34,27 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 // Studio palette for bars and category accents.
-const neonColors = {
-  pink: '#1d6a8a',
-  cyan: '#247a6d',
-  purple: '#ad5b4e',
-  peach: '#a66f1f',
-}
+const neonColors = computed(() => {
+  void theme.value
+  return {
+    pink: cssColor('--studio-accent', '#1d6a8a'),
+    cyan: cssColor('--studio-pine', '#247a6d'),
+    purple: cssColor('--studio-plum', '#ad5b4e'),
+    peach: cssColor('--studio-gold', '#a66f1f'),
+  }
+})
 
 // ponytail: per-category palette so the 4 engagement types are visually
 // distinct, not a single monochrome bar set. Anchored to the metric palette.
-const CATEGORY_COLORS = ['#1d6a8a', '#ad5b4e', '#247a6d', '#a66f1f']
+const categoryColors = computed(() => {
+  void theme.value
+  return [
+    cssColor('--studio-accent', '#1d6a8a'),
+    cssColor('--studio-plum', '#ad5b4e'),
+    cssColor('--studio-pine', '#247a6d'),
+    cssColor('--studio-gold', '#a66f1f'),
+  ]
+})
 
 const totalValue = computed(() => props.data.reduce((sum, d) => sum + d.value, 0))
 // All-zero data is as empty as no data: four 0-height bars read as a broken
@@ -99,7 +110,7 @@ const chartOption = computed(() => {
   tooltip: {
     trigger: 'axis',
     backgroundColor: th.tooltipBg,
-    borderColor: neonColors[props.variant],
+    borderColor: neonColors.value[props.variant],
     borderWidth: 1,
     textStyle: { color: th.tooltipText },
     shadowBlur: 8,
@@ -111,7 +122,7 @@ const chartOption = computed(() => {
       data: props.data.map((d, i) => ({
         value: d.value,
         itemStyle: {
-          color: CATEGORY_COLORS[i % CATEGORY_COLORS.length],
+          color: categoryColors.value[i % categoryColors.value.length],
           borderRadius: [4, 4, 0, 0],
         },
       })),

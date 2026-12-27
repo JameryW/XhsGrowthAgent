@@ -170,23 +170,23 @@ const { t } = useI18n()
 }
 
 .tone-coral {
-  --mode-accent: #1d6a8a;
-  --mode-soft: rgba(121,208,234, 0.11);
-  --mode-rim: rgba(121,208,234, 0.25);
+  --mode-accent: var(--studio-accent);
+  --mode-soft: rgba(var(--studio-accent-rgb), 0.11);
+  --mode-rim: rgba(var(--studio-accent-rgb), 0.25);
 }
 .tone-gold {
-  --mode-accent: #a66f1f;
-  --mode-soft: rgba(241,197,111, 0.16);
-  --mode-rim: rgba(166,111,31, 0.28);
+  --mode-accent: var(--studio-gold);
+  --mode-soft: rgba(var(--studio-gold-rgb), 0.16);
+  --mode-rim: rgba(var(--studio-gold-rgb), 0.28);
 }
 .tone-plum {
-  --mode-accent: #ad5b4e;
-  --mode-soft: rgba(240,158,143, 0.15);
-  --mode-rim: rgba(173,91,78, 0.28);
+  --mode-accent: var(--studio-plum);
+  --mode-soft: rgba(var(--studio-plum-rgb), 0.15);
+  --mode-rim: rgba(var(--studio-plum-rgb), 0.28);
 }
-:global(html.dark) .tone-coral { --mode-accent: #79d0ea; --mode-soft: rgba(121,208,234, 0.14); --mode-rim: rgba(121,208,234, 0.3); }
-:global(html.dark) .tone-gold { --mode-accent: #f1c56f; --mode-soft: rgba(241,197,111, 0.13); --mode-rim: rgba(241,197,111, 0.3); }
-:global(html.dark) .tone-plum { --mode-accent: #f09e8f; --mode-soft: rgba(240,158,143, 0.13); --mode-rim: rgba(240,158,143, 0.3); }
+:global(html.dark) .tone-coral { --mode-accent: var(--studio-accent); --mode-soft: rgba(var(--studio-accent-rgb), 0.14); --mode-rim: rgba(var(--studio-accent-rgb), 0.3); }
+:global(html.dark) .tone-gold { --mode-accent: var(--studio-gold); --mode-soft: rgba(var(--studio-gold-rgb), 0.13); --mode-rim: rgba(var(--studio-gold-rgb), 0.3); }
+:global(html.dark) .tone-plum { --mode-accent: var(--studio-plum); --mode-soft: rgba(var(--studio-plum-rgb), 0.13); --mode-rim: rgba(var(--studio-plum-rgb), 0.3); }
 
 .feature-grid {
   display: grid;

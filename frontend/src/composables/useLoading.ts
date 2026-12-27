@@ -29,15 +29,15 @@ const PHASE_COLOR_MAP: Record<WorkflowPhase, string> = {
   idle: '#7699a7',      // slate-400
   scouting: '#b94d3d',  // rose-500
   planning: '#267d9f',  // violet-500
-  creating: '#1f8876',  // teal-500
+  creating: 'var(--studio-pine)',  // teal-500
   briefing: '#267d9f',  // violet-500
-  reviewing: '#cc8f27', // amber-500
+  reviewing: 'var(--studio-gold)', // amber-500
   publishing: '#267d9f', // blue-500
-  analyzing: '#1f8876', // green-500
-  engaging: '#1f8876',  // green-500
+  analyzing: 'var(--studio-pine)', // green-500
+  engaging: 'var(--studio-pine)',  // green-500
   completed: '#10b981', // emerald-500
   error: '#b94d3d',     // rose-500
-  paused: '#cc8f27',    // amber-500
+  paused: 'var(--studio-gold)',    // amber-500
   cancelled: '#7699a7'  // slate-400
 }
 

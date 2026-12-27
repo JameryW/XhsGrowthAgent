@@ -32,7 +32,7 @@ const label = computed(() => {
 .review-intent-chip {
   display: inline-flex;
   align-items: center;
-  border: 1px solid rgba(166,111,31, 0.22);
+  border: 1px solid rgba(var(--studio-gold-rgb), 0.22);
   border-radius: 999px;
   background: var(--studio-gold-soft);
   padding: 0.15rem 0.55rem;

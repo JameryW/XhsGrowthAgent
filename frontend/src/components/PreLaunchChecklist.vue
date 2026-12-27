@@ -171,7 +171,7 @@ defineExpose({ readiness })
 
     <!-- Error -->
     <div v-else-if="error" class="p-4">
-      <div class="rounded-xl border border-[rgba(121,208,234,0.22)] bg-[color:var(--studio-accent-soft)] p-3">
+      <div class="rounded-xl border border-[rgba(var(--studio-accent-rgb),0.22)] bg-[color:var(--studio-accent-soft)] p-3">
         <div class="mb-1 flex items-center gap-2">
           <AppIcon name="WifiOff" size="sm" variant="pink" aria-hidden="true" />
           <span class="text-sm font-medium text-[color:var(--studio-accent-ink)]">{{ t('checklist.apiError') }}</span>

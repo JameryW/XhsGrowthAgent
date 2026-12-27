@@ -777,8 +777,8 @@ onUnmounted(() => {
   border-radius: 50%;
   pointer-events: none;
   background:
-    radial-gradient(circle at 42% 48%, rgba(118,217,195, 0.13), transparent 56%),
-    radial-gradient(circle at 68% 52%, rgba(240,158,143, 0.115), transparent 60%);
+    radial-gradient(circle at 42% 48%, rgba(var(--studio-pine-rgb), 0.13), transparent 56%),
+    radial-gradient(circle at 68% 52%, rgba(var(--studio-plum-rgb), 0.115), transparent 60%);
   opacity: 0.72;
   animation: dash-aura-cool-drift 24s ease-in-out infinite;
   will-change: transform, opacity;
@@ -800,9 +800,9 @@ onUnmounted(() => {
   background: radial-gradient(
     circle,
     rgba(230,244,248, 0.24),
-    rgba(121,208,234, 0.11) 26%,
-    rgba(241,197,111, 0.06) 43%,
-    rgba(118,217,195, 0.045) 57%,
+    rgba(var(--studio-accent-rgb), 0.11) 26%,
+    rgba(var(--studio-gold-rgb), 0.06) 43%,
+    rgba(var(--studio-pine-rgb), 0.045) 57%,
     transparent 72%
   );
   opacity: 0;
@@ -997,7 +997,7 @@ onUnmounted(() => {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  border: 1px solid rgba(121,208,234, 0.24);
+  border: 1px solid rgba(var(--studio-accent-rgb), 0.24);
   border-radius: 999px;
   background: var(--studio-accent-soft);
   padding: 0.35rem 0.95rem;
@@ -1027,7 +1027,7 @@ onUnmounted(() => {
   width: 2.35rem;
   height: 2.35rem;
   border-radius: 12px;
-  background: rgba(121,208,234, 0.18);
+  background: rgba(var(--studio-accent-rgb), 0.18);
   color: #fff;
 }
 
@@ -1046,9 +1046,9 @@ onUnmounted(() => {
 }
 
 html:not(.dark) .dash-next {
-  border-color: rgba(121,208,234, 0.16);
+  border-color: rgba(var(--studio-accent-rgb), 0.16);
   background:
-    radial-gradient(20rem 12rem at 96% 10%, rgba(241,197,111, 0.17), transparent 68%),
+    radial-gradient(20rem 12rem at 96% 10%, rgba(var(--studio-gold-rgb), 0.17), transparent 68%),
     linear-gradient(135deg, #f3f8f9 0%, #f1f7f9 55%, #eef5f8 100%);
   color: var(--studio-ink);
   box-shadow: 0 20px 38px -28px rgba(20,44,58, 0.38);

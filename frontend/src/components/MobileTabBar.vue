@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/AppIcon.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
+import PalettePicker from '@/components/PalettePicker.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useAccountsStore, useAuthStore, useRealtimeStore } from '@/stores'
 import { useCrossAccountHintsStore } from '@/stores/crossAccountHints'
@@ -156,7 +157,7 @@ const handleLogout = async () => {
           <AppIcon :name="tab.icon" size="md" :variant="isActiveTab(tab.path) ? 'pink' : 'muted'" />
           <span
             v-if="tab.badgeCount"
-            class="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#1b6482] px-1 text-[9px] font-bold text-white"
+            class="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--studio-accent-fill)] px-1 text-[9px] font-bold text-white"
           >
             {{ tab.badgeCount > 99 ? '99+' : tab.badgeCount }}
           </span>
@@ -222,6 +223,7 @@ const handleLogout = async () => {
           <span class="text-xs font-medium text-slate-500 dark-explicit dark:text-slate-400">{{ t('nav.language') }}</span>
           <div class="flex items-center gap-1.5">
             <LanguageSwitcher />
+            <PalettePicker compact />
             <ThemeToggle :binary="route.name === 'home'" />
           </div>
         </div>

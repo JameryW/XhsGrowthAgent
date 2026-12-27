@@ -265,7 +265,7 @@ html.dark .account-chip-active.account-chip-amber .account-workspace-badge {
 
 /* Midnight-indigo selection: a coral-lit chip replaces the stark white pill. */
 html.dark .account-chip-active:not(.account-chip-amber) {
-  border-color: rgba(121,208,234, 0.56);
+  border-color: rgba(var(--studio-accent-rgb), 0.56);
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -281,7 +281,7 @@ html.dark .account-chip-active:not(.account-chip-amber) .account-chip-count {
 }
 
 html:not(.dark) .account-chip-active:not(.account-chip-amber) {
-  border-color: rgba(121,208,234, 0.32);
+  border-color: rgba(var(--studio-accent-rgb), 0.32);
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
 }

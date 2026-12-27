@@ -106,7 +106,7 @@ function toggleLanguage() {
 .lang-option[aria-pressed="true"] {
   color: var(--studio-pine-ink);
   background: var(--studio-pine-soft);
-  box-shadow: inset 0 0 0 1px rgba(55,170,148, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(var(--studio-pine-rgb), 0.16);
 }
 
 .lang-option:focus-visible,
@@ -154,13 +154,13 @@ function toggleLanguage() {
 }
 
 html:not(.dark) .language-switcher--sidebar .lang-option:hover {
-  background: rgba(173,91,78, 0.075);
+  background: rgba(var(--studio-plum-rgb), 0.075);
 }
 
 .language-switcher--sidebar .lang-option[aria-pressed="true"] {
   color: var(--studio-pine-ink);
-  background: rgba(118,217,195, 0.18);
-  box-shadow: inset 0 0 0 1px rgba(118,217,195, 0.28);
+  background: rgba(var(--studio-pine-rgb), 0.18);
+  box-shadow: inset 0 0 0 1px rgba(var(--studio-pine-rgb), 0.28);
 }
 
 /* Fixed dark terminal surface — independent from the page theme. */

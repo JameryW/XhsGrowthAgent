@@ -1243,7 +1243,7 @@ function startWithTopic(topic: string, niche?: string) {
 }
 
 .analytics-insight[data-insight-type="warning"] {
-  border-color: rgba(166,111,31, 0.24) !important;
+  border-color: rgba(var(--studio-gold-rgb), 0.24) !important;
   background: var(--studio-gold-soft) !important;
 }
 

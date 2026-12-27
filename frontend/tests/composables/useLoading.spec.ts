@@ -33,8 +33,8 @@ describe('useLoading', () => {
 
     expect(phaseToColor('scouting')).toBe('#b94d3d')
     expect(phaseToColor('planning')).toBe('#267d9f')
-    expect(phaseToColor('creating')).toBe('#1f8876')
-    expect(phaseToColor('reviewing')).toBe('#cc8f27')
+    expect(phaseToColor('creating')).toBe('var(--studio-pine)')
+    expect(phaseToColor('reviewing')).toBe('var(--studio-gold)')
   })
 
   it('returns 0 for error phase', () => {
@@ -88,7 +88,7 @@ describe('useLoading', () => {
     phases.forEach(phase => {
       expect(PHASE_COLOR_MAP[phase]).toBeDefined()
       expect(typeof PHASE_COLOR_MAP[phase]).toBe('string')
-      expect(PHASE_COLOR_MAP[phase]).toMatch(/^#[0-9a-f]{6}$/i)
+      expect(PHASE_COLOR_MAP[phase]).toMatch(/^(#[0-9a-f]{6}|var\(--studio-[a-z-]+\))$/i)
     })
   })
 })

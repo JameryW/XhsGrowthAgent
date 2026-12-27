@@ -25,7 +25,16 @@
           document.documentElement.classList.toggle('dark', dark)
           document.documentElement.dataset.theme = dark ? 'dark' : 'light'
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#132b3a' : '#f5f7f4')
+          const paletteMeta = {
+            harbor: ['#f5f7f4', '#132b3a'],
+            cedar: ['#f4f7f3', '#102720'],
+            camellia: ['#fbf5f2', '#2a1821'],
+            nocturne: ['#f4f6f7', '#152124'],
+          }
+          const storedPalette = window.localStorage.getItem('xhs-palette')
+          const palette = storedPalette && Object.prototype.hasOwnProperty.call(paletteMeta, storedPalette) ? storedPalette : 'harbor'
+          document.documentElement.dataset.palette = palette
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paletteMeta[palette][dark ? 1 : 0])
           if (window.localStorage.getItem('language') === 'en') {
             document.documentElement.lang = 'en'
             document.title = 'XHS Growth Engine'

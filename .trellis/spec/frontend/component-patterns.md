@@ -816,6 +816,29 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   When changing tokens, audit literal hex/RGB colours across all component
   CSS, not only `atelier.css`; sync `main.css`, Tailwind config, `theme-color`
   and `PageHeader` / chart JS palettes (they do not consume CSS variables).
+- **Runtime palette schemes (2026-12-27)**: `stores/theme.ts` owns
+  `PaletteId = harbor|cedar|camellia|nocturne`, `PALETTE_PRESETS` (label/desc
+  i18n keys, four swatch hexes, light/dark meta colors), persisted
+  `xhs-palette`, `palette` ref and `setPalette()`. `applyTheme()` always sets
+  `document.documentElement.dataset.palette` and picks `theme-color` from the
+  preset + isDark. `index.html` validates/apply the same key before first
+  paint. `atelier.css` keeps harbor as `:root` defaults and ends with
+  `html[data-palette="…"]` light + `html.dark[data-palette="…"]` dark blocks;
+  each overrides the full semantic token set and `--studio-*-rgb` values.
+  Components must consume tokens or `rgba(var(--studio-accent-rgb), α)` —
+  never hardcode a single palette hex in new CSS. Charts cannot parse CSS
+  vars on canvas: use `cssColor()` / `cssRgba()` from `useChartTheme.ts`
+  (getComputedStyle) inside a computed that reads `theme.value` so
+  `themeStore.palette` invalidates it. `PalettePicker.vue` is the shared
+  trigger/menu: Teleport, fixed viewport placement, role menu /
+  menuitemradio, aria-expanded/checked, arrows/Home/End, Escape returns focus,
+  outside pointer closes; tone default|sidebar|onDark. It is mounted in App
+  guest group, Showcase/Replay headers, Navbar desktop/tablet, MobileTabBar
+  more menu and TUI status bar. Avoid multiple root nodes if passing classes
+  (Teleport fragments ignore fallthrough class). Add tests for palette
+  persistence and picker keyboard behavior; verify all eight palette/theme
+  combinations plus mobile headers.
+
 - **Final palette (2026-12-27 earlier, superseded by Harbor & Honey above):
   pearl-blush paper + aubergine ink, colour from
   jewel accents/atmosphere — never brown or near-black surfaces.** User

@@ -860,14 +860,14 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
 .mode-card-active:hover {
   border-color: var(--studio-accent);
   background: linear-gradient(150deg, var(--studio-accent-soft), var(--studio-surface) 80%);
-  box-shadow: 0 14px 28px -22px rgba(29,106,138, 0.6);
+  box-shadow: 0 14px 28px -22px rgba(var(--studio-accent-rgb), 0.6);
 }
 
 .mode-recommended {
   position: absolute;
   right: 0.55rem;
   top: 0.55rem;
-  border: 1px solid rgba(121,208,234, 0.2);
+  border: 1px solid rgba(var(--studio-accent-rgb), 0.2);
   border-radius: 999px;
   background: var(--studio-accent-soft);
   padding: 0.1rem 0.4rem;
@@ -895,7 +895,7 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
 }
 
 .mode-card-active .mode-icon {
-  border-color: rgba(121,208,234, 0.22);
+  border-color: rgba(var(--studio-accent-rgb), 0.22);
   background: var(--studio-surface);
 }
 
@@ -1029,7 +1029,7 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  border: 1px solid rgba(121,208,234, 0.22);
+  border: 1px solid rgba(var(--studio-accent-rgb), 0.22);
   border-radius: 14px;
   background: var(--studio-accent-soft);
   padding: 0.8rem;
@@ -1081,13 +1081,13 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
 
 .niche-chip-active,
 .niche-chip-active:hover {
-  border-color: rgba(121,208,234, 0.35);
+  border-color: rgba(var(--studio-accent-rgb), 0.35);
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
 }
 
 .risk-notice {
-  border: 1px solid rgba(166,111,31, 0.25);
+  border: 1px solid rgba(var(--studio-gold-rgb), 0.25);
   border-radius: 12px;
   background: var(--studio-gold-soft);
   padding: 0.65rem 0.75rem;
@@ -1231,7 +1231,7 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
   width: 1.15rem;
   height: 1.15rem;
   border-radius: 999px;
-  background: #fffefc;
+  background: var(--studio-surface);
   box-shadow: 0 2px 5px rgba(20,44,58, 0.25);
   transition: transform 0.2s ease;
 }

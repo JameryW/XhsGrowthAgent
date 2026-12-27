@@ -147,4 +147,30 @@ describe('useThemeStore', () => {
     store.ensureHomeTheme()
     expect(store.mode).toBe('dark')
   })
+
+  it('persists selectable color schemes and updates root metadata for both themes', () => {
+    if (!document.querySelector('meta[name="theme-color"]')) {
+      const meta = document.createElement('meta')
+      meta.name = 'theme-color'
+      document.head.appendChild(meta)
+    }
+    const store = useThemeStore()
+    store.init()
+    store.setMode('dark')
+    expect(store.palette).toBe('harbor')
+    expect(document.documentElement.dataset.palette).toBe('harbor')
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#132b3a')
+
+    store.setPalette('cedar')
+    expect(store.palette).toBe('cedar')
+    expect(localStorage.getItem('xhs-palette')).toBe('cedar')
+    expect(document.documentElement.dataset.palette).toBe('cedar')
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#102720')
+
+    store.setMode('light')
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#f4f7f3')
+    store.setPalette('camellia')
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#fbf5f2')
+    document.documentElement.removeAttribute('data-palette')
+  })
 })

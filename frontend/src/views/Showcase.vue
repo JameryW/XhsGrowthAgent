@@ -9,6 +9,7 @@ import { ShowcaseSkeleton } from '@/components/skeletons'
 import PublicReplayResult from '@/components/replay/PublicReplayResult.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
+import PalettePicker from '@/components/PalettePicker.vue'
 import WorkflowTheatre from '@/components/showcase/WorkflowTheatre.vue'
 import FeatureGallery from '@/components/showcase/FeatureGallery.vue'
 import { vMotionPause } from '@/directives/motionPause'
@@ -471,6 +472,7 @@ watch(filteredCases, async () => {
           </span>
           <span class="hidden sm:inline-flex"><LanguageSwitcher /></span>
           <span class="inline-flex sm:hidden"><LanguageSwitcher compact /></span>
+          <PalettePicker compact />
           <ThemeToggle binary />
         </div>
       </div>
@@ -818,20 +820,20 @@ watch(filteredCases, async () => {
   pointer-events: none;
   background-color: var(--studio-canvas);
   background-image:
-    radial-gradient(72rem 48rem at 102% -8%, rgba(121,208,234, 0.2), transparent 64%),
-    radial-gradient(54rem 42rem at -10% 2%, rgba(204,143,39, 0.22), transparent 68%),
+    radial-gradient(72rem 48rem at 102% -8%, rgba(var(--studio-accent-rgb), 0.2), transparent 64%),
+    radial-gradient(54rem 42rem at -10% 2%, rgba(var(--studio-gold-rgb), 0.22), transparent 68%),
     radial-gradient(60rem 46rem at 108% 74%, rgba(83, 190, 168, 0.17), transparent 70%),
-    radial-gradient(48rem 42rem at 12% 98%, rgba(240,158,143, 0.16), transparent 72%),
-    linear-gradient(180deg, #f8fbfc 0%, #f5f8f9 40%, #f5f7f4 68%, #f4f8f6 100%);
+    radial-gradient(48rem 42rem at 12% 98%, rgba(var(--studio-plum-rgb), 0.16), transparent 72%),
+    linear-gradient(180deg, #f8fbfc 0%, #f5f8f9 40%, var(--studio-canvas) 68%, var(--studio-surface-soft) 100%);
 }
 
 html.dark .showcase-atmosphere {
   background-image:
-    radial-gradient(72rem 48rem at 102% -8%, rgba(121,208,234, 0.22), transparent 64%),
-    radial-gradient(54rem 42rem at -10% 2%, rgba(241,197,111, 0.17), transparent 68%),
-    radial-gradient(60rem 46rem at 108% 74%, rgba(118,217,195, 0.21), transparent 70%),
-    radial-gradient(48rem 42rem at 12% 98%, rgba(240,158,143, 0.19), transparent 72%),
-    linear-gradient(180deg, #1b3a4c 0%, #163040 38%, #132b3a 70%, #1c3c50 100%);
+    radial-gradient(72rem 48rem at 102% -8%, rgba(var(--studio-accent-rgb), 0.22), transparent 64%),
+    radial-gradient(54rem 42rem at -10% 2%, rgba(var(--studio-gold-rgb), 0.17), transparent 68%),
+    radial-gradient(60rem 46rem at 108% 74%, rgba(var(--studio-pine-rgb), 0.21), transparent 70%),
+    radial-gradient(48rem 42rem at 12% 98%, rgba(var(--studio-plum-rgb), 0.19), transparent 72%),
+    linear-gradient(180deg, #1b3a4c 0%, #163040 38%, var(--studio-canvas) 70%, #1c3c50 100%);
 }
 
 .showcase-atmosphere::after {
@@ -862,7 +864,7 @@ html.dark .showcase-atmosphere::after {
   top: -20rem;
   width: 46rem;
   height: 46rem;
-  background: radial-gradient(circle at 46% 48%, rgba(121,208,234, 0.3), rgba(121,208,234, 0.11) 40%, transparent 72%);
+  background: radial-gradient(circle at 46% 48%, rgba(var(--studio-accent-rgb), 0.3), rgba(var(--studio-accent-rgb), 0.11) 40%, transparent 72%);
   animation: showcase-aura-warm-drift 22s ease-in-out infinite;
 }
 
@@ -871,7 +873,7 @@ html.dark .showcase-atmosphere::after {
   top: -2rem;
   width: 32rem;
   height: 32rem;
-  background: radial-gradient(circle, rgba(241,197,111, 0.27), rgba(204,143,39, 0.09) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-gold-rgb), 0.27), rgba(var(--studio-gold-rgb), 0.09) 42%, transparent 72%);
   animation: showcase-aura-gold-drift 25s ease-in-out infinite;
 }
 
@@ -880,7 +882,7 @@ html.dark .showcase-atmosphere::after {
   bottom: -17rem;
   width: 40rem;
   height: 40rem;
-  background: radial-gradient(circle, rgba(118,217,195, 0.24), rgba(55,170,148, 0.075) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-pine-rgb), 0.24), rgba(var(--studio-pine-rgb), 0.075) 42%, transparent 72%);
   animation: showcase-aura-pine-drift 28s ease-in-out infinite;
 }
 
@@ -889,24 +891,24 @@ html.dark .showcase-atmosphere::after {
   bottom: -20rem;
   width: 38rem;
   height: 38rem;
-  background: radial-gradient(circle, rgba(240,158,143, 0.24), rgba(200,110,95, 0.075) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-plum-rgb), 0.24), rgba(var(--studio-plum-rgb), 0.075) 42%, transparent 72%);
   animation: showcase-aura-plum-drift 31s ease-in-out infinite;
 }
 
 html.dark .showcase-aura-warm {
-  background: radial-gradient(circle at 46% 48%, rgba(121,208,234, 0.24), rgba(121,208,234, 0.09) 40%, transparent 72%);
+  background: radial-gradient(circle at 46% 48%, rgba(var(--studio-accent-rgb), 0.24), rgba(var(--studio-accent-rgb), 0.09) 40%, transparent 72%);
 }
 
 html.dark .showcase-aura-gold {
-  background: radial-gradient(circle, rgba(241,197,111, 0.19), rgba(204,143,39, 0.07) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-gold-rgb), 0.19), rgba(var(--studio-gold-rgb), 0.07) 42%, transparent 72%);
 }
 
 html.dark .showcase-aura-pine {
-  background: radial-gradient(circle, rgba(118,217,195, 0.21), rgba(55,170,148, 0.075) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-pine-rgb), 0.21), rgba(var(--studio-pine-rgb), 0.075) 42%, transparent 72%);
 }
 
 html.dark .showcase-aura-plum {
-  background: radial-gradient(circle, rgba(240,158,143, 0.19), rgba(200,110,95, 0.07) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-plum-rgb), 0.19), rgba(var(--studio-plum-rgb), 0.07) 42%, transparent 72%);
 }
 
 /* Quiet concentric contour rings — no sun-burst rays and no rotation. They
@@ -1052,7 +1054,7 @@ html.dark .showcase-studio::after {
   justify-content: center;
   border-radius: 12px;
   background: var(--studio-accent);
-  box-shadow: 0 12px 24px -14px rgba(29,106,138, 0.75);
+  box-shadow: 0 12px 24px -14px rgba(var(--studio-accent-rgb), 0.75);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1135,7 +1137,7 @@ html.dark .showcase-studio::after {
   width: 38rem;
   height: 38rem;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(121,208,234, 0.27) 0%, rgba(121,208,234, 0.1) 40%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--studio-accent-rgb), 0.27) 0%, rgba(var(--studio-accent-rgb), 0.1) 40%, transparent 70%);
   pointer-events: none;
   animation: hero-glow-drift 20s ease-in-out infinite;
   will-change: transform, opacity;
@@ -1147,7 +1149,7 @@ html.dark .showcase-studio::after {
   right: auto;
   width: 32rem;
   height: 32rem;
-  background: radial-gradient(circle, rgba(241,197,111, 0.22), rgba(204,143,39, 0.065) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-gold-rgb), 0.22), rgba(var(--studio-gold-rgb), 0.065) 44%, transparent 72%);
   animation: hero-glow-gold 24s ease-in-out infinite;
 }
 
@@ -1157,7 +1159,7 @@ html.dark .showcase-studio::after {
   top: auto;
   width: 36rem;
   height: 36rem;
-  background: radial-gradient(circle, rgba(118,217,195, 0.21), rgba(55,170,148, 0.06) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-pine-rgb), 0.21), rgba(var(--studio-pine-rgb), 0.06) 44%, transparent 72%);
   animation: hero-glow-pine 27s ease-in-out infinite;
 }
 
@@ -1168,7 +1170,7 @@ html.dark .showcase-studio::after {
   top: auto;
   width: 34rem;
   height: 34rem;
-  background: radial-gradient(circle, rgba(240,158,143, 0.18), rgba(200,110,95, 0.05) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-plum-rgb), 0.18), rgba(var(--studio-plum-rgb), 0.05) 44%, transparent 72%);
   animation: hero-glow-plum 30s ease-in-out infinite;
 }
 
@@ -1188,9 +1190,9 @@ html.dark .showcase-studio::after {
   background: radial-gradient(
     circle,
     rgba(213,236,245, 0.14),
-    rgba(121,208,234, 0.085) 28%,
-    rgba(241,197,111, 0.055) 44%,
-    rgba(118,217,195, 0.045) 58%,
+    rgba(var(--studio-accent-rgb), 0.085) 28%,
+    rgba(var(--studio-gold-rgb), 0.055) 44%,
+    rgba(var(--studio-pine-rgb), 0.045) 58%,
     transparent 72%
   );
   opacity: 0;
@@ -1209,7 +1211,7 @@ html.dark .showcase-studio::after {
   top: clamp(1.5rem, 4.2vw, 3.75rem);
   width: 2.8rem;
   height: 2px;
-  background: #79d0ea;
+  background: var(--studio-accent);
 }
 
 .hero-copy {
@@ -1222,7 +1224,7 @@ html.dark .showcase-studio::after {
   align-items: center;
   gap: 0.55rem;
   margin: 0;
-  color: #9ce0f3;
+  color: var(--studio-accent-strong);
   font-size: 0.72rem;
   font-weight: 650;
   letter-spacing: 0.09em;
@@ -1236,14 +1238,14 @@ html.dark .showcase-studio::after {
   height: 0.45rem;
   flex: none;
   border-radius: 999px;
-  background: #79d0ea;
+  background: var(--studio-accent);
 }
 
 .hero-tag-dot::after {
   content: '';
   position: absolute;
   inset: -0.22rem;
-  border: 1px solid rgba(121,208,234, 0.4);
+  border: 1px solid rgba(var(--studio-accent-rgb), 0.4);
   border-radius: inherit;
   animation: hero-tag-ring 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
@@ -1275,7 +1277,7 @@ html.dark .showcase-studio::after {
 }
 
 .hero-title-accent {
-  color: #9ce0f3;
+  color: var(--studio-accent-strong);
 }
 
 .hero-desc {
@@ -1343,9 +1345,9 @@ html.dark .showcase-studio::after {
   --studio-gold-ink: #7a500f;
   position: relative;
   border-radius: 24px;
-  background: #fffefc;
+  background: var(--studio-surface);
   padding: clamp(1.15rem, 2.1vw, 1.65rem);
-  color: #17272f;
+  color: var(--studio-ink);
   box-shadow: 0 30px 54px -26px rgba(20,44,58, 0.32);
   transform: rotate(-0.9deg);
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1440,11 +1442,11 @@ html.dark .showcase-studio::after {
   font-weight: 700;
   font-style: italic;
   line-height: 1;
-  color: #15526e;
+  color: var(--studio-accent-strong);
 }
 
 .hero-case-label {
-  color: #5f747c;
+  color: var(--studio-muted);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -1453,7 +1455,7 @@ html.dark .showcase-studio::after {
 
 .hero-case-title {
   margin-top: 1.1rem;
-  color: #17272f;
+  color: var(--studio-ink);
   font-family: var(--studio-font-display);
   font-size: clamp(1.35rem, 2.2vw, 1.8rem);
   font-weight: 700;
@@ -1475,11 +1477,11 @@ html.dark .showcase-studio::after {
   flex-direction: column;
   gap: 0.15rem;
   margin-top: 1.15rem;
-  border-left: 2px solid #1d6a8a;
+  border-left: 2px solid var(--studio-accent);
   border-radius: 0 10px 10px 0;
-  background: #fbf0d9;
+  background: var(--studio-gold-soft);
   padding: 0.6rem 0.75rem;
-  color: #40565f;
+  color: var(--studio-ink-soft);
   font-size: 0.75rem;
   line-height: 1.6;
 }
@@ -1492,7 +1494,7 @@ html.dark .showcase-studio::after {
 }
 
 .hero-case-topic strong {
-  color: #17272f;
+  color: var(--studio-ink);
   font-weight: 650;
 }
 
@@ -1510,7 +1512,7 @@ html.dark .showcase-studio::after {
 }
 
 .hero-case-track .hero-case-track-on {
-  background: #1b6482;
+  background: var(--studio-accent-fill);
 }
 
 /* Capability strip */
@@ -1699,7 +1701,7 @@ html.dark .showcase-studio::after {
 }
 
 .featured-side-label {
-  color: #9ce0f3;
+  color: var(--studio-accent-strong);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -2407,11 +2409,11 @@ html:not(.dark) .hero-stage {
   --studio-stage-ink: var(--studio-ink);
   --studio-stage-muted: var(--studio-muted);
   --studio-stage-line: var(--studio-line);
-  border-color: rgba(173,91,78, 0.16);
+  border-color: rgba(var(--studio-plum-rgb), 0.16);
   background:
-    radial-gradient(32rem 26rem at 95% -10%, rgba(121,208,234, 0.17), transparent 70%),
-    radial-gradient(26rem 22rem at 5% 108%, rgba(118,217,195, 0.14), transparent 70%),
-    linear-gradient(135deg, #fffefc 0%, #f3f8fa 48%, #eef5f8 100%);
+    radial-gradient(32rem 26rem at 95% -10%, rgba(var(--studio-accent-rgb), 0.17), transparent 70%),
+    radial-gradient(26rem 22rem at 5% 108%, rgba(var(--studio-pine-rgb), 0.14), transparent 70%),
+    linear-gradient(135deg, var(--studio-surface) 0%, #f3f8fa 48%, #eef5f8 100%);
   color: var(--studio-ink);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 32px 58px -40px rgba(20,44,58, 0.42);
 }
@@ -2423,33 +2425,33 @@ html:not(.dark) .hero-stage::before {
 }
 
 html:not(.dark) .hero-stage::after {
-  border-color: rgba(173,91,78, 0.11);
-  box-shadow: 0 0 0 4rem rgba(173,91,78, 0.04), 0 0 0 8rem rgba(173,91,78, 0.026);
+  border-color: rgba(var(--studio-plum-rgb), 0.11);
+  box-shadow: 0 0 0 4rem rgba(var(--studio-plum-rgb), 0.04), 0 0 0 8rem rgba(var(--studio-plum-rgb), 0.026);
 }
 
 html:not(.dark) .hero-stage-glow {
-  background: radial-gradient(circle, rgba(121,208,234, 0.2) 0%, rgba(121,208,234, 0.075) 40%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--studio-accent-rgb), 0.2) 0%, rgba(var(--studio-accent-rgb), 0.075) 40%, transparent 70%);
 }
 
 html:not(.dark) .hero-stage-glow-gold {
-  background: radial-gradient(circle, rgba(241,197,111, 0.21), rgba(204,143,39, 0.055) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-gold-rgb), 0.21), rgba(var(--studio-gold-rgb), 0.055) 44%, transparent 72%);
 }
 
 html:not(.dark) .hero-stage-glow-pine {
-  background: radial-gradient(circle, rgba(118,217,195, 0.2), rgba(55,170,148, 0.055) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-pine-rgb), 0.2), rgba(var(--studio-pine-rgb), 0.055) 44%, transparent 72%);
 }
 
 html:not(.dark) .hero-stage-glow-plum {
-  background: radial-gradient(circle, rgba(240,158,143, 0.2), rgba(173,91,78, 0.05) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--studio-plum-rgb), 0.2), rgba(var(--studio-plum-rgb), 0.05) 44%, transparent 72%);
 }
 
 html:not(.dark) .hero-stage .pointer-glow-layer {
   background: radial-gradient(
     circle,
-    rgba(121,208,234, 0.18),
-    rgba(241,197,111, 0.14) 28%,
-    rgba(118,217,195, 0.11) 45%,
-    rgba(240,158,143, 0.08) 60%,
+    rgba(var(--studio-accent-rgb), 0.18),
+    rgba(var(--studio-gold-rgb), 0.14) 28%,
+    rgba(var(--studio-pine-rgb), 0.11) 45%,
+    rgba(var(--studio-plum-rgb), 0.08) 60%,
     transparent 74%
   );
 }
@@ -2467,7 +2469,7 @@ html:not(.dark) .hero-tag-dot {
 }
 
 html:not(.dark) .hero-tag-dot::after {
-  border-color: rgba(121,208,234, 0.36);
+  border-color: rgba(var(--studio-accent-rgb), 0.36);
 }
 
 html:not(.dark) .hero-title-accent {
@@ -2503,19 +2505,19 @@ html:not(.dark) .hero-actions .studio-btn-stage-line :deep(svg) {
 }
 
 html:not(.dark) .hero-case-backplate {
-  border-color: rgba(173,91,78, 0.18);
+  border-color: rgba(var(--studio-plum-rgb), 0.18);
 }
 
 html:not(.dark) .filter-chip-active,
 html:not(.dark) .filter-chip-active:hover {
-  border-color: rgba(121,208,234, 0.32);
+  border-color: rgba(var(--studio-accent-rgb), 0.32);
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
 }
 
 html.dark .filter-chip-active,
 html.dark .filter-chip-active:hover {
-  border-color: rgba(121,208,234, 0.56);
+  border-color: rgba(var(--studio-accent-rgb), 0.56);
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -2526,13 +2528,13 @@ html:not(.dark) .featured-side {
   --studio-stage-muted: var(--studio-muted);
   border-right: 1px solid var(--studio-line);
   background:
-    radial-gradient(20rem 18rem at 100% 100%, rgba(240,158,143, 0.16), transparent 70%),
+    radial-gradient(20rem 18rem at 100% 100%, rgba(var(--studio-plum-rgb), 0.16), transparent 70%),
     linear-gradient(140deg, #f3f8fa 0%, #eef5f8 48%, #eef5f8 100%);
   color: var(--studio-ink);
 }
 
 html:not(.dark) .featured-side::after {
-  color: rgba(173,91,78, 0.07);
+  color: rgba(var(--studio-plum-rgb), 0.07);
 }
 
 html:not(.dark) .featured-side-label {
@@ -2557,7 +2559,7 @@ html:not(.dark) .featured-side-meta .case-mode {
 html:not(.dark) .featured-side-foot .studio-btn-stage {
   background: var(--studio-accent-fill);
   color: #f7fbfc;
-  box-shadow: 0 12px 24px -16px rgba(31,120,150, 0.55);
+  box-shadow: 0 12px 24px -16px rgba(var(--studio-accent-rgb), 0.55);
 }
 
 html:not(.dark) .featured-side-foot .studio-btn-stage:hover {

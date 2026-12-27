@@ -98,6 +98,7 @@ describe('WorkflowReplay public UX contract', () => {
           PublicReplayResult: { template: '<div />' },
           ThemeToggle: { template: '<button aria-label="theme" />' },
           LanguageSwitcher: { template: '<span />' },
+          PalettePicker: { template: '<span />' },
         },
       },
     })
@@ -115,6 +116,7 @@ describe('WorkflowReplay public UX contract', () => {
           PublicReplayResult: { template: '<div class="public-result-stub" />' },
           ThemeToggle: { template: '<button aria-label="theme" />' },
           LanguageSwitcher: { template: '<span />' },
+          PalettePicker: { template: '<span />' },
         },
       },
     })
@@ -147,6 +149,7 @@ describe('WorkflowReplay public UX contract', () => {
           PublicReplayResult: { template: '<div />' },
           ThemeToggle: { template: '<button aria-label="theme" />' },
           LanguageSwitcher: { template: '<span />' },
+          PalettePicker: { template: '<span />' },
         },
       },
     })
@@ -169,6 +172,7 @@ describe('WorkflowReplay public UX contract', () => {
           PublicReplayResult: { template: '<div />' },
           ThemeToggle: { template: '<button aria-label="theme" />' },
           LanguageSwitcher: { template: '<span />' },
+          PalettePicker: { template: '<span />' },
         },
       },
     })
@@ -208,6 +212,7 @@ describe('WorkflowReplay public UX contract', () => {
           PublicReplayResult: { template: '<div />' },
           ThemeToggle: { template: '<button aria-label="theme" />' },
           LanguageSwitcher: { template: '<span />' },
+          PalettePicker: { template: '<span />' },
         },
       },
     })
@@ -238,6 +243,7 @@ describe('WorkflowReplay public UX contract', () => {
           PublicReplayResult: { template: '<div />' },
           ThemeToggle: { template: '<button aria-label="theme" />' },
           LanguageSwitcher: { template: '<span />' },
+          PalettePicker: { template: '<span />' },
         },
       },
     })
@@ -268,6 +274,7 @@ describe('WorkflowReplay public UX contract', () => {
           PublicReplayResult: { template: '<div />' },
           ThemeToggle: { template: '<button aria-label="theme" />' },
           LanguageSwitcher: { template: '<span />' },
+          PalettePicker: { template: '<span />' },
         },
       },
     })
@@ -320,6 +327,7 @@ describe('WorkflowReplay public UX contract', () => {
           PublicReplayResult: { template: '<div />' },
           ThemeToggle: { template: '<button aria-label="theme" />' },
           LanguageSwitcher: { template: '<span />' },
+          PalettePicker: { template: '<span />' },
         },
       },
     })

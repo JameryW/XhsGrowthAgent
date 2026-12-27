@@ -9,6 +9,7 @@ import { ReplaySkeleton } from '@/components/skeletons'
 import PublicReplayResult from '@/components/replay/PublicReplayResult.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
+import PalettePicker from '@/components/PalettePicker.vue'
 import { vReveal } from '@/directives/reveal'
 import {
   getPublicFinalSummary,
@@ -698,6 +699,7 @@ onMounted(() => {
           <button type="button" class="hidden min-h-11 shrink-0 rounded-xl bg-rose-600 px-3 text-sm font-semibold text-white shadow-lg shadow-rose-600/25 transition hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-xl hover:shadow-rose-600/30 sm:inline-flex" @click="isAuthenticated ? goWorkspace() : goCreate">{{ isAuthenticated ? t('replay.publicWorkspace') : t('replay.publicStart') }}</button>
           <span class="hidden sm:inline-flex"><LanguageSwitcher /></span>
           <span class="inline-flex sm:hidden"><LanguageSwitcher compact /></span>
+          <PalettePicker compact />
           <ThemeToggle class="shrink-0" />
         </div>
       </div>
@@ -851,7 +853,7 @@ onMounted(() => {
 .timeline-fill {
   width: 100%;
   border-radius: inherit;
-  background: linear-gradient(to bottom, #1f8876, #2b86a8, #2fa58f);
+  background: linear-gradient(to bottom, var(--studio-pine), #2b86a8, #2fa58f);
   box-shadow: 0 0 12px rgb(20 184 166 / 0.55);
   transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -893,7 +895,7 @@ onMounted(() => {
 }
 
 .timeline-node-active {
-  background: linear-gradient(135deg, #1f8876, #2b86a8);
+  background: linear-gradient(135deg, var(--studio-pine), #2b86a8);
   border-color: transparent;
   color: #fff;
   box-shadow: 0 0 0 4px rgb(20 184 166 / 0.22), 0 0 18px rgb(20 184 166 / 0.55);
@@ -949,7 +951,7 @@ onMounted(() => {
 .replay-v2 {
   background-color: var(--studio-canvas) !important;
   background-image:
-    radial-gradient(1100px 540px at 88% -6%, rgba(121,208,234, 0.09), transparent 64%),
+    radial-gradient(1100px 540px at 88% -6%, rgba(var(--studio-accent-rgb), 0.09), transparent 64%),
     radial-gradient(rgba(20,44,58, 0.12) 0.7px, transparent 0.9px) !important;
   background-size: auto, 22px 22px !important;
   color: var(--studio-ink) !important;
@@ -957,7 +959,7 @@ onMounted(() => {
 
 html.dark .replay-v2 {
   background-image:
-    radial-gradient(1100px 540px at 88% -6%, rgba(121,208,234, 0.13), transparent 64%),
+    radial-gradient(1100px 540px at 88% -6%, rgba(var(--studio-accent-rgb), 0.13), transparent 64%),
     radial-gradient(rgba(213,236,245, 0.11) 0.7px, transparent 0.9px) !important;
 }
 
@@ -975,7 +977,7 @@ html.dark .replay-v2 {
 .replay-v2 > nav :is(.bg-rose-600, .bg-rose-500) {
   background: var(--studio-accent) !important;
   color: #f7fbfc !important;
-  box-shadow: 0 12px 24px -14px rgba(29,106,138, 0.65) !important;
+  box-shadow: 0 12px 24px -14px rgba(var(--studio-accent-rgb), 0.65) !important;
 }
 
 .replay-v2 > nav :is(.bg-rose-600, .bg-rose-500):hover {
@@ -1029,11 +1031,11 @@ html.dark .replay-v2 {
   border-color: var(--studio-accent);
   background: var(--studio-accent);
   color: #f7fbfc;
-  box-shadow: 0 12px 22px -14px rgba(29,106,138, 0.65);
+  box-shadow: 0 12px 22px -14px rgba(var(--studio-accent-rgb), 0.65);
 }
 
 .replay-v2 .timeline-node-done {
-  border-color: rgba(36,122,109, 0.35);
+  border-color: rgba(var(--studio-pine-rgb), 0.35);
   background: var(--studio-pine-soft);
   color: var(--studio-pine-ink);
 }
@@ -1043,7 +1045,7 @@ html.dark .replay-v2 {
 html:not(.dark) .replay-v2 button.bg-slate-900 {
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
-  box-shadow: inset 0 0 0 1px rgba(121,208,234, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(var(--studio-accent-rgb), 0.24);
 }
 
 html:not(.dark) .replay-v2 button.bg-slate-900:hover {
@@ -1055,11 +1057,11 @@ html:not(.dark) .replay-v2 button.bg-slate-900:hover {
 html.dark .replay-v2 button.bg-slate-900 {
   background: var(--studio-accent-soft);
   color: var(--studio-accent-ink);
-  box-shadow: inset 0 0 0 1px rgba(121,208,234, 0.48);
+  box-shadow: inset 0 0 0 1px rgba(var(--studio-accent-rgb), 0.48);
 }
 
 html.dark .replay-v2 button.bg-slate-900:hover {
-  background: rgba(121,208,234, 0.25);
-  color: #c4effb;
+  background: rgba(var(--studio-accent-rgb), 0.25);
+  color: var(--studio-ocean-ink);
 }
 </style>

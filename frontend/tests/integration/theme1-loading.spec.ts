@@ -98,11 +98,11 @@ describe('Theme 1 Acceptance Tests', () => {
         { phase: 'idle', expectedColor: '#7699a7' },      // slate-400
         { phase: 'scouting', expectedColor: '#b94d3d' },  // rose-500
         { phase: 'planning', expectedColor: '#267d9f' },  // violet-500
-        { phase: 'creating', expectedColor: '#1f8876' },  // teal-500
-        { phase: 'reviewing', expectedColor: '#cc8f27' }, // amber-500
+        { phase: 'creating', expectedColor: 'var(--studio-pine)' },  // teal-500
+        { phase: 'reviewing', expectedColor: 'var(--studio-gold)' }, // amber-500
         { phase: 'publishing', expectedColor: '#267d9f' }, // blue-500
-        { phase: 'analyzing', expectedColor: '#1f8876' }, // green-500
-        { phase: 'engaging', expectedColor: '#1f8876' },  // green-500
+        { phase: 'analyzing', expectedColor: 'var(--studio-pine)' }, // green-500
+        { phase: 'engaging', expectedColor: 'var(--studio-pine)' },  // green-500
         { phase: 'completed', expectedColor: '#10b981' }, // emerald-500
         { phase: 'error', expectedColor: '#b94d3d' },     // rose-500
         { phase: 'cancelled', expectedColor: '#7699a7' }, // slate-400

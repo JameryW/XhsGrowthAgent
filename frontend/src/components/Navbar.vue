@@ -7,6 +7,7 @@ import { useBreakpoints } from '@/composables/useBreakpoints'
 import AppIcon from '@/components/AppIcon.vue'
 import HelpCenter from '@/components/HelpCenter.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
+import PalettePicker from '@/components/PalettePicker.vue'
 import NeonButton from '@/components/NeonButton.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useCrossAccountHintsStore } from '@/stores/crossAccountHints'
@@ -182,7 +183,7 @@ const accountInitial = computed(() =>
 )
 
 const statusDotClass = computed(() => ({
-  'bg-emerald-400 shadow-[0_0_0_4px_rgba(47,165,143,0.14)]': realtimeStore.connectionStatus === 'connected',
+  'bg-emerald-400 shadow-[0_0_0_4px_rgba(var(--studio-pine-rgb),0.14)]': realtimeStore.connectionStatus === 'connected',
   'bg-amber-400 shadow-[0_0_0_4px_rgba(251,191,36,0.14)]': realtimeStore.connectionStatus === 'connecting' || realtimeStore.connectionStatus === 'reconnecting',
   'bg-rose-400 shadow-[0_0_0_4px_rgba(229,130,114,0.14)]': realtimeStore.connectionStatus === 'disconnected',
 }))
@@ -384,6 +385,7 @@ watch(
           </div>
           <div class="flex shrink-0 items-center gap-0.5">
             <LanguageSwitcher tone="sidebar" />
+            <PalettePicker compact tone="sidebar" />
             <ThemeToggle :binary="route.name === 'home'" />
           </div>
         </div>
@@ -452,6 +454,7 @@ watch(
             <AppIcon name="Settings" size="sm" variant="muted" />
           </button>
           <ThemeToggle :binary="route.name === 'home'" />
+          <PalettePicker compact tone="sidebar" />
           <LanguageSwitcher tone="sidebar" class="flex-col [&_button]:min-h-11 [&_button]:w-10" />
           <button
             v-if="authStore.isAuthenticated"
@@ -485,8 +488,8 @@ watch(
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(220px 220px at 0% 0%, rgba(121,208,234, 0.13), transparent 72%),
-    radial-gradient(220px 240px at 100% 100%, rgba(118,217,195, 0.12), transparent 72%);
+    radial-gradient(220px 220px at 0% 0%, rgba(var(--studio-accent-rgb), 0.13), transparent 72%),
+    radial-gradient(220px 240px at 100% 100%, rgba(var(--studio-pine-rgb), 0.12), transparent 72%);
 }
 
 .sidebar-brand {
@@ -504,7 +507,7 @@ watch(
   justify-content: center;
   border-radius: 14px;
   background: var(--studio-accent);
-  box-shadow: 0 14px 26px -14px rgba(121,208,234, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 14px 26px -14px rgba(var(--studio-accent-rgb), 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .sidebar-brand-eyebrow {
@@ -541,7 +544,7 @@ watch(
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: rgba(121,208,234, 0.15);
+  background: rgba(var(--studio-accent-rgb), 0.15);
   color: #f2f9fb;
 }
 
@@ -567,7 +570,7 @@ watch(
 }
 
 .sidebar-current {
-  color: #9ce0f3;
+  color: var(--studio-accent-strong);
   font-weight: 600;
 }
 
@@ -610,7 +613,7 @@ watch(
   width: 3px;
   height: 1.45rem;
   border-radius: 0 4px 4px 0;
-  background: #79d0ea;
+  background: var(--studio-accent);
   transform: translateY(-50%);
   transform-origin: left center;
   animation: sidebar-marker-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -640,11 +643,11 @@ watch(
 }
 
 .sidebar-nav-active .sidebar-icon {
-  background: rgba(121,208,234, 0.13);
+  background: rgba(var(--studio-accent-rgb), 0.13);
 }
 
 .sidebar-nav-label {
-  color: #d7e7ec;
+  color: var(--studio-ink-soft);
   font-size: 0.82rem;
   font-weight: 650;
   line-height: 1.45;
@@ -679,7 +682,7 @@ watch(
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #1b6482;
+  background: var(--studio-accent-fill);
   padding: 0 0.35rem;
   color: #f7fbfc;
   font-size: 10px;
@@ -761,7 +764,7 @@ watch(
 }
 
 .sidebar-utils :deep(.theme-toggle svg) {
-  color: #d7e7ec !important;
+  color: var(--studio-ink-soft) !important;
 }
 
 .sidebar-utils :deep(button) {
@@ -784,17 +787,17 @@ watch(
 }
 
 .sidebar-utils :deep(.flex.items-center.gap-1 > button.bg-teal-500) {
-  background: rgba(121,208,234, 0.18) !important;
-  color: #bce9f6 !important;
+  background: rgba(var(--studio-accent-rgb), 0.18) !important;
+  color: var(--studio-accent-ink) !important;
 }
 
 .sidebar-reconnect {
   min-height: 1.75rem;
-  color: #9ce0f3;
+  color: var(--studio-accent-strong);
 }
 
 .sidebar-reconnect:hover {
-  background: rgba(121,208,234, 0.12);
+  background: rgba(var(--studio-accent-rgb), 0.12);
 }
 
 .sidebar-link {
@@ -808,12 +811,12 @@ watch(
 }
 
 .sidebar-link-danger:hover {
-  background: rgba(121,208,234, 0.12);
-  color: #bce9f6;
+  background: rgba(var(--studio-accent-rgb), 0.12);
+  color: var(--studio-accent-ink);
 }
 
 .sidebar-link :deep(svg) {
-  color: #b6d0da !important;
+  color: var(--studio-muted) !important;
 }
 
 .sidebar-help :deep(button) {
@@ -822,7 +825,7 @@ watch(
   border-color: transparent !important;
   border-radius: 10px !important;
   background: transparent !important;
-  color: #b6d0da !important;
+  color: var(--studio-muted) !important;
 }
 
 .sidebar-help :deep(button:hover) {
@@ -830,7 +833,7 @@ watch(
 }
 
 .sidebar-help :deep(button svg) {
-  color: #b6d0da !important;
+  color: var(--studio-muted) !important;
 }
 
 .sidebar-help :deep(.help-menu),
@@ -890,12 +893,12 @@ html:not(.dark) .app-sidebar {
 
 html:not(.dark) .sidebar-ambient {
   background:
-    radial-gradient(230px 220px at 0% 0%, rgba(121,208,234, 0.18), transparent 72%),
-    radial-gradient(240px 260px at 100% 100%, rgba(118,217,195, 0.17), transparent 72%);
+    radial-gradient(230px 220px at 0% 0%, rgba(var(--studio-accent-rgb), 0.18), transparent 72%),
+    radial-gradient(240px 260px at 100% 100%, rgba(var(--studio-pine-rgb), 0.17), transparent 72%);
 }
 
 html:not(.dark) .sidebar-logo {
-  box-shadow: 0 12px 24px -16px rgba(121,208,234, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: 0 12px 24px -16px rgba(var(--studio-accent-rgb), 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 html:not(.dark) .sidebar-status-icon {
@@ -908,12 +911,12 @@ html:not(.dark) .sidebar-current {
 }
 
 html:not(.dark) .sidebar-nav-item:hover {
-  background: rgba(173,91,78, 0.065);
+  background: rgba(var(--studio-plum-rgb), 0.065);
 }
 
 html:not(.dark) .sidebar-nav-active,
 html:not(.dark) .sidebar-nav-active:hover {
-  border-color: rgba(173,91,78, 0.18);
+  border-color: rgba(var(--studio-plum-rgb), 0.18);
   background: var(--studio-sidebar-raised);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 26px -22px rgba(20,44,58, 0.42);
 }
@@ -927,7 +930,7 @@ html:not(.dark) .sidebar-icon {
 }
 
 html:not(.dark) .sidebar-nav-item:hover .sidebar-icon {
-  background: rgba(173,91,78, 0.09);
+  background: rgba(var(--studio-plum-rgb), 0.09);
 }
 
 html:not(.dark) .sidebar-nav-active .sidebar-icon {
@@ -952,8 +955,8 @@ html:not(.dark) .sidebar-nav-item :deep(.dark\:text-slate-500) {
 }
 
 html:not(.dark) .sidebar-avatar {
-  border: 1px solid rgba(173,91,78, 0.16);
-  background: linear-gradient(145deg, #d7e7ec, #c1d8e2);
+  border: 1px solid rgba(var(--studio-plum-rgb), 0.16);
+  background: linear-gradient(145deg, var(--studio-ink-soft), #c1d8e2);
   color: #2e586a;
 }
 
@@ -962,7 +965,7 @@ html:not(.dark) .sidebar-utils {
 }
 
 html:not(.dark) .sidebar-utils :deep(.theme-toggle:hover) {
-  background: rgba(173,91,78, 0.08);
+  background: rgba(var(--studio-plum-rgb), 0.08);
 }
 
 html:not(.dark) .sidebar-utils :deep(.theme-toggle svg) {
@@ -970,7 +973,7 @@ html:not(.dark) .sidebar-utils :deep(.theme-toggle svg) {
 }
 
 html:not(.dark) .sidebar-utils :deep(.flex.items-center.gap-1 > button:hover) {
-  background: rgba(173,91,78, 0.08) !important;
+  background: rgba(var(--studio-plum-rgb), 0.08) !important;
   color: var(--studio-sidebar-ink) !important;
 }
 
@@ -988,7 +991,7 @@ html:not(.dark) .sidebar-reconnect:hover {
 }
 
 html:not(.dark) .sidebar-link:hover {
-  background: rgba(173,91,78, 0.07);
+  background: rgba(var(--studio-plum-rgb), 0.07);
   color: var(--studio-sidebar-ink);
 }
 
@@ -1006,7 +1009,7 @@ html:not(.dark) .sidebar-link-danger:hover :deep(svg) {
 }
 
 html:not(.dark) .sidebar-help :deep(button:hover) {
-  background: rgba(173,91,78, 0.08) !important;
+  background: rgba(var(--studio-plum-rgb), 0.08) !important;
 }
 
 html:not(.dark) .sidebar-help :deep(button),

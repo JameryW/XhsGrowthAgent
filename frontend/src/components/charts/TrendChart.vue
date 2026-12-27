@@ -6,7 +6,7 @@ import { use } from 'echarts/core'
 import { LineChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
-import { useChartTheme } from '@/composables/useChartTheme'
+import { cssColor, cssRgba, useChartTheme } from '@/composables/useChartTheme'
 
 // Register ECharts modules
 use([LineChart, GridComponent, TooltipComponent, CanvasRenderer])
@@ -33,11 +33,14 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 // Cinnabar / pine / aubergine — matches the warm studio canvas.
-const neonColors = {
-  pink: { main: '#1d6a8a', gradient: ['rgba(121,208,234,0.2)', 'rgba(121,208,234,0)'] },
-  cyan: { main: '#247a6d', gradient: ['rgba(55,170,148,0.2)', 'rgba(55,170,148,0)'] },
-  purple: { main: '#ad5b4e', gradient: ['rgba(173,91,78,0.18)', 'rgba(173,91,78,0)'] },
-}
+const neonColors = computed(() => {
+  void theme.value
+  return {
+    pink: { main: cssColor('--studio-accent', '#1d6a8a'), gradient: [cssRgba('--studio-accent-rgb', 0.2, '29,106,138'), cssRgba('--studio-accent-rgb', 0, '29,106,138')] },
+    cyan: { main: cssColor('--studio-pine', '#247a6d'), gradient: [cssRgba('--studio-pine-rgb', 0.2, '36,122,109'), cssRgba('--studio-pine-rgb', 0, '36,122,109')] },
+    purple: { main: cssColor('--studio-plum', '#ad5b4e'), gradient: [cssRgba('--studio-plum-rgb', 0.18, '173,91,78'), cssRgba('--studio-plum-rgb', 0, '173,91,78')] },
+  }
+})
 
 // Static variant → border-class map. Interpolated classes like
 // `border-${variant}-200/30` are invisible to Tailwind's content scan and get
@@ -58,7 +61,7 @@ const chartDescription = computed(() => {
 const isCompact = computed(() => props.height < 140)
 
 const chartOption = computed(() => {
-  const colors = neonColors[props.variant]
+  const colors = neonColors.value[props.variant]
   const th = theme.value
 
   return {

@@ -2,8 +2,33 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
+export type PaletteId = 'harbor' | 'cedar' | 'camellia' | 'nocturne'
 
 const STORAGE_KEY = 'xhs-theme-mode'
+const PALETTE_KEY = 'xhs-palette'
+export const PALETTE_PRESETS: ReadonlyArray<{
+  id: PaletteId
+  labelKey: string
+  descKey: string
+  swatches: [string, string, string, string]
+  meta: { light: string; dark: string }
+}> = [
+  { id: 'harbor', labelKey: 'palette.harbor', descKey: 'palette.harborDesc', swatches: ['#f5f7f4', '#1d6a8a', '#f1c56f', '#132b3a'], meta: { light: '#f5f7f4', dark: '#132b3a' } },
+  { id: 'cedar', labelKey: 'palette.cedar', descKey: 'palette.cedarDesc', swatches: ['#f4f7f3', '#236a54', '#e9a065', '#102720'], meta: { light: '#f4f7f3', dark: '#102720' } },
+  { id: 'camellia', labelKey: 'palette.camellia', descKey: 'palette.camelliaDesc', swatches: ['#fbf5f2', '#b13b4b', '#e0b46f', '#2a1821'], meta: { light: '#fbf5f2', dark: '#2a1821' } },
+  { id: 'nocturne', labelKey: 'palette.nocturne', descKey: 'palette.nocturneDesc', swatches: ['#f4f6f7', '#1f5f63', '#e8b86b', '#152124'], meta: { light: '#f4f6f7', dark: '#152124' } },
+]
+
+function readStoredPalette(): PaletteId {
+  if (typeof window === 'undefined') return 'harbor'
+  try {
+    const stored = window.localStorage.getItem(PALETTE_KEY)
+    if (PALETTE_PRESETS.some((preset) => preset.id === stored)) return stored as PaletteId
+  } catch {
+    // Keep the default palette when storage is unavailable.
+  }
+  return 'harbor'
+}
 
 function readStoredMode(): ThemeMode {
   if (typeof window === 'undefined') return 'system'
@@ -26,6 +51,7 @@ function prefersDark(): boolean {
 
 export const useThemeStore = defineStore('theme', () => {
   const mode = ref<ThemeMode>(readStoredMode())
+  const palette = ref<PaletteId>(readStoredPalette())
   const systemPrefersDark = ref(prefersDark())
   let mediaQuery: MediaQueryList | null = null
   let initialized = false
@@ -75,8 +101,10 @@ export const useThemeStore = defineStore('theme', () => {
     const root = document.documentElement
     root.classList.toggle('dark', isDark.value)
     root.dataset.theme = isDark.value ? 'dark' : 'light'
+    root.dataset.palette = palette.value
     root.style.colorScheme = isDark.value ? 'dark' : 'light'
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark.value ? '#132b3a' : '#f5f7f4')
+    const preset = PALETTE_PRESETS.find((item) => item.id === palette.value) ?? PALETTE_PRESETS[0]
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark.value ? preset.meta.dark : preset.meta.light)
   }
 
   const handleSystemThemeChange = (event: MediaQueryListEvent) => {
@@ -139,6 +167,17 @@ export const useThemeStore = defineStore('theme', () => {
     setMode(MODE_CYCLE[mode.value])
   }
 
+  function setPalette(next: PaletteId) {
+    if (!PALETTE_PRESETS.some((item) => item.id === next)) return
+    palette.value = next
+    try {
+      window.localStorage.setItem(PALETTE_KEY, next)
+    } catch {
+      // Keep the in-memory palette when storage is unavailable.
+    }
+    applyTheme(true)
+  }
+
   /** Home routes (public Showcase + signed-in Start) only offer dark/light
    *  and default to dark. An unresolved "system" preference is promoted to
    *  an explicit dark choice; explicit light/dark selections are preserved. */
@@ -146,5 +185,5 @@ export const useThemeStore = defineStore('theme', () => {
     if (mode.value === 'system') setMode('dark')
   }
 
-  return { mode, systemPrefersDark, isDark, init, dispose, setMode, toggle, ensureHomeTheme }
+  return { mode, palette, systemPrefersDark, isDark, init, dispose, setMode, toggle, setPalette, ensureHomeTheme }
 })
