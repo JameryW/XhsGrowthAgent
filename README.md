@@ -446,6 +446,7 @@ Further guides:
 - [Deployment](./docs/deployment.md)
 - [Execution plane: leases, takeover, boundary](./docs/execution-plane.md)
 - [Agent OS upgrade: gap analysis and roadmap](./docs/agent-os-upgrade-2026q4.md)
+- [AI-Era Personal Growth Engine: architecture upgrade roadmap (ZH)](./docs/personal-growth-engine-roadmap.md)
 - [Hy-memory integration](./docs/hy-memory.md)
 - [Configuration](./docs/configuration.md)
 - [API reference](./docs/api-reference.md)

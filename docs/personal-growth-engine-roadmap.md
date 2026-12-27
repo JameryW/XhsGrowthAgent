@@ -1,0 +1,417 @@
+# 从「小红书增长引擎」到「AI 时代个人增长引擎」架构升级路线图
+
+> **文档定位**：本文档是基于本仓库现有代码与架构记录（`CONTEXT.md`、`docs/agent-os-upgrade-2026q4.md`、`docs/creator-agent.md`、`docs/planning.md`、`docs/outcome-learning.md`、`docs/publish-action-protocol.md` 及 ADR-0001 至 ADR-0007）撰写的演进路线图。
+>
+> **引用规范**：遵循 `docs/planning.md` 与 `docs/outcome-learning.md` 的防腐烂约定，本文仅引用**模块路径与符号名**，不发布易漂移的行号锚点。
+
+---
+
+## 0. 执行摘要与核心判断
+
+### 0.1 升级本质
+
+这次升级不是「把小红书自动化工具改成多平台群发器」，而是把当前「**平台绑定的内容生产工作流**」升维为以个人长期判断力与认知主权为核心的 **AI 时代个人增长操作系统（Personal Growth OS）**：
+
+- **从平台流量思维 → 个人复利思维**：账号只是可插拔的分发与观测终端；真正跨周期沉淀的是个人的认知主张、证据图谱、表达风格、读者关系与目标进度。
+- **从一次性提示词生产 → 持续演化飞轮**：把「日常捕获 → 认知蒸馏 → 一思多端原生表达 → 读者关系与数字分身 → 多目标复利归因」串联成可恢复、可审计、可人工掌舵的长期闭环。
+- **从单一工具集 → 开放生态内核**：对内坚守确定性 Agent OS 边界，对外通过标准化 `ChannelAdapter` SPI 与双向 MCP 网关接入个人工作流、知识库与多终端助手。
+
+### 0.2 现状资产盘点（本仓库的高起点）
+
+本仓库已经具备两块业内稀缺的硬核底座，无需推倒重来：
+
+| 已有底座 | 代表模块与文档 | 已有核心能力 |
+| --- | --- | --- |
+| **确定性 Agent OS 内核** | `docs/agent-os-upgrade-2026q4.md`、`docs/execution-plane.md`、`docs/publish-action-protocol.md`、`backend/state/`、`backend/context/`、`backend/tools/runtime/`、`backend/harness/` | LangGraph checkpoint 状态权威、执行租约与接管边界、五实体（`Task` / `Run` / `Step` / `Attempt` / `Effect`）、六态 `EffectLedger` 与互动幂等账本 `engagement_effects`、`ToolGateway` 与 `audit_tool_catalogue` 静态防漏网、`ContextCompiler`（L0–L5 分层与 provenance 信任加权）、`Memory Promotion Pipeline`、`Outcome Learning` 弱标签闭环 |
+| **平台无关的 Creator Agent 决策核心** | `CONTEXT.md`、`docs/creator-agent.md`、`backend/creator_agent/`、ADR-0001 至 ADR-0006 | `creator_id`、`CreatorModel` append-only revision 快照、`EvidenceGraph` 只读溯源投影、`RelationshipMemory`、`LearningSignal` 与人工审阅闸门、`ActionIntent` → `ActionResolution` → `ActionExecutionReceipt` 协议、只读 `EvidenceProposal` |
+| **多端交互与设计系统** | `frontend/src/`、`backend/cli/`、`backend/omp/extensions/`、`backend/api/routes/` | Atelier 设计系统（通透中性底与精炼点缀、四套配色、明暗双模、中英双语）、公开 Showcase / Workflow Replay、`omp` 终端扩展（自由创作 TUI）、CLI 与 FastAPI 统一响应包络 |
+
+### 0.3 升级后的核心飞轮公式
+
+```text
+个人增长复利 =
+  认知输入与实践沉淀（Capture Lake）
+  × 个人判断主权（PersonalModel）
+  × 一思多端原生表达（CanonicalAsset -> Channels）
+  × 读者关系与受控数字分身（RelationshipMemory & Digital Twin）
+  × 多目标复利归因（Personal Growth Scorecard）
+```
+
+### 0.4 四条不可退让的架构红线（继承 ADR-0001 至 ADR-0007）
+
+1. **确定性内核边界不变**：LangGraph checkpoint 与 artifact store 是恢复与状态的唯一权威，`EventStore` 永远仅作 telemetry（ADR-0007）。不重写执行引擎，不盲目引入 Temporal 等重型外部编排器。
+2. **外部副作用零裸奔**：所有跨平台发布、互动触达、日程/邮件/第三方系统写入，必须经由 `ToolGateway` + 统一 `EffectLedger` + 确定性策略判定（`decide_publish_eligibility` 等泛化合规判定器）+ 显式人工确认闸门（ADR-0004）。
+3. **个人判断主权不可被流量算法劫持**：任何平台指标、读者反馈、外部捕获材料只能生成只读 `EvidenceProposal` 或 `LearningSignal`，绝不允许静默改写 `PersonalModel`（ADR-0001、ADR-0002、ADR-0005、ADR-0006）。
+4. **渐进演进、小红书零退化**：小红书作为 **First-Class Reference Channel（一等基准渠道）**，在升级全过程中完整保留既有工作流、合规基线、公开 Showcase 与 Replay 能力。
+
+---
+
+## 1. 现状差距审计：单平台工具的五大架构天花板
+
+| 维度 | 现状（模块证据） | 天花板问题 | 目标形态 |
+| --- | --- | --- | --- |
+| **1. 主体与渠道耦合** | `CONTEXT.md` 已定义 `creator_id`，但 `backend/db/accounts.py`、`backend/api/routes/`、前端 `AccountScopeBar.vue` 仍以小红书 `account_id` 为主作用域 | 换平台、开新号或个人跨平台复盘时，无法以「人」为中心汇聚资产与判断 | 以 `PersonalIdentity (person_id)` 为一等主体，1 对多挂载 `ChannelBinding (channel_id, platform, scope)`，无缝兼容现有 `XhsAccount` |
+| **2. 缺上游认知沉淀环** | 当前入口仅限 `trend`、`brief`、`free`（`backend/state/modes.py`） | 缺少日常阅读、项目实践、会议对话、灵光乍现的持续捕获与蒸馏，内容仍偏「追热点」而非「表达真实思考」 | 建立统一的 Capture Inbox 与 Knowledge Lake，输出可溯源的 `CaptureItem`、知识卡片与只读 `EvidenceProposal` |
+| **3. 单渠道硬编码** | `backend/tools/xhs/`、`backend/services/xhs_credentials.py`、`backend/services/creator_stats/`、`backend/services/compliance/` 与小红书耦合；无开放 MCP 网关 | 新增一个平台需要复制凭据、合规、统计、发布与重试逻辑，无法「一思多端」原生表达 | 抽离 `backend/channels/` 的 `ChannelAdapter` SPI 与 `backend/services/credentials/`；建立 `CanonicalAsset` 派生图与双向 MCP 协议网关 |
+| **4. Agent OS 治理层偏薄** | `docs/agent-os-upgrade-2026q4.md` 已记录无跨任务调度与配额治理（`post_scheduler` 仍为 stub）；`docs/planning.md` 指出 `Goal` 尚未贯通全部 `_run_graph_and_persist` 调用点；`backend/models/router.py` 缺少阶段/预算矩阵执行，`backend/models/recovery_policy.py` 的降级/升级动作仍偏观测 | 无法安全承载定时发布、周期复盘、多渠道并发改写、渠道冷却窗与 LLM 成本硬上限 | 引入轻量确定性调度与配额层 `backend/scheduler/`；收口 `Goal` 与有序 `Plan` 校验器；上线 `Model Gateway v2`（`Stage × Risk × Budget`） |
+| **5. 学习闭环与驾驶舱错配** | `docs/outcome-learning.md` 弱标签仅覆盖小红书 5 项互动指标；`/api/creator-agent` 已非常完整，但前端缺少对应的个人大脑与关系驾驶舱 | 「只看爆款互动」会诱导迎合算法而非个人长期复利；决策核与关系记忆处于「API 就绪、界面缺席」状态 | 升级四维 **Personal Growth Scorecard**，并在前端以 Atelier 语言上线 `/brain`、`/audience` 与 `Today / Personal Pulse` |
+
+---
+
+## 2. 目标全景架构：六平面个人增长引擎
+
+```mermaid
+flowchart TD
+  subgraph P6["Plane 6 · 全场景个人增长驾驶舱 (Multi-Surface Cockpit)"]
+    WEB["Web Cockpit (Atelier UI): Today / Brain / Studio / Audience / Analytics"]
+    TUI["omp TUI / CLI / 移动端快捷捕获"]
+    EXT_AI["外部 AI 客户端 (IDE / 助手 via MCP Server)"]
+  end
+
+  subgraph P2["Plane 2 · 增长四环飞轮与规划层 (Growth Flywheel & Planning)"]
+    LOOPA["Loop A · 认知沉淀环 (Capture -> Distill -> Proposal)"]
+    LOOPB["Loop B · 一思多端环 (CanonicalAsset -> Adapt -> Review -> Publish)"]
+    LOOPC["Loop C · 关系复利环 (RelationshipMemory -> Digital Twin -> Intent)"]
+    LOOPD["Loop D · 周期复盘环 (Outcomes -> Review -> LearningSignal)"]
+    PLAN["Goal 编译器 + 有序 DAG Plan + PlanVerifier"]
+  end
+
+  subgraph P1["Plane 1 · 个人主权认知核 (Sovereign Personal Core)"]
+    ID["PersonalIdentity (person_id) + ChannelBinding (1:N)"]
+    PM["PersonalModel (append-only revisions, OKR, 技能树, 判断政策)"]
+    EG["EvidenceGraph + Capture Inbox + Knowledge Lake"]
+    MEM["Memory Promotion Pipeline + hy-memory"]
+  end
+
+  subgraph P3["Plane 3 · 全渠道插件协议与开放生态 (Channel SPI & MCP)"]
+    SPI["ChannelAdapter SPI (Tier 0 小红书 / Tier 1 自有阵地与图文 / Tier 2 音视频与知识库)"]
+    CRED["ChannelCredential (机制 x 策略 scope，零全局静默回退)"]
+    MCP["双向 MCP 网关 (Server 暴露只读与 Intent / Client 降权接入外部源)"]
+  end
+
+  subgraph P4["Plane 4 · 确定性执行与可信内核 (Execution & Trust Kernel)"]
+    LG["LangGraph Checkpoint + Artifact Store (唯一恢复权威)"]
+    GW["ToolGateway + audit_tool_catalogue 静态门禁"]
+    LEDGER["泛化 EffectLedger (六态机 + Reconciler SPI)"]
+    SCHED["轻量确定性调度与配额层 (队列 / 冷却 / 成本与触达上限)"]
+    MGW["Model Gateway v2 (Stage x Risk x Budget + Recovery 执行)"]
+    ARCH["数据主权 (Portable Archive 导出 + 彻底清除 erasure)"]
+  end
+
+  subgraph P5["Plane 5 · 多目标评测与复合学习 (Evaluation & Learning)"]
+    SCORE["四维 Personal Growth Scorecard"]
+    EVAL["Voice Fidelity / Grounding / 原生度 / 合规离线门禁"]
+    AH["受控 Adaptive Harness (A/B 门禁后开启)"]
+  end
+
+  P6 --> P2
+  EXT_AI --> MCP
+  P2 --> P1
+  P2 --> P3
+  P2 --> P4
+  P3 --> P4
+  P4 --> P5
+  P5 -->|"只读 EvidenceProposal / LearningSignal (须人工审阅)"| P1
+  LOOPD -->|"周/月复盘报告"| P6
+```
+
+### Plane 1 · Sovereign Personal Core（个人主权认知核）
+
+- **主体与渠道解耦**：新增 `PersonalIdentity (person_id)` 作为全局数据归属根实体，通过 `ChannelBinding (channel_id, platform, account_ref, scope)` 关联 1 到 N 个外部账号或自有阵地。既有小红书 `XhsAccount` 平滑映射为 `platform = "xhs"` 的基准绑定，外部接口仍兼容旧 `account_id` 查询参数。
+- **`PersonalModel`（`CreatorModel` 的超集演进）**：在保留 `identity_summary`、`domains`、`preferences`、`knowledge`、`policies`、`evidence` 及 append-only revision 机制（`backend/creator_agent/revisions.py`、`backend/creator_agent/model_store.py`）的前提下，增补：
+  - `values_and_boundaries`：个人价值观、长期不妥协边界、表达禁忌与风险红线；
+  - `growth_goals`：阶段性 OKR、目标读者画像、每周/每月创作与复盘节奏；
+  - `skill_graph`：核心能力树、代表作索引与主动标注的认知盲区。
+- **Capture Inbox & Knowledge Lake**：统一接收来自 Web、CLI、`omp` TUI、MCP Client、RSS、本地 Markdown/Obsidian 的输入，归一化为 `CaptureItem`（原文引用、来源类型、时间、隐私级别、标签）。进入 `ContextCompiler`（`backend/context/compiler.py`）时强制携带 `trust_class`、`source_version` 与 `ttl_seconds`，再经 `Memory Promotion Pipeline`（`backend/memory/promotion.py`）或只读 `EvidenceProposal`（`backend/creator_agent/proposals.py`）等待人工晋升。
+
+### Plane 2 · Growth Flywheel & Planning Plane（增长四环飞轮与规划层）
+
+- **Loop A · 认知沉淀环**：`CaptureItem` → 结构化蒸馏（提取观点、反例、金句、可复用框架、证据链）→ 知识卡片与待审 `EvidenceProposal`。
+- **Loop B · 一思多端环**：基于知识卡片或主题目标生成平台无关的 **`CanonicalAsset`（思想母本）** → 经 `ChannelAdapter.adapt_preview` 派生多渠道原生版本（标题结构、篇幅节奏、视觉方案、标签、CTA 各不相同）→ 统一人工审核闸门 → 按渠道策略发布。
+- **Loop C · 关系复利环**：跨渠道汇聚 `AudienceMember` 与 `RelationshipMemory` → 面向高意图读者提供受控 **Digital Twin（个人判断分身）** 的问答、选题/方案推荐与决策辅助；凡涉及外发回复、咨询预约、合作推进等副作用，均生成 `pending_confirmation` 状态的 `ActionIntent`，严禁绕过确认直连外发。
+- **Loop D · 周期复盘环**：聚合跨渠道结果、目标达成度、`DecisionDataset` 反馈与人工改稿差异（`port_learning`）→ 生成每周/每月《个人增长复盘简报》→ 产出待审 `LearningSignal` 与下周期选题建议，回流 Loop A。
+- **规划引擎演进（对齐 `docs/planning.md`）**：
+  - 将 `Goal`（`backend/state/goal.py`）收口到全部 `_run_graph_and_persist` 入口，成为每次 run 的唯一意图来源；
+  - 为 `Plan`（`backend/graph/plan.py`）增加显式步骤依赖（有向无环顺序），先于任何动态规划探索落地；
+  - 落地 `PlanVerifier`，以**可达性 + `TAKEOVER_HAZARDS` + 强制保留 `NEEDS_HUMAN` 发布闸门**作为静态校验红线。
+
+### Plane 3 · Channel SPI & Open Ecosystem Plane（全渠道插件协议与 MCP 生态层）
+
+- **`backend/channels/` 插件抽象层**：定义统一的 `ChannelAdapter` SPI（见 §3.2），包含 6 个标准契约方法与 1 个可选互动契约：
+  1. `read_signals`（趋势、热点、受众提问或自有站点搜索信号）
+  2. `adapt_preview`（从 `CanonicalAsset` 派生渠道原生草稿与视觉规格预览）
+  3. `check_compliance`（调用平台专属合规规则与通用 `lexicon` / 披露判定）
+  4. `publish_asset`（经 `ToolGateway` 与 `EffectLedger` 执行发布）
+  5. `sync_metrics`（拉取平台表现指标并归一为标准度量模型）
+  6. `reconcile_effect`（对 `UNKNOWN` 副作用执行对账确认）
+  7. `engage`（可选：评论回复 / 私信 / 邮件回复，遵循独立触达预算与人工确认）
+- **凭据与权限泛化**：将 `backend/services/xhs_credentials.py` 演进为 `backend/services/credentials/`，引入通用 `ChannelCredential` 与显式「机制 × 策略」scope（如 `channel:read`、`channel:write`、`channel:outreach`），严格继承「单渠道凭据失效绝不静默回退到全局凭据」铁律。
+- **渠道演进梯度**：
+  - **Tier 0（基准渠道）**：小红书适配器（零退化封装现有 `backend/tools/xhs/`、`backend/services/creator_stats/`、`backend/services/compliance/`）。
+  - **Tier 1（高杠杆与自有阵地优先）**：自有阵地（个人博客 / Markdown / Git 静态站 / Newsletter，规避单平台封号风险）、公众号图文草稿箱、即刻 / X 等短洞察渠道。
+  - **Tier 2（多模态与知识双向同步）**：播客/短视频口播稿与分镜包、Notion / Obsidian / GitHub 双向知识捕获与归档适配器。
+- **双向 MCP 协议网关（基于 `backend/tools/runtime/`）**：
+  - **MCP Server（对外）**：暴露只读认知检索、知识卡片/母本草稿查询、决策建议调用，以及受控的 `CaptureItem` / `ActionIntent` 提交工具（只入待审队列，不直接触发外部写操作），让 IDE、`omp` TUI、移动端语音/对话助手共享同一个个人增长大脑。
+  - **MCP Client（对内）**：以插件形式接入外部搜索、RSS、笔记软件、日历与 CRM；所有外部返回强制标记 `trust_class = external_document` 与 `verified = False`，所有工具必须通过 `audit_tool_catalogue` 静态登记门禁。
+
+### Plane 4 · Deterministic Execution & Trust Kernel（确定性执行与可信内核）
+
+- **泛化 `EffectLedger`**：将现有 publish 六态机（`backend/state/effects.py`）与互动账本（`backend/db/engagement_effects.py`）的语义收拢至统一键空间：
+  `(person_id, channel_id, effect_kind, idempotency_key)`，保持 `PREPARED → IN_FLIGHT → CONFIRMED / FAILED / UNKNOWN ↔ RECONCILING` 转换规则与 `Reconciler SPI` 一致。
+- **轻量确定性调度与配额层（`backend/scheduler/`）**：替换现有的 `post_scheduler` stub，提供：
+  - 基于持久化任务表的定时发布队列、周期性认知简报与周/月复盘触发器；
+  - 租约互斥（复用 `backend/db/execution_leases.py` 语义，避免双执行）；
+  - 渠道冷却窗、每日主动触达上限、并发任务数与每日 LLM 预算硬上限（触顶自动降级或暂停上报，绝不静默超支）。
+- **受控 Artifact 级并行子图**：严格以 `backend/services/node_latency.py` 实测数据为开闸依据。在「一思多端」改写阶段，各渠道子图**只读共享** `CanonicalAsset`，**写隔离**到各自的渠道 Artifact 命名空间，从根本上避免 LangGraph state 并发写冲突。
+- **Model Gateway v2**：扩展 `backend/models/router.py` 为 `Stage × Risk × Budget` 路由矩阵（如：日常捕获蒸馏用低成本快速模型，核心母本与高风险判断用强推理模型），并将 `backend/models/recovery_policy.py` 中已定义的 `DEGRADE_MODEL` / `ESCALATE_MODEL` 决策正式接入执行路径。
+- **数据主权与可迁移性**：扩展 `backend/db/erasure.py`，同时提供两项个人主权底线能力：
+  - **一键导出 `Portable Personal Archive`**：Markdown 知识库 + JSONL 决策/指标/捕获流水 + `PersonalModel` 完整 Revision 快照 + 媒体清单；
+  - **分级彻底清除**：支持按单个 `channel_id` 解绑清理，或按 `person_id` 全量擦除（含外部可选 `hy-memory` 存储，沿用现有 `complete=false` 诚实报告语义）。
+
+### Plane 5 · Multi-Objective Evaluation & Compounding Learning Plane（多目标评测与复合学习层）
+
+将单一平台互动指标升级为四维 **Personal Growth Scorecard**：
+
+| 维度 | 核心指标 | 数据来源 | 防止的偏差 |
+| --- | --- | --- | --- |
+| **认知复利** | 原创主张新增数、带证据支撑主张占比、输出反哺 `PersonalModel` 修订数 | `EvidenceGraph`、`PersonalModel` revision 历史、`CaptureItem` | 防止退化为只会洗稿/搬运的流量机器 |
+| **跨平台传播** | 各渠道归一化曝光、深度完读/收藏/转发比、跨渠道往自有阵地导流数 | 各 `ChannelAdapter.sync_metrics` | 防止单渠道算法波动误导长期方向 |
+| **关系与信任** | 高意图评论/提问数、`DecisionDataset` 采纳与满意率、老读者复访深度 | `RelationshipMemory`、`UserFeedback`、`DecisionDataset` | 防止唯阅读量论、忽视真实信任积累 |
+| **个人杠杆与回报** | 单位内容人工耗时、人工改稿 span 压缩趋势（`port_learning`）、单位成果 LLM 成本、商单/咨询/产品转化归因 | `EventStore` 耗时/成本、`port_learning`、人工标记转化事件 | 防止投入产出失衡与无意义自动化堆砌 |
+
+**评测与 Adaptive Harness 护栏**：复用 `scripts/benchmarks/harness_benchmarks.py` 与 `scripts/eval/run_gate.py`，补充四类离线评测语料：个人声音保真度（Voice Fidelity）、事实与证据溯源率（Grounding）、跨平台原生度（Native Fit）、合规零漏检（Safety/Compliance）。只有当离线回归基线稳定且达到样本阈值时，才按 A/B 门禁逐步启用 Adaptive Harness 参数调优。
+
+### Plane 6 · Multi-Surface Personal Cockpit（全场景个人增长驾驶舱）
+
+延续当前 **Atelier 设计系统**（通透中性底 + 精炼点缀 + 4 套配色 + 明暗双模 + 中英双语 + Harbor Glyphs），以渐进路由演进完成驾驶舱升级：
+
+| 现有路由 / 入口 | 目标视图定位 | 核心功能与增量价值 |
+| --- | --- | --- |
+| `/start` | **Today / Personal Pulse** | 今日目标与 OKR 进度、Capture Inbox 快速收集条、待审 `EvidenceProposal` / `LearningSignal` / 草稿提醒、一键启动创作 |
+| 新增 `/brain` | **Identity & Brain** | `PersonalModel` revision 编辑与历史对比（激活现有 `/api/creator-agent`）、`EvidenceGraph` 溯源浏览、知识卡片库与晋升审阅队列 |
+| `/dashboard` & `/review` | **Multi-Channel Studio & Review** | 围绕 `CanonicalAsset` 展示多渠道原生派生并排预览、渠道差异检查、合规判定清单与统一人工发布闸门 |
+| 新增 `/audience` | **Audience & Digital Twin** | `RelationshipMemory` 档案、`DecisionDataset` 回放、受控 Digital Twin 沙盒问答、待确认 `ActionIntent` 与执行收据 |
+| `/analytics` & `/evaluation` | **Compounding Analytics & Review** | 四维 Personal Growth Scorecard、跨渠道对比、人工改稿收敛曲线、每周/每月自动化复盘报告 |
+| `/settings` | **Channels & Governance** | 升级为 `PersonalIdentity` 与多渠道 `ChannelBinding` 管理、凭据/范围健康态、调度队列、预算与触达配额、数据导出/清除、MCP 接入管理 |
+| `/tui`（`omp`）、CLI、MCP Server | **轻量高频入口** | 专注快速认知捕获、终端自由创作与外部 AI 助手调用，与 Web Cockpit 共享同一内核与权限 boundary |
+| `/` 与 `/replay/:publicId` | **Public Portfolio & Proof** | 保留公开 Showcase 与 Replay，后续可扩展为个人公开认知橱窗与「可验证的思考过程」名片 |
+
+---
+
+## 3. 核心领域模型与协议演进
+
+### 3.1 新旧实体映射与零破坏兼容策略
+
+| 现有实体 / 表 | 目标实体 | 演进与兼容策略 |
+| --- | --- | --- |
+| `XhsAccount`（`backend/db/accounts.py`） | `PersonalIdentity` + `ChannelBinding` | **增量新增**两张表并建立映射列；每个存量 `XhsAccount` 自动幂等生成/绑定默认 `person_id` 与 `platform="xhs"` 的 `ChannelBinding`；现有 `/api/accounts` 与 `account_id` 参数持续兼容 |
+| `CreatorModel`（`backend/creator_agent/models.py`） | `PersonalModel` | 保持表结构向后兼容，以 additive JSON 字段增补 `values_and_boundaries`、`growth_goals`、`skill_graph`；缺省值保证旧 revision 快照可读可回放 |
+| Workflow run（`backend/db/workflows.py`） | `CanonicalAsset` + `ChannelDistributionRun` | 保留现有小红书 workflow 线程模型；新增 `CanonicalAsset` 作为母本表，`ChannelDistributionRun` 记录母本到某个 `channel_id` 的派生运行与 `thread_id` 关联 |
+| `XhsCredential`（`backend/services/xhs_credentials.py`） | `ChannelCredential` | 抽离通用接口与 scope 解析器，保留 `xhs_credentials` 作为小红书适配器实现，绝不改变「账号不可用不回退全局」契约 |
+| `publish_id` 账本 + `engagement_effects` | 泛化 `EffectLedger` | 新增 `person_id`、`channel_id`、`effect_kind` 维度（默认回填 `xhs`），保留旧幂等键前缀与只读历史兼容 |
+| `evaluator_samples`（`docs/outcome-learning.md`） | 扩展多目标评分记录 | 保留既有 9 维质量与小红书 5 指标弱标签语义；新增独立 `growth_scorecard_snapshots` 存放四维跨渠道指标，不污染历史样本窗口 |
+
+### 3.2 核心协议草案（Python Protocol 风格）
+
+以下为目标 SPI 与核心母本模型的语义契约（实际落地时按 `docs/architecture-conventions.md` 分层拆分）：
+
+```python
+from typing import Literal, Protocol, Any
+
+ChannelPlatform = Literal[
+    "xhs", "own_site", "newsletter", "wechat_mp", "jike", "x", "podcast", "video", "notion", "obsidian"
+]
+
+class CanonicalAsset(Protocol):
+    """平台无关的思想母本，是「一思多端」的唯一内容源头。"""
+    asset_id: str
+    person_id: str
+    source_capture_ids: tuple[str, ...]
+    evidence_ids: tuple[str, ...]
+    model_revision: int
+    thesis: str                  # 核心主张（一句话）
+    structured_body: dict[str, Any]
+    visual_concepts: tuple[dict[str, Any], ...]
+    audience_intent: str         # 目标受众与阅读预期
+    sensitivity: Literal["public", "unlisted", "private"]
+    version: int
+
+class ChannelAdapter(Protocol):
+    """所有外部平台与自有阵地必须实现的统一插件协议。"""
+    platform: ChannelPlatform
+    capabilities: frozenset[str] # read / adapt / compliance / publish / sync / reconcile / engage
+
+    async def read_signals(self, binding_id: str, query: dict[str, Any]) -> list[dict[str, Any]]: ...
+    async def adapt_preview(self, asset: CanonicalAsset, binding_id: str, context: dict[str, Any]) -> dict[str, Any]: ...
+    async def check_compliance(self, draft: dict[str, Any], binding_id: str) -> dict[str, Any]: ...
+    async def publish_asset(self, draft: dict[str, Any], effect_key: str, binding_id: str) -> dict[str, Any]: ...
+    async def sync_metrics(self, binding_id: str, cursor: str | None) -> dict[str, Any]: ...
+    async def reconcile_effect(self, effect_key: str, binding_id: str) -> dict[str, Any]: ...
+```
+
+---
+
+## 4. 分阶段架构升级路线图（M0 → M4）
+
+### M0：主体解耦与内核归一化（激活既有资产）
+
+- **目标**：消除主体与单平台账号的硬耦合，收口 `Goal` 与通用 `EffectLedger` 键空间，并用最小前端界面激活已经完工的 `/api/creator-agent`。
+- **关键交付**：
+  - 后端：新增 `PersonalIdentity` 与 `ChannelBinding` 表及存量 `XhsAccount` 自动映射；`Goal.compile_initial_state` 逐步覆盖剩余 `_run_graph_and_persist` 调用点；`EffectLedger` 接口引入 `(person_id, channel_id, effect_kind, idempotency_key)` 维度。
+  - 前端：上线 `/brain` 首版（`PersonalModel` 只读/修订、`Model Revision` 历史、`LearningSignal` 与 `EvidenceProposal` 审阅队列），沿用 Atelier 设计系统。
+  - 文档：补齐 ADR-0008。
+- **涉及模块**：`backend/db/accounts.py`、`backend/creator_agent/`、`backend/state/goal.py`、`backend/state/effects.py`、`backend/api/routes/_wf_application.py`、`frontend/src/views/`（新增 `BrainView.vue`）、`frontend/src/router/`。
+- **验收门禁（Exit Gate）**：
+  - 存量小红书工作流、测试套件、公开 Showcase/Replay 零回归；
+  - `docs/planning.md` 中的 `_run_graph_and_persist` 入口已全部通过 `Goal` 编译或显式登记例外；
+  - 用户可在 Web 端完成一次「修改 `PersonalModel` → 生成新 revision → 审阅 `LearningSignal`」的完整闭环。
+- **本阶段不做**：不接新平台、不做定时调度器、不做 MCP 网关、不做并行子图。
+
+### M1：认知捕获与个人知识复利环
+
+- **目标**：把增长引擎的起点从「追外部热点」前移到「沉淀个人真实认知与实践」。
+- **关键交付**：
+  - 后端：建立 `CaptureItem` 模型、统一 Capture Inbox API、CLI / `omp` TUI 快速捕获命令；扩展 `PersonalModel`（`values_and_boundaries`、`growth_goals`、`skill_graph`）；打通 `CaptureItem` → 蒸馏任务 → 知识卡片 + 只读 `EvidenceProposal` 管道，所有外部材料在 `ContextCompiler` 中强制 `trust_class` 与 `ttl_seconds` 标注。
+  - 前端：`/start` 升级为 **Today / Personal Pulse**（今日目标、快捷捕获栏、待审提案入口、三模式创作启动器）。
+- **涉及模块**：`backend/creator_agent/models.py`、`backend/creator_agent/proposals.py`、`backend/memory/promotion.py`、`backend/context/compiler.py`、`backend/cli/`、`backend/omp/extensions/`、`frontend/src/views/Home.vue`、`frontend/src/views/BrainView.vue`。
+- **验收门禁（Exit Gate）**：
+  - 支持从 Web、CLI、TUI 三端录入 `CaptureItem` 并追溯到 `EvidenceProposal`；
+  - 未经人工确认的 `CaptureItem` 无法直接改写 `PersonalModel`（由单测强制断言）；
+  - `context_compiler_baseline.py` 漂移校验通过。
+- **本阶段不做**：不引入复杂向量图数据库、不做全网自动化爬取、不接第三方发帖副作用。
+
+### M2：渠道 SPI 插件化与「一思多端」原生创作
+
+- **目标**：从单平台小红书系统升级为可插拔的多渠道原生内容引擎，并建立自有阵地以对冲单平台风险。
+- **关键交付**：
+  - 架构与渠道：新建 `backend/channels/`（`ChannelAdapter` SPI + 注册表）；将现有小红书逻辑封装为 Tier 0 基准适配器；泛化 `backend/services/credentials/`；实现 `CanonicalAsset` 与 `ChannelDistributionRun`；交付首批 2–3 个高杠杆适配器（优先自有阵地 Markdown/Newsletter + 公众号草稿箱或即刻/X 之一）。
+  - 执行与调度：上线轻量确定性调度与配额层 `backend/scheduler/`（取代 `post_scheduler` stub），支持定时发布队列、渠道冷却窗与每日上限；在 `node_latency.py` 实测确认多渠道改写成为串行瓶颈后，启用只读母本 + 写隔离 Artifact 的并行改写子图；落地 `Plan` 有序 DAG 与 `PlanVerifier`。
+  - 前端：`/dashboard` 与 `/review` 升级支持 `CanonicalAsset` 多渠道派生预览、逐渠道合规检查与统一人工发布闸门；`/settings` 支持 `ChannelBinding` 管理。
+  - 文档：补齐 ADR-0009、ADR-0010、ADR-0011。
+- **涉及模块**：`backend/channels/`（新增）、`backend/scheduler/`（新增）、`backend/services/credentials/`（新增）、`backend/services/xhs_credentials.py`、`backend/tools/xhs/`、`backend/graph/plan.py`、`backend/services/node_latency.py`、`frontend/src/views/Review.vue`、`frontend/src/views/Dashboard.vue`、`frontend/src/views/Settings.vue`。
+- **验收门禁（Exit Gate）**：
+  - 一份 `CanonicalAsset` 可同时生成 ≥ 2 个渠道的原生派生稿并各自通过合规判定与人工审核；
+  - 模拟崩溃重试时，跨渠道 `EffectLedger` 与 `reconcile_effect` 零重复副作用；
+  - `test_catalogue_audit.py` 全绿，不存在未登记的外部写工具；
+  - 小红书基准渠道回归全绿。
+- **本阶段不做**：不接高风控自动化养号/群发私信、不做无审核全自动多平台群发。
+
+### M3：读者关系复利、个人数字分身与 MCP 开放生态
+
+- **目标**：把一次性公域流量沉淀为长期可信的读者关系，并把个人增长内核开放给个人全套 AI 工具链。
+- **关键交付**：
+  - 数字分身与关系：基于 `PersonalModel`、`EvidenceGraph` 与 `RelationshipMemory` 构建受控 **Digital Twin** 问答与决策接口（所有回答带证据溯源、不确定时诚实返回 `insufficient_evidence`）；所有外部触达/咨询/合作动作必须产生 `pending_confirmation` `ActionIntent`，确认后执行并落不可变 `ActionExecutionReceipt`。
+  - 开放生态：上线双向 MCP 网关 `backend/mcp/`（Server 暴露只读认知/草稿/决策与受控 `ActionIntent` 提交；Client 降权接入外部工具与知识源并纳管 `audit_tool_catalogue`）；扩展 `backend/db/erasure.py` 支持一键导出 `Portable Personal Archive` 与按主体/渠道分级清除。
+  - 前端：上线 `/audience` 驾驶舱（读者关系档案、`DecisionDataset`、Digital Twin 沙盒与 `ActionIntent` 审批队列）。
+  - 文档：补齐 ADR-0012。
+- **涉及模块**：`backend/mcp/`（新增）、`backend/creator_agent/advisor.py`、`backend/creator_agent/execution.py`、`backend/creator_agent/dataset.py`、`backend/db/erasure.py`、`backend/tools/runtime/`、`frontend/src/views/`（新增 `AudienceView.vue`）。
+- **验收门禁（Exit Gate）**：
+  - MCP Server 可被外部兼容客户端安全调用，且没有任何 MCP 工具能绕过 `ToolGateway` 或人工确认直接产生外发副作用；
+  - MCP Client 返回的注入测试文本在 `ContextCompiler` 中被隔离标记为低信任 `external_document`；
+  - 一键导出归档可在干净环境中完整校验恢复；
+  - 按 `person_id` 彻底清除测试通过（覆盖 DB、artifact、checkpoint 与可选 `hy-memory`）。
+- **本阶段不做**：不开放无鉴权公网代理发消息、不做绕过创作者审核的自动承诺或交易。
+
+### M4：多目标复利学习与自适应个人增长 OS
+
+- **目标**：建立超越流量虚荣指标的多目标个人增长反馈环，并在充分离线评测保障下引入精细化路由与受控自适应优化。
+- **关键交付**：
+  - 指标与复盘：上线四维 **Personal Growth Scorecard**（`growth_scorecard_snapshots`）与基于 `backend/scheduler/` 的自动化每周/每月《个人增长复盘简报》；把复盘洞察转化为待审 `LearningSignal` 与下周期选题建议。
+  - 网关与恢复：`Model Gateway v2`（`backend/models/router.py`）上线 `Stage × Risk × Budget` 路由矩阵；正式接线 `backend/models/recovery_policy.py` 的 `DEGRADE_MODEL` / `ESCALATE_MODEL` 自动降级/升级策略与成本预算硬闸门。
+  - 评测与自适应：扩充 `scripts/benchmarks/harness_benchmarks.py` 与 `scripts/eval/run_gate.py`，新增 Voice Fidelity、Grounding、多渠道原生度与合规零漏检评测集；达标后按 A/B 门禁开启受控 Adaptive Harness。
+  - 前端：升级 `/analytics` 与 `/evaluation` 呈现四维复利看板、人工改稿收敛曲线与周期复盘存档。
+  - 文档：补齐 ADR-0013。
+- **涉及模块**：`backend/models/router.py`、`backend/models/recovery_policy.py`、`backend/services/creator_stats/`、`scripts/benchmarks/`、`scripts/eval/`、`frontend/src/views/Analytics.vue`、`frontend/src/views/EvaluationView.vue`。
+- **验收门禁（Exit Gate）**：
+  - 四维 Scorecard 均有真实或确定性可复核数据源，绝不编造空值指标；
+  - Model Gateway 降级/升级切换与预算硬上限触发均具备集成测试与事件遥测；
+  - 离线评测集在升级前后对比报告绿灯（Voice Fidelity / Grounding 不退化、合规零漏检）。
+- **本阶段不做**：不因追求自动进化而放弃人工审核闸门；在没有稳定评测集前绝不开启全自动 prompt/权重改写。
+
+---
+
+## 5. 目录与模块演进映射
+
+严格遵守 `docs/architecture-conventions.md` 的单向分层约束（`core` 无业务逻辑、`tools` 无状态且不互调、`services` 编排工具、`agents` 决策与更新状态、`graph` 只定义拓扑）：
+
+```text
+backend/
+├── core/                  # 基础设施（保持无业务逻辑）
+├── state/                 # 扩展 Goal / CanonicalAsset 视图 / 泛化 EffectLedger / 有序 Plan
+├── creator_agent/         # 演进为 Personal Core：PersonalModel / EvidenceGraph / Twin / Intent
+├── memory/                # CaptureItem 归档 + Memory Promotion + hy-memory（保持默认关闭可选）
+├── context/               # ContextCompiler（强制 provenance、trust_class、TTL 与预算门禁）
+├── channels/              # [新增 M2] ChannelAdapter SPI、注册表与各平台适配器
+│   ├── protocol.py
+│   ├── registry.py
+│   ├── xhs/               # Tier 0 基准适配器（复用现有 tools/xhs、creator_stats、compliance）
+│   ├── own_site/          # Tier 1 自有阵地（Markdown / Newsletter）
+│   └── ...                # 后续按 ROI 递增接入公众号 / 即刻 / X / 知识库
+├── scheduler/             # [新增 M2] 轻量确定性任务队列、周期复盘触发、冷却与配额治理
+├── mcp/                   # [新增 M3] 双向 MCP 网关（Server 只读+Intent / Client 降权纳管）
+├── services/
+│   ├── credentials/       # [新增 M2] 泛化 ChannelCredential（收编 xhs_credentials.py）
+│   ├── compliance/        # 通用底线规则 + 各渠道合规规则插件
+│   └── ...
+├── tools/runtime/         # ToolGateway + audit_tool_catalogue（覆盖新渠道与 MCP 工具）
+├── models/                # Model Gateway v2（Stage x Risk x Budget + Recovery 执行）
+├── graph/                 # 主图拓扑、CanonicalAsset 多端并行子图、PlanVerifier
+├── db/                    # 新增 PersonalIdentity / ChannelBinding / Capture / Scorecard / Archive
+├── api/routes/            # 兼容既有端点，增量开放 /api/personal、/api/captures、/api/channels、/api/scheduler
+├── cli/ & omp/            # 扩展快速捕获、个人简报与 MCP 桥接命令
+└── ...
+
+frontend/src/
+├── views/
+│   ├── Home.vue           # M1 升级为 Today / Personal Pulse
+│   ├── BrainView.vue      # [新增 M0] Identity & Brain（PersonalModel / Revisions / Proposals）
+│   ├── Dashboard.vue      # M2 升级为 Multi-Channel Studio
+│   ├── Review.vue         # M2 升级为跨渠道并排预览与统一发布闸门
+│   ├── AudienceView.vue   # [新增 M3] Audience & Digital Twin（关系记忆 / ActionIntent / 收据）
+│   ├── Analytics.vue      # M4 升级为四维 Compounding Analytics
+│   ├── EvaluationView.vue # M4 升级为评测与周期复盘存档
+│   └── Settings.vue       # M2/M3 升级为渠道绑定、配额、MCP 与数据主权管理
+└── ...
+```
+
+---
+
+## 6. 关键架构风险、红线守卫与缓解矩阵
+
+| 风险 | 典型失效模式 | 架构级守卫与缓解措施 |
+| --- | --- | --- |
+| **平台风控与账号封禁** | 单平台规则变动或自动化触达过频导致账号受损 | 反检测/伪装永不回流；渠道凭据严格隔离不回退；冷却窗与每日主动触达硬上限；优先落地自有阵地（博客/Newsletter）对冲单平台单点风险 |
+| **流量指标腐蚀个人判断** | 系统为了迎合短期点赞/爆款率不断偏移个人价值观与表达风格 | 坚守 ADR-0001 / ADR-0002；外部指标与读者反馈只产出待审 `LearningSignal`，绝不自动改写 `PersonalModel`；Scorecard 平衡认知复利与信任关系权重 |
+| **外部捕获与 MCP 注入** | 网页/RSS/MCP 工具返回恶意指令诱导模型越权外发或泄漏隐私 | 所有外部内容强制标记 `trust_class = external_document` 与 `verified = False`；`ToolGateway` + `audit_tool_catalogue` 静态门禁拦截未登记写能力；MCP Server 只允许读与提交 `pending_confirmation` Intent |
+| **并行与定时调度重复副作用** | 多渠道并发或进程重启导致重复发帖、重复回复 | 扩展后的统一 `EffectLedger` 要求提交前 pre-claim + 租约互斥 + `reconcile_effect` 查证（`UNKNOWN ≠ FAILED`），重试撞账本不撞平台 |
+| **一思多端退化为低质洗稿** | 同一段话机械换壳群发多平台，损害个人品牌可信度 | 渠道适配强制走原生结构/语气规范；离线评测纳入 Voice Fidelity 与 Native Fit；发布前保留人工确认闸门 |
+| **复杂度失控与维护过载** | 过早引入分布式队列/图数据库/全动态规划导致单人或小团队维护瘫痪 | 严格按 M0→M4 闸门推进；并行化必须由 `node_latency.py` 实测证据触发；不重写执行内核；单进程部署保持开箱可运行 |
+
+---
+
+## 7. 新 ADR 规划清单（衔接既有 ADR-0001 至 ADR-0007）
+
+| 编号 | 建议标题 | 绑定里程碑 | 核心裁决问题 |
+| --- | --- | --- | --- |
+| **ADR-0008** | `PersonalIdentity` 与 `ChannelBinding` 解耦边界 | M0 | 明确 `person_id` 为数据主权与认知归属根，旧 `account_id` 兼容映射规则 |
+| **ADR-0009** | `ChannelAdapter` SPI 与跨渠道 `EffectLedger` / `Reconciler` 协议 | M2 | 规定新渠道接入必须实现的最小契约、幂等键格式与未知态对账义务 |
+| **ADR-0010** | `CanonicalAsset` 母本与多端派生写隔离约定 | M2 | 固定「母本只读共享、渠道 Artifact 写隔离」，禁止并行子图直写共享状态 |
+| **ADR-0011** | 轻量确定性调度器与租约/配额治理边界 | M2 | 明确为何采用内建持久化队列+租约而非引入外部重型编排引擎，以及预算硬上限行为 |
+| **ADR-0012** | 双向 MCP 网关安全边界与静态审计约束 | M3 | 明确 MCP Server 最小权限集、MCP Client 信任降权与 `audit_tool_catalogue` 强约束 |
+| **ADR-0013** | 多目标个人增长归因与人工审阅不可绕过准则 | M4 | 固化四维 Scorecard 的权重原则与 Adaptive Harness 的离线评测开闸门槛 |
+
+---
+
+## 8. M0 立即行动项（首批 3 个可执行切片）
+
+以下 3 个切片可直接作为 `.trellis/tasks/` 任务启动，互不阻塞且均保持小红书既有功能零退化：
+
+1. **切片 M0-1：主体与渠道映射层（`PersonalIdentity` + `ChannelBinding`）**
+   - 范围：新增 `backend/db/personal_identity.py`（或增量迁移 `backend/db/accounts.py`），定义 `person_id`、`channel_id`、`platform`，对存量 `XhsAccount` 提供幂等回填与兼容读写；补齐 **ADR-0008**。
+   - 验收：新增单测覆盖存量兼容、多渠道挂载同一 `person_id`、跨主体越权拒绝；既有账号相关 `pytest` 全绿。
+2. **切片 M0-2：`Goal` 编译入口收口与 `EffectLedger` 维度泛化预留**
+   - 范围：逐一梳理 `docs/planning.md` 登记的 `_run_graph_and_persist` 调用点，收口至 `Goal.compile_initial_state`（或显式登记豁免理由）；为 `backend/state/effects.py` 的记录结构增加可选 `person_id` / `channel_id` / `effect_kind` 默认维度（旧键零迁移）。
+   - 验收：`pytest tests/unit/scripts/test_planning_claims.py` 及 `tests/unit/state/`、`tests/unit/agents/` 发布账本测试全绿。
+3. **切片 M0-3：前端 `/brain` 首版（激活 `/api/creator-agent`）**
+   - 范围：在 Atelier 设计系统下新增 `frontend/src/views/BrainView.vue` 与路由 `/brain`，对接现有 `GET/PUT /api/creator-agent/model`、`GET /api/creator-agent/model/revisions`、`GET/POST /api/creator-agent/learning-signals` 与 `EvidenceProposal` 只读视图，并补充中英双语 i18n 与组件测试。
+   - 验收：`npm run type-check`、`npm run i18n:check`、`npm run test:run`、`npm run build` 全绿；Playwright Visual QA 在明暗双模与四套配色下 `overflow=0 errors=0`。
