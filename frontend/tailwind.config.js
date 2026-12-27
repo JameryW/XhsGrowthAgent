@@ -5,8 +5,8 @@
  * without rewriting every template class.
  */
 const warmStone = {
-  50: '#FEFCF9', 100: '#F7F5F0', 200: '#EFECE4', 300: '#DDD7CC', 400: '#BDB6A9',
-  500: '#938C7F', 600: '#746E63', 700: '#595349', 800: '#423D35', 900: '#2D2A25', 950: '#1D1B18',
+  50: '#FDFBFA', 100: '#FAF6F4', 200: '#F1EAE7', 300: '#E1D6D3', 400: '#C6B8B6',
+  500: '#A09291', 600: '#817374', 700: '#655A5C', 800: '#4D454C', 900: '#38333D', 950: '#26212B',
 }
 const cinnabar = {
   50: '#FDF1ED', 100: '#FCE2DC', 200: '#F8C7BD', 300: '#F2A498', 400: '#EA7E70',
@@ -36,8 +36,8 @@ export default {
     extend: {
       colors: {
         // Paper-white and warm-black replace pure #fff/#000 across legacy UI.
-        white: '#FFFEFB',
-        black: '#24211D',
+        white: '#FFFDFC',
+        black: '#282127',
         // Palette-wide remap of the stock scales used by legacy views.
         slate: warmStone,
         gray: warmStone,
@@ -92,23 +92,23 @@ export default {
         },
         // Light mode backgrounds
         light: {
-          bg: '#F7F5F0',
-          bgAlt: '#EEEBE4',
-          panel: '#FFFEFB',
-          panelAlt: '#FAF8F3',
-          card: '#FFFEFB',
-          cardHover: '#FAF8F3',
-          border: 'rgba(48,43,35,0.11)',
-          borderLight: 'rgba(48,43,35,0.13)',
-          borderStrong: 'rgba(48,43,35,0.21)',
+          bg: '#FAF6F4',
+          bgAlt: '#F1E9E6',
+          panel: '#FFFDFC',
+          panelAlt: '#FCF8F6',
+          card: '#FFFDFC',
+          cardHover: '#FCF8F6',
+          border: 'rgba(64,44,55,0.11)',
+          borderLight: 'rgba(64,44,55,0.13)',
+          borderStrong: 'rgba(64,44,55,0.21)',
         },
         // Text colors for light theme
         text: {
-          primary: '#24211D',
-          secondary: '#504A42',
-          tertiary: '#726B61',
-          muted: '#8E877C',
-          light: '#DDD7CC',
+          primary: '#282127',
+          secondary: '#584D54',
+          tertiary: '#776B72',
+          muted: '#95878F',
+          light: '#E1D6D3',
         },
       },
       fontFamily: {

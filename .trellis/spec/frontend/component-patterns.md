@@ -783,33 +783,35 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   `--studio-ink`, `--studio-muted`, `--studio-line`, `--studio-accent`
   (cinnabar), `--studio-pine` and `--studio-gold`. They flip under `html.dark`;
   avoid hard-coded light/dark hex values in new components.
-- **Final palette (2026-12-26 late): neutral ivory + graphite-charcoal,
-  color comes from accents/atmosphere — not brown surfaces.** User feedback
-  after two warm lifts: "整体太偏暗", then "棕色浓度太高了，看着很奇怪；配色有点
-  单调，加点动画视觉效果". Keep surfaces low-chroma; never restore the sofa-brown
-  palette (`#211c17` cocoa / `#2c2620` / walnut `#302922`) or near-black
-  `#10110f` / `#0a0b09`. Light tokens: canvas `#f7f5f0`, deep `#eeeae2`,
-  surface `#fffefb`, raised `#ffffff`, soft `#faf8f3`, strong `#ece7dd`, ink
-  `#24211d`, ink-soft `#504a42`, muted `#726b61`, faint `#8e877c`, line
-  `rgba(48,43,35,.11)`; editorial stage `#292724` (soft `#38342f`), sidebar
-  `#252320` (raised `#35312c`). Dark tokens: canvas `#1d1c1a`, deep `#161514`,
-  surface `#292724`, raised `#35322e`, soft `#302e2a`, strong `#403c36`, ink
-  `#f8f4ec`, ink-soft `#ddd6ca`, muted `#bcb4a7`, faint `#958d82`, line
-  `rgba(248,244,236,.13)`; stage `#2e2b28`, sidebar `#191816`, lines brighter.
-  Accent tokens light/dark: cinnabar `#df463d` / `#f57b6f`, pine `#167d70` /
-  `#7bd5c4`, gold `#b47b24` / `#efc370`, plum `#826398` / `#c9a7e3` (new
-  `--studio-plum{,-soft,-ink}` supplies the fourth hue for chart/ambient use).
-  Filled primary buttons use `--studio-accent-fill` `#cb4339` light / `#cf3d34`
-  dark with `--studio-accent-fill-hover` `#b3372e` / `#b8322a` so white text
-  passes AA; `.studio-btn-gold` uses `#94651f` / hover `#7f561a`.
-  `tailwind.config.js` warmStone (`50 #FEFCF9, 100 #F7F5F0, 200 #EFECE4,
-  300 #DDD7CC, 400 #BDB6A9, 500 #938C7F, 600 #746E63, 700 #595349, 800 #423D35,
-  900 #2D2A25, 950 #1D1B18`) and the legacy dark remap in `main.css` (neutral
-  rgba triples in lockstep, e.g. 41/39/36 surfaces and 64/60/54 pastel raised)
-  must stay in sync with `atelier.css`; `<meta name="theme-color">` / store
-  meta are `#f7f5f0` light and `#1d1c1a` dark. Key text and filled-button
-  contrast measured 4.55:1–15.52:1 WCAG AA. Default dark + binary home theme
-  remain unchanged.
+- **Final palette (2026-12-27): pearl-blush paper + aubergine ink, colour from
+  jewel accents/atmosphere — never brown or near-black surfaces.** User
+  feedback history: first "整体太偏暗", then "棕色浓度太高，看着很奇怪；配色有点
+  单调，加点动画", then continuing colour polish. Keep surfaces low-chroma; never
+  restore sofa-brown (`#211c17` / `#2c2620` / walnut `#302922`) or near-black
+  `#10110f` / `#0a0b09`. Light tokens: canvas `#faf6f4`, deep `#f1e9e6`,
+  surface `#fffdfc`, raised `#ffffff`, soft `#fcf8f6`, strong `#f1e8e5`,
+  ink `#282127`, ink-soft `#584d54`, muted `#776b72`, faint `#95878f`, line
+  `rgba(64,44,55,.11)`; stage `#302a35` (soft `#423a49`), sidebar `#2a252f`
+  (raised `#3b3443`). Dark tokens: canvas `#211e26`, deep `#19161d`, surface
+  `#2d2932`, raised `#39343f`, soft `#332e39`, strong `#443d49`, ink `#fbf3f7`,
+  ink-soft `#e4d8e0`, muted `#c9bac5`, faint `#a595a3`, line
+  `rgba(252,240,247,.14)`; stage `#34303a`, sidebar `#1c1921`, lines brighter.
+  Accents light/dark: cinnabar `#cf3931` / `#ff897c`, pine `#157d70` /
+  `#87dccc`, gold `#b17a23` / `#f3ca80`, plum `#7f5b98` / `#d3b0ec`, plus
+  ocean `#1f758c` / `#8edaf0` (`--studio-ocean{,-soft,-ink}`; WorkflowTheatre
+  also uses ember/ocean local tones). Filled primary buttons keep
+  `--studio-accent-fill` `#cb4339` light / `#cf3d34` dark with hover
+  `#b3372e` / `#b8322a`; white text passes AA. `.studio-btn-gold` uses
+  `#94651f` / hover `#7f561a`. `tailwind.config.js` warmStone (50 `#FDFBFA`,
+  100 `#FAF6F4`, 200 `#F1EAE7`, 300 `#E1D6D3`, 400 `#C6B8B6`, 500 `#A09291`,
+  600 `#817374`, 700 `#655A5C`, 800 `#4D454C`, 900 `#38333D`, 950 `#26212B`)
+  and the legacy dark remap in `main.css` (rgba triples in lockstep, e.g.
+  45/41/50 surfaces, 51/46/57 raised, 68/61/73 pastels) must stay in sync with
+  `atelier.css`; `<meta name="theme-color">` / store meta are `#faf6f4` light
+  and `#211e26` dark. Measured contrast: light ink/canvas 14.62:1, muted/canvas
+  4.73:1, accent/canvas 4.57:1; dark ink/canvas 15.07:1, muted/canvas 8.85:1,
+  muted/surface 7.67:1; dark coral/gold/plum/ocean on canvas
+  7.14/10.62/8.75/10.51:1. Default dark + binary home theme remain unchanged.
 - **Palette-wide compatibility**: `tailwind.config.js` remaps Tailwind's stock
   scales (`slate/gray`, `rose/red/pink`, `violet/purple/fuchsia/indigo`,
   `teal/cyan/emerald/green/sky/blue`, `amber/orange/yellow`) and `white/black`
@@ -823,6 +825,24 @@ of introducing new pastel gradients, neon glows or stacked glass surfaces.
   `.studio-section-title`, `.studio-label`, `.studio-prose`.
 - **Page headers**: route views use `PageHeader` (`.studio-page-header`); new
   pages must not hand-roll another gradient hero header.
+- **Every route is bilingual and switchable (2026-12-27)**: `LanguageSwitcher`
+  is the only language control; `compact` is the single accessible toggle for
+  tight public headers / TUI status bar, `tone="sidebar"|"onDark"` re-skins it
+  for dark chrome. It lives in Showcase/Replay headers, App's floating group
+  for guest Login/NotFound, workspace Navbar/MobileTabBar and AgentTUI. New
+  copy must exist in both locale JSONs. `stores/language.ts` ignores stale
+  async loads and syncs `<html lang>`; `index.html` applies the persisted
+  language/title before boot; App watches `ROUTE_TITLE_KEYS` for titles of
+  every non-public-meta route. Showcase/Replay watch translated
+  `seoTitle`/`seoDescription` computed values (not locale alone) and English
+  SEO titles use `·`, not `|` (vue-i18n plural separator). Predefined niche
+  values stay canonical Chinese for APIs but display via
+  `utils/niche.ts::localizeNiche`; known values hide CreatorStats' duplicate
+  raw input. Built-in governance prose uses `utils/localizedBuiltins.ts`, with
+  unknown backend text passed through; safety gate descriptions live under
+  `settings.safetyGates.descriptions` with a label fallback for unknown
+  Chinese descriptions in English. Never translate user-generated titles,
+  account names, hashtags or generated copy.
 - **Public Showcase feature modules (2026-12-27)**: `Showcase.vue` composes
   `WorkflowTheatre.vue` (six-stage interactive tab panel, tone classes
   `coral|gold|plum|pine|ember|ocean`, roving `tabindex`, Arrow/Home/End

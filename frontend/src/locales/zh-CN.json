@@ -1,4 +1,11 @@
 {
+  "language": {
+    "label": "界面语言",
+    "zh": "简体中文",
+    "en": "English",
+    "switchToEnglish": "切换到英文",
+    "switchToChinese": "切换到简体中文"
+  },
   "common": {
     "loading": "加载中...",
     "loadingPage": "页面加载中",
@@ -179,6 +186,7 @@
     "stepReview": "确认",
     "stepCreate": "创作",
     "formIntro": "先确定创作方向，其他选项都可以稍后调整。",
+    "railLabel": "创作工具与推荐",
     "shortcutTitle": "快速入口",
     "shortcutDescription": "从已有工作流继续，或查看历史内容。",
     "modeDescriptions": {
@@ -277,6 +285,7 @@
         "tech": "数码",
         "pets": "宠物",
         "knowledge": "知识",
+        "health": "保健",
         "medical": "医疗",
         "aesthetic": "医美",
         "finance": "金融",
@@ -566,6 +575,8 @@
       "disabledNotice": "Ripple 引擎未启用，以下为默认预测值",
       "retryStarted": "Ripple 分析已重新启动",
       "retryFailed": "Ripple 重试失败",
+      "unavailableTitle": "Ripple 模拟不可用",
+      "unavailableDescription": "服务响应超时，传播预测已跳过",
       "simulating": "模拟运行中",
       "preparing": "正在准备 Ripple 模拟...",
       "waveProgress": "Wave 进度",
@@ -1378,7 +1389,8 @@
     "moreItems": "+{count} 更多"
   },
   "workflowCardBody": {
-    "viralProbability": "爆款率 {pct}%"
+    "viralProbability": "爆款率 {pct}%",
+    "outputLabel": "工作流产出"
   },
   "retryIndicator": {
     "retryStatus": "重试状态",
@@ -1689,6 +1701,7 @@
     }
   },
   "keyboard": {
+    "panelTitle": "快捷键面板",
     "global": "全局",
     "dashboard": "仪表盘",
     "review": "审核",
@@ -2584,6 +2597,7 @@
       "lastRiskHit": "最近风控：{reason} · {at}",
       "cooldownPolicySummary": "冷却策略：浏览器 {browser}s / 发布 {publish}s",
       "qrLoginTitle": "扫码登录小红书",
+      "qrImageAlt": "登录二维码",
       "qrWaiting": "请用小红书 App 扫码",
       "qrScanned": "已扫码，请在手机上确认",
       "qrVerificationRequired": "已扫码，网页端需要二次校验",
@@ -2675,6 +2689,39 @@
         "unrecognised_decision": "未识别的审核决策",
         "interlock_incomplete": "发布联锁未满足",
         "completion_incomplete": "交付物不完整"
+      },
+      "descriptions": {
+        "publish_interlock": "发布前联锁：账号绑定、目标校验、价格/合规占位符的确定性检查",
+        "jev_gate": "JevAct 发布/私信交接决策门：用固定问题集把隐私、合规、占位符答案编码为有限 logprobs",
+        "claim_audit": "VeriHarness 共识声明挑战：多变体一致但无材料支撑的价格/政策断言拒绝自动发布",
+        "completion_audit": "图文完成图校验：正文承诺的图 k / 置顶评论等未兑现时拒绝发布",
+        "long_article": "长文排版规划：≥800 字按 400 字分页并在评审/发布摘要中展示（只读）",
+        "matrix_collision": "多账号矩阵防碰撞：72h 内跨账号撞题或复用视觉模板直接拒绝发布",
+        "evergreen_revival": "常青笔记唤醒：creator-stats 返回 120–180 天高收藏旧帖的只读翻新建议",
+        "geo_scoring": "GEO-CiteScore：把可引用性与 AI 搜索引用信号并入选题/评审",
+        "polish_gate": "PLAD 润色闸门：stage-0 跳过后对违规文案做确定性约束块润色",
+        "boost_advisor": "oCPX 投流建议：按账号自基线给出只读投流目标与出价上限",
+        "card_rewind": "轮播卡片回退审计：检测生成中的不确定度突变并给出单卡回退建议",
+        "surface_print": "排版指纹体检：Markdown 残留、Unicode 破折号、原生表情占比与空行节奏",
+        "visual_memory": "视觉记忆：跨轮复用版式/配色并记录场景反馈",
+        "gap_hints": "评审知识缺口提示：标注商单缺失关键词与无源数字（只读）",
+        "heterogeneous_judge": "异构评审团：多维评审与会话级偏置校验",
+        "saim_enforcement": "SAIM 执行模式：评审结论可阻断发布而不是仅记录",
+        "abstention_gate": "代价感知弃权：评估已 approved 但分数低于 83.3 时按代价矩阵转人工复核",
+        "allow_outbound_dm": "主动私信总开关：默认关闭；开启后部署默认 confirmed_anyone，账号策略行仍可收窄",
+        "reply_guard": "私信回复护栏：隐私预设、未证实断言与不可用回复的确定性拦截/擦洗",
+        "dm_two_hop": "两跳反导流桥：公域评论不含联系方式，引导用户主动私信后再合规接管",
+        "dm_uplift": "DM Uplift：按客户阶段分配四象限私信额度并评估回复质量",
+        "memory_chain": "记忆链与擦除：source_turn_ids 血缘、闭包擦除与公开回放",
+        "tool_budget": "工具输出预算：按保留契约投影长输出，保留审计与完整载荷",
+        "tool_recovery": "工具失败恢复计划：超时/异常时给出 retry/replan/handoff 建议",
+        "evidence_descriptor": "工具证据完备性：列表结果显式标注 delivered / total_lower_bound / is_complete",
+        "stress_governor": "压力窗口重试治理：限流/超时占比过高时把重试压到 1 次",
+        "local_guard": "本机访问守卫：限制仅本机/带 boot token 的请求访问控制面",
+        "auto_approve_low_risk": "低风险自动通过：与 auto_publish 互斥的评审自动放行（默认关闭）",
+        "auto_approve_rehearsal": "自动通过排练门控：低风险自动通过前需影子排练一致率达到阈值",
+        "obligation_ledger": "发布后义务账本：审批时记录置顶评论 / 10 次快照 / 蒲公英回执的到期义务",
+        "engagement_gate": "互动频率护栏：按账号策略限制高频互动，降低平台风控风险"
       }
     },
     "maturity": {

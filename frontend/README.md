@@ -1,7 +1,7 @@
 # XHS Growth Agent Frontend
 
 小红书增长引擎的 Vue 3 前端，同时承载**公开只读产品展示**与**登录后的创作运营工作区**。
-界面统一采用 **Atelier（暖纸杂志 × 墨色工作室）** 设计语言：低彩度的中性象牙纸画布、石墨炭色编辑舞台与侧栏、朱砂红 / 松石绿 / 琥珀 / 梅紫语义色与衬线展示标题；亮色与暗色共享一套 Token 与组件原语。暗色采用提亮的中性石墨炭色，不再使用近黑画布，也避免高浓度棕色。
+界面统一采用 **Atelier（珠光纸 × 茄墨工作室）** 设计语言：带一丝粉调的珠光象牙纸画布、低彩度茄紫墨色编辑舞台与侧栏、朱砂红 / 松石绿 / 琥珀 / 梅紫 / 海青语义色与衬线展示标题；亮色与暗色共享一套 Token 与组件原语。暗色不再使用近黑画布，也避免高浓度棕色。
 
 ![XHS Growth Agent Atelier 产品导览](../../docs/assets/readme/product-tour-overview.png)
 
@@ -95,9 +95,9 @@ frontend/
 
 ### Token 与语义色
 
-- **画布**：中性象牙纸 `#f7f5f0`（亮色）/ 提亮石墨炭 `#1d1c1a`（暗色），带细腻点阵纸纹。
-- **墨色与表面**：`--studio-ink`（`#24211d` / `#f8f4ec`）、`--studio-surface`（`#fffefb` / `#292724`）、`--studio-surface-raised`（`#ffffff` / `#35322e`）、`--studio-surface-soft`（`#faf8f3` / `#302e2a`）、`--studio-surface-strong`（`#ece7dd` / `#403c36`）。暗色是低彩度暖中性石墨，棕味显著降低，表面层级更清晰。
-- **编辑舞台与侧栏**：浅色模式 `--studio-stage: #292724`、`--studio-sidebar: #252320`；暗色模式 `--studio-stage: #2e2b28`、`--studio-sidebar: #191816`，均减轻阴影黑度。主文字、次级文字、弱化文字与填充按钮在各自背景上的关键对比度为 **4.55:1–15.52:1**，达到 WCAG AA。
+- **画布**：珠光象牙纸 `#faf6f4`（亮色）/ 提亮茄墨炭 `#211e26`（暗色），带细腻点阵纸纹。
+- **墨色与表面**：`--studio-ink`（`#282127` / `#fbf3f7`）、`--studio-surface`（`#fffdfc` / `#2d2932`）、`--studio-surface-raised`（`#ffffff` / `#39343f`）、`--studio-surface-soft`（`#fcf8f6` / `#332e39`）、`--studio-surface-strong`（`#f1e8e5` / `#443d49`）。暗色是低彩度茄紫墨炭，比旧石墨多一丝梅紫底调，棕味显著降低，表面层级更清晰。
+- **编辑舞台与侧栏**：浅色模式 `--studio-stage: #302a35`、`--studio-sidebar: #2a252f`；暗色模式 `--studio-stage: #34303a`、`--studio-sidebar: #1c1921`。强调色调整为朱砂 `#cf3931` / `#ff897c`、松石 `#157d70` / `#87dccc`、琥珀 `#b17a23` / `#f3ca80`、梅紫 `#7f5b98` / `#d3b0ec`、海青 `#1f758c` / `#8edaf0`（亮 / 暗）。浅色弱化文字在珠光纸上的对比度 4.73:1，暗色弱化文字在表面上的对比度 7.67:1，关键正文 14.62:1 / 15.07:1，填充主按钮白字 4.77:1（WCAG AA）。
 - **语义色**：朱砂红 `#df463d` / `#f57b6f`、松石绿 `#167d70` / `#7bd5c4`、琥珀 `#b47b24` / `#efc370`、梅紫 `#826398` / `#c9a7e3`（依次为亮色 / 暗色；主行动、完成与数据、提示与修订、图表与辅助区分）。填充主按钮使用 `--studio-accent-fill`（`#cb4339` / `#cf3d34`）确保白字达到 AA。
 - **字体**：标题与关键数字使用 `--studio-font-display`（Noto Serif SC / 宋体回退栈），正文与控件使用 `--studio-font-sans`（Inter / Noto Sans SC / 系统中文无衬线）。
 
@@ -110,7 +110,7 @@ frontend/
 
 ### 兼容与暗色策略
 
-- `tailwind.config.js` 把 Tailwind 常用色阶（`slate/gray/stone/zinc/neutral`、`rose/red/pink`、`violet/purple/indigo`、`teal/cyan/emerald/green/sky/blue`、`amber/orange/yellow`）及 `white/black` 统一映射到 Atelier 暖色体系；新组件优先直接使用 `.studio-*` 与 `--studio-*`。
+- `tailwind.config.js` 把 Tailwind 常用色阶（`slate/gray/stone/zinc/neutral`、`rose/red/pink`、`violet/purple/indigo`、`teal/cyan/emerald/green/sky/blue`、`amber/orange/yellow`）及 `white/black` 统一映射到 Atelier 珠光/茄墨色系；新组件优先直接使用 `.studio-*` 与 `--studio-*`。
 - 旧 `liquid-glass*` / `backdrop-blur-*` 被纸面不透明表面与全局中和规则替代，不恢复大面积磨砂玻璃。
 - `main.css` 的历史暗色重映射层已把旧的冷色 slate/teal/violet/rose 字面量替换为 Atelier 暖色对应值；新组件仍应写显式 `dark:` 变体或 Token，不要向兼容层新增规则。需要避开历史重映射的元素使用 `dark-explicit`。
 - 审核展开区的只读提示使用独立的 Atelier 表面（如 `.review-plan-card`、`.review-intent-chip`、琥珀修订建议卡），事实链、冲突证据等子组件全部有暖色暗态。
@@ -157,10 +157,18 @@ frontend/
 
 > Headless 指标随宿主负载波动（曾观察到整体掉帧后复测恢复）。做回归判断前应多次采样并对比同机基线；详细结果保存在 `.trellis/tasks/*/research/perf-*.json`。
 
+## 多语言覆盖（2026-12-27）
+
+- 所有路由均可切换到简体中文 / English：Showcase 与 Replay 公共导航、Login / 404 右上角悬浮控件、工作区 Navbar / 移动端「更多」、AgentTUI 状态栏。`LanguageSwitcher` 分为完整双按钮分段控件与紧凑单按钮（公开页窄屏、TUI），带 `role="group"` / `aria-pressed`、本地化 `aria-label` / `title` 和 44px 触控目标；TUI / 侧栏使用独立 `onDark` / `sidebar` 调色，不读取亮色页面的白底导致突兀。
+- 语言偏好持久化到 `localStorage.language`；`stores/language.ts` 在异步加载 locale 时按点击序号取消过期请求，切换后同步 `<html lang>`。`index.html` 在首屏前按持久化语言设置语言与初始标题；`App.vue` 为所有非 Showcase/Replay 路由按 `ROUTE_TITLE_KEYS` 设置本地化 `document.title`。
+- Showcase / Replay 的 SEO `title`、`description`、Open Graph 与 Twitter 元数据由已解析翻译 computed 驱动（监听翻译而非仅 locale，解决英语懒加载后标题停留在中文 fallback）；英语 `seo.title` 用 `·` 分隔，避免 vue-i18n 把 `|` 当复数分隔符而截断品牌。
+- 预定义垂类显示通过 `utils/niche.ts` 映射（14 个产品赛道 + 历史别名），仅翻译展示标签，发送后端的规范值仍是中文；`CreatorStatsPanel` 的已知项只显示翻译后的下拉选项，自定义输入仅在未知 / 未选时出现。`utils/localizedBuiltins.ts` 为内置安全门描述、验收门标题 / 负责人 / 催办 / 豁免摘要提供可回退英文；未知后端文本只透传，不误译用户内容。原硬编码 Ripple 降级提示、快捷键面板标题、QR 图片 alt、工作流产出 / 创作栏 aria-label 全部 i18n 化。
+- 自动化覆盖：`tests/i18n-coverage.spec.ts` 验证完整 / 紧凑切换、持久化、`html lang`、垂类与内置治理文案；`AcceptanceSignoffPanel` / `SafetyGatesPanel` / `WorkflowCardBody` 等既有断言同步。Playwright 以 `localStorage.language=en` 逐页巡检 19 个路由，确认标题全部英文、可见中文只剩用户内容 / 中文语言按钮 / 账号数据；移动端 390px 无横向溢出。
+
 ## QA 与测试
 
 ```bash
-# 2026-12-27 全量：94 个测试文件 / 882 个测试通过；i18n 2629 keys 一致
+# 2026-12-27 全量：95 个测试文件 / 886 个测试通过；i18n 2672 keys 一致
 npm run test:run
 npm run i18n:check
 npm run type-check

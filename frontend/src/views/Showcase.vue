@@ -8,6 +8,7 @@ import ErrorState from '@/components/ErrorState.vue'
 import { ShowcaseSkeleton } from '@/components/skeletons'
 import PublicReplayResult from '@/components/replay/PublicReplayResult.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import WorkflowTheatre from '@/components/showcase/WorkflowTheatre.vue'
 import FeatureGallery from '@/components/showcase/FeatureGallery.vue'
 import { vMotionPause } from '@/directives/motionPause'
@@ -24,6 +25,14 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
+const seoTitle = computed(() => t('showcase.seo.title'))
+const seoDescription = computed(() => t('showcase.seo.description'))
+// Watch the resolved translations (not just locale): the English catalog is
+// lazy-loaded after mount while locale is already "en", so a locale-only
+// watcher would leave the browser tab on the Chinese fallback.
+watch([seoTitle, seoDescription], ([title, description]) => {
+  setPublicPageMeta({ title, description })
+}, { immediate: true })
 
 type StatusFilter = 'all' | PublicCaseStatus
 type ModeFilter = 'all' | PublicWorkflowMode
@@ -394,7 +403,6 @@ function observeCaseCards() {
 onMounted(async () => {
   restoreQuery()
   queryReady = true
-  setPublicPageMeta({ title: t('showcase.seo.title'), description: t('showcase.seo.description') })
   trackInteraction('showcase_view', { source: 'showcase' })
   await loadCases()
   await nextTick()
@@ -416,10 +424,6 @@ onUnmounted(() => {
   impressionObserver?.disconnect()
   impressionObserver = null
   impressionTracker.clear()
-})
-
-watch(locale, () => {
-  setPublicPageMeta({ title: t('showcase.seo.title'), description: t('showcase.seo.description') })
 })
 
 watch(filteredCases, async () => {
@@ -459,10 +463,14 @@ watch(filteredCases, async () => {
         <div class="flex items-center gap-2">
           <a href="#studio-tour" class="showcase-nav-link">{{ t('showcase.navTour') }}</a>
           <a href="#cases" class="showcase-nav-link">{{ t('showcase.navCases') }}</a>
-          <button type="button" class="studio-btn studio-btn-primary studio-btn-sm" @click="goCreate('nav')">
-            {{ t('showcase.startCreating') }}
-            <AppIcon name="ArrowRight" size="xs" variant="white" aria-hidden="true" />
-          </button>
+          <span class="hidden sm:inline-flex">
+            <button type="button" class="studio-btn studio-btn-primary studio-btn-sm" @click="goCreate('nav')">
+              {{ t('showcase.startCreating') }}
+              <AppIcon name="ArrowRight" size="xs" variant="white" aria-hidden="true" />
+            </button>
+          </span>
+          <span class="hidden sm:inline-flex"><LanguageSwitcher /></span>
+          <span class="inline-flex sm:hidden"><LanguageSwitcher compact /></span>
           <ThemeToggle binary />
         </div>
       </div>
@@ -813,17 +821,17 @@ watch(filteredCases, async () => {
     radial-gradient(72rem 48rem at 102% -8%, rgba(245, 116, 101, 0.2), transparent 64%),
     radial-gradient(54rem 42rem at -10% 2%, rgba(240, 190, 104, 0.22), transparent 68%),
     radial-gradient(60rem 46rem at 108% 74%, rgba(83, 190, 168, 0.17), transparent 70%),
-    radial-gradient(48rem 42rem at 12% 98%, rgba(174, 134, 212, 0.16), transparent 72%),
-    linear-gradient(180deg, #fdfbf7 0%, #faf8f3 40%, #f7f5f0 68%, #fbf9f4 100%);
+    radial-gradient(48rem 42rem at 12% 98%, rgba(207, 167, 236, 0.16), transparent 72%),
+    linear-gradient(180deg, #fdfbfa 0%, #fbf7f5 40%, #faf6f4 68%, #fcf8f6 100%);
 }
 
 html.dark .showcase-atmosphere {
   background-image:
-    radial-gradient(72rem 48rem at 102% -8%, rgba(245, 123, 111, 0.16), transparent 64%),
-    radial-gradient(54rem 42rem at -10% 2%, rgba(239, 195, 112, 0.105), transparent 68%),
-    radial-gradient(60rem 46rem at 108% 74%, rgba(123, 213, 196, 0.13), transparent 70%),
-    radial-gradient(48rem 42rem at 12% 98%, rgba(190, 155, 222, 0.11), transparent 72%),
-    linear-gradient(180deg, #24221f 0%, #1f1e1b 38%, #1d1c1a 70%, #211f1c 100%);
+    radial-gradient(72rem 48rem at 102% -8%, rgba(255, 137, 124, 0.16), transparent 64%),
+    radial-gradient(54rem 42rem at -10% 2%, rgba(243, 202, 128, 0.105), transparent 68%),
+    radial-gradient(60rem 46rem at 108% 74%, rgba(135, 220, 204, 0.13), transparent 70%),
+    radial-gradient(48rem 42rem at 12% 98%, rgba(207, 167, 236, 0.11), transparent 72%),
+    linear-gradient(180deg, #2b2732 0%, #25212b 38%, #211e26 70%, #28232d 100%);
 }
 
 .showcase-atmosphere::after {
@@ -831,7 +839,7 @@ html.dark .showcase-atmosphere {
   position: absolute;
   inset: -24px;
   pointer-events: none;
-  background-image: radial-gradient(rgba(48, 43, 35, 0.085) 0.7px, transparent 0.9px);
+  background-image: radial-gradient(rgba(64, 44, 55, 0.085) 0.7px, transparent 0.9px);
   background-size: 22px 22px;
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.42) 46%, rgba(0, 0, 0, 0.24) 76%, transparent);
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.42) 46%, rgba(0, 0, 0, 0.24) 76%, transparent);
@@ -840,7 +848,7 @@ html.dark .showcase-atmosphere {
 }
 
 html.dark .showcase-atmosphere::after {
-  background-image: radial-gradient(rgba(248, 244, 236, 0.09) 0.7px, transparent 0.9px);
+  background-image: radial-gradient(rgba(252, 240, 247, 0.1) 0.7px, transparent 0.9px);
 }
 
 .showcase-aura {
@@ -854,7 +862,7 @@ html.dark .showcase-atmosphere::after {
   top: -20rem;
   width: 46rem;
   height: 46rem;
-  background: radial-gradient(circle at 46% 48%, rgba(247, 123, 111, 0.3), rgba(223, 70, 61, 0.11) 40%, transparent 72%);
+  background: radial-gradient(circle at 46% 48%, rgba(255, 137, 124, 0.3), rgba(220, 69, 60, 0.11) 40%, transparent 72%);
   animation: showcase-aura-warm-drift 22s ease-in-out infinite;
 }
 
@@ -863,7 +871,7 @@ html.dark .showcase-atmosphere::after {
   top: -2rem;
   width: 32rem;
   height: 32rem;
-  background: radial-gradient(circle, rgba(242, 193, 118, 0.27), rgba(224, 168, 74, 0.09) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(243, 202, 128, 0.27), rgba(224, 168, 74, 0.09) 42%, transparent 72%);
   animation: showcase-aura-gold-drift 25s ease-in-out infinite;
 }
 
@@ -872,7 +880,7 @@ html.dark .showcase-atmosphere::after {
   bottom: -17rem;
   width: 40rem;
   height: 40rem;
-  background: radial-gradient(circle, rgba(125, 211, 194, 0.24), rgba(22, 125, 112, 0.075) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(135, 220, 204, 0.24), rgba(21, 125, 112, 0.075) 42%, transparent 72%);
   animation: showcase-aura-pine-drift 28s ease-in-out infinite;
 }
 
@@ -881,24 +889,24 @@ html.dark .showcase-atmosphere::after {
   bottom: -20rem;
   width: 38rem;
   height: 38rem;
-  background: radial-gradient(circle, rgba(188, 153, 216, 0.24), rgba(141, 115, 166, 0.075) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(207, 167, 236, 0.24), rgba(127, 91, 152, 0.075) 42%, transparent 72%);
   animation: showcase-aura-plum-drift 31s ease-in-out infinite;
 }
 
 html.dark .showcase-aura-warm {
-  background: radial-gradient(circle at 46% 48%, rgba(245, 123, 111, 0.19), rgba(223, 70, 61, 0.07) 40%, transparent 72%);
+  background: radial-gradient(circle at 46% 48%, rgba(255, 137, 124, 0.19), rgba(220, 69, 60, 0.07) 40%, transparent 72%);
 }
 
 html.dark .showcase-aura-gold {
-  background: radial-gradient(circle, rgba(239, 195, 112, 0.15), rgba(224, 168, 74, 0.05) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(243, 202, 128, 0.15), rgba(224, 168, 74, 0.05) 42%, transparent 72%);
 }
 
 html.dark .showcase-aura-pine {
-  background: radial-gradient(circle, rgba(123, 213, 196, 0.16), rgba(31, 136, 118, 0.055) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(135, 220, 204, 0.16), rgba(21, 125, 112, 0.055) 42%, transparent 72%);
 }
 
 html.dark .showcase-aura-plum {
-  background: radial-gradient(circle, rgba(190, 155, 222, 0.15), rgba(141, 115, 166, 0.05) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(207, 167, 236, 0.15), rgba(127, 91, 152, 0.05) 42%, transparent 72%);
 }
 
 /* Quiet concentric contour rings — no sun-burst rays and no rotation. They
@@ -906,7 +914,7 @@ html.dark .showcase-aura-plum {
 .showcase-engraving {
   position: absolute;
   border-radius: 50%;
-  background-image: repeating-radial-gradient(circle, transparent 0 2.35rem, rgba(112, 100, 86, 0.055) 2.35rem 2.4rem);
+  background-image: repeating-radial-gradient(circle, transparent 0 2.35rem, rgba(112, 90, 104, 0.055) 2.35rem 2.4rem);
   -webkit-mask-image: radial-gradient(circle, transparent 0 32%, #000 39% 67%, transparent 75%);
   mask-image: radial-gradient(circle, transparent 0 32%, #000 39% 67%, transparent 75%);
 }
@@ -928,7 +936,7 @@ html.dark .showcase-aura-plum {
 }
 
 html.dark .showcase-engraving {
-  background-image: repeating-radial-gradient(circle, transparent 0 2.35rem, rgba(244, 240, 232, 0.045) 2.35rem 2.4rem);
+  background-image: repeating-radial-gradient(circle, transparent 0 2.35rem, rgba(248, 236, 244, 0.045) 2.35rem 2.4rem);
 }
 
 @keyframes showcase-aura-warm-drift {
@@ -972,13 +980,13 @@ html.dark .showcase-engraving {
   height: 52rem;
   border-radius: 50%;
   pointer-events: none;
-  background-image: repeating-radial-gradient(circle, transparent 0 2.7rem, rgba(112, 100, 86, 0.05) 2.7rem 2.76rem);
+  background-image: repeating-radial-gradient(circle, transparent 0 2.7rem, rgba(112, 90, 104, 0.05) 2.7rem 2.76rem);
   -webkit-mask-image: radial-gradient(circle, transparent 0 30%, #000 38% 68%, transparent 77%);
   mask-image: radial-gradient(circle, transparent 0 32%, #000 39% 67%, transparent 76%);
 }
 
 html.dark .showcase-studio::after {
-  background-image: repeating-radial-gradient(circle, transparent 0 2.7rem, rgba(244, 240, 232, 0.04) 2.7rem 2.76rem);
+  background-image: repeating-radial-gradient(circle, transparent 0 2.7rem, rgba(248, 236, 244, 0.04) 2.7rem 2.76rem);
 }
 
 /* Navigation */
@@ -1089,7 +1097,7 @@ html.dark .showcase-studio::after {
   background: var(--studio-stage);
   padding: clamp(1.5rem, 4.2vw, 3.75rem);
   color: var(--studio-stage-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 249, 238, 0.13), var(--studio-shadow-lg);
+  box-shadow: inset 0 1px 0 rgba(255, 245, 250, 0.13), var(--studio-shadow-lg);
 }
 
 .hero-stage::before {
@@ -1098,8 +1106,8 @@ html.dark .showcase-studio::after {
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(rgba(255, 245, 230, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 245, 230, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(255, 246, 250, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 246, 250, 0.05) 1px, transparent 1px);
   background-size: 48px 48px;
   -webkit-mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.9), transparent 68%);
   mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.9), transparent 68%);
@@ -1113,9 +1121,9 @@ html.dark .showcase-studio::after {
   z-index: -1;
   width: 34rem;
   height: 34rem;
-  border: 1px solid rgba(255, 245, 230, 0.08);
+  border: 1px solid rgba(255, 246, 250, 0.08);
   border-radius: 50%;
-  box-shadow: 0 0 0 4rem rgba(255, 245, 230, 0.025), 0 0 0 8rem rgba(255, 245, 230, 0.018);
+  box-shadow: 0 0 0 4rem rgba(255, 246, 250, 0.025), 0 0 0 8rem rgba(255, 246, 250, 0.018);
   pointer-events: none;
 }
 
@@ -1127,7 +1135,7 @@ html.dark .showcase-studio::after {
   width: 38rem;
   height: 38rem;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(247, 123, 111, 0.27) 0%, rgba(245, 123, 111, 0.1) 40%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 137, 124, 0.27) 0%, rgba(255, 137, 124, 0.1) 40%, transparent 70%);
   pointer-events: none;
   animation: hero-glow-drift 20s ease-in-out infinite;
   will-change: transform, opacity;
@@ -1139,7 +1147,7 @@ html.dark .showcase-studio::after {
   right: auto;
   width: 32rem;
   height: 32rem;
-  background: radial-gradient(circle, rgba(239, 195, 112, 0.22), rgba(224, 168, 74, 0.065) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(243, 202, 128, 0.22), rgba(224, 168, 74, 0.065) 44%, transparent 72%);
   animation: hero-glow-gold 24s ease-in-out infinite;
 }
 
@@ -1149,7 +1157,7 @@ html.dark .showcase-studio::after {
   top: auto;
   width: 36rem;
   height: 36rem;
-  background: radial-gradient(circle, rgba(123, 213, 196, 0.21), rgba(31, 136, 118, 0.06) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(135, 220, 204, 0.21), rgba(21, 125, 112, 0.06) 44%, transparent 72%);
   animation: hero-glow-pine 27s ease-in-out infinite;
 }
 
@@ -1160,7 +1168,7 @@ html.dark .showcase-studio::after {
   top: auto;
   width: 34rem;
   height: 34rem;
-  background: radial-gradient(circle, rgba(201, 167, 227, 0.18), rgba(141, 115, 166, 0.05) 44%, transparent 72%);
+  background: radial-gradient(circle, rgba(207, 167, 236, 0.18), rgba(127, 91, 152, 0.05) 44%, transparent 72%);
   animation: hero-glow-plum 30s ease-in-out infinite;
 }
 
@@ -1180,9 +1188,9 @@ html.dark .showcase-studio::after {
   background: radial-gradient(
     circle,
     rgba(255, 246, 232, 0.14),
-    rgba(247, 123, 111, 0.085) 28%,
-    rgba(239, 195, 112, 0.055) 44%,
-    rgba(123, 213, 196, 0.045) 58%,
+    rgba(255, 137, 124, 0.085) 28%,
+    rgba(243, 202, 128, 0.055) 44%,
+    rgba(135, 220, 204, 0.045) 58%,
     transparent 72%
   );
   opacity: 0;
@@ -1235,7 +1243,7 @@ html.dark .showcase-studio::after {
   content: '';
   position: absolute;
   inset: -0.22rem;
-  border: 1px solid rgba(255, 122, 109, 0.4);
+  border: 1px solid rgba(255, 137, 124, 0.4);
   border-radius: inherit;
   animation: hero-tag-ring 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
@@ -1307,7 +1315,7 @@ html.dark .showcase-studio::after {
 .hero-case-backplate {
   position: absolute;
   inset: 0.6rem -0.6rem -0.6rem 0.6rem;
-  border: 1px solid rgba(255, 245, 230, 0.2);
+  border: 1px solid rgba(255, 246, 250, 0.2);
   border-radius: 24px;
   transform: rotate(2.6deg);
   pointer-events: none;
@@ -1317,15 +1325,15 @@ html.dark .showcase-studio::after {
 .hero-case-card {
   /* The dossier is a light paper artifact even when the public page uses the
      dark canvas, so it pins the light token set for all of its children. */
-  --studio-canvas: #fff8ee;
-  --studio-surface: #fff8ee;
-  --studio-surface-soft: #f8efe1;
+  --studio-canvas: #fffaf7;
+  --studio-surface: #fffaf7;
+  --studio-surface-soft: #f8eee9;
   --studio-ink: #241d17;
   --studio-ink-soft: #4f463d;
   --studio-muted: #7a6c5e;
   --studio-faint: #948576;
-  --studio-line: rgba(53, 40, 25, 0.12);
-  --studio-line-strong: rgba(53, 40, 25, 0.22);
+  --studio-line: rgba(64, 44, 55, 0.12);
+  --studio-line-strong: rgba(64, 44, 55, 0.22);
   --studio-accent: #c94239;
   --studio-accent-soft: #f8e1d8;
   --studio-accent-ink: #9f2d27;
@@ -1335,7 +1343,7 @@ html.dark .showcase-studio::after {
   --studio-gold-ink: #7b551a;
   position: relative;
   border-radius: 24px;
-  background: #fff8ee;
+  background: #fffaf7;
   padding: clamp(1.15rem, 2.1vw, 1.65rem);
   color: #241d17;
   box-shadow: 0 30px 54px -26px rgba(30, 18, 9, 0.42);
@@ -1683,7 +1691,7 @@ html.dark .showcase-studio::after {
   position: absolute;
   right: 1.7rem;
   bottom: 1rem;
-  color: rgba(255, 245, 230, 0.08);
+  color: rgba(255, 246, 250, 0.08);
   font-family: var(--studio-font-display);
   font-size: 7rem;
   line-height: 1;
@@ -1728,8 +1736,8 @@ html.dark .showcase-studio::after {
 }
 
 .featured-side-meta .case-mode {
-  border-color: rgba(255, 245, 230, 0.14);
-  background: rgba(255, 245, 230, 0.06);
+  border-color: rgba(255, 246, 250, 0.14);
+  background: rgba(255, 246, 250, 0.06);
   color: #e9dece;
 }
 

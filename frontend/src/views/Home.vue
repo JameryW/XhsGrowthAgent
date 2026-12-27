@@ -11,6 +11,7 @@ import LearningRecommendationsPanel from '@/components/LearningRecommendationsPa
 import type { WorkflowConfig, WorkflowMode } from '@/components/WorkflowStartForm.vue'
 import { useAccountsStore, useWorkflowStore } from '@/stores'
 import { prefetchAgentTuiChunk } from '@/api/agent'
+import { localizeNiche } from '@/utils/niche'
 import { prefetchRouteChunk } from '@/utils/routePrefetch'
 import { vMotionPause } from '@/directives/motionPause'
 
@@ -191,7 +192,7 @@ const confirmStart = async () => {
               <p class="home-context-label">{{ t('home.currentContext') }}</p>
               <p class="home-context-name truncate">{{ selectedAccountName || t('home.noAccountSelected') }}</p>
               <p class="home-context-niche truncate">
-                {{ hasSelectedAccount ? t('home.accountNiche', { niche: selectedAccountNiche }) : t('home.accountPending') }}
+                {{ hasSelectedAccount ? t('home.accountNiche', { niche: localizeNiche(selectedAccountNiche, t) }) : t('home.accountPending') }}
               </p>
             </div>
             <span v-if="hasSelectedAccount" class="home-context-ready">
@@ -265,7 +266,7 @@ const confirmStart = async () => {
         </section>
       </div>
 
-      <aside class="home-rail" aria-label="studio rail">
+      <aside class="home-rail" :aria-label="t('home.railLabel')">
         <!-- Quick access -->
         <section class="studio-card home-rail-card" aria-labelledby="home-shortcuts-title">
           <div class="mb-4 flex items-start gap-3">

@@ -49,6 +49,7 @@ function mountShowcase() {
       stubs: {
         AppIcon: { template: '<span />' },
         PublicReplayResult: { template: '<div class="public-result-stub" />' },
+        LanguageSwitcher: { template: '<span data-test="language-switcher-stub" />' },
         ThemeToggle: {
           props: { binary: { type: Boolean, default: false } },
           template: '<button aria-label="theme" :data-binary="String(Boolean(binary))" />',

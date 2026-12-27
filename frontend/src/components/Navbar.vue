@@ -11,6 +11,7 @@ import NeonButton from '@/components/NeonButton.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useCrossAccountHintsStore } from '@/stores/crossAccountHints'
 import { prefetchRouteByPath, prefetchStartWorkspace } from '@/utils/routePrefetch'
+import { localizeNiche } from '@/utils/niche'
 
 const { t } = useI18n()
 
@@ -364,7 +365,7 @@ watch(
           <span class="min-w-0 flex-1">
             <span class="sidebar-account-label block">{{ t('nav.activeAccount') }}</span>
             <span class="sidebar-account-name block truncate">{{ activeAccountName }}</span>
-            <span class="sidebar-account-niche block truncate">{{ activeAccountNiche ? t('nav.accountNiche', { niche: activeAccountNiche }) : t('nav.accountPending') }}</span>
+            <span class="sidebar-account-niche block truncate">{{ activeAccountNiche ? t('nav.accountNiche', { niche: localizeNiche(activeAccountNiche, t) }) : t('nav.accountPending') }}</span>
           </span>
           <AppIcon name="Settings" size="sm" variant="muted" class="opacity-70 transition-opacity group-hover:opacity-100" aria-hidden="true" />
         </button>
@@ -382,7 +383,7 @@ watch(
             </button>
           </div>
           <div class="flex shrink-0 items-center gap-0.5">
-            <LanguageSwitcher />
+            <LanguageSwitcher tone="sidebar" />
             <ThemeToggle :binary="route.name === 'home'" />
           </div>
         </div>
@@ -451,7 +452,7 @@ watch(
             <AppIcon name="Settings" size="sm" variant="muted" />
           </button>
           <ThemeToggle :binary="route.name === 'home'" />
-          <LanguageSwitcher class="flex-col [&_button]:min-h-11 [&_button]:w-10" />
+          <LanguageSwitcher tone="sidebar" class="flex-col [&_button]:min-h-11 [&_button]:w-10" />
           <button
             v-if="authStore.isAuthenticated"
             @click="handleLogout"

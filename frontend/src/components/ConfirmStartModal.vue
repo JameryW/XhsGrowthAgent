@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/AppIcon.vue'
 import NeonButton from '@/components/NeonButton.vue'
 import { useFocusTrap } from '@/composables/useFocusTrap'
+import { localizeNiche } from '@/utils/niche'
 
 const { t } = useI18n()
 
@@ -130,7 +131,7 @@ const expectedSteps = computed(() => {
             </div>
             <div v-if="niche" class="flex items-center justify-between py-2">
               <span class="text-sm text-slate-500">{{ t('home.form.niche') }}</span>
-              <span class="text-sm font-medium text-rose-600 bg-rose-50 px-2 py-0.5 rounded">{{ niche }}</span>
+              <span class="text-sm font-medium text-rose-600 bg-rose-50 px-2 py-0.5 rounded">{{ localizeNiche(niche, t) }}</span>
             </div>
             <div v-if="workflowMode !== 'brief'" class="flex items-center justify-between py-2">
               <span class="text-sm text-slate-500">{{ t('home.form.startPhase') }}</span>

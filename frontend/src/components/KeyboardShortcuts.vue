@@ -123,7 +123,7 @@ onUnmounted(() => {
                   <AppIcon name="Keyboard" size="md" variant="white" />
                 </div>
                 <h2 id="shortcuts-panel-title" class="text-lg font-semibold text-slate-800">
-                  快捷键面板
+                  {{ t('keyboard.panelTitle') }}
                 </h2>
               </div>
               <button

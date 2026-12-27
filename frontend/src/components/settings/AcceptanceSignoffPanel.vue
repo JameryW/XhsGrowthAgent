@@ -7,8 +7,13 @@ import {
   type AcceptanceSignoffBoard,
   type AcceptanceSignoffGate,
 } from '@/api/system'
+import { localizeBuiltinText } from '@/utils/localizedBuiltins'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+function builtinText(value?: string | null): string {
+  return localizeBuiltinText(value, locale.value)
+}
 
 const loading = ref(true)
 const board = ref<AcceptanceSignoffBoard | null>(null)
@@ -68,13 +73,13 @@ function statusClass(gate: AcceptanceSignoffGate): string {
 }
 
 function gateConclusion(gate: AcceptanceSignoffGate): string {
-  return gate.conclusion?.trim() || t('settings.acceptance.conclusionPlaceholder')
+  return builtinText(gate.conclusion?.trim()) || t('settings.acceptance.conclusionPlaceholder')
 }
 
 const waiverSummary = computed(() => {
   const w = board.value?.waiver
   if (!w || typeof w !== 'object') return ''
-  return typeof w.summary === 'string' ? w.summary : ''
+  return typeof w.summary === 'string' ? builtinText(w.summary) : ''
 })
 
 const nextGlobalReview = computed(() => {
@@ -154,9 +159,9 @@ const nextGlobalReview = computed(() => {
             >
               <td class="px-2 py-3 align-top">
                 <div class="font-semibold text-slate-700">{{ gate.id }}</div>
-                <div class="mt-0.5 text-slate-500">{{ gate.title }}</div>
+                <div class="mt-0.5 text-slate-500">{{ builtinText(gate.title) }}</div>
                 <div v-if="gate.chase_action" class="mt-1 text-[10px] leading-4 text-slate-400">
-                  {{ gate.chase_action }}
+                  {{ builtinText(gate.chase_action) }}
                 </div>
               </td>
               <td class="px-2 py-3 align-top">
@@ -170,7 +175,7 @@ const nextGlobalReview = computed(() => {
                   {{ statusLabel(gate.status) }}
                 </span>
               </td>
-              <td class="whitespace-nowrap px-2 py-3 align-top text-slate-600">{{ gate.owner_role }}</td>
+              <td class="whitespace-nowrap px-2 py-3 align-top text-slate-600">{{ builtinText(gate.owner_role) }}</td>
               <td class="whitespace-nowrap px-2 py-3 align-top text-slate-600">
                 {{ gate.next_review_at || t('settings.acceptance.nextReviewPlaceholder') }}
               </td>

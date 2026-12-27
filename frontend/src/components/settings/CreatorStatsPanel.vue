@@ -20,6 +20,7 @@ import type {
 } from '@/api/analytics'
 import { useAccountsStore } from '@/stores/accounts'
 import { useToastStore } from '@/stores/toast'
+import { localizeNiche, nicheTranslationKey } from '@/utils/niche'
 import AppIcon from '@/components/AppIcon.vue'
 import NeonButton from '@/components/NeonButton.vue'
 
@@ -88,6 +89,11 @@ const boundNiche = computed(() => {
   if (nicheResult.value?.niche) return nicheResult.value.niche
   return account.value?.niche || ''
 })
+// A known taxonomy value is already represented (and translated) by the
+// select above; only reveal the free-text box for custom values or when the
+// select is cleared. This also keeps canonical Chinese IDs out of the English
+// input display.
+const hasKnownNiche = computed(() => Boolean(nicheTranslationKey(manualNiche.value)))
 
 const boundSource = computed(() => {
   if (nicheResult.value?.source) return nicheResult.value.source
@@ -302,7 +308,7 @@ async function autoBindNiche() {
       manualNiche.value = res.niche
       toast.success(
         t('creatorStats.nicheBound', {
-          niche: res.niche,
+          niche: localizeNiche(res.niche, t),
           source: res.source,
         })
       )
@@ -332,7 +338,7 @@ async function applyManualNiche() {
     nicheResult.value = res
     toast.success(
       t('creatorStats.nicheBound', {
-        niche: res.niche,
+        niche: localizeNiche(res.niche, t),
         source: res.source,
       })
     )
@@ -434,7 +440,7 @@ function pointShare(point: CreatorAggregatePoint): string {
         </div>
         <div v-if="boundNiche" class="flex items-center gap-1.5">
           <span class="text-[11px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">
-            {{ boundNiche }}
+            {{ localizeNiche(boundNiche, t) }}
           </span>
           <span class="text-[10px] text-slate-400">{{ sourceLabel }}</span>
         </div>
@@ -449,9 +455,10 @@ function pointShare(point: CreatorAggregatePoint): string {
           class="dark-explicit px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20 outline-none min-w-[7rem] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
         >
           <option value="">{{ t('creatorStats.nichePlaceholder') }}</option>
-          <option v-for="n in SELECTABLE_NICHES" :key="n" :value="n">{{ n }}</option>
+          <option v-for="n in SELECTABLE_NICHES" :key="n" :value="n">{{ localizeNiche(n, t) }}</option>
         </select>
         <input
+          v-if="!hasKnownNiche"
           v-model="manualNiche"
           type="text"
           :placeholder="t('creatorStats.nicheCustomPlaceholder')"

@@ -355,7 +355,7 @@ onUnmounted(() => {
             <!-- QR image -->
             <template v-else-if="showQrImage">
               <div class="dark-explicit p-3 bg-white rounded-xl shadow-sm border border-slate-100 dark:bg-slate-900 dark:border-slate-700">
-                <img v-if="qrImgSrc" :src="qrImgSrc" alt="QR Code" class="w-60 h-60" />
+                <img v-if="qrImgSrc" :src="qrImgSrc" :alt="t('settings.xhsAccounts.qrImageAlt')" class="w-60 h-60" />
                 <div v-else class="w-60 h-60 flex items-center justify-center text-slate-300">
                   <AppIcon name="Scan" size="xl" variant="pink" />
                 </div>

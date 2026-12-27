@@ -8,6 +8,7 @@ import TooltipHelper from '@/components/TooltipHelper.vue'
 import { ReplaySkeleton } from '@/components/skeletons'
 import PublicReplayResult from '@/components/replay/PublicReplayResult.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { vReveal } from '@/directives/reveal'
 import {
   getPublicFinalSummary,
@@ -29,6 +30,11 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
+const seoTitle = computed(() => t('replay.seo.title'))
+const seoDescription = computed(() => t('replay.seo.description'))
+watch([seoTitle, seoDescription], ([title, description]) => {
+  setPublicPageMeta({ title, description, type: 'article' })
+}, { immediate: true })
 const toastStore = useToastStore()
 
 const publicId = computed(() => String(route.params.publicId || route.params.threadId || ''))
@@ -673,12 +679,7 @@ onUnmounted(() => {
 })
 
 onMounted(() => {
-  setPublicPageMeta({ title: t('replay.seo.title'), description: t('replay.seo.description'), type: 'article' })
   void loadReplay()
-})
-
-watch(locale, () => {
-  setPublicPageMeta({ title: t('replay.seo.title'), description: t('replay.seo.description'), type: 'article' })
 })
 </script>
 
@@ -693,7 +694,10 @@ watch(locale, () => {
         </div>
         <div class="flex shrink-0 items-center gap-2">
           <button type="button" class="dark-explicit hidden min-h-11 items-center rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 sm:inline-flex dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" @click="copyLink(false)"><AppIcon name="Copy" size="xs" class="mr-1.5" aria-hidden="true" />{{ caseShareState === 'success' ? t('replay.publicShared') : caseShareState === 'error' ? t('replay.publicShareFailed') : t('replay.publicShareCase') }}</button>
-          <button type="button" class="min-h-11 shrink-0 rounded-xl bg-rose-600 px-2.5 text-xs font-semibold text-white shadow-lg shadow-rose-600/25 transition hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-xl hover:shadow-rose-600/30 sm:px-3 sm:text-sm" @click="isAuthenticated ? goWorkspace() : goCreate">{{ isAuthenticated ? t('replay.publicWorkspace') : t('replay.publicStart') }}</button>
+          <button type="button" class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-lg shadow-rose-600/25 transition hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-xl hover:shadow-rose-600/30 sm:hidden" :aria-label="isAuthenticated ? t('replay.publicWorkspace') : t('replay.publicStart')" :title="isAuthenticated ? t('replay.publicWorkspace') : t('replay.publicStart')" @click="isAuthenticated ? goWorkspace() : goCreate"><AppIcon name="ExternalLink" size="sm" variant="white" aria-hidden="true" /></button>
+          <button type="button" class="hidden min-h-11 shrink-0 rounded-xl bg-rose-600 px-3 text-sm font-semibold text-white shadow-lg shadow-rose-600/25 transition hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-xl hover:shadow-rose-600/30 sm:inline-flex" @click="isAuthenticated ? goWorkspace() : goCreate">{{ isAuthenticated ? t('replay.publicWorkspace') : t('replay.publicStart') }}</button>
+          <span class="hidden sm:inline-flex"><LanguageSwitcher /></span>
+          <span class="inline-flex sm:hidden"><LanguageSwitcher compact /></span>
           <ThemeToggle class="shrink-0" />
         </div>
       </div>

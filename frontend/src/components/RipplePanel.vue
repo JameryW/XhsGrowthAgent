@@ -535,8 +535,8 @@ async function handleRippleDecision(action: 'accept' | 'reangle' | 'retopic') {
   <!-- Timeout/unavailable state -->
   <div v-if="isUnavailable" class="dark-explicit rounded-xl p-4 bg-amber-50 border border-amber-200 text-center dark:bg-amber-950/40 dark:border-amber-500/30">
     <AppIcon name="AlertTriangle" size="md" variant="peach" class="mb-2 mx-auto" />
-    <p class="text-xs text-amber-700 font-medium">Ripple 模拟不可用</p>
-    <p class="text-xs text-amber-500 mt-1">服务响应超时，传播预测已跳过</p>
+    <p class="text-xs text-amber-700 font-medium">{{ t('dashboard.ripple.unavailableTitle') }}</p>
+    <p class="text-xs text-amber-500 mt-1">{{ t('dashboard.ripple.unavailableDescription') }}</p>
     <NeonButton variant="cyan" size="sm" class="mt-3" :loading="isRetrying" @click="retryRipple">
       <span class="inline-flex items-center gap-1">
         <AppIcon name="RefreshCw" size="sm" variant="cyan" />

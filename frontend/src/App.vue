@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, computed, watch, nextTick, ref, defineAsyncComponent } from "vue"
+import { onMounted, onUnmounted, computed, watch, watchEffect, nextTick, ref, defineAsyncComponent } from "vue"
 import { useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
 import Toast from "@/components/Toast.vue"
 import ThemeToggle from "@/components/ThemeToggle.vue"
+import LanguageSwitcher from "@/components/LanguageSwitcher.vue"
 import ErrorBoundary from "@/components/ErrorBoundary.vue"
 import PageTransition from "@/components/PageTransition.vue"
 // ponytail: 以下组件仅在 showChrome（已登录、非 showcase 页）块内渲染，首屏（Showcase/Login）不渲染。
@@ -32,6 +33,32 @@ const authStore = useAuthStore()
 const themeStore = useThemeStore()
 const route = useRoute()
 const { isMobile, isTablet } = useBreakpoints()
+
+// Browser-tab titles for every route. Public Showcase/Replay set their own
+// richer SEO metadata + titles; all other pages follow the active locale.
+const ROUTE_TITLE_KEYS: Record<string, string> = {
+  home: "nav.startWorkflow",
+  login: "login.title",
+  dashboard: "dashboard.title",
+  review: "review.title",
+  analytics: "analytics.title",
+  evaluation: "evaluation.title",
+  "evaluation-detail": "evaluation.title",
+  history: "history.title",
+  help: "help.pageTitle",
+  settings: "settings.title",
+  tui: "tui.bannerName",
+  "not-found": "notFound.label",
+}
+const routeDocumentTitle = computed(() => {
+  const key = typeof route.name === "string" ? ROUTE_TITLE_KEYS[route.name] : undefined
+  const brand = t("showcase.title")
+  return key ? `${t(key)} · ${brand}` : brand
+})
+watchEffect(() => {
+  if (typeof document === "undefined" || route.name === "showcase" || route.name === "replay") return
+  document.title = routeDocumentTitle.value
+})
 
 // Public immersive pages own their full-bleed layout and navigation chrome.
 const isImmersivePage = computed(() => route.name === 'showcase' || route.name === 'replay')
@@ -192,7 +219,13 @@ const handleErrorBoundaryRefresh = () => {
          bar's search button on mobile. On mobile the toggle docks to the left
          so it cannot cover the ConnectionStatus pill or toast close button. -->
     <Toast />
-    <ThemeToggle v-if="!isImmersivePage && route.name !== 'tui' && !showChrome" class="fixed right-3 top-3 z-chrome" />
+    <div
+      v-if="!isImmersivePage && route.name !== 'tui' && !showChrome"
+      class="fixed right-3 top-3 z-chrome flex items-center gap-1.5"
+    >
+      <LanguageSwitcher />
+      <ThemeToggle />
+    </div>
 
     <!-- Authenticated chrome -->
     <template v-if="showChrome">

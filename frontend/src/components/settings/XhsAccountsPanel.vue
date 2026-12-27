@@ -20,6 +20,7 @@ import NeonButton from '@/components/NeonButton.vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
 import QrLoginModal from './QrLoginModal.vue'
 import CreatorStatsPanel from './CreatorStatsPanel.vue'
+import { localizeNiche } from '@/utils/niche'
 
 const { t } = useI18n()
 const store = useAccountsStore()
@@ -510,7 +511,7 @@ function onQrConfirmed() {
               class="text-[10px] px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-600 font-medium"
               :title="account.niche_source || ''"
             >
-              {{ account.niche }}
+              {{ localizeNiche(account.niche, t) }}
             </span>
             <span
               v-else

@@ -1,4 +1,11 @@
 {
+  "language": {
+    "label": "Interface language",
+    "zh": "简体中文",
+    "en": "English",
+    "switchToEnglish": "Switch to English",
+    "switchToChinese": "Switch to Chinese"
+  },
   "common": {
     "loading": "Loading...",
     "loadingPage": "Loading page",
@@ -179,6 +186,7 @@
     "stepReview": "Review",
     "stepCreate": "Create",
     "formIntro": "Set the direction first; everything else can be adjusted later.",
+    "railLabel": "Studio rail",
     "shortcutTitle": "Quick access",
     "shortcutDescription": "Continue an existing workflow or revisit past content.",
     "modeDescriptions": {
@@ -277,6 +285,7 @@
         "tech": "Tech",
         "pets": "Pets",
         "knowledge": "Knowledge",
+        "health": "Wellness",
         "medical": "Medical",
         "aesthetic": "Aesthetic medicine",
         "finance": "Finance",
@@ -566,6 +575,8 @@
       "disabledNotice": "Ripple engine not enabled, showing default predictions",
       "retryStarted": "Ripple analysis restarted",
       "retryFailed": "Ripple retry failed",
+      "unavailableTitle": "Ripple simulation unavailable",
+      "unavailableDescription": "The service timed out, so spread prediction was skipped",
       "simulating": "Simulating",
       "preparing": "Preparing Ripple simulation...",
       "waveProgress": "Wave progress",
@@ -1378,7 +1389,8 @@
     "moreItems": "+{count} more"
   },
   "workflowCardBody": {
-    "viralProbability": "{pct}% viral"
+    "viralProbability": "{pct}% viral",
+    "outputLabel": "Workflow output"
   },
   "retryIndicator": {
     "retryStatus": "Retry status",
@@ -1689,6 +1701,7 @@
     }
   },
   "keyboard": {
+    "panelTitle": "Keyboard shortcuts",
     "global": "Global",
     "dashboard": "Dashboard",
     "review": "Review",
@@ -1891,7 +1904,7 @@
     "title": "XHS Growth Engine",
     "subtitle": "AI-powered automated content creation platform",
     "seo": {
-      "title": "Real Cases | XHS Growth Engine",
+      "title": "Real Cases · XHS Growth Engine",
       "description": "Browse approved real cases and follow the key decisions from trend insight to finished content."
     },
     "heroTagline": "Real cases · An explainable creative process",
@@ -2208,7 +2221,7 @@
   "replay": {
     "title": "Workflow Replay",
     "seo": {
-      "title": "Workflow Replay | XHS Growth Engine",
+      "title": "Workflow Replay · XHS Growth Engine",
       "description": "Follow the key steps, results, and decisions behind a real content workflow case."
     },
     "workflowStatus": {
@@ -2584,6 +2597,7 @@
       "lastRiskHit": "Last risk: {reason} · {at}",
       "cooldownPolicySummary": "Cooldowns: browser {browser}s / publish {publish}s",
       "qrLoginTitle": "Scan to Log In — Xiaohongshu",
+      "qrImageAlt": "Login QR code",
       "qrWaiting": "Scan with the Xiaohongshu app",
       "qrScanned": "Scanned — please confirm on your phone",
       "qrVerificationRequired": "Scanned — web-side verification required",
@@ -2675,6 +2689,39 @@
         "unrecognised_decision": "Unrecognised review decision",
         "interlock_incomplete": "Publish interlock incomplete",
         "completion_incomplete": "Incomplete deliverables"
+      },
+      "descriptions": {
+        "publish_interlock": "Pre-publish interlock: deterministic checks for account binding, target validation and price/compliance placeholders",
+        "jev_gate": "JevAct publish/DM hand-off decision gate: fixed question sets encode privacy, compliance and placeholder answers as finite logprobs",
+        "claim_audit": "VeriHarness consensus claim challenge: reject auto-publish for price or policy claims that are consistent across variants but unsupported by evidence",
+        "completion_audit": "Completion-graph audit: block publishing when promised visual cards or pinned comments are not delivered",
+        "long_article": "Long-article layout plan: articles ≥800 characters paginate in 400-character blocks and appear in review/publish summaries (read-only)",
+        "matrix_collision": "Multi-account matrix collision guard: reject publishing when accounts collide on a topic or reuse a visual template within 72h",
+        "evergreen_revival": "Evergreen note revival: creator-stats returns read-only refresh suggestions for high-save posts aged 120–180 days",
+        "geo_scoring": "GEO-CiteScore: folds citability and AI-search citation signals into topic selection and review",
+        "polish_gate": "PLAD polish gate: after stage-0 skips, applies deterministic constrained-block polishing to non-compliant copy",
+        "boost_advisor": "oCPX boost advisor: gives read-only boost targets and bid caps from the account’s own baseline",
+        "card_rewind": "Carousel card rewind audit: detects sudden uncertainty changes during generation and suggests single-card rewinds",
+        "surface_print": "Surface fingerprint check: Markdown residue, Unicode dashes, native emoji ratio and paragraph rhythm",
+        "visual_memory": "Visual memory: reuses layouts and palettes across rounds and records scene feedback",
+        "gap_hints": "Review knowledge-gap hints: marks missing brief keywords and unsourced numbers (read-only)",
+        "heterogeneous_judge": "Heterogeneous judge panel: multi-dimensional review with session-level bias checks",
+        "saim_enforcement": "SAIM enforcement mode: review verdicts can block publishing instead of only being logged",
+        "abstention_gate": "Cost-aware abstention: when evaluation is approved but scores below 83.3, route to human review using the cost matrix",
+        "allow_outbound_dm": "Outbound DM master switch: off by default; when enabled deployments default to confirmed_anyone and account policies can narrow it",
+        "reply_guard": "Reply guard: deterministic block/scrub for privacy presets, unverified claims and unavailable replies",
+        "dm_two_hop": "Two-hop anti-diversion bridge: public comments omit contact info and guide users to DM before a compliant hand-off",
+        "dm_uplift": "DM Uplift: allocate four-quadrant DM quotas by customer stage and assess reply quality",
+        "memory_chain": "Memory chain and erasure: source_turn_ids lineage, closure erasure and public replay",
+        "tool_budget": "Tool output budget: project long outputs through retention contracts while preserving audits and full payloads",
+        "tool_recovery": "Tool failure recovery plan: suggest retry/replan/handoff on timeout or exception",
+        "evidence_descriptor": "Tool evidence completeness: list results explicitly declare delivered / total_lower_bound / is_complete",
+        "stress_governor": "Stress-window retry governor: when rate-limit or timeout share is too high, cap retries at one",
+        "local_guard": "Local access guard: restrict control-plane requests to localhost or a boot token",
+        "auto_approve_low_risk": "Auto-approve low risk: review auto-pass mutually exclusive with auto_publish (off by default)",
+        "auto_approve_rehearsal": "Auto-approve rehearsal gate: shadow rehearsal agreement must reach threshold before low-risk auto-approval",
+        "obligation_ledger": "Post-publish obligation ledger: record pinned-comment / 10-snapshot / dandelion-receipt due obligations at approval",
+        "engagement_gate": "Engagement frequency guard: limit high-frequency interaction according to account policy to reduce platform risk-control exposure"
       }
     },
     "maturity": {

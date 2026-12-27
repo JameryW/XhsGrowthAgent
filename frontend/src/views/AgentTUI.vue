@@ -13,6 +13,7 @@
  */
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
@@ -2913,6 +2914,7 @@ onUnmounted(() => {
       <span v-if="activeThreadId" class="tui-thread-id">{{ activeThreadId.slice(0, 8) }}</span>
       <div class="flex-1" />
       <span v-if="isProcessing" class="tui-running-indicator">● {{ t('tui.processing') }}</span>
+      <LanguageSwitcher compact tone="onDark" class="tui-language-switch" />
       <button
         class="tui-status-btn"
         :class="{ active: searchVisible }"
@@ -3037,6 +3039,17 @@ onUnmounted(() => {
   line-height: 1;
   user-select: none;
   -webkit-app-region: drag; /* ponytail: allows OS window drag on status bar */
+}
+
+.tui-language-switch {
+  min-width: 2.5rem;
+  min-height: 1.75rem;
+  gap: 0.2rem;
+  border-radius: 7px;
+  padding: 0 0.35rem;
+  font-family: inherit;
+  font-size: 10px;
+  -webkit-app-region: no-drag;
 }
 
 .tui-status-dot {

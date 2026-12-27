@@ -38,10 +38,10 @@ describe('WorkflowCardBody', () => {
   it('keeps the primary workflow output visible before metadata', () => {
     const wrapper = mount(WorkflowCardBody, { props: { detail: detail() } })
 
-    expect(wrapper.find('[aria-label="workflow-output"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-label="工作流产出"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('夏日防晒实测')
     expect(wrapper.text()).toContain('通勤防晒不踩坑')
-    expect(wrapper.find('[aria-label="workflow-output"]').classes()).toContain('min-h-[92px]')
+    expect(wrapper.find('[aria-label="工作流产出"]').classes()).toContain('min-h-[92px]')
   })
 
   it('preserves a publish link as an independent keyboard target', () => {

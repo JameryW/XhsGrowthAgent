@@ -10,6 +10,7 @@ import { useAccountsStore } from '@/stores/accounts'
 import { prefetchAgentTuiChunk, prewarmAgentSession } from '@/api/agent'
 import { getNicheCompliance, type NicheComplianceTier } from '@/api/system'
 import type { WorkflowPhase } from '@/types/workflow'
+import { localizeNiche } from '@/utils/niche'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -421,7 +422,7 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
           <span class="truncate text-xs font-semibold text-[color:var(--studio-ink)]">{{ selectedAccount?.name || t('home.accountPending') }}</span>
         </div>
         <span v-if="selectedAccount" class="studio-chip studio-chip-pine">
-          {{ t('home.accountNiche', { niche: selectedAccount.niche || niche }) }}
+          {{ t('home.accountNiche', { niche: localizeNiche(selectedAccount.niche || niche, t) }) }}
         </span>
         <span v-else class="studio-chip studio-chip-gold">{{ t('home.noAccountSelected') }}</span>
       </div>
@@ -592,7 +593,7 @@ defineExpose({ getConfig, uploadPendingPdf, pendingPdfFile, applyTopic })
         </button>
       </div>
       <p v-if="isUsingBoundNiche" class="field-help text-[color:var(--studio-pine-ink)]">
-        {{ t('home.form.nicheBound', { niche }) }}
+        {{ t('home.form.nicheBound', { niche: localizeNiche(niche, t) }) }}
       </p>
       <p v-else class="field-help">{{ t('home.form.nicheHelp') }}</p>
       <div v-if="nicheCompliance?.is_high_risk" role="status" class="risk-notice">

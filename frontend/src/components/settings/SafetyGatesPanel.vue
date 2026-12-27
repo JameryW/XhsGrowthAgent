@@ -8,7 +8,7 @@ import {
   type SafetyGatesResponse,
 } from '@/api/system'
 
-const { t, te } = useI18n()
+const { t, te, locale } = useI18n()
 
 const loading = ref(true)
 const loadError = ref(false)
@@ -48,6 +48,16 @@ function gateLabel(gate: SafetyGateStatus): string {
 function categoryLabel(category: string): string {
   const key = `settings.safetyGates.categories.${category}`
   return te(key) ? t(key) : category
+}
+
+function gateDescription(gate: SafetyGateStatus): string {
+  const key = `settings.safetyGates.descriptions.${gate.key}`
+  if (te(key)) return t(key)
+  // New backend gates may only ship a Chinese description initially. Never
+  // leak it into the English UI; fall back to their localized/env label.
+  return locale.value === 'en' && /[\u3400-\u9fff]/.test(gate.description || '')
+    ? gateLabel(gate)
+    : gate.description
 }
 
 function reasonLabel(reason: string): string {
@@ -138,7 +148,7 @@ const refusalRows = computed(() =>
                   <code class="ml-2 text-[10px] font-normal text-slate-400">{{ gate.env }}</code>
                 </p>
                 <p class="mt-0.5 text-[11px] leading-5 text-slate-500">
-                  {{ gate.description }}
+                  {{ gateDescription(gate) }}
                 </p>
               </div>
               <span
