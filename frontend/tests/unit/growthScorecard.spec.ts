@@ -138,4 +138,40 @@ describe('GrowthScorecardPanel', () => {
     expect(wrapper.text()).toContain('# Growth Review (7d)')
     expect(wrapper.text()).toContain('Topic Alpha')
   })
+
+  it('shows synced channel metric chip when metrics_with_data is positive', async () => {
+    mocks.getGrowthScorecard.mockResolvedValueOnce({
+      person_id: 'p1',
+      period_days: 7,
+      generated_at: '2026-12-28T00:00:00Z',
+      composite_score: 66.67,
+      observed_dimensions: 1,
+      has_any_data: true,
+      dimensions: {
+        cross_channel_reach: {
+          key: 'cross_channel_reach',
+          weight: 0.25,
+          value: 66.67,
+          has_data: true,
+          sample_count: 2,
+          metrics: {
+            metrics_with_data: 1,
+            synced_impressions: 200,
+            synced_engagements: 20,
+          },
+          empty_reason: null,
+        },
+      },
+    })
+    const wrapper = mount(GrowthScorecardPanel, {
+      global: {
+        plugins: [makeI18n()],
+        stubs: { AppIcon: true },
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('200 synced views · 20 engagements')
+    expect(wrapper.text()).toContain('66.7')
+  })
 })

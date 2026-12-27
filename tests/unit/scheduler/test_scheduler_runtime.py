@@ -13,6 +13,7 @@ from backend.api.middleware import error_handler_middleware
 from backend.api.routes import scheduler as scheduler_routes
 from backend.db import canonical_assets as ca_db
 from backend.db import captures as cap_db
+from backend.db import channel_metrics as cm_db
 from backend.db import creator_agent as ca_repo_db
 from backend.db import growth_scorecard as gs_db
 from backend.db import personal_identity as pi_db
@@ -34,6 +35,7 @@ def _clean_runtime() -> None:
     sched_store._reset_memory_store()
     gs_db._reset_memory_store()
     ca_repo_db._reset_memory_store()
+    cm_db._reset_memory_store()
     sched_runtime.reset_runtime_service()
 
 

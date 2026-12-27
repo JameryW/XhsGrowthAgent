@@ -10,6 +10,7 @@ from backend.api.middleware import error_handler_middleware
 from backend.api.personal_growth_wiring import register_personal_growth_routes
 from backend.db import canonical_assets as ca_db
 from backend.db import captures as cap_db
+from backend.db import channel_metrics as cm_db
 from backend.db import growth_scorecard as gs_db
 from backend.db import personal_identity as pi_db
 from backend.scheduler import store as sched_store
@@ -29,6 +30,7 @@ def test_growth_routes_lifecycle() -> None:
     ca_db._reset_memory_store()
     sched_store._reset_memory_store()
     gs_db._reset_memory_store()
+    cm_db._reset_memory_store()
 
     alice = _make_client("alice")
 

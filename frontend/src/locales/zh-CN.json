@@ -3450,6 +3450,7 @@
     "reviewGenerated": "已生成周期复盘简报",
     "loading": "正在计算增长指标…",
     "samplesCount": "{count} 条真实样本",
+    "syncedMetricsChip": "已同步 {impressions} 曝光 · {engagements} 互动",
     "evalGateTitle": "离线四门禁评测（Adaptive Harness 准入）",
     "harnessEligible": "四门禁全通过 · 允许启用",
     "harnessBlocked": "存在未通过门禁 · 已锁定",

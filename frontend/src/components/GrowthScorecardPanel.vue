@@ -11,6 +11,7 @@ import {
   getPersonalGrowthEvalGate,
   listPeriodicReviews,
   type AdaptiveHarnessGate,
+  type DimensionScore,
   type GrowthScorecard,
   type PeriodicReview,
   type PersonalGrowthEvalGate,
@@ -34,6 +35,16 @@ const dimensionList = computed(() => {
 })
 
 const latestReview = computed(() => reviews.value[0] || null)
+
+function syncedMetricsChip(dim: DimensionScore): string | null {
+  if (dim.key !== 'cross_channel_reach') return null
+  const metrics = dim.metrics || {}
+  if (Number(metrics.metrics_with_data || 0) <= 0) return null
+  return t('growth.syncedMetricsChip', {
+    impressions: Number(metrics.synced_impressions || 0),
+    engagements: Number(metrics.synced_engagements || 0),
+  })
+}
 
 async function loadAll() {
   isLoading.value = true
@@ -158,6 +169,9 @@ onMounted(() => {
           <div class="text-2xl font-bold text-[var(--studio-ink)]">{{ dim.value.toFixed(1) }}</div>
           <div class="text-[11px] text-[var(--studio-muted)]">
             {{ t('growth.samplesCount', { count: dim.sample_count }) }}
+          </div>
+          <div v-if="syncedMetricsChip(dim)" class="text-[11px] text-[var(--studio-muted)]">
+            {{ syncedMetricsChip(dim) }}
           </div>
         </div>
         <div v-else class="space-y-1">

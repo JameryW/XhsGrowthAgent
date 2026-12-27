@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 
 from backend.db.canonical_assets import list_canonical_assets, list_distribution_runs
 from backend.db.captures import CaptureStatus, list_capture_items
+from backend.db.channel_metrics import list_metric_snapshots
 from backend.db.creator_agent import get_repository
 from backend.db.personal_identity import ensure_personal_identity_for_owner, list_channel_bindings
 from backend.scheduler.models import JobStatus
@@ -136,11 +137,23 @@ async def compute_growth_scorecard(
     runs: list[Any] = []
     for asset in assets:
         runs.extend(await list_distribution_runs(owner, asset_id=asset.asset_id, limit=50))
-    platforms_active = {r.platform for r in runs}
+    snapshots = await list_metric_snapshots(owner, limit=200)
+    latest_by_channel: dict[str, Any] = {}
+    for snapshot in snapshots:
+        if snapshot.channel_id not in latest_by_channel:
+            latest_by_channel[snapshot.channel_id] = snapshot
+    latest_metrics = list(latest_by_channel.values())
+    metric_snapshots = [item for item in latest_metrics if item.has_data]
+    synced_impressions = sum(int(item.impressions or 0) for item in metric_snapshots)
+    synced_engagements = sum(int(item.engagements or 0) for item in metric_snapshots)
+    engagement_rate = (
+        round(synced_engagements / synced_impressions, 4) if synced_impressions > 0 else None
+    )
+    platforms_active = {r.platform for r in runs} | {item.platform for item in metric_snapshots}
     approved_or_published = sum(1 for r in runs if r.status in {"approved", "published"})
     published_count = sum(1 for r in runs if r.status == "published")
 
-    if not assets and not runs:
+    if not assets and not runs and not metric_snapshots:
         reach = DimensionScore(
             key="cross_channel_reach",
             weight=SCORECARD_WEIGHTS["cross_channel_reach"],
@@ -148,20 +161,31 @@ async def compute_growth_scorecard(
         )
     else:
         breadth = min(1.0, len(platforms_active) / 3.0) if platforms_active else 0.0
-        conversion = (approved_or_published / len(runs)) if runs else 0.0
-        reach_val = _clamp100((breadth * 0.5 + conversion * 0.5) * 100.0)
+        if runs:
+            conversion = approved_or_published / len(runs)
+            reach_val = _clamp100((breadth * 0.5 + conversion * 0.5) * 100.0)
+        elif engagement_rate is not None:
+            engagement_signal = min(1.0, engagement_rate / 0.08)
+            reach_val = _clamp100((breadth * 0.5 + engagement_signal * 0.5) * 100.0)
+        else:
+            reach_val = _clamp100(breadth * 100.0)
         reach = DimensionScore(
             key="cross_channel_reach",
             weight=SCORECARD_WEIGHTS["cross_channel_reach"],
             value=reach_val,
             has_data=True,
-            sample_count=len(assets) + len(runs),
+            sample_count=len(assets) + len(runs) + len(latest_metrics),
             metrics={
                 "canonical_assets": len(assets),
                 "distribution_runs": len(runs),
                 "published_runs": published_count,
                 "active_platforms": sorted(platforms_active),
                 "bound_channels": len(channels),
+                "metric_snapshots": len(latest_metrics),
+                "metrics_with_data": len(metric_snapshots),
+                "synced_impressions": synced_impressions,
+                "synced_engagements": synced_engagements,
+                "engagement_rate": engagement_rate,
             },
         )
 

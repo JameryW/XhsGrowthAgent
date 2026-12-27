@@ -14,6 +14,7 @@ from backend.creator_agent import (
 )
 from backend.db import canonical_assets as ca_db
 from backend.db import captures as cap_db
+from backend.db import channel_metrics as cm_db
 from backend.db import creator_agent as ca_repo_db
 from backend.db import growth_scorecard as gs_db
 from backend.db import personal_identity as pi_db
@@ -31,6 +32,7 @@ def _reset_all() -> None:
     sched_store._reset_memory_store()
     gs_db._reset_memory_store()
     ca_repo_db._reset_memory_store()
+    cm_db._reset_memory_store()
 
 
 async def test_scorecard_weights_and_honest_empty_state() -> None:

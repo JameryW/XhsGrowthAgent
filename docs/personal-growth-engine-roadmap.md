@@ -490,6 +490,19 @@ class ChannelAdapter(Protocol):
   - 变体 `describe` 与基线相比只差 `context_budgets`，所有预算在安全范围内；`load_policy(POLICY_SPEC)` 返回 `GrowthBudgetPolicy`；
   - `run_gate.py --variant` 通过并只报告 context_budgets 变化。
 
+### M17：Growth Scorecard 消费渠道指标快照（2026-12-27 续作）
+
+- **目标**：把 M11 持久化的 `ChannelMetricSnapshot` 接入四维 Growth Scorecard 与前端看板，使真实同步指标成为可达维度证据，同时保持旧运行公式与空态诚实性。
+- **关键交付**：
+  - 计分卡读取：`compute_growth_scorecard` 拉取 owner 最多 200 条快照并按 `channel_id` 取最新一条；仅 `has_data=true` 的计入曝光/互动，历史重复快照不重复累计。
+  - 评分规则：有发放运行（distribution runs）时保持原公式 `(breadth*0.5 + approved_or_published_ratio*0.5)*100` 不变并附加 `metric_snapshots/metrics_with_data/synced_impressions/synced_engagements/engagement_rate` 明细；只有指标数据时按 `(breadth*0.5 + min(1, engagement_rate/0.08)*0.5)*100` 计算，缺 impressions 时退化为 `breadth*100`；`has_data=false` 不使空维度变为非空。
+  - 前端：`GrowthScorecardPanel` 在 Cross-Channel Reach 卡片显示同步指标 chip（如 `200 synced views · 20 engagements`），en/zh 本地化；测试隔离补齐 `channel_metrics` 内存 store 复位。
+  - 文档：补齐 ADR-0026；测试覆盖每渠道取最新、空快照不抬分、无 impressions 的广度分、运行公式不变与前端 chip。
+- **验收门禁（Exit Gate）**：
+  - 同渠道旧快照不计入，最新快照决定指标；`engagement_rate` 与 score 精确符合公式（示例 200/20 与 1/3 广度 → 66.67）；
+  - 仅空快照时 Reach 仍为诚实空态；`has_data` 且无 impressions 时 value=33.33；
+  - 前端同步指标 chip 正确渲染，i18n/type-check/build 全绿。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -580,7 +593,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M16）
+## 9. 架构升级实施状态矩阵（M0–M17）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -601,3 +614,4 @@ frontend/src/
 | **M14** | 已完成（2026-12-27 续作） | Capture 知识卡 → `CanonicalAsset` 生成服务与 `POST /api/captures/{id}/canonical-asset`；Capture Inbox「生成思想母本」按钮并 emit asset-created；`ModelRevisionSource.PROPOSAL_ADOPTION` + `save_model(source=...)` 默认路径不变，提案采纳 revision 标记为 proposal_adoption | ADR-0023 | `backend/services/capture_to_asset.py`、`POST /api/captures/{id}/canonical-asset`、`frontend/src/components/CaptureInboxPanel.vue`、`backend/creator_agent/models.py` | 生成 lineage/隐私/未蒸馏拒绝/owner 隔离测试、proposal_adoption 来源测试、前端组件测试全绿 |
 | **M15** | 已完成（2026-12-27 续作） | 服务令牌可信 Owner 委托：`X-XHS-Owner-User-Id` 仅对有效 `XHS_SERVICE_TOKEN` 生效（JWT 忽略）；无头保持 `service:omp`；委托身份受普通 owner 隔离；`XHS_OWNER_USER_ID` 经 `.env.example`/deploy 透传到 omp bridge host tools 与 omp 扩展 api_client；非法头 401 | ADR-0024 | `backend/api/deps.py`、`backend/services/omp_bridge.py`、`backend/omp/extensions/xhsagent-ext/src/{config,api_client}.ts` | 委托捕获落真实 owner 收件箱、跨 owner 404、非法头拒绝、JWT 忽略、无头旧身份、omp tsc 测试全绿 |
 | **M16** | 已完成（2026-12-27 续作） | 受控 Adaptive Harness 变体：`GrowthBudgetPolicy` 仅调整 8 个阶段的上下文预算（1500–6000 有界），其余决策继承默认；`XHS_HARNESS_POLICY` / `run_gate --variant` 显式注入；`resolve_controlled_adaptive_policy` + 只读 `GET /api/growth/adaptive-harness/variant` 需离线四门禁 + 显式 opt-in，从不改全局默认策略 | ADR-0025 | `backend/harness/adaptive.py`、`GET /api/growth/adaptive-harness/variant`、`scripts/eval/run_gate.py --variant` | 单轴 diff/预算上下界/门禁放行与阻止/默认策略不变测试、E3 gate 实测 PASS 且仅 context_budgets 变化 |
+| **M17** | 已完成（2026-12-27 续作） | Growth Scorecard 消费渠道指标快照：每渠道取最新快照、仅 `has_data=true` 计入曝光/互动；有 runs 保持旧公式并附加指标明细，仅指标时按广度+互动率（≤8% 归一）或广度评分；前端 Cross-Channel Reach 卡片显示同步指标 chip | ADR-0026 | `backend/services/growth_scorecard.py`、`frontend/src/components/GrowthScorecardPanel.vue` | 每渠道最新/空快照诚实/无 impressions 退化/公式与前端 chip 测试全绿 |

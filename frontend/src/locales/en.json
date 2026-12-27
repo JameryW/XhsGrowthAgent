@@ -3450,6 +3450,7 @@
     "reviewGenerated": "Periodic review brief generated",
     "loading": "Computing growth metrics…",
     "samplesCount": "{count} real samples",
+    "syncedMetricsChip": "{impressions} synced views · {engagements} engagements",
     "evalGateTitle": "Offline 4-Gate Eval (Adaptive Harness Eligibility)",
     "harnessEligible": "All 4 Gates PASS · Eligible",
     "harnessBlocked": "Gate Failed · Locked",
