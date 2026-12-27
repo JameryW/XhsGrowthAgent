@@ -49,3 +49,29 @@ def test_omp_extension_can_delegate_service_calls_to_owner() -> None:
     assert "ownerUserId" in config
     assert "X-XHS-Owner-User-Id" in client
     assert "config.ownerUserId" in client
+
+
+def test_omp_extension_registers_personal_growth_cockpit_tools() -> None:
+    index = (SRC / "index.ts").read_text(encoding="utf-8")
+    for module in (
+        "tools/growth_scorecard.js",
+        "tools/growth_reviews.js",
+        "tools/growth_generate_review.js",
+        "tools/adaptive_harness.js",
+        "commands/xhs_growth.js",
+    ):
+        assert module in index
+    scorecard = (SRC / "tools" / "growth_scorecard.ts").read_text(encoding="utf-8")
+    reviews = (SRC / "tools" / "growth_reviews.ts").read_text(encoding="utf-8")
+    generate = (SRC / "tools" / "growth_generate_review.ts").read_text(encoding="utf-8")
+    harness = (SRC / "tools" / "adaptive_harness.ts").read_text(encoding="utf-8")
+    command = (SRC / "commands" / "xhs_growth.ts").read_text(encoding="utf-8")
+    assert 'name: "xhs_growth_scorecard"' in scorecard
+    assert 'get("/growth/scorecard"' in scorecard
+    assert 'name: "xhs_growth_reviews"' in reviews
+    assert 'get("/growth/reviews"' in reviews
+    assert 'name: "xhs_growth_generate_review"' in generate
+    assert 'post("/growth/reviews/generate"' in generate
+    assert 'name: "xhs_adaptive_harness"' in harness
+    assert 'get("/growth/adaptive-harness/variant"' in harness
+    assert 'registerCommand("xhs-growth"' in command

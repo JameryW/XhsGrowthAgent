@@ -927,5 +927,253 @@ def capture_command(
     asyncio.run(_run())
 
 
+@app.command("scorecard")
+def scorecard_command(
+    owner: str = typer.Option("local", "--owner", help="Owner user id"),
+    period_days: int = typer.Option(7, "--period-days", min=1, max=365),
+    json_output: bool = typer.Option(False, "--json", help="Print raw JSON"),
+) -> None:
+    """Show the 4D Personal Growth Scorecard from durable local records."""
+    from backend.services.growth_scorecard import compute_growth_scorecard
+
+    async def _run() -> None:
+        card = await compute_growth_scorecard(
+            owner_user_id=owner,
+            period_days=period_days,
+        )
+        if json_output:
+            console.print_json(data=card.model_dump(mode="json"))
+            return
+        composite = (
+            f"{card.composite_score:.1f}" if card.composite_score is not None else "no data yet"
+        )
+        table = Table(title=f"Personal Growth Scorecard ({period_days}d)")
+        table.add_column("Dimension")
+        table.add_column("Weight")
+        table.add_column("Value")
+        table.add_column("Samples")
+        table.add_column("Notes")
+        for dim in card.dimensions.values():
+            table.add_row(
+                dim.key,
+                f"{int(dim.weight * 100)}%",
+                f"{dim.value:.1f}" if dim.has_data and dim.value is not None else "—",
+                str(dim.sample_count),
+                dim.empty_reason or "",
+            )
+        console.print(
+            Panel(
+                f"Owner: {owner}\nComposite: {composite}\n"
+                f"Observed dimensions: {card.observed_dimensions}/4",
+                title="Personal Growth Scorecard",
+                style="cyan",
+            )
+        )
+        console.print(table)
+
+    asyncio.run(_run())
+
+
+@app.command("reviews")
+def reviews_command(
+    owner: str = typer.Option("local", "--owner", help="Owner user id"),
+    limit: int = typer.Option(10, "--limit", min=1, max=100),
+    json_output: bool = typer.Option(False, "--json", help="Print raw JSON"),
+) -> None:
+    """List saved periodic Personal Growth review briefs."""
+    from backend.db.growth_scorecard import list_periodic_reviews
+
+    async def _run() -> None:
+        rows = await list_periodic_reviews(owner, limit=limit)
+        if json_output:
+            console.print_json(data=rows)
+            return
+        if not rows:
+            console.print("No periodic reviews yet. Run `xhs-growth generate-review`.")
+            return
+        for row in rows:
+            console.print(
+                Panel(
+                    str(row.get("markdown_brief") or ""),
+                    title=(
+                        f"{row.get('review_id', '')} · "
+                        f"{row.get('period_days', '')}d · {row.get('created_at', '')}"
+                    ),
+                    style="cyan",
+                )
+            )
+
+    asyncio.run(_run())
+
+
+@app.command("generate-review")
+def generate_review_command(
+    owner: str = typer.Option("local", "--owner", help="Owner user id"),
+    period_days: int = typer.Option(7, "--period-days", min=1, max=365),
+    json_output: bool = typer.Option(False, "--json", help="Print raw JSON"),
+) -> None:
+    """Generate and persist a periodic Personal Growth review brief."""
+    from backend.services.periodic_review import generate_periodic_review
+
+    async def _run() -> None:
+        review = await generate_periodic_review(
+            owner_user_id=owner,
+            period_days=period_days,
+            persist=True,
+        )
+        if json_output:
+            console.print_json(data=review)
+            return
+        console.print(
+            Panel(
+                f"Review: {review.get('review_id')}\n"
+                f"Snapshot: {review.get('snapshot_id')}\n"
+                f"Period: {review.get('period_days')}d",
+                title="Periodic Review Generated (read-only)",
+                style="cyan",
+            )
+        )
+
+    asyncio.run(_run())
+
+
+@app.command("archive-export")
+def archive_export_command(
+    owner: str = typer.Option("local", "--owner", help="Owner user id"),
+    output: str = typer.Option("", "--output", "-o", help="Write archive JSON to path"),
+) -> None:
+    """Export a checksum-verified Portable Personal Archive."""
+    import json
+    from pathlib import Path
+
+    from backend.services.personal_archive import (
+        export_personal_archive,
+        verify_personal_archive,
+    )
+
+    async def _run() -> None:
+        archive = await export_personal_archive(owner_user_id=owner)
+        verification = verify_personal_archive(archive)
+        if not verification["valid"]:
+            console.print("Archive verification failed", style="red")
+            raise typer.Exit(1)
+        written = ""
+        if output.strip():
+            target = Path(output).expanduser()
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                json.dumps(archive, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            written = str(target)
+        lines = [
+            f"Owner: {owner}",
+            f"Person: {archive['manifest']['person_id']}",
+            f"Files: {archive['manifest']['file_count']}",
+            f"SHA-256: {'valid' if verification['valid'] else 'invalid'}",
+        ]
+        if written:
+            lines.append(f"Written: {written}")
+        console.print(Panel("\n".join(lines), title="Portable Archive Exported", style="cyan"))
+
+    asyncio.run(_run())
+
+
+@app.command("archive-restore")
+def archive_restore_command(
+    path: str = typer.Argument(..., help="Exported archive JSON file path"),
+    owner: str = typer.Option("local", "--owner", help="Owner user id"),
+    apply: bool = typer.Option(
+        False,
+        "--apply",
+        help="Write restored data (default is a dry-run preview)",
+    ),
+    json_output: bool = typer.Option(False, "--json", help="Print raw JSON"),
+) -> None:
+    """Verify and restore a Portable Personal Archive (dry-run unless --apply)."""
+    import json
+    from pathlib import Path
+
+    from backend.services.archive_restore import restore_personal_archive
+
+    source = Path(path).expanduser()
+    if not source.is_file():
+        raise typer.BadParameter(f"Archive file not found: {path}")
+    try:
+        archive = json.loads(source.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise typer.BadParameter(f"Archive file is not valid JSON: {exc}") from exc
+
+    async def _run() -> None:
+        try:
+            report = await restore_personal_archive(
+                archive,
+                owner_user_id=owner,
+                dry_run=not apply,
+            )
+        except ValueError as exc:
+            console.print(f"Restore rejected: {exc}", style="red")
+            raise typer.Exit(1) from exc
+        if json_output:
+            console.print_json(data=report)
+            return
+        lines = [
+            f"Owner: {owner}",
+            f"Mode: {'apply' if apply else 'dry-run'}",
+        ]
+        for section in (
+            "channels",
+            "captures",
+            "canonical_assets",
+            "distribution_runs",
+            "model_revisions",
+            "decisions",
+            "scorecard_snapshots",
+            "periodic_reviews",
+        ):
+            counts = report.get(section, {})
+            lines.append(
+                f"{section}: restored={counts.get('restored', 0)} "
+                f"skipped={counts.get('skipped_existing', 0)}"
+            )
+        for warning in report.get("warnings", []):
+            lines.append(f"warning: {warning}")
+        console.print(Panel("\n".join(lines), title="Portable Archive Restore", style="cyan"))
+
+    asyncio.run(_run())
+
+
+@app.command("adaptive-harness")
+def adaptive_harness_command(
+    json_output: bool = typer.Option(False, "--json", help="Print raw JSON"),
+) -> None:
+    """Show the Adaptive Harness gate and controlled variant availability."""
+    from backend.harness.adaptive import resolve_controlled_adaptive_policy
+
+    async def _run() -> None:
+        resolved = await resolve_controlled_adaptive_policy()
+        payload = {
+            "allowed": resolved["allowed"],
+            "policy_spec": resolved["policy_spec"],
+            "budgets": resolved["budgets"],
+            "policy_available": resolved["policy"] is not None,
+            "gate": resolved["gate"],
+        }
+        if json_output:
+            console.print_json(data=payload)
+            return
+        gate = resolved["gate"]
+        lines = [
+            f"Gate status: {gate.get('status')}",
+            f"Allowed: {resolved['allowed']}",
+            f"Variant: {resolved['policy_spec']}",
+            f"Policy available: {resolved['policy'] is not None}",
+            f"Reason: {gate.get('reason')}",
+        ]
+        console.print(Panel("\n".join(lines), title="Adaptive Harness", style="cyan"))
+
+    asyncio.run(_run())
+
+
 if __name__ == "__main__":
     app()

@@ -503,6 +503,19 @@ class ChannelAdapter(Protocol):
   - 仅空快照时 Reach 仍为诚实空态；`has_data` 且无 impressions 时 value=33.33；
   - 前端同步指标 chip 正确渲染，i18n/type-check/build 全绿。
 
+### M18：CLI 与 omp TUI 个人增长驾驶舱读面（2026-12-27 续作）
+
+- **目标**：补齐 Plane 6 高频入口，让 CLI 与 omp TUI 共享同一套 Growth Scorecard / 周期复盘 / Portable Archive / Adaptive Harness 能力，而不只停留在 capture。
+- **关键交付**：
+  - CLI 命令（`backend/cli/main.py`）：新增 `scorecard`（富文本表格或 `--json`）、`reviews`、`generate-review`、`archive-export`（可 `-o` 写文件并做校验和验证）、`archive-restore`（默认 dry-run，`--apply` 才写入，校验失败 exit 1）、`adaptive-harness`（查看 gate + 变体可用性，不应用策略）。
+  - omp TUI 工具（`xhsagent-ext`，全模式注册）：`xhs_growth_scorecard`（含 synced views/engagements 行）、`xhs_growth_reviews`、`xhs_growth_generate_review`、`xhs_adaptive_harness`（GET variant 信息）以及 `/xhs-growth` 命令。
+  - 认证与安全：omp 工具复用现有 `api_client`（service token + M15 owner 委托）；CLI 直接调用既有服务层，Archive 恢复保持 dry-run 默认与 SHA-256 校验；Adaptive 保持只读/未应用。
+  - 测试与文档：`tests/unit/cli/test_growth_cli.py` 覆盖 scorecard/review/adaptive/archive dry-run→apply→幂等→篡改拒绝；扩展 omp 扩展静态契约测试；补齐 ADR-0027。
+- **验收门禁（Exit Gate）**：
+  - CLI 所有新命令 exit 0 并输出预期内容/JSON；archive-restore 默认不写、`--apply` 后恢复成功、重复 apply 跳过、篡改 exit 1；
+  - omp 扩展新增 4 工具与命令注册/端点正确且 `tsc --noEmit` 通过；
+  - 后端全量 pytest 与 ruff 全绿。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -593,7 +606,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M17）
+## 9. 架构升级实施状态矩阵（M0–M18）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -615,3 +628,4 @@ frontend/src/
 | **M15** | 已完成（2026-12-27 续作） | 服务令牌可信 Owner 委托：`X-XHS-Owner-User-Id` 仅对有效 `XHS_SERVICE_TOKEN` 生效（JWT 忽略）；无头保持 `service:omp`；委托身份受普通 owner 隔离；`XHS_OWNER_USER_ID` 经 `.env.example`/deploy 透传到 omp bridge host tools 与 omp 扩展 api_client；非法头 401 | ADR-0024 | `backend/api/deps.py`、`backend/services/omp_bridge.py`、`backend/omp/extensions/xhsagent-ext/src/{config,api_client}.ts` | 委托捕获落真实 owner 收件箱、跨 owner 404、非法头拒绝、JWT 忽略、无头旧身份、omp tsc 测试全绿 |
 | **M16** | 已完成（2026-12-27 续作） | 受控 Adaptive Harness 变体：`GrowthBudgetPolicy` 仅调整 8 个阶段的上下文预算（1500–6000 有界），其余决策继承默认；`XHS_HARNESS_POLICY` / `run_gate --variant` 显式注入；`resolve_controlled_adaptive_policy` + 只读 `GET /api/growth/adaptive-harness/variant` 需离线四门禁 + 显式 opt-in，从不改全局默认策略 | ADR-0025 | `backend/harness/adaptive.py`、`GET /api/growth/adaptive-harness/variant`、`scripts/eval/run_gate.py --variant` | 单轴 diff/预算上下界/门禁放行与阻止/默认策略不变测试、E3 gate 实测 PASS 且仅 context_budgets 变化 |
 | **M17** | 已完成（2026-12-27 续作） | Growth Scorecard 消费渠道指标快照：每渠道取最新快照、仅 `has_data=true` 计入曝光/互动；有 runs 保持旧公式并附加指标明细，仅指标时按广度+互动率（≤8% 归一）或广度评分；前端 Cross-Channel Reach 卡片显示同步指标 chip | ADR-0026 | `backend/services/growth_scorecard.py`、`frontend/src/components/GrowthScorecardPanel.vue` | 每渠道最新/空快照诚实/无 impressions 退化/公式与前端 chip 测试全绿 |
+| **M18** | 已完成（2026-12-27 续作） | CLI 新增 `scorecard`/`reviews`/`generate-review`/`archive-export`/`archive-restore`/`adaptive-harness`（--json、archive dry-run 默认 + --apply）；omp 扩展新增 `xhs_growth_scorecard`、`xhs_growth_reviews`、`xhs_growth_generate_review`、`xhs_adaptive_harness` 与 `/xhs-growth`，复用 api_client 认证/owner 委托 | ADR-0027 | `backend/cli/main.py`、`backend/omp/extensions/xhsagent-ext/src/tools/growth_*.ts`、`backend/omp/extensions/xhsagent-ext/src/tools/adaptive_harness.ts` | CLI 6 命令与 archive 往返/dry-run/篡改测试、omp 静态契约与 tsc 全绿 |

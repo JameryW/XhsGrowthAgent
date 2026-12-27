@@ -45,12 +45,17 @@ import registerCaptureCreate from "./tools/capture_create.js";
 import registerCaptureDistill from "./tools/capture_distill.js";
 import registerCaptureList from "./tools/capture_list.js";
 import registerCaptureProposals from "./tools/capture_proposals.js";
+import registerGrowthScorecard from "./tools/growth_scorecard.js";
+import registerGrowthReviews from "./tools/growth_reviews.js";
+import registerGrowthGenerateReview from "./tools/growth_generate_review.js";
+import registerAdaptiveHarness from "./tools/adaptive_harness.js";
 
 import registerXhsCommand from "./commands/xhs.js";
 import registerXhsReviewCommand from "./commands/xhs_review.js";
 import registerXhsAnalyticsCommand from "./commands/xhs_analytics.js";
 import registerXhsEvaluateCommand from "./commands/xhs_evaluate.js";
 import registerXhsCaptureCommand from "./commands/xhs_capture.js";
+import registerXhsGrowthCommand from "./commands/xhs_growth.js";
 
 import registerEvents from "./events.js";
 
@@ -120,10 +125,17 @@ export default function xhsagentExt(pi: ExtensionAPI) {
   registerCaptureList(pi);
   registerCaptureProposals(pi);
 
+  // Personal Growth cockpit read tools (available in every mode)
+  registerGrowthScorecard(pi);
+  registerGrowthReviews(pi);
+  registerGrowthGenerateReview(pi);
+  registerAdaptiveHarness(pi);
+
   // Commands
   registerXhsCommand(pi);
   registerXhsAnalyticsCommand(pi);
   registerXhsCaptureCommand(pi);
+  registerXhsGrowthCommand(pi);
   if (!isFreeCreationMode) {
     registerXhsReviewCommand(pi);
     registerXhsEvaluateCommand(pi);
