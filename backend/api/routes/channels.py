@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 
 from backend.api.deps import get_current_user
@@ -80,6 +80,10 @@ class SchedulePublishRequest(BaseModel):
     idempotency_key: str | None = Field(default=None, max_length=180)
 
 
+class MetricsSyncRequest(BaseModel):
+    limit: int = Field(default=50, ge=1, le=200)
+
+
 def _not_found(label: str, rid: str) -> APIError:
     return APIError(
         code=ErrorCode.WORKFLOW_NOT_FOUND,
@@ -93,6 +97,36 @@ def _not_found(label: str, rid: str) -> APIError:
 async def list_adapters() -> ApiResponse[list[dict[str, object]]]:
     """List registered ChannelAdapter plugins and capabilities."""
     return success(data=get_default_channel_registry().list_adapters())
+
+
+@router.get("/metrics/snapshots")
+async def list_my_metric_snapshots(
+    channel_id: str | None = Query(default=None, max_length=64),
+    limit: int = Query(default=50, ge=1, le=200),
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[list[dict[str, Any]]]:
+    """List recent channel metric snapshots owned by the caller."""
+    from backend.db.channel_metrics import list_metric_snapshots
+
+    rows = await list_metric_snapshots(
+        str(user["id"]).strip(),
+        channel_id=channel_id,
+        limit=limit,
+    )
+    return success(data=[row.model_dump(mode="json") for row in rows])
+
+
+@router.post("/metrics/sync")
+async def sync_my_channel_metrics(
+    request: MetricsSyncRequest,
+    user: dict[str, Any] = Depends(get_current_user),
+) -> ApiResponse[dict[str, Any]]:
+    """Immediately reconcile UNKNOWN runs and capture channel metric snapshots."""
+    from backend.services.metrics_sync import sync_owner_metrics
+
+    owner = str(user["id"]).strip()
+    summary = await sync_owner_metrics(owner, limit=request.limit)
+    return success(data=summary)
 
 
 @router.post("/bindings/{channel_id}/import-knowledge")

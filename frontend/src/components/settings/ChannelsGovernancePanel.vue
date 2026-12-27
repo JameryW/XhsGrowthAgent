@@ -21,7 +21,14 @@ import {
   type QuotaUsage,
   type ScheduledJob,
 } from '@/api/scheduler'
-import { importKnowledgeFromChannel, type KnowledgeImportResult } from '@/api/channels'
+import {
+  importKnowledgeFromChannel,
+  listChannelMetricSnapshots,
+  syncChannelMetrics,
+  type ChannelMetricSnapshot,
+  type KnowledgeImportResult,
+  type MetricsSyncSummary,
+} from '@/api/channels'
 
 const { t } = useI18n()
 const toastStore = useToastStore()
@@ -37,6 +44,9 @@ const newExportDir = ref('')
 const newSourceDir = ref('')
 const importingChannelId = ref<string | null>(null)
 const importResults = ref<Record<string, KnowledgeImportResult>>({})
+const metricSnapshots = ref<ChannelMetricSnapshot[]>([])
+const metricsSummary = ref<MetricsSyncSummary | null>(null)
+const isSyncingMetrics = ref(false)
 
 const jobs = ref<ScheduledJob[]>([])
 const quota = ref<QuotaPolicy | null>(null)
@@ -58,10 +68,11 @@ const platformOptions = [
 const knowledgePlatforms = new Set(['notion', 'obsidian', 'github'])
 
 async function loadAll() {
-  const [idRes, jobRes, quotaRes] = await Promise.allSettled([
+  const [idRes, jobRes, quotaRes, metricsRes] = await Promise.allSettled([
     getPersonalIdentity(),
     listScheduledJobs(),
     getQuotas(),
+    listChannelMetricSnapshots(20),
   ])
   if (idRes.status === 'fulfilled') {
     identity.value = idRes.value.identity
@@ -74,6 +85,7 @@ async function loadAll() {
     quota.value = quotaRes.value.policy
     usage.value = quotaRes.value.usage
   }
+  metricSnapshots.value = metricsRes.status === 'fulfilled' ? metricsRes.value : []
 }
 
 async function handleSaveIdentity() {
@@ -123,6 +135,22 @@ async function handleImportKnowledge(channel: ChannelBinding) {
     )
   } finally {
     importingChannelId.value = null
+  }
+}
+
+async function handleSyncMetrics() {
+  isSyncingMetrics.value = true
+  try {
+    metricsSummary.value = await syncChannelMetrics(50)
+    metricSnapshots.value = await listChannelMetricSnapshots(20)
+    toastStore.success(
+      t('governance.metricsSynced', {
+        channels: metricsSummary.value.bindings_synced,
+        withData: metricsSummary.value.metrics_with_data,
+      }),
+    )
+  } finally {
+    isSyncingMetrics.value = false
   }
 }
 
@@ -224,6 +252,38 @@ onMounted(() => {
         <AppIcon name="Plus" size="xs" variant="muted" />
         <span>{{ t('governance.bindBtn') }}</span>
       </button>
+
+      <div class="space-y-2 border-t border-[var(--studio-line)] pt-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-[var(--studio-ink)]">{{ t('governance.metricsTitle') }}</span>
+          <button
+            type="button"
+            class="studio-btn studio-btn-line studio-btn-sm"
+            :disabled="isSyncingMetrics"
+            @click="handleSyncMetrics"
+          >
+            <AppIcon name="Sparkles" size="xs" variant="muted" />
+            <span>{{ isSyncingMetrics ? t('governance.syncingMetrics') : t('governance.syncMetricsBtn') }}</span>
+          </button>
+        </div>
+        <p v-if="metricsSummary" class="text-xs text-[var(--studio-muted)]">
+          {{ t('governance.metricsSynced', {
+            channels: metricsSummary.bindings_synced,
+            withData: metricsSummary.metrics_with_data,
+          }) }}
+        </p>
+        <div v-if="metricSnapshots.length" class="flex flex-wrap gap-1.5">
+          <span v-for="snap in metricSnapshots.slice(0, 8)" :key="snap.snapshot_id" class="studio-chip">
+            {{ snap.platform }} ·
+            {{ snap.has_data
+              ? t('governance.metricsHasData', {
+                impressions: snap.impressions ?? 0,
+                engagements: snap.engagements ?? 0,
+              })
+              : t('governance.metricsNoData') }}
+          </span>
+        </div>
+      </div>
     </section>
 
     <!-- Quotas & Scheduler -->

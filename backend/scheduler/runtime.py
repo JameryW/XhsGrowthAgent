@@ -36,6 +36,7 @@ from backend.scheduler.store import (
 __all__ = [
     "DEFAULT_TICK_SECONDS",
     "enqueue_due_capture_digests",
+    "enqueue_due_metrics_sync",
     "enqueue_due_periodic_reviews",
     "get_runtime_service",
     "reset_runtime_service",
@@ -88,6 +89,9 @@ def get_runtime_service() -> SchedulerService:
         from backend.services.scheduled_publish import register_scheduled_publish_handler
 
         register_scheduled_publish_handler(service)
+        from backend.services.metrics_sync import register_metrics_sync_handler
+
+        register_metrics_sync_handler(service)
         _runtime_service = service
     return _runtime_service
 
@@ -147,7 +151,8 @@ async def run_once(
     service = get_runtime_service()
     enqueued = await enqueue_due_periodic_reviews(current)
     digests = await enqueue_due_capture_digests(current)
-    enqueued_all = [*enqueued, *digests]
+    metrics = await enqueue_due_metrics_sync(current)
+    enqueued_all = [*enqueued, *digests, *metrics]
     owners = await list_queued_owner_ids()
     processed: list[ScheduledJob] = []
     for owner in owners:
@@ -188,6 +193,44 @@ async def enqueue_due_capture_digests(
             person_id=identity.person_id,
             owner_user_id=identity.owner_user_id,
             kind=JobKind.CAPTURE_DIGEST,
+            idempotency_key=idempotency_key,
+            run_at=current.isoformat(),
+            channel_id="",
+            estimated_cost_usd=0.0,
+            outreach_units=0,
+            payload={"limit": 50},
+        )
+        created.append(job)
+    return created
+
+
+async def enqueue_due_metrics_sync(
+    now: datetime | None = None,
+    *,
+    limit: int = 500,
+) -> list[ScheduledJob]:
+    """Idempotently enqueue one daily metrics/reconcile job per owner with channels."""
+    current = (now or datetime.now(UTC)).astimezone(UTC)
+    service = get_runtime_service()
+    from backend.db.personal_identity import list_channel_bindings
+
+    idempotency_key = f"auto_metrics_sync:{current.date().isoformat()}"
+    created: list[ScheduledJob] = []
+    identities = await list_personal_identities(limit=limit)
+    for identity in identities:
+        existing = await get_job_by_idempotency_key(identity.owner_user_id, idempotency_key)
+        if existing is not None:
+            continue
+        bindings = await list_channel_bindings(
+            identity.person_id,
+            owner_user_id=identity.owner_user_id,
+        )
+        if not bindings:
+            continue
+        job = await service.enqueue(
+            person_id=identity.person_id,
+            owner_user_id=identity.owner_user_id,
+            kind=JobKind.METRICS_SYNC,
             idempotency_key=idempotency_key,
             run_at=current.isoformat(),
             channel_id="",

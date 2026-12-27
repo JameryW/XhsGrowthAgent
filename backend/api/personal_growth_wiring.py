@@ -15,6 +15,7 @@ async def ensure_personal_growth_tables() -> None:
     """Idempotently ensure all Personal Growth Engine DB tables exist."""
     from backend.db.canonical_assets import ensure_tables as ensure_canonical_assets
     from backend.db.captures import ensure_tables as ensure_captures
+    from backend.db.channel_metrics import ensure_tables as ensure_channel_metrics
     from backend.db.growth_scorecard import ensure_tables as ensure_growth_scorecard
     from backend.db.personal_identity import ensure_tables as ensure_personal_identity
     from backend.scheduler.store import ensure_tables as ensure_scheduler
@@ -24,6 +25,7 @@ async def ensure_personal_growth_tables() -> None:
     await ensure_canonical_assets()
     await ensure_scheduler()
     await ensure_growth_scorecard()
+    await ensure_channel_metrics()
 
 
 def register_personal_growth_routes(app: FastAPI) -> None:

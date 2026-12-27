@@ -14,6 +14,34 @@ export interface KnowledgeImportResult {
   capture_ids: string[]
 }
 
+export interface ChannelMetricSnapshot {
+  snapshot_id: string
+  owner_user_id: string
+  person_id: string
+  channel_id: string
+  platform: string
+  has_data: boolean
+  impressions: number | null
+  engagements: number | null
+  saves_or_shares: number | null
+  conversions: number | null
+  cursor: string | null
+  raw: Record<string, unknown>
+  captured_at: string
+}
+
+export interface MetricsSyncSummary {
+  runs_scanned: number
+  reconciled_confirmed: number
+  reconciled_failed: number
+  still_unknown: number
+  bindings_scanned: number
+  bindings_synced: number
+  metrics_with_data: number
+  snapshot_ids: string[]
+  errors: string[]
+}
+
 export interface CanonicalAsset {
   asset_id: string
   person_id: string
@@ -137,4 +165,12 @@ export async function scheduleDistributionRun(
   payload: { run_at?: string; dry_run?: boolean; idempotency_key?: string } = {},
 ): Promise<ScheduledPublishJob> {
   return client.post(`/channels/runs/${encodeURIComponent(runId)}/schedule`, payload)
+}
+
+export async function listChannelMetricSnapshots(limit = 20): Promise<ChannelMetricSnapshot[]> {
+  return client.get('/channels/metrics/snapshots', { params: { limit }, suppressToast: true })
+}
+
+export async function syncChannelMetrics(limit = 50): Promise<MetricsSyncSummary> {
+  return client.post('/channels/metrics/sync', { limit })
 }

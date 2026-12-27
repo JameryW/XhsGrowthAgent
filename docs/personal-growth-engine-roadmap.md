@@ -411,6 +411,19 @@ class ChannelAdapter(Protocol):
   - 对同一 run 再排期/重复执行被 EffectLedger 拦截（或配额冷却暂停），不重复写文件；
   - 跨 owner 排期 404、坏时间 400、未来时间任务保持 queued 不提前执行；同 idempotency_key 返回同一 job。
 
+### M11：UNKNOWN 副作用自动对账与渠道指标快照（2026-12-27 续作）
+
+- **目标**：补齐最后一个无生产处理器的 `JobKind.METRICS_SYNC`，让丢失回执的 `UNKNOWN` 分发运行可自动对账，并把 `ChannelAdapter.sync_metrics()` 结果持久化为诚实快照。
+- **关键交付**：
+  - 指标快照持久化：`backend/db/channel_metrics.py` 定义 `ChannelMetricSnapshot`（snapshot_id/owner/person/channel/platform/has_data/impressions/engagements/saves_or_shares/conversions/cursor/raw/captured_at），内存 + Postgres `channel_metric_snapshots` 表，启动时随 `ensure_personal_growth_tables` 建表；无数据保持 `has_data=false` 与空值，不伪造 0。
+  - 确定性同步服务：`backend/services/metrics_sync.py::sync_owner_metrics` 先列出 owner 的 `unknown` 且有 effect_key 的分发运行，经既有 `reconcile_distribution_run` + 共享 EffectLedger 对账（confirmed→published、failed→failed、仍不确定保持 unknown）；再对每个 active 渠道绑定调用 adapter `sync_metrics` 并写入快照；单条错误进入 `errors` 不拖垮整批。
+  - 调度处理器与每日自动排期：`register_metrics_sync_handler` 注册 `JobKind.METRICS_SYNC` 到共享运行时；`run_once` 为拥有渠道绑定的 owner 按 UTC 日幂等入队 `auto_metrics_sync:{YYYY-MM-DD}`。至此四种 JobKind 均有生产处理器（PUBLISH/PERIODIC_REVIEW/CAPTURE_DIGEST/METRICS_SYNC）。
+  - 读面与手动同步：`GET /api/channels/metrics/snapshots`（owner 隔离、可按 channel_id 过滤）与 `POST /api/channels/metrics/sync`；设置页渠道治理面板新增「同步渠道指标」按钮、最近同步摘要与快照 chip（诚实标注暂无数据）；文档补齐 ADR-0020。
+- **验收门禁（Exit Gate）**：
+  - UNKNOWN 运行有产物时自动对账为 published（账本 CONFIRMED），无产物时对账为 failed（账本 FAILED）；对账后不重复外部副作用；
+  - 渠道指标同步创建快照，`has_data=true` 时保留真实数值，`has_data=false` 时数值为 null；
+  - 每日自动入队幂等、重复 run_once 不重复任务；跨 owner 快照不可见。
+
 ---
 
 ## 5. 目录与模块演进映射
@@ -501,7 +514,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M10）
+## 9. 架构升级实施状态矩阵（M0–M11）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -516,3 +529,4 @@ frontend/src/
 | **M8** | 已完成（2026-12-27 续作） | Portable Archive v2：原始母本/分发运行/周期复盘 JSONL + SHA-256 校验；干净环境/新 owner 增量幂等恢复身份、渠道、捕获、母本、运行、模型 revision 历史、决策、计分卡与复盘；`/api/personal/archive/restore` 默认 dry-run；设置页数据主权恢复入口（选择文件→预览→确认） | ADR-0017 | `backend/services/archive_restore.py`、`POST /api/personal/archive/restore`、`backend/db/creator_agent.py::restore_model_revision`、`frontend/src/components/settings/DataSovereigntyPanel.vue` | 干净环境完整恢复/干跑不写/重复导入幂等/篡改与版本拒绝测试、路由测试、前端 type-check/i18n/build 全绿 |
 | **M9** | 已完成（2026-12-27 续作） | Tier 2 双向知识捕获：`github` 知识归档适配器（默认注册表 10 平台）；有界本地 Markdown 扫描（隐藏/符号链接跳过、200 文件、256KiB 截断、SHA-256）；`vault` 来源强制外源降级；`import_channel_signals` 幂等导入（未变跳过、变更新捕获）与 `POST /api/channels/bindings/{id}/import-knowledge`；设置页渠道治理导入按钮与 source_dir 配置 | ADR-0018 | `backend/channels/knowledge/reader.py`、`backend/services/knowledge_import.py`、`POST /api/channels/bindings/{id}/import-knowledge`、`frontend/src/components/settings/ChannelsGovernancePanel.vue` | 扫描边界/截断、GitHub 适配、vault 不可信降级、幂等与变更导入、owner 隔离测试全绿 |
 | **M10** | 已完成（2026-12-27 续作） | 共享进程级 EffectLedger runtime（API 与后台调度共用，lifespan 绑定/解绑 graph store）；`POST /api/channels/runs/{id}/schedule` 仅批准 run 可排期（ISO run_at/幂等 key）；`scheduled_publish` handler 接入 `JobKind.PUBLISH`，经既有批准/合规/预占守卫执行并拦截重复副作用；工坊新增「排期发布」按钮 | ADR-0019 | `backend/services/effect_ledger_runtime.py`、`backend/services/scheduled_publish.py`、`POST /api/channels/runs/{id}/schedule`、`frontend/src/components/MultiChannelStudioPanel.vue` | 未批准拒绝、审批后调度完成、重复撞账本零副作用、跨 owner/坏时间/未来时间与幂等排期测试全绿 |
+| **M11** | 已完成（2026-12-27 续作） | `ChannelMetricSnapshot` 持久化（内存+Postgres）；`METRICS_SYNC` 处理器自动对账 UNKNOWN 分发运行（共享账本 CONFIRMED/FAILED/UNKNOWN）并按 active 渠道绑定写入 `sync_metrics` 诚实快照；每日 `auto_metrics_sync` 幂等排期；`/api/channels/metrics/snapshots` 与 `/metrics/sync`；治理面板同步按钮与快照 chip | ADR-0020 | `backend/db/channel_metrics.py`、`backend/services/metrics_sync.py`、`GET/POST /api/channels/metrics/*`、`frontend/src/components/settings/ChannelsGovernancePanel.vue` | UNKNOWN 对账确认/失败、快照真实/空值、每日幂等入队、owner 隔离测试全绿 |
