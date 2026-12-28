@@ -606,7 +606,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M21）
+## 9. 架构升级实施状态矩阵（M0–M22）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -632,6 +632,7 @@ frontend/src/
 | **M19** | 已完成（2026-12-27 续作） | 产品与仓库全面升级为 Personal Growth OS：GitHub 仓库更名 `PersonalGrowthOS`、Python 包 `personal-growth-os`、前端包 `personal-growth-os-frontend`、CLI 主名 `pgos`（保留 `xhs-growth` 别名）、API 标题更新；中英文 README 重写并新增品牌横幅；公开 Showcase 升级为新定位与「六大增长平面」双语产品介绍区，全局品牌/SEO/登录/引导文案同步 | ADR-0028 | `README.md`、`README.zh-CN.md`、`pyproject.toml`、`backend/cli/main.py`、`frontend/src/views/Showcase.vue`、`frontend/src/locales/*.json`、`docs/assets/brand/personal-growth-os-banner.svg` | 后端/前端全量回归、CLI 与 omp 契约、OpenAPI/引用校验、i18n 对称与生产构建全绿 |
 | **M20** | 已完成（2026-12-28 续作） | 公网主域名迁移至 `pgos.jameryw.dev`：Alidns A 记录、VPS 边缘 Nginx 反代与源站 Let's Encrypt ECC 证书/vhost、旧域名 `xhs.jameryw.dev` 301 保留路径/查询跳转；README、中文 README、ADR、部署文档与 GitHub homepage 同步；源站 `/test/xhs` 拉取并部署最新 `main`，线上主页与项目介绍同步为新品牌 | ADR-0029 | `README.md`、`README.zh-CN.md`、`docs/deployment.md`、`docs/adr/0029-public-domain-migration.md`、VPS/源站 Nginx、GitHub repository homepage | DNS 解析、新域 HTTPS 200、旧域 301 保留路径/查询、线上标题与构建资产、健康检查与公开页冒烟全绿 |
 | **M21** | 已完成（2026-12-28 续作） | 渠道扩展至 16 个原生平台：新增红果短剧（9:16 短剧生产与上线包、90s/集、100+ 字简介、AI 标注清单）、抖音、哔哩哔哩、知乎、微博原生本地导出包；X 升级为 `XChannelAdapter`：280 权重字符线程（CJK/emoji=2、URL=23）、OAuth 2.0 用户上下文令牌调用 X API v2 `POST /2/tweets` 真发、部分线程/网络异常返回 UNKNOWN 并保留 `external_ids`、无令牌回退本地导出；渠道绑定配置响应脱敏；Showcase 新增 `#channels` 16 渠道矩阵、README/项目说明/GitHub description 全面突出多平台多渠道 | ADR-0030 | `backend/channels/{x,hongguo,editorial}/`、`backend/channels/protocol.py`、`backend/services/credentials/protocol.py`、`backend/db/personal_identity.py`、`frontend/src/views/Showcase.vue`、`frontend/src/locales/*.json`、`README.md`、`README.zh-CN.md` | X 实发/部分失败/本地回退/权重限制与 5 个新平台格式/合规/导出测试、凭证契约与配置脱敏测试、Showcase 16 渠道矩阵与 UI 本地化测试、i18n/type-check/build 全绿 |
+| **M22** | 已完成（2026-12-28 续作） | Showcase 新增 6 个可展开的多渠道案例样例（X 线程、红果短剧提案、抖音口播、哔哩哔哩视频资料包、知乎回答、微博清单），分别展示切入角度、结构要点与原生交付物；明确标注为演示样例、非客户实绩或平台背书；保留真实公开案例与回放区块 | — | `frontend/src/views/Showcase.vue`、`frontend/src/locales/{en,zh-CN}.json`、`frontend/tests/components/Showcase.spec.ts`、`README.md`、`README.zh-CN.md` | 6 个样例卡片与 CTA 测试、中英样例文案对称、i18n/type-check/build 全绿、线上截图确认渲染 |
 
 ### M19 品牌与定位升级（2026-12-27）
 
@@ -660,3 +661,9 @@ frontend/src/
 - **X 实发**：`XChannelAdapter` 使用 280 权重字符（CJK/emoji=2、URL=23）生成线程，支持 OAuth 2.0 用户上下文令牌直连 X API v2 发布；部分线程或网络不确定结果返回 `UNKNOWN` 并记录已创建推文 ID，不回滚为 `FAILED` 以避免重复发布；未配置令牌时可导出本地线程包。
 - **其它编辑平台**：抖音/哔哩哔哩/知乎/微博各自的标题、章节、问题、话题标签与长度规则原生适配，统一走本地导出、内容摘要对账与人工审批。
 - **安全与展示**：渠道绑定 API 与归档序列化对 token/secret 配置脱敏；`.env.example` 与 `deploy.sh` 增加 X 令牌变量；公开 Showcase 新增 `#channels` 16 渠道矩阵，README、项目说明与 GitHub description 同步突出多平台多渠道。
+
+### M22 展示页案例扩充（2026-12-28）
+
+- **背景**：线上公开案例只有一条已审批工作流，展示页「精选案例」内容偏少。为避免暴露未授权私有工作流，不修改数据库可见性，而是新增明确标注的演示样例展区。
+- **六个多渠道样例**：X 线程（知识复利）、红果短剧（《山路来信》三集提案）、抖音（新疆包车口播）、哔哩哔哩（一份母本到 16 渠道的视频资料包）、知乎（川西包车决策回答）、微博（出发清单）。
+- **交互与诚实披露**：每个样例使用原生 `<details>` 可展开，展示切入角度、结构要点、原生交付物；区块明示「演示样例，非客户实绩或平台背书」，公开阅读指南同步说明真实公开案例与演示样例的区别。

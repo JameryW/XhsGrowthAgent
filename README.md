@@ -81,7 +81,7 @@ A dimension with no backing observations reports `has_data=false` and an empty r
 
 ## Product tour and live surfaces
 
-- **Public Showcase:** [https://pgos.jameryw.dev/](https://pgos.jameryw.dev/) — no login required. Explore the upgraded hero narrative, the **six growth planes**, the interactive six-stage workflow theatre, illustrated creation modes, approved public cases, and process replays.
+- **Public Showcase:** [https://pgos.jameryw.dev/](https://pgos.jameryw.dev/) — no login required. Explore the upgraded hero narrative, the **six growth planes**, the **16-channel matrix**, the interactive six-stage workflow theatre, illustrated creation modes, approved public cases, process replays, and **six expandable showcase samples** with native deliverables across X, Hongguo Short Drama, Douyin, Bilibili, Zhihu and Weibo.
 - **Sample Workflow Replay:** [https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F](https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F)
 - **Signed-in workspace:** start at `/start` and continue into `/brain`, `/audience`, `/analytics`, `/review`, `/settings`, and `/tui`.
 

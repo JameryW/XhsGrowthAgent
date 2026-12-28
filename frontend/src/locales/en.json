@@ -2153,6 +2153,97 @@
         "github": { "name": "GitHub", "format": "Repository knowledge note · Markdown" }
       }
     },
+    "samples": {
+      "eyebrow": "Showcase samples · Native deliverables",
+      "title": "Six more cases. Six native channels.",
+      "description": "Same source idea, six native grammars: a 5-post X thread, a 3-episode Hongguo short-drama proposal, a Douyin video script, a Bilibili video kit, a Zhihu answer and a Weibo post. Expand any card to inspect its structure.",
+      "openDetail": "Inspect sample structure",
+      "angleLabel": "Angle",
+      "pointsLabel": "Structure",
+      "deliverableLabel": "Native deliverable",
+      "disclaimer": "Illustrative samples only — not customer results or platform endorsements. Routes, prices and rules in the travel examples must be confirmed against real conditions.",
+      "cta": "Create from my own idea",
+      "items": {
+        "x_thread": {
+          "channel": "X (Twitter)",
+          "format": "5-post thread · 280 weighted chars",
+          "title": "Stop collecting. Start compounding: 3 levers for a personal knowledge system",
+          "summary": "Opens from the trap of mistaking saving for learning, then turns a personal knowledge system into testable, publishable thread posts.",
+          "angle": "Make a point that can be verified instead of generic inspiration.",
+          "points": {
+            "p1": "1/ Thesis: saving is input; judgement comes from traceable evidence and counter-examples.",
+            "p2": "2/ Lever one: keep one reusable claim per note and attach its source.",
+            "p3": "3/ Lever two: retell the claim on different channels and let reader feedback calibrate your thinking."
+          },
+          "deliverable": "Includes a 5-post thread, evidence index and weighted-length checks; the thread still works without images."
+        },
+        "hongguo_drama": {
+          "channel": "Hongguo Short Drama",
+          "format": "9:16 vertical · 3 episodes · 90s target",
+          "title": "Letters from the Mountain Road: a 3-episode short-drama proposal",
+          "summary": "Turns one travel conflict into a vertical short-drama package with hooks, reversals and episode-end cliffhangers.",
+          "angle": "Build conflict from a professional choice and trust rather than sensational twists.",
+          "points": {
+            "p1": "Episode 1: before the last trip, the driver receives an unsigned letter.",
+            "p2": "Episode 2: the passenger keeps changing the destination while an old story resurfaces.",
+            "p3": "Episode 3: he must choose between keeping a promise and staying silent, with an open ending."
+          },
+          "deliverable": "Includes title, 100+ character synopsis, episode outline, AI-disclosure status and an upload checklist."
+        },
+        "douyin_video": {
+          "channel": "Douyin",
+          "format": "9:16 talking head · ~30s",
+          "title": "Booking a first chartered trip in Xinjiang? Ask these 3 questions first",
+          "summary": "Starts from pre-trip decision anxiety and uses three scenes to make the charter conversation concrete and saveable.",
+          "angle": "Resolve the decision anxiety first; talk about the offer second.",
+          "points": {
+            "p1": "0–3s: not every chartered trip fits a first visit to Xinjiang.",
+            "p2": "3–24s: check route pace, what the fee includes and the change policy, one by one.",
+            "p3": "24–30s: save the checklist and confirm every item before booking the itinerary."
+          },
+          "deliverable": "Includes talking-head script, scene timings, caption, cover text and hashtags."
+        },
+        "bilibili_video": {
+          "channel": "Bilibili",
+          "format": "Video kit · chapters · 80-char title limit",
+          "title": "How one canonical idea becomes native content for 16 channels",
+          "summary": "Uses Bilibili's problem–breakdown–demo–summary flow to show the path from a canonical asset to native channel drafts.",
+          "angle": "Show an observable process instead of piling up jargon.",
+          "points": {
+            "p1": "00:00 Opening: why does copy-pasting one post everywhere stop working?",
+            "p2": "01:00 Breakdown: what do the canonical asset, channel grammar and human gate each solve?",
+            "p3": "03:00 Demo: turn one long-form idea into an X thread, a short-video script and a Zhihu answer."
+          },
+          "deliverable": "Includes chapter timestamps, voiceover script, description, tags and cover text."
+        },
+        "zhihu_answer": {
+          "channel": "Zhihu",
+          "format": "Conclusion-first · long-form answer",
+          "title": "How do you plan a first chartered trip to Western Sichuan without falling into traps?",
+          "summary": "Leads with the conclusion, then breaks route pace, group fit and budget boundaries into a verifiable decision framework.",
+          "angle": "Do not lead with a universal route; explain the decision logic and its limits first.",
+          "points": {
+            "p1": "Conclusion: choose a pace that fits you before choosing a route, not the other way around.",
+            "p2": "Argument one: clarify companions, altitude adjustment and daily drive limits before debating sights.",
+            "p3": "Argument two: put fee inclusions, cancellation rules and backup plans into the confirmation sheet."
+          },
+          "deliverable": "Includes question, opening conclusion, argument structure, boundaries and topic tags."
+        },
+        "weibo_post": {
+          "channel": "Weibo",
+          "format": "Microblog · #topic# markers · ≤2000 chars",
+          "title": "A practical checklist to sort out your Western Sichuan trip before departure",
+          "summary": "A lightweight, shareable Weibo checklist that turns route, gear and budget prep into clear actions.",
+          "angle": "One action per line so readers can do it right away.",
+          "points": {
+            "p1": "Set the pace: write down daily drive time and altitude change before choosing where to stay.",
+            "p2": "Set the boundaries: confirm fee inclusions, cancellation rules and who decides last-minute changes.",
+            "p3": "Do less: cut detour sights and leave room for weather and how your body feels."
+          },
+          "deliverable": "Includes post copy, #topics, image checklist and a pre-publish check."
+        }
+      }
+    },
     "workflowShowcase": {
       "eyebrow": "Feature tour · An explainable creative pipeline",
       "title": "Six stages that turn a spark into an explainable result",
@@ -2272,7 +2363,7 @@
         },
         "results": {
           "question": "Do these cases represent typical results?",
-          "answer": "Public cases demonstrate the process and the kinds of outputs it can produce; they do not promise that every account will see the same outcome. Performance varies with niche, account foundation and content."
+          "answer": "Public cases demonstrate the process and the kinds of outputs it can produce; they do not promise that every account will see the same outcome. The clearly labelled Showcase Samples are illustrative deliverables, not customer results or platform endorsements. Performance varies with niche, account foundation and content."
         }
       }
     }

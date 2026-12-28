@@ -182,6 +182,27 @@ describe('Showcase public UX contract', () => {
     wrapper.unmount()
   })
 
+  it('renders six illustrative multi-channel showcase samples with expandable structure', async () => {
+    const wrapper = mountShowcase()
+    await flushPromises()
+
+    const samples = wrapper.find('#samples')
+    expect(samples.exists()).toBe(true)
+    const cards = samples.findAll('details.sample-case')
+    expect(cards).toHaveLength(6)
+    expect(cards[0].attributes('open')).toBeDefined()
+    expect(samples.text()).toContain('再多六个案例，再看六种原生表达')
+    for (const expected of ['X（Twitter）', '红果短剧', '抖音', '哔哩哔哩', '知乎', '微博', '《山路来信》', '演示样例', '不是客户实绩']) {
+      expect(samples.text()).toContain(expected)
+    }
+
+    const cta = samples.findAll('button').find(button => button.text().includes('用我自己的想法开始'))
+    expect(cta?.exists()).toBe(true)
+    await cta?.trigger('click')
+    expect(routerMock.push).toHaveBeenCalledWith({ name: 'login', query: { redirect: '/start?source=showcase' } })
+    wrapper.unmount()
+  })
+
   it('normalizes URL filters and keeps them synchronized', async () => {
     routeMock.query = { status: 'invalid', mode: 'brief', sort: 'title' }
     const wrapper = mountShowcase()

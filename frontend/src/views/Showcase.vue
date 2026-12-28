@@ -75,6 +75,14 @@ const channelGroups = [
   { key: 'editorial', channels: ['hongguo', 'douyin', 'bilibili', 'zhihu', 'weibo', 'own_site', 'newsletter', 'wechat_mp', 'jike', 'podcast', 'video'] },
   { key: 'knowledge', channels: ['notion', 'obsidian', 'github'] },
 ] as const
+const sampleCases = [
+  { key: 'x_thread', points: ['p1', 'p2', 'p3'] },
+  { key: 'hongguo_drama', points: ['p1', 'p2', 'p3'] },
+  { key: 'douyin_video', points: ['p1', 'p2', 'p3'] },
+  { key: 'bilibili_video', points: ['p1', 'p2', 'p3'] },
+  { key: 'zhihu_answer', points: ['p1', 'p2', 'p3'] },
+  { key: 'weibo_post', points: ['p1', 'p2', 'p3'] },
+] as const
 
 const isAuthenticated = computed(() => authStore.isAuthenticated)
 const featuredCase = computed(() => {
@@ -329,7 +337,7 @@ function clearFilters() {
   trackInteraction('showcase_filters_clear', { source: 'showcase' })
 }
 
-function goCreate(position: 'nav' | 'hero' | 'empty' | 'features' = 'hero') {
+function goCreate(position: 'nav' | 'hero' | 'empty' | 'features' | 'samples' = 'hero') {
   trackInteraction('showcase_cta_click', {
     source: 'showcase',
     auth_state: isAuthenticated.value ? 'authenticated' : 'guest',
@@ -812,6 +820,72 @@ watch(filteredCases, async () => {
               ? t('showcase.loadedCount', { loaded: cases.length, total: totalCases })
               : t('showcase.allLoaded', { total: totalCases }) }}
           </p>
+        </div>
+      </section>
+
+      <!-- Showcase samples: six illustrative native deliverables across channels -->
+      <section id="samples" v-reveal class="showcase-section" aria-labelledby="samples-heading">
+        <div class="section-heading-row">
+          <div class="min-w-0">
+            <p class="studio-eyebrow">{{ t('showcase.samples.eyebrow') }}</p>
+            <h2 id="samples-heading" class="section-title mt-2">{{ t('showcase.samples.title') }}</h2>
+            <p class="guide-desc">{{ t('showcase.samples.description') }}</p>
+          </div>
+          <span class="section-index" aria-hidden="true">06</span>
+        </div>
+        <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <details
+            v-for="(sample, index) in sampleCases"
+            :key="sample.key"
+            :open="index === 0"
+            class="sample-case studio-card-soft"
+          >
+            <summary class="sample-case-summary">
+              <span class="flex flex-wrap items-center gap-1.5">
+                <span class="studio-chip studio-chip-accent">{{ t(`showcase.samples.items.${sample.key}.channel`) }}</span>
+                <span class="studio-chip">{{ t(`showcase.samples.items.${sample.key}.format`) }}</span>
+              </span>
+              <h3 class="text-base font-semibold leading-snug text-[var(--studio-ink)]">
+                {{ t(`showcase.samples.items.${sample.key}.title`) }}
+              </h3>
+              <span class="sr-only">{{ t('showcase.samples.openDetail') }}</span>
+            </summary>
+            <div class="sample-case-body">
+              <p class="text-xs leading-relaxed text-[var(--studio-muted)]">
+                {{ t(`showcase.samples.items.${sample.key}.summary`) }}
+              </p>
+              <div class="mt-4">
+                <p class="studio-eyebrow text-[10px]">{{ t('showcase.samples.angleLabel') }}</p>
+                <p class="mt-1 text-sm leading-relaxed text-[var(--studio-ink-soft)]">
+                  {{ t(`showcase.samples.items.${sample.key}.angle`) }}
+                </p>
+              </div>
+              <div class="mt-4">
+                <p class="studio-eyebrow text-[10px]">{{ t('showcase.samples.pointsLabel') }}</p>
+                <ol class="sample-case-points">
+                  <li v-for="point in sample.points" :key="point" class="flex gap-2">
+                    <span class="sample-case-bullet" aria-hidden="true">·</span>
+                    <span>{{ t(`showcase.samples.items.${sample.key}.points.${point}`) }}</span>
+                  </li>
+                </ol>
+              </div>
+              <div class="sample-case-deliverable">
+                <p class="studio-eyebrow text-[10px]">{{ t('showcase.samples.deliverableLabel') }}</p>
+                <p class="mt-1 text-xs leading-relaxed text-[var(--studio-ink-soft)]">
+                  {{ t(`showcase.samples.items.${sample.key}.deliverable`) }}
+                </p>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <p class="max-w-3xl text-xs leading-relaxed text-[var(--studio-muted)]">
+            {{ t('showcase.samples.disclaimer') }}
+          </p>
+          <button type="button" class="studio-btn studio-btn-primary studio-btn-sm" @click="goCreate('samples')">
+            {{ t('showcase.samples.cta') }}
+            <AppIcon name="ArrowRight" size="xs" variant="white" aria-hidden="true" />
+          </button>
         </div>
       </section>
 
@@ -2626,5 +2700,59 @@ html:not(.dark) .featured-side-foot .studio-btn-stage:hover {
 
 html:not(.dark) .featured-side-foot .studio-btn-stage :deep(svg) {
   color: var(--studio-on-fill) !important;
+}
+
+/* Showcase samples: native <details> cards expose structure without JS state. */
+.sample-case {
+  padding: 0;
+  overflow: hidden;
+}
+
+.sample-case-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.1rem 1.2rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sample-case-summary::-webkit-details-marker {
+  display: none;
+}
+
+.sample-case-summary:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: -3px;
+  border-radius: 1.1rem;
+}
+
+.sample-case-body {
+  padding: 1rem 1.2rem 1.2rem;
+  border-top: 1px solid var(--studio-line);
+}
+
+.sample-case-points {
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.65;
+  color: var(--studio-ink-soft);
+}
+
+.sample-case-bullet {
+  color: var(--studio-accent-ink);
+  font-weight: 700;
+}
+
+.sample-case-deliverable {
+  margin-top: 1rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.85rem;
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-line);
 }
 </style>
