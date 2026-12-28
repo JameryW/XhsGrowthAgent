@@ -8,7 +8,7 @@ Ripple provides:
 This module provides:
 1. High-level async functions for agents to call
 2. Result parsing and state mapping
-3. Integration with the XHS Growth state schema
+3. Integration with the Personal Growth OS state schema
 
 All calls go through RippleService for connection pooling, retry, and fallback.
 

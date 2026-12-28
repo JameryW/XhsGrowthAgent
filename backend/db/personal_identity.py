@@ -40,6 +40,31 @@ def _now_iso() -> str:
     return datetime.now(UTC).isoformat()
 
 
+_SECRET_CONFIG_KEYS = {
+    "access_token",
+    "oauth2_access_token",
+    "api_token",
+    "refresh_token",
+    "app_secret",
+    "secret",
+    "password",
+    "authorization",
+}
+_SECRET_CONFIG_SUFFIXES = ("_secret", "_password", "_token")
+
+
+def _public_channel_config(config: Mapping[str, Any]) -> dict[str, Any]:
+    """Never expose credential material through API/archive serialization."""
+    public: dict[str, Any] = {}
+    for key, value in config.items():
+        lower = str(key).lower()
+        if lower in _SECRET_CONFIG_KEYS or lower.endswith(_SECRET_CONFIG_SUFFIXES):
+            public[str(key)] = "***" if value not in (None, "") else ""
+        else:
+            public[str(key)] = value
+    return public
+
+
 @dataclass(frozen=True)
 class PersonalIdentityRow:
     person_id: str
@@ -85,7 +110,7 @@ class ChannelBindingRow:
             "account_ref": self.account_ref,
             "display_name": self.display_name,
             "scopes": list(self.scopes),
-            "config": dict(self.config),
+            "config": _public_channel_config(self.config),
             "is_active": self.is_active,
             "created_at": self.created_at,
             "updated_at": self.updated_at,

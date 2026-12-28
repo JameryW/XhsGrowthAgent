@@ -74,3 +74,31 @@ def test_identity_and_channel_crud_with_cross_owner_404() -> None:
     deleted = alice.delete(f"/api/personal/channels/{channel_id}")
     assert deleted.status_code == 200
     assert deleted.json()["data"]["deleted"] is True
+
+
+def test_channel_config_redacts_secret_material_in_api_response() -> None:
+    alice = _make_client("alice")
+    created = alice.post(
+        "/api/personal/channels",
+        json={
+            "platform": "x",
+            "account_ref": "@alice",
+            "display_name": "Alice on X",
+            "config": {
+                "access_token": "secret-user-token",
+                "oauth2_access_token": "another-secret",
+                "access_token_env": "X_OAUTH2_ACCESS_TOKEN",
+                "export_dir": "/tmp/alice-x",
+            },
+        },
+    )
+    assert created.status_code == 200, created.text
+    config = created.json()["data"]["config"]
+    assert config["access_token"] == "***"
+    assert config["oauth2_access_token"] == "***"
+    assert config["access_token_env"] == "X_OAUTH2_ACCESS_TOKEN"
+    assert config["export_dir"] == "/tmp/alice-x"
+
+    listed = alice.get("/api/personal/channels")
+    assert listed.status_code == 200
+    assert listed.json()["data"][0]["config"]["access_token"] == "***"

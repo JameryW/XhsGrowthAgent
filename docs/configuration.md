@@ -92,6 +92,19 @@ redis://:password@host:6379/0
 | `RIPPLE_API_TOKEN` | 否 | Ripple API token | 无 |
 | `RIPPLE_ENABLED` | 否 | 是否启用 Ripple | `true` |
 
+### 多渠道发布（X / 红果短剧 / 抖音 / 哔哩哔哩 / 知乎 / 微博）
+
+渠道绑定通过 `POST /api/personal/channels` 创建，`platform` 取值为 16 个已注册渠道之一。非 X 的新增平台与播客、视频、知识库一样，将原生草稿导出到 `config.export_dir`（Markdown + JSON 摘要伴生文件），不持有公开写接口，真实发布仍由对应平台创作者后台完成。
+
+| 变量 | 必填 | 说明 | 默认值 |
+| --- | --- | --- | --- |
+| `X_OAUTH2_ACCESS_TOKEN` | 否 | X API v2 OAuth 2.0 **用户上下文**访问令牌（`tweet.read` + `tweet.write`），用于 `XChannelAdapter` 实际发布；app-only bearer token 不能发帖 | 空 |
+| `X_API_BASE_URL` | 否 | X API v2 基址覆盖，用于企业代理或受控网关 | `https://api.x.com/2` |
+
+- X 绑定：`config` 可使用 `access_token_env` 指定读取令牌的环境变量名（默认 `X_OAUTH2_ACCESS_TOKEN`），或直接使用 `access_token`/`oauth2_access_token`（API 与归档序列化会脱敏）；配置 `export_dir` 且没有令牌时自动回退为本地线程导出包。
+- 红果短剧/抖音/哔哩哔哩/知乎/微博绑定：需要 `config.export_dir` 作为导出目录；不配置 `export_dir` 时真实发布返回 `failed: export_dir not configured`，不会伪造成功。
+- 渠道绑定里的 token/secret 字段不会通过 `/api/personal/channels` 或 Portable Archive 原样返回；请通过环境变量或受控密钥注入。
+
 ---
 
 ## 配置文件

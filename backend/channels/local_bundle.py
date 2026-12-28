@@ -131,6 +131,9 @@ class LocalBundleChannelAdapter:
                     "content_digest": digest,
                     "asset_id": draft.asset_id,
                     "asset_version": draft.asset_version,
+                    "tags": list(draft.tags),
+                    "sections": list(draft.sections),
+                    "metadata": dict(draft.metadata),
                 },
                 ensure_ascii=False,
                 indent=2,
@@ -144,6 +147,7 @@ class LocalBundleChannelAdapter:
             external_id=target.stem,
             artifact_path=str(target),
             content_digest=digest,
+            delivery_mode="local_export",
         )
 
     async def sync_metrics(self, binding_id: str, cursor: str | None = None) -> ChannelMetrics:

@@ -1,6 +1,7 @@
 # Personal Growth OS Frontend
 
 Personal Growth OS（个人增长操作系统）的 Vue 3 前端：承载**公开只读产品展示**与**登录后的个人增长驾驶舱**——认知捕获与 `/brain`、多渠道工坊与 `/review`、`/audience` 数字分身、`/analytics` 四维复利计分卡、`/settings` 治理与数据主权，以及 `/start` 与 `/tui` 创作入口。
+多渠道能力已覆盖 16 个原生渠道插件：小红书、X（Twitter）、红果短剧、抖音、哔哩哔哩、知乎、微博、自有站点、Newsletter、公众号、即刻、播客、短视频、Notion、Obsidian 与 GitHub；公开 Showcase 内含 16 渠道矩阵，渠道治理与一思多端工坊提供本地化平台标签、交付模式提示与原生格式预览。
 界面统一采用 **Atelier · Harbor & Honey（港湾蓝 × 蜂蜜金）** 设计语言：清透海盐白 / 海军蓝表面、港湾蓝主色、海玻璃松石与蜂蜜金辅助色、暖陶土警示色，配细腻墨色文字与衬线展示标题。亮色以瓷白纸面、浅蓝侧栏与柔光主视觉为主；暗色以通透海军蓝、清晰明度阶梯与蜂蜜金行动按钮提升质感。亮色与暗色共享一套 Token 和组件原语，不使用高浓度棕色、紫色或灰蒙叠层。
 
 ![Personal Growth OS Atelier 产品导览](../../docs/assets/readme/product-tour-overview.png)

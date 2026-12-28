@@ -1924,14 +1924,14 @@
     "subtitle": "The AI-era personal growth operating system",
     "seo": {
       "title": "Personal Growth OS — AI-era personal growth operating system",
-      "description": "Capture what you learn, distill your own thinking, adapt one idea natively across channels, grow trusted reader relationships, and compound your growth with human-approved AI."
+      "description": "Capture what you learn, distill your own thinking, adapt one idea natively across 16 channels — Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and more — grow trusted reader relationships, and compound your growth with human-approved AI."
     },
-    "heroTagline": "AI-era Personal Growth OS · Capture → Distill → Multi-channel → Audience → Compounding",
+    "heroTagline": "AI-era Personal Growth OS · One idea → 16 native channels → Compounding",
     "heroTitle": "Own your thinking. Compound your growth.",
     "heroTitleA": "Own your thinking.",
     "heroTitleB": "Compound your",
     "heroTitleC": "growth.",
-    "heroDesc": "Personal Growth OS turns what you learn into durable evidence, one canonical idea into native multi-channel expression, and reader relationships into compounding growth — with deterministic execution, human approval, and portable data sovereignty.",
+    "heroDesc": "Personal Growth OS turns what you learn into durable evidence, then fans one canonical idea out to 16 native channels — Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and more — turning reader relationships into compounding growth with deterministic execution, human approval, and portable data sovereignty.",
     "closedLoop": "Self-evolving Loop",
     "closedLoopDesc": "Measured outcomes feed the next capture, channel adaptation, and review cycle",
     "sectionTitle": "Public proof",
@@ -1950,7 +1950,7 @@
     "signIn": "Sign in",
     "startCreating": "Open workspace",
     "browseCases": "Explore public proof",
-    "heroProof": "Deterministic kernel · Human approval · Portable data sovereignty",
+    "heroProof": "16 native channels · Deterministic kernel · Human approval · Portable data sovereignty",
     "liveWorkspace": "Live Workspace",
     "liveWorkspaceDesc": "See active workflow status, progress, and content outputs in one place.",
     "workspaceOverview": "Run Overview",
@@ -2087,6 +2087,7 @@
     "navTour": "Feature tour",
     "navCases": "Featured cases",
     "navPlatform": "Platform",
+    "navChannels": "Channels",
     "platform": {
       "eyebrow": "The AI-era Personal Growth OS",
       "title": "Six growth planes. One sovereign compounding loop.",
@@ -2100,7 +2101,7 @@
         "studio": {
           "tag": "One idea · native everywhere",
           "title": "Multi-Channel Studio",
-          "description": "Turn a distilled capture into a read-only CanonicalAsset, then adapt it natively across 11 channel plugins — from Xiaohongshu to own site, newsletter, WeChat, podcast, video, Notion, Obsidian and GitHub."
+          "description": "Turn a distilled capture into a read-only CanonicalAsset, then adapt it natively across 16 channel plugins — Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo, own site, newsletter, WeChat, Jike, podcast, video, Notion, Obsidian and GitHub."
         },
         "audience": {
           "tag": "Relationship memory · Digital Twin",
@@ -2122,6 +2123,34 @@
           "title": "Data Sovereignty & MCP",
           "description": "Export a checksum-verified Portable Archive, restore it incrementally, erase by channel or person, and connect external AI assistants through a read-only / intent-only MCP gateway and trusted owner delegation."
         }
+      }
+    },
+    "channels": {
+      "eyebrow": "Multi-platform · Multi-channel · Native by design",
+      "title": "One idea. Sixteen native channels.",
+      "description": "From one canonical idea to native work everywhere: X publishes threads live through X API v2 with an OAuth 2.0 user token, Hongguo Short Drama gets a 9:16 production and upload package, and Douyin, Bilibili, Zhihu and Weibo each keep their own native grammar. Platforms without a public write API stay honest with local export bundles — never a faked live post.",
+      "groups": {
+        "live": "Live publish / workflow-gated",
+        "editorial": "Native production & local export bundles",
+        "knowledge": "Knowledge vaults & archives"
+      },
+      "items": {
+        "x": { "name": "X (Twitter)", "format": "280-weighted thread · X API v2 or local export" },
+        "xhs": { "name": "Xiaohongshu", "format": "20-char headline · carousel note · human-gated workflow" },
+        "hongguo": { "name": "Hongguo Short Drama", "format": "9:16 vertical · episode outline · 100+ char synopsis · AI label checklist" },
+        "douyin": { "name": "Douyin", "format": "Short-video script · caption · cover text · 9:16" },
+        "bilibili": { "name": "Bilibili", "format": "80-char title · chapters · description · script" },
+        "zhihu": { "name": "Zhihu", "format": "Question · argument structure · long-form answer" },
+        "weibo": { "name": "Weibo", "format": "Microblog · #topic# markers · 2000-char sections" },
+        "own_site": { "name": "Own site", "format": "Markdown essay with frontmatter · local export" },
+        "newsletter": { "name": "Newsletter", "format": "Digest layout · local export" },
+        "wechat_mp": { "name": "WeChat Official Account", "format": "Article headers · digest layout" },
+        "jike": { "name": "Jike", "format": "Short insight · 500-char sections" },
+        "podcast": { "name": "Podcast", "format": "Episode bundle · chapters · show notes" },
+        "video": { "name": "Short video", "format": "Storyboard · shots · duration" },
+        "notion": { "name": "Notion", "format": "Knowledge note · import hints" },
+        "obsidian": { "name": "Obsidian", "format": "Vault note · frontmatter · backlinks" },
+        "github": { "name": "GitHub", "format": "Repository knowledge note · Markdown" }
       }
     },
     "workflowShowcase": {
@@ -3342,7 +3371,7 @@
   },
   "studio": {
     "title": "Multi-Channel Studio (CanonicalAsset)",
-    "subtitle": "Read-only idea masters fan out into strictly isolated channel drafts with mandatory compliance and human approval.",
+    "subtitle": "Read-only idea masters fan out into isolated native drafts across 16 channels — X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and more — with compliance, human approval, local export, or live X API v2 publishing.",
     "thesisPlaceholder": "Core thesis (one sentence)...",
     "pointsPlaceholder": "Key points (one per line)...",
     "audiencePlaceholder": "Target audience & intent...",
@@ -3372,8 +3401,29 @@
     "channelsTitle": "Channel Bindings",
     "accountRef": "Account ref / ID",
     "channelName": "Display name",
-    "exportDir": "Own-site export dir (optional)",
+    "exportDir": "Local export dir (optional; required for most non-X channels)",
     "sourceDir": "Knowledge source dir (Notion/Obsidian/GitHub, optional)",
+    "platformLabels": {
+      "xhs": "Xiaohongshu",
+      "x": "X (Twitter)",
+      "hongguo": "Hongguo Short Drama",
+      "douyin": "Douyin",
+      "bilibili": "Bilibili",
+      "zhihu": "Zhihu",
+      "weibo": "Weibo",
+      "own_site": "Own site",
+      "newsletter": "Newsletter",
+      "wechat_mp": "WeChat Official Account",
+      "jike": "Jike",
+      "podcast": "Podcast",
+      "video": "Short video",
+      "notion": "Notion",
+      "obsidian": "Obsidian",
+      "github": "GitHub"
+    },
+    "platformHintX": "X: set X_OAUTH2_ACCESS_TOKEN on the server for live X API v2 publishing (OAuth 2.0 user token), or set an export dir to generate a local thread bundle instead.",
+    "platformHintLocal": "Local bundle: writes a Markdown file plus JSON digest sidecar into the export dir; upload or publish through the platform's own console.",
+    "platformHintFormat": "Format package: produces a channel-native draft; live publishing still needs an external integration or credentials.",
     "bindBtn": "Bind Channel",
     "channelBound": "Channel bound",
     "importKnowledgeBtn": "Import Knowledge",

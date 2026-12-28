@@ -23,7 +23,7 @@ export default function register(pi: ExtensionAPI) {
 
   const tool: ToolDefinition<typeof schema> = {
     name: "xhs_adaptive_harness",
-    label: "XHS Adaptive Harness",
+    label: "Personal Growth OS Adaptive Harness",
     description:
       "Read the Adaptive Harness gate state and controlled GrowthBudgetPolicy variant availability. Read-only; never applies the variant.",
     parameters: schema,

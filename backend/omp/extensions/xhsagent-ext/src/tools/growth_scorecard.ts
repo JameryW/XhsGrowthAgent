@@ -30,7 +30,7 @@ export default function register(pi: ExtensionAPI) {
 
   const tool: ToolDefinition<typeof schema> = {
     name: "xhs_growth_scorecard",
-    label: "XHS Growth Scorecard",
+    label: "Personal Growth OS Scorecard",
     description:
       "Read the owner's 4D Personal Growth Scorecard (cognition, cross-channel reach, relationship trust, leverage ROI) with honest empty states.",
     parameters: schema,

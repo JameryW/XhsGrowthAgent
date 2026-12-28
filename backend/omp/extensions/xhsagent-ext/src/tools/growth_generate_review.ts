@@ -19,7 +19,7 @@ export default function register(pi: ExtensionAPI) {
 
   const tool: ToolDefinition<typeof schema> = {
     name: "xhs_growth_generate_review",
-    label: "XHS Generate Growth Review",
+    label: "Personal Growth OS Generate Review",
     description:
       "Generate and persist a periodic Personal Growth review brief from durable records. Read-only with respect to PersonalModel.",
     parameters: schema,

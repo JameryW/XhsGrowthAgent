@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -30,6 +32,25 @@ __all__ = [
 CHANNEL_READ_SCOPE = "channel:read"
 CHANNEL_WRITE_SCOPE = "channel:write"
 CHANNEL_OUTREACH_SCOPE = "channel:outreach"
+
+_LOCAL_EXPORT_PLATFORMS = frozenset(
+    {
+        "own_site",
+        "newsletter",
+        "podcast",
+        "video",
+        "notion",
+        "obsidian",
+        "github",
+        "hongguo",
+        "douyin",
+        "bilibili",
+        "zhihu",
+        "weibo",
+    }
+)
+_X_TOKEN_ENV_DEFAULT = "X_OAUTH2_ACCESS_TOKEN"
+_ENV_NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
 
 @dataclass(frozen=True)
@@ -114,7 +135,7 @@ async def resolve_channel_credential(
             outreach_reader=xhs_outreach_reader,
         )
 
-    if plat in {"own_site", "newsletter"}:
+    if plat in _LOCAL_EXPORT_PLATFORMS:
         export_dir = str(cfg.get("export_dir") or "").strip()
         if export_dir:
             valid = bool(Path(export_dir).name)
@@ -125,7 +146,7 @@ async def resolve_channel_credential(
                 source="binding_config",
                 usable=valid,
                 scopes=(CHANNEL_READ_SCOPE, CHANNEL_WRITE_SCOPE) if valid else (),
-                metadata={"export_dir": export_dir},
+                metadata={"mode": "local_export", "export_dir": export_dir},
             )
         if cfg.get("dry_run_only") is True:
             return ChannelCredential(
@@ -135,7 +156,7 @@ async def resolve_channel_credential(
                 source="dry_run_policy",
                 usable=True,
                 scopes=(CHANNEL_READ_SCOPE,),
-                metadata={"dry_run_only": True},
+                metadata={"mode": "dry_run", "dry_run_only": True},
             )
         return ChannelCredential(
             platform=plat,
@@ -144,10 +165,64 @@ async def resolve_channel_credential(
             source="missing",
             usable=False,
             scopes=(),
-            metadata={"reason": "export_dir not configured"},
+            metadata={"reason": "export_dir not configured", "mode": "local_export"},
         )
 
-    if plat in {"wechat_mp", "jike", "x"}:
+    if plat == "x":
+        direct = str(cfg.get("oauth2_access_token") or cfg.get("access_token") or "").strip()
+        env_name = str(cfg.get("access_token_env") or _X_TOKEN_ENV_DEFAULT).strip()
+        token = direct
+        if not token and _ENV_NAME_RE.match(env_name):
+            if env_name == _X_TOKEN_ENV_DEFAULT:
+                token = os.environ.get("X_OAUTH2_ACCESS_TOKEN", "").strip()
+            else:
+                token = os.environ.get(env_name, "").strip()
+        export_dir = str(cfg.get("export_dir") or "").strip()
+        if token:
+            return ChannelCredential(
+                platform=plat,
+                binding_id=binding_id,
+                account_ref=account_ref,
+                source="binding_config" if direct else f"env:{env_name}",
+                usable=True,
+                scopes=(CHANNEL_READ_SCOPE, CHANNEL_WRITE_SCOPE),
+                metadata={"mode": "x_api_v2_user_context", "auth": "oauth2_bearer"},
+            )
+        if export_dir:
+            valid = bool(Path(export_dir).name)
+            return ChannelCredential(
+                platform=plat,
+                binding_id=binding_id,
+                account_ref=account_ref,
+                source="binding_config",
+                usable=valid,
+                scopes=(CHANNEL_READ_SCOPE, CHANNEL_WRITE_SCOPE) if valid else (),
+                metadata={"mode": "local_export", "export_dir": export_dir},
+            )
+        if cfg.get("dry_run_only") is True:
+            return ChannelCredential(
+                platform=plat,
+                binding_id=binding_id,
+                account_ref=account_ref,
+                source="dry_run_policy",
+                usable=True,
+                scopes=(CHANNEL_READ_SCOPE,),
+                metadata={"mode": "dry_run", "dry_run_only": True},
+            )
+        return ChannelCredential(
+            platform=plat,
+            binding_id=binding_id,
+            account_ref=account_ref,
+            source="missing",
+            usable=False,
+            scopes=(),
+            metadata={
+                "reason": "x OAuth 2.0 user access token or export_dir not configured",
+                "mode": "x_api_v2_user_context",
+            },
+        )
+
+    if plat in {"wechat_mp", "jike"}:
         has_token = bool(str(cfg.get("api_token") or cfg.get("app_id") or "").strip())
         if has_token:
             return ChannelCredential(

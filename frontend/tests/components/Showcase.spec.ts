@@ -145,7 +145,7 @@ describe('Showcase public UX contract', () => {
     expect(cards[2].text()).toContain('自由创作模式')
     expect(wrapper.find('#signature-modes .feature-tags').findAll('li')).toHaveLength(3)
     expect(wrapper.findAll('#public-guide details')).toHaveLength(4)
-    expect(wrapper.findAll('.showcase-nav-link').map(link => link.text())).toEqual(['产品全景', '特色展示', '精选案例'])
+    expect(wrapper.findAll('.showcase-nav-link').map(link => link.text())).toEqual(['产品全景', '渠道矩阵', '特色展示', '精选案例'])
 
     await wrapper.find('#signature-modes button.studio-btn-primary').trigger('click')
     expect(routerMock.push).toHaveBeenCalledWith({ name: 'login', query: { redirect: '/start?source=showcase' } })
@@ -163,6 +163,22 @@ describe('Showcase public UX contract', () => {
     expect(wrapper.find('a[href="#platform"]').exists()).toBe(true)
     expect(platform.text()).toContain('个人主权认知核')
     expect(platform.text()).toContain('数据主权与 MCP')
+    wrapper.unmount()
+  })
+
+  it('highlights all sixteen multi-channel adapters including X and Hongguo Short Drama', async () => {
+    const wrapper = mountShowcase()
+    await flushPromises()
+
+    const channels = wrapper.find('#channels')
+    expect(channels.exists()).toBe(true)
+    expect(channels.text()).toContain('一个想法，十六个原生渠道')
+    expect(channels.findAll('article')).toHaveLength(16)
+    expect(wrapper.find('a[href="#channels"]').exists()).toBe(true)
+    for (const expected of ['X（Twitter）', '红果短剧', '抖音', '哔哩哔哩', '知乎', '微博', '小红书']) {
+      expect(channels.text()).toContain(expected)
+    }
+    expect(channels.text()).toContain('X API v2')
     wrapper.unmount()
   })
 

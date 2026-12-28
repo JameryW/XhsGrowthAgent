@@ -70,6 +70,11 @@ const SHOWCASE_PAGE_SIZE = 20
 const marqueeBadges = ['badgeTrend', 'badgeStrategy', 'badgeCopy', 'badgeShooting', 'badgeVisual', 'badgePublish', 'badgeAnalytics'] as const
 const guideItems = ['source', 'replay', 'available', 'results'] as const
 const platformPillars = ['capture', 'studio', 'audience', 'kernel', 'scorecard', 'sovereignty'] as const
+const channelGroups = [
+  { key: 'live', channels: ['x', 'xhs'] },
+  { key: 'editorial', channels: ['hongguo', 'douyin', 'bilibili', 'zhihu', 'weibo', 'own_site', 'newsletter', 'wechat_mp', 'jike', 'podcast', 'video'] },
+  { key: 'knowledge', channels: ['notion', 'obsidian', 'github'] },
+] as const
 
 const isAuthenticated = computed(() => authStore.isAuthenticated)
 const featuredCase = computed(() => {
@@ -465,6 +470,7 @@ watch(filteredCases, async () => {
         </button>
         <div class="flex items-center gap-2">
           <a href="#platform" class="showcase-nav-link">{{ t('showcase.navPlatform') }}</a>
+          <a href="#channels" class="showcase-nav-link">{{ t('showcase.navChannels') }}</a>
           <a href="#studio-tour" class="showcase-nav-link">{{ t('showcase.navTour') }}</a>
           <a href="#cases" class="showcase-nav-link">{{ t('showcase.navCases') }}</a>
           <span class="hidden sm:inline-flex">
@@ -589,6 +595,40 @@ watch(filteredCases, async () => {
             <h3 class="text-base font-semibold text-[var(--studio-ink)]">{{ t(`showcase.platform.pillars.${pillar}.title`) }}</h3>
             <p class="text-sm leading-relaxed text-[var(--studio-muted)]">{{ t(`showcase.platform.pillars.${pillar}.description`) }}</p>
           </article>
+        </div>
+      </section>
+
+      <!-- Multi-channel matrix: 16 native channels -->
+      <section id="channels" class="showcase-section" aria-labelledby="channels-heading">
+        <div class="section-heading-row">
+          <div class="min-w-0">
+            <p class="studio-eyebrow">{{ t('showcase.channels.eyebrow') }}</p>
+            <h2 id="channels-heading" class="section-title mt-2">{{ t('showcase.channels.title') }}</h2>
+            <p class="guide-desc">{{ t('showcase.channels.description') }}</p>
+          </div>
+          <span class="section-index" aria-hidden="true">16</span>
+        </div>
+        <div class="mt-6 space-y-6">
+          <div v-for="group in channelGroups" :key="group.key">
+            <div class="mb-3 flex items-center gap-3">
+              <h3 class="studio-eyebrow text-[11px]">{{ t(`showcase.channels.groups.${group.key}`) }}</h3>
+              <span class="h-px flex-1 bg-[var(--studio-line)]" aria-hidden="true" />
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <article
+                v-for="channel in group.channels"
+                :key="channel"
+                class="studio-card-soft h-full p-4 space-y-1.5"
+              >
+                <h4 class="text-sm font-semibold text-[var(--studio-ink)]">
+                  {{ t(`showcase.channels.items.${channel}.name`) }}
+                </h4>
+                <p class="text-xs leading-relaxed text-[var(--studio-muted)]">
+                  {{ t(`showcase.channels.items.${channel}.format`) }}
+                </p>
+              </article>
+            </div>
+          </div>
         </div>
       </section>
 

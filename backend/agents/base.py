@@ -1,4 +1,4 @@
-"""Base agent class — shared logic for all XHS Growth sub-agents."""
+"""Base agent class — shared logic for all Personal Growth OS sub-agents."""
 
 from __future__ import annotations
 

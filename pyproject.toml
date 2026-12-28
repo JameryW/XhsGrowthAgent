@@ -1,7 +1,7 @@
 [project]
 name = "personal-growth-os"
 version = "0.1.0"
-description = "Personal Growth OS — AI 时代的个人增长操作系统（跨渠道认知沉淀、一思多端、数字分身与复利增长）"
+description = "Personal Growth OS — AI 时代的个人增长操作系统（16 渠道原生适配：小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博等）"
 requires-python = ">=3.11"
 dependencies = [
     "langgraph>=0.4",

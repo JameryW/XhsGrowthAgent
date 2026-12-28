@@ -2,6 +2,13 @@
 
 from __future__ import annotations
 
+from backend.channels.editorial.adapter import (
+    BilibiliChannelAdapter,
+    DouyinChannelAdapter,
+    WeiboChannelAdapter,
+    ZhihuChannelAdapter,
+)
+from backend.channels.hongguo.adapter import HongguoChannelAdapter
 from backend.channels.knowledge.adapter import KnowledgeVaultAdapter
 from backend.channels.own_site.adapter import OwnSiteChannelAdapter
 from backend.channels.podcast.adapter import PodcastChannelAdapter
@@ -9,6 +16,7 @@ from backend.channels.protocol import ChannelAdapter, ChannelPlatform
 from backend.channels.short_insight.adapter import ShortInsightChannelAdapter
 from backend.channels.video.adapter import VideoChannelAdapter
 from backend.channels.wechat_mp.adapter import WechatMpChannelAdapter
+from backend.channels.x.adapter import XChannelAdapter
 from backend.channels.xhs.adapter import XhsChannelAdapter
 
 __all__ = ["ChannelRegistry", "get_default_channel_registry"]
@@ -54,11 +62,16 @@ def get_default_channel_registry() -> ChannelRegistry:
         reg.register(OwnSiteChannelAdapter("newsletter"))
         reg.register(WechatMpChannelAdapter())
         reg.register(ShortInsightChannelAdapter("jike"))
-        reg.register(ShortInsightChannelAdapter("x"))
+        reg.register(XChannelAdapter("x"))
         reg.register(PodcastChannelAdapter())
         reg.register(VideoChannelAdapter())
         reg.register(KnowledgeVaultAdapter("notion"))
         reg.register(KnowledgeVaultAdapter("obsidian"))
         reg.register(KnowledgeVaultAdapter("github"))
+        reg.register(HongguoChannelAdapter("hongguo"))
+        reg.register(DouyinChannelAdapter("douyin"))
+        reg.register(BilibiliChannelAdapter("bilibili"))
+        reg.register(ZhihuChannelAdapter("zhihu"))
+        reg.register(WeiboChannelAdapter("weibo"))
         _DEFAULT_REGISTRY = reg
     return _DEFAULT_REGISTRY

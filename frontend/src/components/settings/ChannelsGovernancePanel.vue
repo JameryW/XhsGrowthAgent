@@ -30,7 +30,7 @@ import {
   type MetricsSyncSummary,
 } from '@/api/channels'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const toastStore = useToastStore()
 
 const identity = ref<PersonalIdentity | null>(null)
@@ -54,11 +54,16 @@ const usage = ref<QuotaUsage | null>(null)
 
 const platformOptions = [
   'xhs',
+  'x',
+  'hongguo',
+  'douyin',
+  'bilibili',
+  'zhihu',
+  'weibo',
   'own_site',
   'newsletter',
   'wechat_mp',
   'jike',
-  'x',
   'podcast',
   'video',
   'notion',
@@ -66,6 +71,19 @@ const platformOptions = [
   'github',
 ]
 const knowledgePlatforms = new Set(['notion', 'obsidian', 'github'])
+const formatPackagePlatforms = new Set(['wechat_mp', 'jike'])
+
+function platformLabel(platform: string): string {
+  const key = `governance.platformLabels.${platform}`
+  return te(key) ? t(key) : platform
+}
+
+function platformHint(platform: string): string {
+  if (platform === 'x') return t('governance.platformHintX')
+  if (platform === 'xhs') return ''
+  if (formatPackagePlatforms.has(platform)) return t('governance.platformHintFormat')
+  return t('governance.platformHintLocal')
+}
 
 async function loadAll() {
   const [idRes, jobRes, quotaRes, metricsRes] = await Promise.allSettled([
@@ -205,7 +223,7 @@ onMounted(() => {
       <div v-if="channels.length" class="space-y-2">
         <div v-for="ch in channels" :key="ch.channel_id" class="studio-card-soft flex flex-wrap items-center justify-between gap-2 p-3">
           <div class="flex flex-wrap items-center gap-2 text-sm">
-            <span class="studio-chip studio-chip-accent">{{ ch.platform }}</span>
+            <span class="studio-chip studio-chip-accent" :title="ch.platform">{{ platformLabel(ch.platform) }}</span>
             <span class="font-medium text-[var(--studio-ink)]">{{ ch.display_name }}</span>
             <span class="text-xs text-[var(--studio-muted)]">{{ ch.account_ref }}</span>
           </div>
@@ -236,13 +254,16 @@ onMounted(() => {
 
       <div class="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
         <select v-model="newPlatform" class="gov-input">
-          <option v-for="p in platformOptions" :key="p" :value="p">{{ p }}</option>
+          <option v-for="p in platformOptions" :key="p" :value="p">{{ platformLabel(p) }}</option>
         </select>
         <input v-model="newAccountRef" class="gov-input" :placeholder="t('governance.accountRef')" />
         <input v-model="newChannelName" class="gov-input" :placeholder="t('governance.channelName')" />
         <input v-model="newExportDir" class="gov-input" :placeholder="t('governance.exportDir')" />
         <input v-model="newSourceDir" class="gov-input" :placeholder="t('governance.sourceDir')" />
       </div>
+      <p v-if="platformHint(newPlatform)" class="text-xs leading-relaxed text-[var(--studio-muted)]">
+        {{ platformHint(newPlatform) }}
+      </p>
       <button
         type="button"
         class="studio-btn studio-btn-line studio-btn-sm"

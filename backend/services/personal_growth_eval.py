@@ -16,6 +16,7 @@ from typing import Any
 
 from backend.channels.protocol import CanonicalAsset, ChannelDraft
 from backend.channels.registry import get_default_channel_registry
+from backend.channels.x.adapter import x_weighted_length
 from backend.context.models import PromptLayer, TrustClass
 from backend.creator_agent import (
     CreatorAdvisor,
@@ -93,7 +94,18 @@ async def run_personal_growth_eval() -> dict[str, Any]:
             "tags": ["growth", "local-first"],
         },
     )
-    platforms = ("xhs", "own_site", "wechat_mp", "jike", "x")
+    platforms = (
+        "xhs",
+        "own_site",
+        "wechat_mp",
+        "jike",
+        "x",
+        "hongguo",
+        "douyin",
+        "bilibili",
+        "zhihu",
+        "weibo",
+    )
     drafts: dict[str, ChannelDraft] = {}
     for platform in platforms:
         adapter = registry.require(platform)
@@ -180,8 +192,18 @@ async def run_personal_growth_eval() -> dict[str, Any]:
         bool(drafts["xhs"].title) and len(drafts["xhs"].title) <= 60,
         drafts["own_site"].body.startswith("---\n"),
         "##" in drafts["wechat_mp"].body,
-        all(len(s) <= 280 for s in drafts["x"].sections) and bool(drafts["x"].sections),
+        all(x_weighted_length(s) <= 280 for s in drafts["x"].sections)
+        and bool(drafts["x"].sections),
         all(len(s) <= 500 for s in drafts["jike"].sections) and bool(drafts["jike"].sections),
+        drafts["hongguo"].metadata.get("aspect_ratio") == "9:16"
+        and bool(drafts["hongguo"].metadata.get("episodes")),
+        "分集大纲" in drafts["hongguo"].body,
+        drafts["douyin"].metadata.get("aspect_ratio") == "9:16"
+        and bool(drafts["douyin"].metadata.get("scenes")),
+        len(drafts["bilibili"].title) <= 80 and bool(drafts["bilibili"].metadata.get("chapters")),
+        bool(drafts["zhihu"].metadata.get("arguments")) and "## 论证" in drafts["zhihu"].body,
+        drafts["weibo"].metadata.get("topic_text")
+        and all(len(section) <= 2000 for section in drafts["weibo"].sections),
     ]
     native_ok = sum(1 for ok in native_checks if ok)
 

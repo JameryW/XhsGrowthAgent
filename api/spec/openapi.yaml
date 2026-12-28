@@ -29,7 +29,7 @@ paths:
         - workflow
       summary: Start a new workflow
       description: |
-        Initiates a new XHS Growth workflow for the specified account.
+        Initiates a new Personal Growth OS workflow for the specified account.
         Optionally starts at a specific phase.
       operationId: startWorkflow
       requestBody:

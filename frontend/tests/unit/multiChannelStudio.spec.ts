@@ -59,6 +59,7 @@ describe('MultiChannelStudioPanel', () => {
         draft: {
           title: 'Own Site Essay',
           body: '---\ntitle: Own Site Essay\n---\nBody text',
+          format_kind: 'markdown_essay',
         },
         compliance: {
           allowed: true,
@@ -90,7 +91,8 @@ describe('MultiChannelStudioPanel', () => {
 
     expect(wrapper.text()).toContain('Canonical local-first growth thesis')
     expect(wrapper.text()).toContain('Own Site Essay')
-    expect(wrapper.text()).toContain('own_site')
+    expect(wrapper.text()).toContain('Own site')
+    expect(wrapper.text()).toContain('markdown_essay')
 
     const adaptBtn = wrapper.findAll('button').find(b => b.text().includes(en.studio.adaptAllBtn))
     expect(adaptBtn).toBeTruthy()
@@ -103,5 +105,55 @@ describe('MultiChannelStudioPanel', () => {
     await approveBtn!.trigger('click')
     await flushPromises()
     expect(mocks.approveDistributionRun).toHaveBeenCalledWith('run_1', true)
+  })
+
+  it('renders localized labels and native format kinds for X and Hongguo Short Drama', async () => {
+    mocks.listAssetRuns.mockResolvedValueOnce([
+      {
+        run_id: 'run_x',
+        asset_id: 'asset_1',
+        channel_id: 'ch_x',
+        platform: 'x',
+        person_id: 'person_1',
+        owner_user_id: 'u1',
+        status: 'draft',
+        latency_ms: 8,
+        draft: {
+          title: 'X thread',
+          body: '1/ thread',
+          format_kind: 'x_thread',
+        },
+        compliance: { allowed: true, rules_checked: ['x_weighted_280_limit'], blocking_reasons: [], warnings: [] },
+      },
+      {
+        run_id: 'run_hg',
+        asset_id: 'asset_1',
+        channel_id: 'ch_hg',
+        platform: 'hongguo',
+        person_id: 'person_1',
+        owner_user_id: 'u1',
+        status: 'draft',
+        latency_ms: 14,
+        draft: {
+          title: '红果短剧',
+          body: '## 分集大纲',
+          format_kind: 'hongguo_short_drama_bundle',
+        },
+        compliance: { allowed: true, rules_checked: ['hongguo_vertical_9_16'], blocking_reasons: [], warnings: [] },
+      },
+    ])
+    const wrapper = mount(MultiChannelStudioPanel, {
+      props: { accountId: 'acc_1' },
+      global: {
+        plugins: [makeI18n('en')],
+        stubs: { AppIcon: true },
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('X (Twitter)')
+    expect(wrapper.text()).toContain('Hongguo Short Drama')
+    expect(wrapper.text()).toContain('x_thread')
+    expect(wrapper.text()).toContain('hongguo_short_drama_bundle')
   })
 })

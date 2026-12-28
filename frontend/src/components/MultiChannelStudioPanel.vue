@@ -20,7 +20,7 @@ const props = defineProps<{
   accountId?: string
 }>()
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const toastStore = useToastStore()
 
 const assets = ref<CanonicalAsset[]>([])
@@ -33,6 +33,11 @@ const newThesis = ref('')
 const newPointsText = ref('')
 const newAudienceIntent = ref('')
 const newTagsText = ref('')
+
+function platformLabel(platform: string): string {
+  const key = `governance.platformLabels.${platform}`
+  return te(key) ? t(key) : platform
+}
 
 async function loadAssets() {
   assets.value = await listCanonicalAssets()
@@ -175,7 +180,8 @@ onMounted(() => {
         <article v-for="run in runs" :key="run.run_id" class="studio-card-soft p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="studio-chip studio-chip-accent">{{ run.platform }}</span>
+              <span class="studio-chip studio-chip-accent" :title="run.platform">{{ platformLabel(run.platform) }}</span>
+              <span class="studio-chip">{{ run.draft.format_kind }}</span>
               <span
                 class="studio-chip"
                 :class="run.status === 'published' || run.status === 'approved' ? 'studio-chip-pine' : run.status === 'rejected' || run.status === 'failed' ? 'studio-chip-plum' : 'studio-chip-gold'"

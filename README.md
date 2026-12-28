@@ -1,6 +1,6 @@
 # Personal Growth OS
 
-**The AI-era personal growth operating system.** Capture what you learn, distill your own thinking, adapt one canonical idea natively across channels, grow trusted reader relationships, and compound what matters — with a deterministic kernel, human approval, and portable data sovereignty.
+**The AI-era personal growth operating system.** Capture what you learn, distill your own thinking, adapt one canonical idea natively across 16 channels — from Xiaohongshu and X to Hongguo Short Drama, Douyin, Bilibili, Zhihu and Weibo — grow trusted reader relationships, and compound what matters with a deterministic kernel, human approval, and portable data sovereignty.
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
@@ -34,11 +34,31 @@ The loop only learns when you approve it. External material is never silently pr
 | Plane | What it does | Core building blocks |
 | --- | --- | --- |
 | **1 · Sovereign Personal Core** | Turns inputs into durable personal judgement instead of disposable notes. | `PersonalIdentity`, Capture Inbox, deterministic distillation, knowledge cards, read-only `EvidenceProposal`s, append-only `PersonalModel` revisions, human-approved `proposal_adoption`, capture → `CanonicalAsset` |
-| **2 · Multi-Channel Studio** | Lets one canonical idea become native work on each channel rather than a copy-paste cross-post. | Channel plugin SPI, write-isolated derived artifacts, 11 registered channel plugins: `xhs`, `own_site`, `newsletter`, `wechat_mp`, `jike`, `x`, `podcast`, `video`, `notion`, `obsidian`, `github` |
+| **2 · Multi-Channel Studio** | Lets one canonical idea become native work on each channel rather than a copy-paste cross-post. | Channel plugin SPI, write-isolated derived artifacts, 16 registered channel plugins: `x`, `xhs`, `hongguo`, `douyin`, `bilibili`, `zhihu`, `weibo`, `own_site`, `newsletter`, `wechat_mp`, `jike`, `podcast`, `video`, `notion`, `obsidian`, `github` |
 | **3 · Audience & Digital Twin** | Turns one-off attention into trusted relationships and a grounded public voice. | `RelationshipMemory`, `ActionIntent` with pending human confirmation, grounded Digital Twin answers with evidence citations or honest refusal |
 | **4 · Trusted Execution Kernel** | Makes automation safe to leave running. | LangGraph checkpoints as the single recovery authority, deterministic scheduler (`PUBLISH`, `PERIODIC_REVIEW`, `CAPTURE_DIGEST`, `METRICS_SYNC`), lease expiry and takeover, quota pause/retry, shared `EffectLedger`, approved-only scheduling, automatic `UNKNOWN` reconciliation |
 | **5 · Compounding Learning** | Measures what compounds instead of what merely goes viral. | 4D Growth Scorecard with honest empty states, latest-per-channel synced metrics, periodic reviews, offline 4-gate evaluation, explicit opt-in `GrowthBudgetPolicy` Adaptive Harness variant |
 | **6 · Data Sovereignty & Open Ecosystem** | Keeps your growth portable and open to other AI tools. | SHA-256 verified Portable Archive export and incremental idempotent restore, channel/person erasure, 9-tool MCP Server, native JSON-RPC and SSE transports, outbound MCP client sandbox, trusted service-token owner delegation |
+
+### Multi-channel matrix
+
+One read-only `CanonicalAsset` fans out into platform-native drafts through the same compliance, human-approval, and `EffectLedger` boundaries. Live publishing is only claimed where a real connector exists:
+
+| Channel | Native adaptation | Delivery path |
+| --- | --- | --- |
+| **X (Twitter)** | 280-weighted-character thread (CJK/emoji = 2, URL = 23), reply chaining | **X API v2 live publish** with an OAuth 2.0 user-context token (`X_OAUTH2_ACCESS_TOKEN` or binding `access_token_env`); local export fallback |
+| **Xiaohongshu** | ≤20-character headline, carousel note, tags | Existing human-gated CreatorAgent / ToolGateway browser workflow; generic adapter dry-run |
+| **Hongguo Short Drama (红果短剧)** | 9:16 vertical production kit: episode hooks and cliffhangers, 90-second target, 100+ character synopsis, AI-disclosure and upload checklist | Local Markdown + JSON digest bundle for manual upload to the Hongguo creator platform |
+| **Douyin** | 9:16 short-video script with scene timings, caption, cover text, hashtags | Local export bundle |
+| **Bilibili** | ≤80-character title, chapters with timestamps, description, script, tags | Local export bundle |
+| **Zhihu** | Question, conclusion-first long-form answer, argument outline, boundaries, topics | Local export bundle |
+| **Weibo** | Microblog with native `#topic#` markers and ≤2000-character sections | Local export bundle |
+| **Own site / Newsletter** | Frontmatter Markdown essay / digest issue | Local export bundle |
+| **WeChat Official Account / Jike** | Native article headers / 500-character insight pack | Format package |
+| **Podcast / Short video** | Episode bundle with chapters / multi-shot storyboard | Local export bundle |
+| **Notion / Obsidian / GitHub** | Knowledge note / vault note / repository archive note | Local export bundle + knowledge import |
+
+All 16 adapters are listed by `GET /api/channels/adapters`. X bindings can choose live API v2 publishing or local export; the five newer editorial platforms (Hongguo Short Drama, Douyin, Bilibili, Zhihu, and Weibo) deliberately export local bundles because this repository does not hold public write credentials for them.
 
 ### The 4D Growth Scorecard
 
@@ -225,6 +245,8 @@ npx tsc --noEmit
 | `XHS_SCHEDULER_TICK_SECONDS` | Scheduler loop interval; `<= 0` disables the background loop |
 | `XHS_MCP_SERVERS_JSON` | Allowlisted outbound MCP server configuration |
 | `XHS_HARNESS_POLICY`, `XHS_ADAPTIVE_HARNESS` | Optional harness policy injection and explicit Adaptive Harness opt-in |
+| `X_OAUTH2_ACCESS_TOKEN` | X API v2 OAuth 2.0 user-context token for live thread publishing (`tweet.read` + `tweet.write`); an app-only bearer token cannot post |
+| `X_API_BASE_URL` | Optional X API v2 base URL override (default `https://api.x.com/2`) |
 | `RIPPLE_BASE_URL`, `RIPPLE_API_TOKEN` | Optional Ripple CAS prediction engine |
 
 See [docs/configuration.md](./docs/configuration.md) and [.env.example](./.env.example) for the complete reference.

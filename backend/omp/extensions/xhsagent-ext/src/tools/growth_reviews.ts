@@ -19,7 +19,7 @@ export default function register(pi: ExtensionAPI) {
 
   const tool: ToolDefinition<typeof schema> = {
     name: "xhs_growth_reviews",
-    label: "XHS Growth Reviews",
+    label: "Personal Growth OS Reviews",
     description: "List saved periodic Personal Growth review briefs for the owner (read-only).",
     parameters: schema,
     async execute(_id, params, _signal, _onUpdate, _ctx) {

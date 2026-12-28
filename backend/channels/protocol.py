@@ -33,6 +33,11 @@ ChannelPlatform = Literal[
     "notion",
     "obsidian",
     "github",
+    "hongguo",
+    "douyin",
+    "bilibili",
+    "zhihu",
+    "weibo",
 ]
 
 
@@ -95,9 +100,11 @@ class ChannelPublishResult(BaseModel):
     platform: ChannelPlatform
     effect_key: str
     external_id: str = ""
+    external_ids: list[str] = Field(default_factory=list)
     external_url: str = ""
     artifact_path: str = ""
     content_digest: str = ""
+    delivery_mode: str = ""
     error: str = ""
     published_at: str = Field(default_factory=_now_iso)
 

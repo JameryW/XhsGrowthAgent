@@ -1,6 +1,6 @@
 # Personal Growth OS（个人增长操作系统）
 
-**AI 时代的个人增长操作系统。** 捕获你所学，蒸馏你自己的思考，把一份思想母本原生适配到不同渠道，经营值得信任的读者关系，并让真正重要的事情产生复利——以确定性内核、人工审批边界与可携带的数据主权为底座。
+**AI 时代的个人增长操作系统。** 捕获你所学，蒸馏你自己的思考，把一份思想母本原生适配到 **16 个渠道**——从 小红书、X 到 红果短剧、抖音、哔哩哔哩、知乎、微博——经营值得信任的读者关系，并让真正重要的事情产生复利——以确定性内核、人工审批边界与可携带的数据主权为底座。
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
@@ -34,11 +34,31 @@ Personal Growth OS 的立场相反：**个人是根，渠道是适配器，增�
 | 平面 | 它解决什么 | 核心构件 |
 | --- | --- | --- |
 | **1 · 个人主权认知核** | 把输入变成可复用的个人判断，而不是一次性笔记。 | `PersonalIdentity`、Capture Inbox、确定性蒸馏、知识卡、只读 `EvidenceProposal`、只增不改的 `PersonalModel` revision、人工确认的 `proposal_adoption`、捕获 → `CanonicalAsset` |
-| **2 · 多渠道工坊** | 让同一份母本在每个渠道成为原生内容，而不是复制粘贴群发。 | 渠道插件 SPI、写隔离的派生 Artifact、11 个已注册渠道插件：`xhs`、`own_site`、`newsletter`、`wechat_mp`、`jike`、`x`、`podcast`、`video`、`notion`、`obsidian`、`github` |
+| **2 · 多渠道工坊** | 让同一份母本在每个渠道成为原生内容，而不是复制粘贴群发。 | 渠道插件 SPI、写隔离的派生 Artifact、16 个已注册渠道插件：`x`、`xhs`、`hongguo`、`douyin`、`bilibili`、`zhihu`、`weibo`、`own_site`、`newsletter`、`wechat_mp`、`jike`、`podcast`、`video`、`notion`、`obsidian`、`github` |
 | **3 · 受众与数字分身** | 把一次性注意力变成可积累的信任关系与有据的公共表达。 | `RelationshipMemory`、待人工确认的 `ActionIntent`、带证据引用或诚实拒答的数字分身 |
 | **4 · 可信执行内核** | 让自动化可以放心长期运行。 | 以 LangGraph checkpoint 为唯一恢复权威；确定性调度器（`PUBLISH`、`PERIODIC_REVIEW`、`CAPTURE_DIGEST`、`METRICS_SYNC`）、租约过期回收与接管、配额暂停重试、共享 `EffectLedger`、仅批准后可排期发布、`UNKNOWN` 自动对账 |
 | **5 · 复利学习闭环** | 衡量真正会积累的东西，而不只是流量。 | 四维 Growth Scorecard 与诚实空态、每渠道最新指标快照、周期复盘、离线四门禁评测、显式 opt-in 的 `GrowthBudgetPolicy` 受控 Adaptive Harness 变体 |
 | **6 · 数据主权与开放生态** | 让你的增长可携带，也能连接其他 AI 工具。 | SHA-256 校验的 Portable Archive 导出与增量幂等恢复、按渠道/主体擦除、9 工具 MCP Server、原生 JSON-RPC 与 SSE 传输、出站 MCP Client 沙盒、可信服务令牌 owner 委托 |
+
+### 多渠道矩阵
+
+同一份只读 `CanonicalAsset` 经过统一的合规、人工批准与 `EffectLedger` 边界，派生为各平台原生草稿。只有真实存在连接器的平台才声称线上发布：
+
+| 渠道 | 原生适配 | 交付路径 |
+| --- | --- | --- |
+| **X（Twitter）** | 280 权重字符线程（CJK/emoji 计 2，URL 计 23），回复串联 | **X API v2 真实发布**：OAuth 2.0 用户上下文令牌（`X_OAUTH2_ACCESS_TOKEN` 或绑定 `access_token_env`）；无令牌可回退本地导出 |
+| **小红书** | 20 字内标题、图文笔记、标签 | 既有 CreatorAgent / ToolGateway 人工闸门浏览器工作流；通用适配器演练发布 |
+| **红果短剧** | 9:16 竖屏短剧生产包：分集钩子与悬念、单集约 90 秒目标、100 字以上简介、AI 标注与上线核对清单 | 本地 Markdown + JSON 摘要导出包，人工上传红果创作者平台 |
+| **抖音** | 9:16 短视频口播脚本、镜头时间、发布文案、封面文字、话题 | 本地导出包 |
+| **哔哩哔哩** | 80 字符内标题、章节时间戳、简介、口播脚本、标签 | 本地导出包 |
+| **知乎** | 问题、结论先行的长文回答、论证大纲、适用边界、话题 | 本地导出包 |
+| **微博** | 原生 `#话题#` 标记、2000 字内分段正文 | 本地导出包 |
+| **自有站点 / Newsletter** | Frontmatter Markdown 文章 / 邮件通讯 | 本地导出包 |
+| **微信公众号 / 即刻** | 原生文章小标题版式 / 500 字内短洞察 | 格式包 |
+| **播客 / 短视频** | 含章节的单集包 / 多镜头分镜脚本 | 本地导出包 |
+| **Notion / Obsidian / GitHub** | 知识卡 / Vault 笔记 / 仓库归档笔记 | 本地导出包 + 知识导入 |
+
+全部 16 个适配器可通过 `GET /api/channels/adapters` 查询。X 绑定可选择 X API v2 实发或本地导出；新增的红果短剧、抖音、哔哩哔哩、知乎与微博刻意只做本地导出包，因为本仓库不持有这些平台的公开写凭据。
 
 ### 四维 Growth Scorecard
 
@@ -223,6 +243,8 @@ npx tsc --noEmit
 | `XHS_SCHEDULER_TICK_SECONDS` | 后台调度循环间隔；`<= 0` 关闭循环 |
 | `XHS_MCP_SERVERS_JSON` | 白名单化出站 MCP Server 配置 |
 | `XHS_HARNESS_POLICY`、`XHS_ADAPTIVE_HARNESS` | 可选 Harness 策略注入与显式 Adaptive Harness opt-in |
+| `X_OAUTH2_ACCESS_TOKEN` | X API v2 OAuth 2.0 用户上下文令牌，用于线程实发（`tweet.read` + `tweet.write`）；app-only bearer 不能发帖 |
+| `X_API_BASE_URL` | 可选 X API v2 基址覆盖（默认 `https://api.x.com/2`） |
 | `RIPPLE_BASE_URL`、`RIPPLE_API_TOKEN` | 可选 Ripple CAS 预测引擎 |
 
 完整说明见 [docs/configuration.md](./docs/configuration.md) 与 [.env.example](./.env.example)。

@@ -1924,14 +1924,14 @@
     "subtitle": "AI 时代的个人增长操作系统",
     "seo": {
       "title": "Personal Growth OS｜AI 时代的个人增长操作系统",
-      "description": "捕获所学、蒸馏个人认知、把一份思想母本原生适配多渠道、经营可信读者关系，并以人工审批与确定性内核复利你的增长。"
+      "description": "捕获所学、蒸馏个人认知、把一份思想母本原生适配到小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博等 16 个渠道，经营可信读者关系，并以人工审批与确定性内核复利你的增长。"
     },
-    "heroTagline": "AI 时代个人增长操作系统 · 捕获 → 蒸馏 → 一思多端 → 读者关系 → 复利增长",
+    "heroTagline": "AI 时代个人增长操作系统 · 一个想法 → 16 个原生渠道 → 复利增长",
     "heroTitle": "沉淀你的认知，复利你的增长",
     "heroTitleA": "沉淀你的认知",
     "heroTitleB": "复利你的",
     "heroTitleC": "增长",
-    "heroDesc": "Personal Growth OS 把日常所学沉淀为可溯源证据，把一份思想母本原生分发到多渠道，把读者关系转化为长期复利——以确定性内核执行、人工审批把关，并让数据主权始终属于你。",
+    "heroDesc": "Personal Growth OS 把日常所学沉淀为可溯源证据，再将一份思想母本原生分发到小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博等 16 个渠道，把读者关系转化为长期复利——以确定性内核执行、人工审批把关，并让数据主权始终属于你。",
     "closedLoop": "闭环自我进化",
     "closedLoopDesc": "真实结果回流到下一轮捕获、渠道适配与周期复盘",
     "sectionTitle": "公开案例",
@@ -1950,7 +1950,7 @@
     "signIn": "登录",
     "startCreating": "打开工作台",
     "browseCases": "查看公开案例",
-    "heroProof": "确定性内核 · 人工审批 · 可携带数据主权",
+    "heroProof": "16 个原生渠道 · 确定性内核 · 人工审批 · 可携带数据主权",
     "liveWorkspace": "实时工作区",
     "liveWorkspaceDesc": "公开展示正在运行的工作流状态、进度与内容产出。",
     "workspaceOverview": "运行概览",
@@ -2087,6 +2087,7 @@
     "navTour": "特色展示",
     "navCases": "精选案例",
     "navPlatform": "产品全景",
+    "navChannels": "渠道矩阵",
     "platform": {
       "eyebrow": "AI 时代的个人增长操作系统",
       "title": "六大增长平面，一个主权复利飞轮",
@@ -2100,7 +2101,7 @@
         "studio": {
           "tag": "一思多端 · 原生表达",
           "title": "多渠道工坊",
-          "description": "把已蒸馏捕获生成只读 CanonicalAsset，再原生适配到 11 个渠道插件——从小红书到自有站点、Newsletter、公众号、播客、短视频、Notion、Obsidian 与 GitHub。"
+          "description": "把已蒸馏捕获生成只读 CanonicalAsset，再原生适配到 16 个渠道插件——覆盖小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博，以及自有站点、Newsletter、公众号、播客、短视频、Notion、Obsidian 与 GitHub。"
         },
         "audience": {
           "tag": "关系记忆 · 数字分身",
@@ -2122,6 +2123,34 @@
           "title": "数据主权与 MCP",
           "description": "导出经 SHA-256 校验的可携带档案、增量幂等恢复、按渠道或主体彻底擦除，并通过只读/意图级 MCP 网关与可信 Owner 委托连接外部 AI 助手。"
         }
+      }
+    },
+    "channels": {
+      "eyebrow": "多平台 · 多渠道 · 原生表达",
+      "title": "一个想法，十六个原生渠道",
+      "description": "从一份思想母本出发，到各渠道的原生作品：X 支持用 OAuth 2.0 用户令牌直连 X API v2 发布线程，红果短剧生成 9:16 短剧生产与上线资料包，抖音、哔哩哔哩、知乎、微博各自保留媒介语法。没有公开写接口的平台诚实产出本地导出包，绝不伪造线上发布。",
+      "groups": {
+        "live": "线上发布 / 工作流闸门",
+        "editorial": "原生制作与本地导出包",
+        "knowledge": "知识库与归档"
+      },
+      "items": {
+        "x": { "name": "X（Twitter）", "format": "280 权重字符线程 · X API v2 或本地导出" },
+        "xhs": { "name": "小红书", "format": "20 字内标题 · 图文笔记 · 人工闸门工作流" },
+        "hongguo": { "name": "红果短剧", "format": "9:16 竖屏 · 分集大纲 · 100+ 字简介 · AI 标注清单" },
+        "douyin": { "name": "抖音", "format": "短视频口播脚本 · 发布文案 · 封面文字 · 9:16" },
+        "bilibili": { "name": "哔哩哔哩", "format": "80 字符标题 · 章节时间戳 · 简介 · 脚本" },
+        "zhihu": { "name": "知乎", "format": "问题 · 论证结构 · 长篇回答" },
+        "weibo": { "name": "微博", "format": "微博正文 · #话题# · 2000 字分段" },
+        "own_site": { "name": "自有站点", "format": "带 frontmatter 的 Markdown 文章 · 本地导出" },
+        "newsletter": { "name": "Newsletter", "format": "邮件通讯版式 · 本地导出" },
+        "wechat_mp": { "name": "微信公众号", "format": "文章小标题 · 摘要版式" },
+        "jike": { "name": "即刻", "format": "短洞察 · 500 字分段" },
+        "podcast": { "name": "播客", "format": "单集包 · 章节 · Show Notes" },
+        "video": { "name": "短视频", "format": "分镜脚本 · 镜头 · 时长" },
+        "notion": { "name": "Notion", "format": "知识卡 · 导入提示" },
+        "obsidian": { "name": "Obsidian", "format": "Vault 笔记 · frontmatter · 双向链接" },
+        "github": { "name": "GitHub", "format": "仓库知识卡 · Markdown" }
       }
     },
     "workflowShowcase": {
@@ -3342,7 +3371,7 @@
   },
   "studio": {
     "title": "一思多端母本工坊 (CanonicalAsset)",
-    "subtitle": "母本只读共享、各渠道产物严格写隔离，发布前均须通过合规与人工批准。",
+    "subtitle": "母本只读共享、各渠道产物严格写隔离；一思多端覆盖 X、红果短剧、抖音、哔哩哔哩、知乎、微博等 16 个渠道——发布前须通过合规与人工批准，X 可直连 API v2，其余按渠道生成原生制作包或导出包。",
     "thesisPlaceholder": "核心主张（一句话）...",
     "pointsPlaceholder": "核心论点（每行一条）...",
     "audiencePlaceholder": "目标读者与阅读预期...",
@@ -3372,8 +3401,29 @@
     "channelsTitle": "多渠道绑定 (ChannelBinding)",
     "accountRef": "账号引用 / ID",
     "channelName": "显示名",
-    "exportDir": "自有阵地导出目录 (可选)",
+    "exportDir": "本地导出目录（可选；多数非 X 渠道需要）",
     "sourceDir": "知识源目录（Notion/Obsidian/GitHub，可选）",
+    "platformLabels": {
+      "xhs": "小红书",
+      "x": "X（Twitter）",
+      "hongguo": "红果短剧",
+      "douyin": "抖音",
+      "bilibili": "哔哩哔哩",
+      "zhihu": "知乎",
+      "weibo": "微博",
+      "own_site": "自有站点",
+      "newsletter": "Newsletter",
+      "wechat_mp": "微信公众号",
+      "jike": "即刻",
+      "podcast": "播客",
+      "video": "短视频",
+      "notion": "Notion",
+      "obsidian": "Obsidian",
+      "github": "GitHub"
+    },
+    "platformHintX": "X：在服务端配置 X_OAUTH2_ACCESS_TOKEN 后可通过 X API v2 直接发布（OAuth 2.0 用户令牌）；也可设置导出目录生成本地线程包。",
+    "platformHintLocal": "本地导出包：将 Markdown 文件与带内容摘要的 JSON 伴生文件写入导出目录，再由对应平台的创作者后台完成上传或发布。",
+    "platformHintFormat": "格式包：生成渠道原生草稿；真实发布仍需要该平台的外部集成或凭据。",
     "bindBtn": "绑定渠道",
     "channelBound": "已绑定新渠道",
     "importKnowledgeBtn": "导入知识",

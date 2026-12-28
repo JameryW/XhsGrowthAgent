@@ -55,7 +55,17 @@ async def test_channels_and_scheduler_routes(tmp_path: Path) -> None:
 
     adapters = alice.get("/api/channels/adapters")
     assert adapters.status_code == 200
-    assert {a["platform"] for a in adapters.json()["data"]} >= {"xhs", "own_site", "wechat_mp", "x"}
+    assert {a["platform"] for a in adapters.json()["data"]} >= {
+        "xhs",
+        "own_site",
+        "wechat_mp",
+        "x",
+        "hongguo",
+        "douyin",
+        "bilibili",
+        "zhihu",
+        "weibo",
+    }
 
     created = alice.post(
         "/api/channels/assets",
