@@ -828,7 +828,7 @@ watch(filteredCases, async () => {
           </div>
           <span class="section-index" aria-hidden="true">06</span>
         </div>
-        <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div class="mt-6 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           <details
             v-for="(sample, index) in sampleCases"
             :key="sample.key"
@@ -844,13 +844,14 @@ watch(filteredCases, async () => {
               <h3 class="text-base font-semibold leading-snug text-[var(--studio-ink)]">
                 {{ t(`showcase.samples.items.${sample.key}.title`) }}
               </h3>
-              <span class="sr-only">{{ t('showcase.samples.openDetail') }}</span>
-            </summary>
-            <div class="sample-case-body">
               <p class="text-xs leading-relaxed text-[var(--studio-muted)]">
                 {{ t(`showcase.samples.items.${sample.key}.summary`) }}
               </p>
-              <div class="mt-4">
+              <span class="sr-only">{{ t('showcase.samples.openDetail') }}</span>
+              <span class="sample-case-marker" aria-hidden="true">+</span>
+            </summary>
+            <div class="sample-case-body">
+              <div>
                 <p class="studio-eyebrow text-[10px]">{{ t('showcase.samples.angleLabel') }}</p>
                 <p class="mt-1 text-sm leading-relaxed text-[var(--studio-ink-soft)]">
                   {{ t(`showcase.samples.items.${sample.key}.angle`) }}
@@ -2705,10 +2706,11 @@ html:not(.dark) .featured-side-foot .studio-btn-stage :deep(svg) {
 }
 
 .sample-case-summary {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  padding: 1.1rem 1.2rem;
+  padding: 1.1rem 2.6rem 1.1rem 1.2rem;
   cursor: pointer;
   list-style: none;
 }
@@ -2723,8 +2725,30 @@ html:not(.dark) .featured-side-foot .studio-btn-stage :deep(svg) {
   border-radius: 1.1rem;
 }
 
+.sample-case-marker {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  width: 1.45rem;
+  height: 1.45rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--studio-line-strong);
+  border-radius: 999px;
+  color: var(--studio-muted);
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.sample-case[open] .sample-case-marker {
+  transform: rotate(45deg);
+  color: var(--studio-accent-ink);
+}
+
 .sample-case-body {
-  padding: 1rem 1.2rem 1.2rem;
+  padding: 0.2rem 1.2rem 1.2rem;
   border-top: 1px solid var(--studio-line);
 }
 
