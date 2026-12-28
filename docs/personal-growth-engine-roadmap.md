@@ -606,7 +606,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M19）
+## 9. 架构升级实施状态矩阵（M0–M20）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -630,6 +630,7 @@ frontend/src/
 | **M17** | 已完成（2026-12-27 续作） | Growth Scorecard 消费渠道指标快照：每渠道取最新快照、仅 `has_data=true` 计入曝光/互动；有 runs 保持旧公式并附加指标明细，仅指标时按广度+互动率（≤8% 归一）或广度评分；前端 Cross-Channel Reach 卡片显示同步指标 chip | ADR-0026 | `backend/services/growth_scorecard.py`、`frontend/src/components/GrowthScorecardPanel.vue` | 每渠道最新/空快照诚实/无 impressions 退化/公式与前端 chip 测试全绿 |
 | **M18** | 已完成（2026-12-27 续作） | CLI 新增 `scorecard`/`reviews`/`generate-review`/`archive-export`/`archive-restore`/`adaptive-harness`（--json、archive dry-run 默认 + --apply）；omp 扩展新增 `xhs_growth_scorecard`、`xhs_growth_reviews`、`xhs_growth_generate_review`、`xhs_adaptive_harness` 与 `/xhs-growth`，复用 api_client 认证/owner 委托 | ADR-0027 | `backend/cli/main.py`、`backend/omp/extensions/xhsagent-ext/src/tools/growth_*.ts`、`backend/omp/extensions/xhsagent-ext/src/tools/adaptive_harness.ts` | CLI 6 命令与 archive 往返/dry-run/篡改测试、omp 静态契约与 tsc 全绿 |
 | **M19** | 已完成（2026-12-27 续作） | 产品与仓库全面升级为 Personal Growth OS：GitHub 仓库更名 `PersonalGrowthOS`、Python 包 `personal-growth-os`、前端包 `personal-growth-os-frontend`、CLI 主名 `pgos`（保留 `xhs-growth` 别名）、API 标题更新；中英文 README 重写并新增品牌横幅；公开 Showcase 升级为新定位与「六大增长平面」双语产品介绍区，全局品牌/SEO/登录/引导文案同步 | ADR-0028 | `README.md`、`README.zh-CN.md`、`pyproject.toml`、`backend/cli/main.py`、`frontend/src/views/Showcase.vue`、`frontend/src/locales/*.json`、`docs/assets/brand/personal-growth-os-banner.svg` | 后端/前端全量回归、CLI 与 omp 契约、OpenAPI/引用校验、i18n 对称与生产构建全绿 |
+| **M20** | 已完成（2026-12-28 续作） | 公网主域名迁移至 `pgos.jameryw.dev`：Alidns A 记录、VPS 边缘 Nginx 反代与源站 Let's Encrypt ECC 证书/vhost、旧域名 `xhs.jameryw.dev` 301 保留路径/查询跳转；README、中文 README、ADR、部署文档与 GitHub homepage 同步；源站 `/test/xhs` 拉取并部署最新 `main`，线上主页与项目介绍同步为新品牌 | ADR-0029 | `README.md`、`README.zh-CN.md`、`docs/deployment.md`、`docs/adr/0029-public-domain-migration.md`、VPS/源站 Nginx、GitHub repository homepage | DNS 解析、新域 HTTPS 200、旧域 301 保留路径/查询、线上标题与构建资产、健康检查与公开页冒烟全绿 |
 
 ### M19 品牌与定位升级（2026-12-27）
 
@@ -642,3 +643,11 @@ frontend/src/
 - **兼容承诺**：数据库 schema、API 路由与响应结构、归档格式、`XHS_*` 环境变量、`xhs_*` MCP/omp 工具名、`xhsagent-ext` 目录均不变；旧 GitHub 链接自动跳转，现有数据无需迁移。
 
 验收要求：后端全量 pytest 与 ruff、前端 type-check / i18n check / vitest / build、omp `tsc --noEmit`、文档引用与锚点检查、`pgos --help` 与 `xhs-growth` 别名均通过；仓库远端与本地 `origin/main` 指向 `JameryW/PersonalGrowthOS`。
+
+### M20 公网域名与线上主页同步（2026-12-28）
+
+- **DNS**：在 `jameryw.dev` 的阿里云云解析中添加 `pgos` 的 A 记录指向边缘反代机，TTL 600；切换前已备份整区记录。
+- **TLS 与反向代理**：边缘机复用 `*.jameryw.dev` 泛域名 ECC 证书并为 `pgos.jameryw.dev` 新增回源 vhost；源站签发 `pgos.jameryw.dev` 的 Let's Encrypt ECC 证书并新增对应 Nginx vhost（静态 `/assets/`、登录限流、其余请求反代到应用）。
+- **旧域兼容**：`xhs.jameryw.dev` 保留 TLS 与 Nginx，永久 301 到 `https://pgos.jameryw.dev`，保留原 path 与 query，旧案例回放和外部链接继续有效。
+- **线上同步**：源站 `/test/xhs` 拉取 `main` 并执行 `scripts/deploy.sh deploy`，线上首页展示 Personal Growth OS 新定位、六大增长平面与最新构建资产；GitHub repository homepage 更新为 `https://pgos.jameryw.dev/`。
+- **验收**：新域根路径与示例回放 HTTPS 200、旧域 301 指向新域且路径/查询不变、静态资源哈希存在、`/api/system/health` 正常、线上 HTML 标题/描述为新品牌、GitHub homepage 已更新。

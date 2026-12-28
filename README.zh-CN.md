@@ -4,7 +4,7 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
-[![在线产品介绍页](https://img.shields.io/badge/live-showcase-df463d)](https://xhs.jameryw.dev/)
+[![在线产品介绍页](https://img.shields.io/badge/live-showcase-df463d)](https://pgos.jameryw.dev/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)](./pyproject.toml)
 [![Vue 3](https://img.shields.io/badge/frontend-Vue%203-42b883)](./frontend/package.json)
 [![License](https://img.shields.io/badge/license-MIT-22c55e)](./LICENSE)
@@ -61,8 +61,8 @@ Personal Growth OS 的立场相反：**个人是根，渠道是适配器，增�
 
 ## 产品导览与在线入口
 
-- **公开产品介绍页（Showcase）：** [https://xhs.jameryw.dev/](https://xhs.jameryw.dev/) — 无需登录。查看全新首页叙事、**六大增长平面**、可交互的六阶段工作流剧场、插画式创作模式、经授权的公开案例与流程回放。
-- **示例工作流回放：** [https://xhs.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F](https://xhs.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F)
+- **公开产品介绍页（Showcase）：** [https://pgos.jameryw.dev/](https://pgos.jameryw.dev/) — 无需登录。查看全新首页叙事、**六大增长平面**、可交互的六阶段工作流剧场、插画式创作模式、经授权的公开案例与流程回放。
+- **示例工作流回放：** [https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F](https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F)
 - **登录后工作区：** 从 `/start` 出发，进入 `/brain`、`/audience`、`/analytics`、`/review`、`/settings` 与 `/tui`。
 
 公开页承担产品介绍职能；真实账号、草稿、指标、模型密钥与发布控制始终位于登录和本地配置之后。
@@ -237,7 +237,7 @@ npx tsc --noEmit
 - **前端包：** `xhs-growth-frontend` → `personal-growth-os-frontend`。
 - **CLI：** 主入口 `pgos`；`xhs-growth` 保留为所有命令可用的兼容别名。
 - **稳定契约：** 既有 API 路由与响应结构、数据库 schema、档案格式、`XHS_*` 环境变量、`xhs_*` MCP / omp 工具名、`xhsagent-ext` 扩展目录继续有效。
-- **公开域名：** 在线展示仍位于 [xhs.jameryw.dev](https://xhs.jameryw.dev/)。
+- **公开域名：** 主域名为 [pgos.jameryw.dev](https://pgos.jameryw.dev/)；旧域名 [xhs.jameryw.dev](https://xhs.jameryw.dev/) 永久 301 跳转到新域名，并保留路径与查询参数。
 
 现有数据不需要迁移；本地工作目录名称没有语义影响，可以保持不变。
 

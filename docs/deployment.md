@@ -26,6 +26,14 @@
         └───────────┘ └───────┘ └───────────┘
 ```
 
+## 公网域名与反向代理（2026-12 起）
+
+- **主域名**：`https://pgos.jameryw.dev/`。`pgos.jameryw.dev` 的 A 记录指向边缘反代机，边缘 Nginx 以回源不带 SNI 的方式代理至源站（源站目录 `/test/xhs`）。
+- **旧域名兼容**：`https://xhs.jameryw.dev/` 永久 301 到 `https://pgos.jameryw.dev/`，保留原 path 与 query；旧公开案例、回放和外部链接继续可用。
+- **源站 vhost**：源站 Nginx 同时配置 `pgos.jameryw.dev`（Let's Encrypt ECC 证书）；`/assets/` 直接读取 `frontend/dist` 并设置 immutable 缓存，`/api/auth/login` 走限流，其余请求反代到 `127.0.0.1:8889`。
+- **应用无硬编码域名**：前端使用相对 API 路径，OG URL 来自 `window.location`；迁移域名不需要改动应用代码，只需同步 DNS、边缘/源站 Nginx、文档与 GitHub repository homepage。
+- **发布与验证**：在源站 `/test/xhs` 拉取 `main` 后执行 `scripts/deploy.sh deploy`；仅前端变更时脚本会跳过后端镜像重建。发布后至少验证新域 HTTPS 200、旧域 301（含 path/query）、`/api/system/health`、公开 Showcase 的 HTML 标题与静态资源以及 `/docs` 的 API title。
+
 ## 环境要求
 
 ### 软件

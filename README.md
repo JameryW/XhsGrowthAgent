@@ -4,7 +4,7 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
-[![Live showcase](https://img.shields.io/badge/live-showcase-df463d)](https://xhs.jameryw.dev/)
+[![Live showcase](https://img.shields.io/badge/live-showcase-df463d)](https://pgos.jameryw.dev/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)](./pyproject.toml)
 [![Vue 3](https://img.shields.io/badge/frontend-Vue%203-42b883)](./frontend/package.json)
 [![License](https://img.shields.io/badge/license-MIT-22c55e)](./LICENSE)
@@ -61,8 +61,8 @@ A dimension with no backing observations reports `has_data=false` and an empty r
 
 ## Product tour and live surfaces
 
-- **Public Showcase:** [https://xhs.jameryw.dev/](https://xhs.jameryw.dev/) — no login required. Explore the upgraded hero narrative, the **six growth planes**, the interactive six-stage workflow theatre, illustrated creation modes, approved public cases, and process replays.
-- **Sample Workflow Replay:** [https://xhs.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F](https://xhs.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F)
+- **Public Showcase:** [https://pgos.jameryw.dev/](https://pgos.jameryw.dev/) — no login required. Explore the upgraded hero narrative, the **six growth planes**, the interactive six-stage workflow theatre, illustrated creation modes, approved public cases, and process replays.
+- **Sample Workflow Replay:** [https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F](https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F)
 - **Signed-in workspace:** start at `/start` and continue into `/brain`, `/audience`, `/analytics`, `/review`, `/settings`, and `/tui`.
 
 The public page is the product introduction; private accounts, drafts, metrics, provider keys, and publishing controls remain behind authentication and local configuration.
@@ -239,7 +239,7 @@ The repository and product were renamed without breaking the running system:
 - **Frontend package:** `xhs-growth-frontend` → `personal-growth-os-frontend`.
 - **CLI:** primary entry point `pgos`; `xhs-growth` remains a working alias for every command.
 - **Stable internal contracts:** existing API routes and response envelopes, database schemas, archive formats, `XHS_*` environment variables, `xhs_*` MCP/omp tool names, and the `xhsagent-ext` extension directory keep working.
-- **Public domain:** the live showcase remains at [xhs.jameryw.dev](https://xhs.jameryw.dev/).
+- **Public domain:** the primary domain is [pgos.jameryw.dev](https://pgos.jameryw.dev/); the legacy [xhs.jameryw.dev](https://xhs.jameryw.dev/) permanently redirects (301) to the new domain while preserving paths and query strings.
 
 Existing data does not require a migration. The local checkout directory name is not significant and may remain unchanged.
 

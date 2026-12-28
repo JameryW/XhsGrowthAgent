@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-27
 
+> **Update (2026-12-28):** [ADR-0029](./0029-public-domain-migration.md) supersedes the domain portion of this decision: the primary public domain is now `https://pgos.jameryw.dev/`, and `xhs.jameryw.dev` redirects to it. References to the old URL below describe the state at the time of the original rebrand.
+
 ## Context
 
 The M0–M18 architecture work turned the original single-platform Xiaohongshu content agent into a cross-channel personal growth system: sovereign identity and capture, an append-only `PersonalModel`, evidence proposals with human adoption, canonical assets fanned out through a channel plugin SPI, relationship memory and a grounded Digital Twin, a deterministic scheduler with a shared `EffectLedger`, a four-dimensional Growth Scorecard, and a portable archive. The repository name, product name, package metadata, README, and public introduction page still described only the original Xiaohongshu use case.
