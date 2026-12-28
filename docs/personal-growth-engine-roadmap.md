@@ -606,7 +606,7 @@ frontend/src/
 
 ---
 
-## 9. 架构升级实施状态矩阵（M0–M22）
+## 9. 架构升级实施状态矩阵（M0–M23）
 
 | 里程碑 | 状态 | 核心交付能力 | 对应 ADR | 主要 API / 前端入口 | 关键校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -633,6 +633,7 @@ frontend/src/
 | **M20** | 已完成（2026-12-28 续作） | 公网主域名迁移至 `pgos.jameryw.dev`：Alidns A 记录、VPS 边缘 Nginx 反代与源站 Let's Encrypt ECC 证书/vhost、旧域名 `xhs.jameryw.dev` 301 保留路径/查询跳转；README、中文 README、ADR、部署文档与 GitHub homepage 同步；源站 `/test/xhs` 拉取并部署最新 `main`，线上主页与项目介绍同步为新品牌 | ADR-0029 | `README.md`、`README.zh-CN.md`、`docs/deployment.md`、`docs/adr/0029-public-domain-migration.md`、VPS/源站 Nginx、GitHub repository homepage | DNS 解析、新域 HTTPS 200、旧域 301 保留路径/查询、线上标题与构建资产、健康检查与公开页冒烟全绿 |
 | **M21** | 已完成（2026-12-28 续作） | 渠道扩展至 16 个原生平台：新增红果短剧（9:16 短剧生产与上线包、90s/集、100+ 字简介、AI 标注清单）、抖音、哔哩哔哩、知乎、微博原生本地导出包；X 升级为 `XChannelAdapter`：280 权重字符线程（CJK/emoji=2、URL=23）、OAuth 2.0 用户上下文令牌调用 X API v2 `POST /2/tweets` 真发、部分线程/网络异常返回 UNKNOWN 并保留 `external_ids`、无令牌回退本地导出；渠道绑定配置响应脱敏；Showcase 新增 `#channels` 16 渠道矩阵、README/项目说明/GitHub description 全面突出多平台多渠道 | ADR-0030 | `backend/channels/{x,hongguo,editorial}/`、`backend/channels/protocol.py`、`backend/services/credentials/protocol.py`、`backend/db/personal_identity.py`、`frontend/src/views/Showcase.vue`、`frontend/src/locales/*.json`、`README.md`、`README.zh-CN.md` | X 实发/部分失败/本地回退/权重限制与 5 个新平台格式/合规/导出测试、凭证契约与配置脱敏测试、Showcase 16 渠道矩阵与 UI 本地化测试、i18n/type-check/build 全绿 |
 | **M22** | 已完成（2026-12-28 续作） | Showcase 新增 6 个可展开的多渠道案例样例（X 线程、红果短剧提案、抖音口播、哔哩哔哩视频资料包、知乎回答、微博清单），分别展示切入角度、结构要点与原生交付物；明确标注为演示样例、非客户实绩或平台背书；保留真实公开案例与回放区块 | — | `frontend/src/views/Showcase.vue`、`frontend/src/locales/{en,zh-CN}.json`、`frontend/tests/components/Showcase.spec.ts`、`README.md`、`README.zh-CN.md` | 6 个样例卡片与 CTA 测试、中英样例文案对称、i18n/type-check/build 全绿、线上截图确认渲染 |
+| **M23** | 已完成（2026-12-28 续作） | 展示聚焦 8 个主流渠道（小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博、微信公众号），公开 Showcase 渠道矩阵、Hero/SEO、README 与 GitHub description 去除小众渠道展示；新增 `PlatformMark.vue` 为 8 个平台绘制专属 SVG 标识并用于渠道矩阵、样例卡片、渠道治理绑定列表与工坊草稿卡片；主绑定下拉仅保留 8 主流平台；8 个兼容适配器保留在后端注册表与 API 中不破坏既有绑定，公开文案明确区分 | ADR-0031 | `frontend/src/components/PlatformMark.vue`、`frontend/src/views/Showcase.vue`、`frontend/src/components/settings/ChannelsGovernancePanel.vue`、`frontend/src/components/MultiChannelStudioPanel.vue`、`frontend/src/locales/*.json`、`README.md`、`README.zh-CN.md` | 8 平台标识渲染与 Showcase 矩阵/样例测试、治理下拉 8 项测试、类型检查/i18n/build 全绿、线上页面与截图确认 |
 
 ### M19 品牌与定位升级（2026-12-27）
 
@@ -665,5 +666,11 @@ frontend/src/
 ### M22 展示页案例扩充（2026-12-28）
 
 - **背景**：线上公开案例只有一条已审批工作流，展示页「精选案例」内容偏少。为避免暴露未授权私有工作流，不修改数据库可见性，而是新增明确标注的演示样例展区。
-- **六个多渠道样例**：X 线程（知识复利）、红果短剧（《山路来信》三集提案）、抖音（新疆包车口播）、哔哩哔哩（一份母本到 16 渠道的视频资料包）、知乎（川西包车决策回答）、微博（出发清单）。
+- **六个多渠道样例**：X 线程（知识复利）、红果短剧（《山路来信》三集提案）、抖音（新疆包车口播）、哔哩哔哩（一份母本到 8 个主流渠道的视频资料包）、知乎（川西包车决策回答）、微博（出发清单）。
 - **交互与诚实披露**：每个样例使用原生 `<details>` 可展开，展示切入角度、结构要点、原生交付物；区块明示「演示样例，非客户实绩或平台背书」，公开阅读指南同步说明真实公开案例与演示样例的区别。
+
+### M23 渠道展示聚焦与平台标识（2026-12-28）
+
+- **聚焦 8 个主流平台**：公开展示页、README、SEO 与主绑定入口以小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博、微信公众号为重点，所有 8 个平台各配一枚专属 `PlatformMark`（中英文界面相同）。
+- **小众适配器不破坏兼容**：`own_site`、`newsletter`、`jike`、`podcast`、`video`、`notion`、`obsidian`、`github` 从公开渠道矩阵与新建绑定下拉中移除，但保留在后端 `ChannelRegistry`、`/api/channels/adapters` 与既有绑定/归档中，不执行删除迁移。
+- **统一使用位置**：平台标识用于公开 Showcase 渠道矩阵、6 个演示样例、渠道治理绑定列表与多渠道工坊运行卡片；治理页的绑定下拉由 16 项精简为 8 项。

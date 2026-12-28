@@ -11,6 +11,7 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import PalettePicker from '@/components/PalettePicker.vue'
 import BrandMark from '@/components/BrandMark.vue'
+import PlatformMark from '@/components/PlatformMark.vue'
 import WorkflowTheatre from '@/components/showcase/WorkflowTheatre.vue'
 import FeatureGallery from '@/components/showcase/FeatureGallery.vue'
 import { vMotionPause } from '@/directives/motionPause'
@@ -70,18 +71,14 @@ const SHOWCASE_PAGE_SIZE = 20
 const marqueeBadges = ['badgeTrend', 'badgeStrategy', 'badgeCopy', 'badgeShooting', 'badgeVisual', 'badgePublish', 'badgeAnalytics'] as const
 const guideItems = ['source', 'replay', 'available', 'results'] as const
 const platformPillars = ['capture', 'studio', 'audience', 'kernel', 'scorecard', 'sovereignty'] as const
-const channelGroups = [
-  { key: 'live', channels: ['x', 'xhs'] },
-  { key: 'editorial', channels: ['hongguo', 'douyin', 'bilibili', 'zhihu', 'weibo', 'own_site', 'newsletter', 'wechat_mp', 'jike', 'podcast', 'video'] },
-  { key: 'knowledge', channels: ['notion', 'obsidian', 'github'] },
-] as const
+const primaryChannels = ['x', 'xhs', 'hongguo', 'douyin', 'bilibili', 'zhihu', 'weibo', 'wechat_mp'] as const
 const sampleCases = [
-  { key: 'x_thread', points: ['p1', 'p2', 'p3'] },
-  { key: 'hongguo_drama', points: ['p1', 'p2', 'p3'] },
-  { key: 'douyin_video', points: ['p1', 'p2', 'p3'] },
-  { key: 'bilibili_video', points: ['p1', 'p2', 'p3'] },
-  { key: 'zhihu_answer', points: ['p1', 'p2', 'p3'] },
-  { key: 'weibo_post', points: ['p1', 'p2', 'p3'] },
+  { key: 'x_thread', platform: 'x', points: ['p1', 'p2', 'p3'] },
+  { key: 'hongguo_drama', platform: 'hongguo', points: ['p1', 'p2', 'p3'] },
+  { key: 'douyin_video', platform: 'douyin', points: ['p1', 'p2', 'p3'] },
+  { key: 'bilibili_video', platform: 'bilibili', points: ['p1', 'p2', 'p3'] },
+  { key: 'zhihu_answer', platform: 'zhihu', points: ['p1', 'p2', 'p3'] },
+  { key: 'weibo_post', platform: 'weibo', points: ['p1', 'p2', 'p3'] },
 ] as const
 
 const isAuthenticated = computed(() => authStore.isAuthenticated)
@@ -606,7 +603,7 @@ watch(filteredCases, async () => {
         </div>
       </section>
 
-      <!-- Multi-channel matrix: 16 native channels -->
+      <!-- Mainstream channel matrix: 8 platforms with dedicated marks -->
       <section id="channels" class="showcase-section" aria-labelledby="channels-heading">
         <div class="section-heading-row">
           <div class="min-w-0">
@@ -614,29 +611,27 @@ watch(filteredCases, async () => {
             <h2 id="channels-heading" class="section-title mt-2">{{ t('showcase.channels.title') }}</h2>
             <p class="guide-desc">{{ t('showcase.channels.description') }}</p>
           </div>
-          <span class="section-index" aria-hidden="true">16</span>
+          <span class="section-index" aria-hidden="true">08</span>
         </div>
-        <div class="mt-6 space-y-6">
-          <div v-for="group in channelGroups" :key="group.key">
-            <div class="mb-3 flex items-center gap-3">
-              <h3 class="studio-eyebrow text-[11px]">{{ t(`showcase.channels.groups.${group.key}`) }}</h3>
-              <span class="h-px flex-1 bg-[var(--studio-line)]" aria-hidden="true" />
-            </div>
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <article
-                v-for="channel in group.channels"
-                :key="channel"
-                class="studio-card-soft h-full p-4 space-y-1.5"
-              >
+        <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <article
+            v-for="channel in primaryChannels"
+            :key="channel"
+            class="studio-card-soft flex h-full items-start gap-3 p-4"
+          >
+            <PlatformMark :platform="channel" size="md" />
+            <div class="min-w-0 space-y-1">
                 <h4 class="text-sm font-semibold text-[var(--studio-ink)]">
                   {{ t(`showcase.channels.items.${channel}.name`) }}
                 </h4>
                 <p class="text-xs leading-relaxed text-[var(--studio-muted)]">
                   {{ t(`showcase.channels.items.${channel}.format`) }}
                 </p>
-              </article>
+                <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--studio-accent-ink)]">
+                  {{ t(`showcase.channels.items.${channel}.delivery`) }}
+                </p>
             </div>
-          </div>
+          </article>
         </div>
       </section>
 
@@ -841,7 +836,8 @@ watch(filteredCases, async () => {
             class="sample-case studio-card-soft"
           >
             <summary class="sample-case-summary">
-              <span class="flex flex-wrap items-center gap-1.5">
+              <span class="flex flex-wrap items-center gap-2">
+                <PlatformMark :platform="sample.platform" size="sm" />
                 <span class="studio-chip studio-chip-accent">{{ t(`showcase.samples.items.${sample.key}.channel`) }}</span>
                 <span class="studio-chip">{{ t(`showcase.samples.items.${sample.key}.format`) }}</span>
               </span>

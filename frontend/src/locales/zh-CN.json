@@ -1924,14 +1924,14 @@
     "subtitle": "AI 时代的个人增长操作系统",
     "seo": {
       "title": "Personal Growth OS｜AI 时代的个人增长操作系统",
-      "description": "捕获所学、蒸馏个人认知、把一份思想母本原生适配到小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博等 16 个渠道，经营可信读者关系，并以人工审批与确定性内核复利你的增长。"
+      "description": "捕获所学、蒸馏个人认知、把一份思想母本原生适配到小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博与微信公众号 8 个主流渠道，经营可信读者关系，并以人工审批与确定性内核复利你的增长。"
     },
-    "heroTagline": "AI 时代个人增长操作系统 · 一个想法 → 16 个原生渠道 → 复利增长",
+    "heroTagline": "AI 时代个人增长操作系统 · 一个想法 → 8 个主流渠道 → 复利增长",
     "heroTitle": "沉淀你的认知，复利你的增长",
     "heroTitleA": "沉淀你的认知",
     "heroTitleB": "复利你的",
     "heroTitleC": "增长",
-    "heroDesc": "Personal Growth OS 把日常所学沉淀为可溯源证据，再将一份思想母本原生分发到小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博等 16 个渠道，把读者关系转化为长期复利——以确定性内核执行、人工审批把关，并让数据主权始终属于你。",
+    "heroDesc": "Personal Growth OS 把日常所学沉淀为可溯源证据，再将一份思想母本原生分发到小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博与微信公众号 8 个主流渠道，把读者关系转化为长期复利——以确定性内核执行、人工审批把关，并让数据主权始终属于你。",
     "closedLoop": "闭环自我进化",
     "closedLoopDesc": "真实结果回流到下一轮捕获、渠道适配与周期复盘",
     "sectionTitle": "公开案例",
@@ -1950,7 +1950,7 @@
     "signIn": "登录",
     "startCreating": "打开工作台",
     "browseCases": "查看公开案例",
-    "heroProof": "16 个原生渠道 · 确定性内核 · 人工审批 · 可携带数据主权",
+    "heroProof": "8 个主流渠道 · 确定性内核 · 人工审批 · 可携带数据主权",
     "liveWorkspace": "实时工作区",
     "liveWorkspaceDesc": "公开展示正在运行的工作流状态、进度与内容产出。",
     "workspaceOverview": "运行概览",
@@ -2101,7 +2101,7 @@
         "studio": {
           "tag": "一思多端 · 原生表达",
           "title": "多渠道工坊",
-          "description": "把已蒸馏捕获生成只读 CanonicalAsset，再原生适配到 16 个渠道插件——覆盖小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博，以及自有站点、Newsletter、公众号、播客、短视频、Notion、Obsidian 与 GitHub。"
+          "description": "把已蒸馏捕获生成只读 CanonicalAsset，再原生适配到小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博与微信公众号 8 个主流渠道；本地导出与知识库等兼容适配器继续服务高级工作流。"
         },
         "audience": {
           "tag": "关系记忆 · 数字分身",
@@ -2126,31 +2126,18 @@
       }
     },
     "channels": {
-      "eyebrow": "多平台 · 多渠道 · 原生表达",
-      "title": "一个想法，十六个原生渠道",
-      "description": "从一份思想母本出发，到各渠道的原生作品：X 支持用 OAuth 2.0 用户令牌直连 X API v2 发布线程，红果短剧生成 9:16 短剧生产与上线资料包，抖音、哔哩哔哩、知乎、微博各自保留媒介语法。没有公开写接口的平台诚实产出本地导出包，绝不伪造线上发布。",
-      "groups": {
-        "live": "线上发布 / 工作流闸门",
-        "editorial": "原生制作与本地导出包",
-        "knowledge": "知识库与归档"
-      },
+      "eyebrow": "主流平台 · 原生表达",
+      "title": "一个想法，八个主流渠道",
+      "description": "从一份思想母本出发，到真正重要的平台：小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博与微信公众号。每个渠道都有专属平台标识与原生结构：X 用 OAuth 2.0 用户令牌直连 X API v2 发布线程，没有公开写接口的平台诚实产出本地导出包，绝不伪造线上发布。",
       "items": {
-        "x": { "name": "X（Twitter）", "format": "280 权重字符线程 · X API v2 或本地导出" },
-        "xhs": { "name": "小红书", "format": "20 字内标题 · 图文笔记 · 人工闸门工作流" },
-        "hongguo": { "name": "红果短剧", "format": "9:16 竖屏 · 分集大纲 · 100+ 字简介 · AI 标注清单" },
-        "douyin": { "name": "抖音", "format": "短视频口播脚本 · 发布文案 · 封面文字 · 9:16" },
-        "bilibili": { "name": "哔哩哔哩", "format": "80 字符标题 · 章节时间戳 · 简介 · 脚本" },
-        "zhihu": { "name": "知乎", "format": "问题 · 论证结构 · 长篇回答" },
-        "weibo": { "name": "微博", "format": "微博正文 · #话题# · 2000 字分段" },
-        "own_site": { "name": "自有站点", "format": "带 frontmatter 的 Markdown 文章 · 本地导出" },
-        "newsletter": { "name": "Newsletter", "format": "邮件通讯版式 · 本地导出" },
-        "wechat_mp": { "name": "微信公众号", "format": "文章小标题 · 摘要版式" },
-        "jike": { "name": "即刻", "format": "短洞察 · 500 字分段" },
-        "podcast": { "name": "播客", "format": "单集包 · 章节 · Show Notes" },
-        "video": { "name": "短视频", "format": "分镜脚本 · 镜头 · 时长" },
-        "notion": { "name": "Notion", "format": "知识卡 · 导入提示" },
-        "obsidian": { "name": "Obsidian", "format": "Vault 笔记 · frontmatter · 双向链接" },
-        "github": { "name": "GitHub", "format": "仓库知识卡 · Markdown" }
+        "x": { "name": "X（Twitter）", "format": "280 权重字符线程 · 原生回复串联", "delivery": "X API v2 实发 · 本地回退" },
+        "xhs": { "name": "小红书", "format": "20 字内标题 · 图文笔记", "delivery": "人工闸门工作流" },
+        "hongguo": { "name": "红果短剧", "format": "9:16 竖屏 · 分集大纲 · 100+ 字简介", "delivery": "本地导出 · 人工上传" },
+        "douyin": { "name": "抖音", "format": "短视频口播脚本 · 文案 · 封面", "delivery": "本地导出 · 人工上传" },
+        "bilibili": { "name": "哔哩哔哩", "format": "80 字符标题 · 章节 · 脚本", "delivery": "本地导出 · 人工上传" },
+        "zhihu": { "name": "知乎", "format": "问题 · 论证结构 · 长篇回答", "delivery": "本地导出 · 人工上传" },
+        "weibo": { "name": "微博", "format": "微博正文 · #话题# · 2000 字分段", "delivery": "本地导出 · 人工上传" },
+        "wechat_mp": { "name": "微信公众号", "format": "文章小标题 · 摘要版式", "delivery": "格式包" }
       }
     },
     "samples": {
@@ -2206,7 +2193,7 @@
         "bilibili_video": {
           "channel": "哔哩哔哩",
           "format": "视频脚本 · 章节时间戳 · 80 字符标题",
-          "title": "一份思想母本，如何长成 16 个渠道的原生内容？",
+          "title": "一份思想母本，如何长成 8 个主流渠道的原生内容？",
           "summary": "用 B 站偏爱的“问题—拆解—演示—总结”结构，展示一思多端从母本到各渠道的完整链路。",
           "angle": "把抽象的系统讲成可观察的过程，而不是术语堆砌。",
           "points": {
@@ -3462,7 +3449,7 @@
   },
   "studio": {
     "title": "一思多端母本工坊 (CanonicalAsset)",
-    "subtitle": "母本只读共享、各渠道产物严格写隔离；一思多端覆盖 X、红果短剧、抖音、哔哩哔哩、知乎、微博等 16 个渠道——发布前须通过合规与人工批准，X 可直连 API v2，其余按渠道生成原生制作包或导出包。",
+    "subtitle": "母本只读共享、各渠道产物严格写隔离；一思多端覆盖小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博与微信公众号 8 个主流渠道——发布前须通过合规与人工批准，X 可直连 API v2，其余按渠道生成原生制作包或导出包。",
     "thesisPlaceholder": "核心主张（一句话）...",
     "pointsPlaceholder": "核心论点（每行一条）...",
     "audiencePlaceholder": "目标读者与阅读预期...",

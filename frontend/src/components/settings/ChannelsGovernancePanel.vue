@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/AppIcon.vue'
+import PlatformMark from '@/components/PlatformMark.vue'
 import { useToastStore } from '@/stores'
 import {
   bindChannel,
@@ -37,11 +38,10 @@ const identity = ref<PersonalIdentity | null>(null)
 const displayName = ref('')
 const bio = ref('')
 const channels = ref<ChannelBinding[]>([])
-const newPlatform = ref('own_site')
+const newPlatform = ref('xhs')
 const newAccountRef = ref('')
 const newChannelName = ref('')
 const newExportDir = ref('')
-const newSourceDir = ref('')
 const importingChannelId = ref<string | null>(null)
 const importResults = ref<Record<string, KnowledgeImportResult>>({})
 const metricSnapshots = ref<ChannelMetricSnapshot[]>([])
@@ -60,15 +60,7 @@ const platformOptions = [
   'bilibili',
   'zhihu',
   'weibo',
-  'own_site',
-  'newsletter',
   'wechat_mp',
-  'jike',
-  'podcast',
-  'video',
-  'notion',
-  'obsidian',
-  'github',
 ]
 const knowledgePlatforms = new Set(['notion', 'obsidian', 'github'])
 const formatPackagePlatforms = new Set(['wechat_mp', 'jike'])
@@ -119,7 +111,6 @@ async function handleBindChannel() {
   if (!newAccountRef.value.trim()) return
   const config: Record<string, unknown> = {}
   if (newExportDir.value.trim()) config.export_dir = newExportDir.value.trim()
-  if (newSourceDir.value.trim()) config.source_dir = newSourceDir.value.trim()
   await bindChannel({
     platform: newPlatform.value,
     account_ref: newAccountRef.value.trim(),
@@ -130,7 +121,6 @@ async function handleBindChannel() {
   newAccountRef.value = ''
   newChannelName.value = ''
   newExportDir.value = ''
-  newSourceDir.value = ''
   toastStore.success(t('governance.channelBound'))
   await loadAll()
 }
@@ -223,6 +213,7 @@ onMounted(() => {
       <div v-if="channels.length" class="space-y-2">
         <div v-for="ch in channels" :key="ch.channel_id" class="studio-card-soft flex flex-wrap items-center justify-between gap-2 p-3">
           <div class="flex flex-wrap items-center gap-2 text-sm">
+            <PlatformMark :platform="ch.platform" size="sm" />
             <span class="studio-chip studio-chip-accent" :title="ch.platform">{{ platformLabel(ch.platform) }}</span>
             <span class="font-medium text-[var(--studio-ink)]">{{ ch.display_name }}</span>
             <span class="text-xs text-[var(--studio-muted)]">{{ ch.account_ref }}</span>
@@ -252,14 +243,13 @@ onMounted(() => {
         </div>
       </div>
 
-      <div class="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <select v-model="newPlatform" class="gov-input">
           <option v-for="p in platformOptions" :key="p" :value="p">{{ platformLabel(p) }}</option>
         </select>
         <input v-model="newAccountRef" class="gov-input" :placeholder="t('governance.accountRef')" />
         <input v-model="newChannelName" class="gov-input" :placeholder="t('governance.channelName')" />
         <input v-model="newExportDir" class="gov-input" :placeholder="t('governance.exportDir')" />
-        <input v-model="newSourceDir" class="gov-input" :placeholder="t('governance.sourceDir')" />
       </div>
       <p v-if="platformHint(newPlatform)" class="text-xs leading-relaxed text-[var(--studio-muted)]">
         {{ platformHint(newPlatform) }}

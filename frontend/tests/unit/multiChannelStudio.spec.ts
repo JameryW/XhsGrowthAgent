@@ -155,5 +155,7 @@ describe('MultiChannelStudioPanel', () => {
     expect(wrapper.text()).toContain('Hongguo Short Drama')
     expect(wrapper.text()).toContain('x_thread')
     expect(wrapper.text()).toContain('hongguo_short_drama_bundle')
+    expect(wrapper.find('.platform-mark[data-platform="x"]').exists()).toBe(true)
+    expect(wrapper.find('.platform-mark[data-platform="hongguo"]').exists()).toBe(true)
   })
 })

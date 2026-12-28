@@ -1,6 +1,6 @@
 # Personal Growth OS（个人增长操作系统）
 
-**AI 时代的个人增长操作系统。** 捕获你所学，蒸馏你自己的思考，把一份思想母本原生适配到 **16 个渠道**——从 小红书、X 到 红果短剧、抖音、哔哩哔哩、知乎、微博——经营值得信任的读者关系，并让真正重要的事情产生复利——以确定性内核、人工审批边界与可携带的数据主权为底座。
+**AI 时代的个人增长操作系统。** 捕获你所学，蒸馏你自己的思考，把一份思想母本原生适配到 **8 个主流渠道**——小红书、X、红果短剧、抖音、哔哩哔哩、知乎、微博与微信公众号——经营值得信任的读者关系，并让真正重要的事情产生复利——以确定性内核、人工审批边界与可携带的数据主权为底座。
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
@@ -34,7 +34,7 @@ Personal Growth OS 的立场相反：**个人是根，渠道是适配器，增�
 | 平面 | 它解决什么 | 核心构件 |
 | --- | --- | --- |
 | **1 · 个人主权认知核** | 把输入变成可复用的个人判断，而不是一次性笔记。 | `PersonalIdentity`、Capture Inbox、确定性蒸馏、知识卡、只读 `EvidenceProposal`、只增不改的 `PersonalModel` revision、人工确认的 `proposal_adoption`、捕获 → `CanonicalAsset` |
-| **2 · 多渠道工坊** | 让同一份母本在每个渠道成为原生内容，而不是复制粘贴群发。 | 渠道插件 SPI、写隔离的派生 Artifact、16 个已注册渠道插件：`x`、`xhs`、`hongguo`、`douyin`、`bilibili`、`zhihu`、`weibo`、`own_site`、`newsletter`、`wechat_mp`、`jike`、`podcast`、`video`、`notion`、`obsidian`、`github` |
+| **2 · 多渠道工坊** | 让同一份母本在每个渠道成为原生内容，而不是复制粘贴群发。 | 渠道插件 SPI、写隔离的派生 Artifact、8 个主展示主流渠道（`x`、`xhs`、`hongguo`、`douyin`、`bilibili`、`zhihu`、`weibo`、`wechat_mp`）各有独立平台标识，另有 8 个兼容适配器服务高级本地导出与知识库工作流 |
 | **3 · 受众与数字分身** | 把一次性注意力变成可积累的信任关系与有据的公共表达。 | `RelationshipMemory`、待人工确认的 `ActionIntent`、带证据引用或诚实拒答的数字分身 |
 | **4 · 可信执行内核** | 让自动化可以放心长期运行。 | 以 LangGraph checkpoint 为唯一恢复权威；确定性调度器（`PUBLISH`、`PERIODIC_REVIEW`、`CAPTURE_DIGEST`、`METRICS_SYNC`）、租约过期回收与接管、配额暂停重试、共享 `EffectLedger`、仅批准后可排期发布、`UNKNOWN` 自动对账 |
 | **5 · 复利学习闭环** | 衡量真正会积累的东西，而不只是流量。 | 四维 Growth Scorecard 与诚实空态、每渠道最新指标快照、周期复盘、离线四门禁评测、显式 opt-in 的 `GrowthBudgetPolicy` 受控 Adaptive Harness 变体 |
@@ -53,12 +53,9 @@ Personal Growth OS 的立场相反：**个人是根，渠道是适配器，增�
 | **哔哩哔哩** | 80 字符内标题、章节时间戳、简介、口播脚本、标签 | 本地导出包 |
 | **知乎** | 问题、结论先行的长文回答、论证大纲、适用边界、话题 | 本地导出包 |
 | **微博** | 原生 `#话题#` 标记、2000 字内分段正文 | 本地导出包 |
-| **自有站点 / Newsletter** | Frontmatter Markdown 文章 / 邮件通讯 | 本地导出包 |
-| **微信公众号 / 即刻** | 原生文章小标题版式 / 500 字内短洞察 | 格式包 |
-| **播客 / 短视频** | 含章节的单集包 / 多镜头分镜脚本 | 本地导出包 |
-| **Notion / Obsidian / GitHub** | 知识卡 / Vault 笔记 / 仓库归档笔记 | 本地导出包 + 知识导入 |
+| **微信公众号** | 原生文章小标题与摘要版式 | 格式包 |
 
-全部 16 个适配器可通过 `GET /api/channels/adapters` 查询。X 绑定可选择 X API v2 实发或本地导出；新增的红果短剧、抖音、哔哩哔哩、知乎与微博刻意只做本地导出包，因为本仓库不持有这些平台的公开写凭据。
+8 个主流渠道是公开展示页、README 与主绑定入口的重点，每个渠道都有独立平台标识。全部 16 个注册适配器仍可通过 `GET /api/channels/adapters` 访问：8 个兼容适配器（`own_site`、`newsletter`、`jike`、`podcast`、`video`、`notion`、`obsidian`、`github`）为既有绑定、本地导出与知识库工作流保留，但不再出现在公开渠道矩阵中。X 绑定可选择 X API v2 实发或本地导出；红果短剧、抖音、哔哩哔哩、知乎与微博刻意只做本地导出包，因为本仓库不持有这些平台的公开写凭据。
 
 ### 四维 Growth Scorecard
 
@@ -81,7 +78,7 @@ Personal Growth OS 的立场相反：**个人是根，渠道是适配器，增�
 
 ## 产品导览与在线入口
 
-- **公开产品介绍页（Showcase）：** [https://pgos.jameryw.dev/](https://pgos.jameryw.dev/) — 无需登录。查看全新首页叙事、**六大增长平面**、**16 渠道矩阵**、可交互的六阶段工作流剧场、插画式创作模式、经授权的公开案例与流程回放，以及 **6 个可展开的多渠道原生交付样例**（X、红果短剧、抖音、哔哩哔哩、知乎、微博）。
+- **公开产品介绍页（Showcase）：** [https://pgos.jameryw.dev/](https://pgos.jameryw.dev/) — 无需登录。查看全新首页叙事、**六大增长平面**、带独立平台标识的 **8 大主流渠道矩阵**、可交互的六阶段工作流剧场、插画式创作模式、经授权的公开案例与流程回放，以及 **6 个可展开的多渠道原生交付样例**（X、红果短剧、抖音、哔哩哔哩、知乎、微博）。
 - **示例工作流回放：** [https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F](https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F)
 - **登录后工作区：** 从 `/start` 出发，进入 `/brain`、`/audience`、`/analytics`、`/review`、`/settings` 与 `/tui`。
 

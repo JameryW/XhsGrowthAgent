@@ -1924,14 +1924,14 @@
     "subtitle": "The AI-era personal growth operating system",
     "seo": {
       "title": "Personal Growth OS — AI-era personal growth operating system",
-      "description": "Capture what you learn, distill your own thinking, adapt one idea natively across 16 channels — Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and more — grow trusted reader relationships, and compound your growth with human-approved AI."
+      "description": "Capture what you learn, distill your own thinking, adapt one idea natively across 8 mainstream channels — Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and WeChat Official Account — grow trusted reader relationships, and compound your growth with human-approved AI."
     },
-    "heroTagline": "AI-era Personal Growth OS · One idea → 16 native channels → Compounding",
+    "heroTagline": "AI-era Personal Growth OS · One idea → 8 mainstream channels → Compounding",
     "heroTitle": "Own your thinking. Compound your growth.",
     "heroTitleA": "Own your thinking.",
     "heroTitleB": "Compound your",
     "heroTitleC": "growth.",
-    "heroDesc": "Personal Growth OS turns what you learn into durable evidence, then fans one canonical idea out to 16 native channels — Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and more — turning reader relationships into compounding growth with deterministic execution, human approval, and portable data sovereignty.",
+    "heroDesc": "Personal Growth OS turns what you learn into durable evidence, then fans one canonical idea out to 8 mainstream channels — Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and WeChat Official Account — turning reader relationships into compounding growth with deterministic execution, human approval, and portable data sovereignty.",
     "closedLoop": "Self-evolving Loop",
     "closedLoopDesc": "Measured outcomes feed the next capture, channel adaptation, and review cycle",
     "sectionTitle": "Public proof",
@@ -1950,7 +1950,7 @@
     "signIn": "Sign in",
     "startCreating": "Open workspace",
     "browseCases": "Explore public proof",
-    "heroProof": "16 native channels · Deterministic kernel · Human approval · Portable data sovereignty",
+    "heroProof": "8 mainstream channels · Deterministic kernel · Human approval · Portable data sovereignty",
     "liveWorkspace": "Live Workspace",
     "liveWorkspaceDesc": "See active workflow status, progress, and content outputs in one place.",
     "workspaceOverview": "Run Overview",
@@ -2101,7 +2101,7 @@
         "studio": {
           "tag": "One idea · native everywhere",
           "title": "Multi-Channel Studio",
-          "description": "Turn a distilled capture into a read-only CanonicalAsset, then adapt it natively across 16 channel plugins — Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo, own site, newsletter, WeChat, Jike, podcast, video, Notion, Obsidian and GitHub."
+          "description": "Turn a distilled capture into a read-only CanonicalAsset, then adapt it natively across 8 mainstream channels — Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and WeChat Official Account. Compatibility adapters for local exports and knowledge vaults remain available for advanced workflows."
         },
         "audience": {
           "tag": "Relationship memory · Digital Twin",
@@ -2126,31 +2126,18 @@
       }
     },
     "channels": {
-      "eyebrow": "Multi-platform · Multi-channel · Native by design",
-      "title": "One idea. Sixteen native channels.",
-      "description": "From one canonical idea to native work everywhere: X publishes threads live through X API v2 with an OAuth 2.0 user token, Hongguo Short Drama gets a 9:16 production and upload package, and Douyin, Bilibili, Zhihu and Weibo each keep their own native grammar. Platforms without a public write API stay honest with local export bundles — never a faked live post.",
-      "groups": {
-        "live": "Live publish / workflow-gated",
-        "editorial": "Native production & local export bundles",
-        "knowledge": "Knowledge vaults & archives"
-      },
+      "eyebrow": "Mainstream platforms · Native by design",
+      "title": "One idea. Eight mainstream channels.",
+      "description": "From one canonical idea to native work on the platforms that matter: Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and WeChat Official Account. Each channel gets its own platform mark and native structure; X publishes threads live through X API v2 with an OAuth 2.0 user token, while platforms without a public write API export native local bundles — never a faked live post.",
       "items": {
-        "x": { "name": "X (Twitter)", "format": "280-weighted thread · X API v2 or local export" },
-        "xhs": { "name": "Xiaohongshu", "format": "20-char headline · carousel note · human-gated workflow" },
-        "hongguo": { "name": "Hongguo Short Drama", "format": "9:16 vertical · episode outline · 100+ char synopsis · AI label checklist" },
-        "douyin": { "name": "Douyin", "format": "Short-video script · caption · cover text · 9:16" },
-        "bilibili": { "name": "Bilibili", "format": "80-char title · chapters · description · script" },
-        "zhihu": { "name": "Zhihu", "format": "Question · argument structure · long-form answer" },
-        "weibo": { "name": "Weibo", "format": "Microblog · #topic# markers · 2000-char sections" },
-        "own_site": { "name": "Own site", "format": "Markdown essay with frontmatter · local export" },
-        "newsletter": { "name": "Newsletter", "format": "Digest layout · local export" },
-        "wechat_mp": { "name": "WeChat Official Account", "format": "Article headers · digest layout" },
-        "jike": { "name": "Jike", "format": "Short insight · 500-char sections" },
-        "podcast": { "name": "Podcast", "format": "Episode bundle · chapters · show notes" },
-        "video": { "name": "Short video", "format": "Storyboard · shots · duration" },
-        "notion": { "name": "Notion", "format": "Knowledge note · import hints" },
-        "obsidian": { "name": "Obsidian", "format": "Vault note · frontmatter · backlinks" },
-        "github": { "name": "GitHub", "format": "Repository knowledge note · Markdown" }
+        "x": { "name": "X (Twitter)", "format": "280-weighted thread · native replies", "delivery": "X API v2 live · local fallback" },
+        "xhs": { "name": "Xiaohongshu", "format": "20-char headline · carousel note", "delivery": "Human-gated workflow" },
+        "hongguo": { "name": "Hongguo Short Drama", "format": "9:16 vertical · episode outline · 100+ char synopsis", "delivery": "Local export · manual upload" },
+        "douyin": { "name": "Douyin", "format": "Short-video script · caption · cover text", "delivery": "Local export · manual upload" },
+        "bilibili": { "name": "Bilibili", "format": "80-char title · chapters · script", "delivery": "Local export · manual upload" },
+        "zhihu": { "name": "Zhihu", "format": "Question · argument structure · long answer", "delivery": "Local export · manual upload" },
+        "weibo": { "name": "Weibo", "format": "Microblog · #topic# markers · 2000-char sections", "delivery": "Local export · manual upload" },
+        "wechat_mp": { "name": "WeChat Official Account", "format": "Article headers · digest layout", "delivery": "Format package" }
       }
     },
     "samples": {
@@ -2206,7 +2193,7 @@
         "bilibili_video": {
           "channel": "Bilibili",
           "format": "Video kit · chapters · 80-char title limit",
-          "title": "How one canonical idea becomes native content for 16 channels",
+          "title": "How one canonical idea becomes native content for 8 mainstream channels",
           "summary": "Uses Bilibili's problem–breakdown–demo–summary flow to show the path from a canonical asset to native channel drafts.",
           "angle": "Show an observable process instead of piling up jargon.",
           "points": {
@@ -3462,7 +3449,7 @@
   },
   "studio": {
     "title": "Multi-Channel Studio (CanonicalAsset)",
-    "subtitle": "Read-only idea masters fan out into isolated native drafts across 16 channels — X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and more — with compliance, human approval, local export, or live X API v2 publishing.",
+    "subtitle": "Read-only idea masters fan out into isolated native drafts across 8 mainstream channels — Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and WeChat Official Account — with compliance, human approval, local export, or live X API v2 publishing.",
     "thesisPlaceholder": "Core thesis (one sentence)...",
     "pointsPlaceholder": "Key points (one per line)...",
     "audiencePlaceholder": "Target audience & intent...",

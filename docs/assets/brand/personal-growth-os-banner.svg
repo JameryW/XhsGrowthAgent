@@ -78,7 +78,7 @@
     <circle cx="1420" cy="245" r="34" fill="#1d2138" stroke="#bba1e8" stroke-width="2" />
     <circle cx="1420" cy="245" r="7" fill="#bba1e8" />
     <text x="1470" y="240" fill="#ddd2f3" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start">Adapt</text>
-    <text x="1470" y="262" fill="#a8a4c0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start">16 channels</text>
+    <text x="1470" y="262" fill="#a8a4c0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start">8 channels</text>
 
     <!-- Audience: lower right -->
     <circle cx="1420" cy="395" r="34" fill="#17292f" stroke="#7fd0c5" stroke-width="2" />

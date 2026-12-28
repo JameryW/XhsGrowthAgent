@@ -94,7 +94,7 @@ redis://:password@host:6379/0
 
 ### 多渠道发布（X / 红果短剧 / 抖音 / 哔哩哔哩 / 知乎 / 微博）
 
-渠道绑定通过 `POST /api/personal/channels` 创建，`platform` 取值为 16 个已注册渠道之一。非 X 的新增平台与播客、视频、知识库一样，将原生草稿导出到 `config.export_dir`（Markdown + JSON 摘要伴生文件），不持有公开写接口，真实发布仍由对应平台创作者后台完成。
+渠道绑定通过 `POST /api/personal/channels` 创建。公开展示与主绑定入口聚焦 8 个主流渠道：`xhs`、`x`、`hongguo`、`douyin`、`bilibili`、`zhihu`、`weibo`、`wechat_mp`；API 同时保留 `own_site`、`newsletter`、`jike`、`podcast`、`video`、`notion`、`obsidian`、`github` 作为兼容适配器（共 16 个注册）。非 X 平台将原生草稿导出到 `config.export_dir`（Markdown + JSON 摘要伴生文件），不持有公开写接口，真实发布仍由对应平台创作者后台完成。
 
 | 变量 | 必填 | 说明 | 默认值 |
 | --- | --- | --- | --- |

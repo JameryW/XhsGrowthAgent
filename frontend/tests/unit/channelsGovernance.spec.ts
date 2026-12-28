@@ -65,23 +65,29 @@ describe('ChannelsGovernancePanel multi-channel binding', () => {
     mocks.bindChannel.mockResolvedValue({ channel_id: 'ch_new' })
   })
 
-  it('lists all 16 platforms with localized labels and X/Red Fruit hints', async () => {
+  it('lists only the eight mainstream platforms with localized labels and X/Red Fruit hints', async () => {
     const wrapper = mount(ChannelsGovernancePanel, {
       global: { plugins: [makeI18n()], stubs: { AppIcon: true } },
     })
     await flushPromises()
 
     const options = wrapper.findAll('option')
-    expect(options).toHaveLength(16)
+    expect(options).toHaveLength(8)
+    expect(options.map(option => option.text())).toContain('小红书')
     expect(options.map(option => option.text())).toContain('X（Twitter）')
     expect(options.map(option => option.text())).toContain('红果短剧')
     expect(options.map(option => option.text())).toContain('抖音')
     expect(options.map(option => option.text())).toContain('哔哩哔哩')
     expect(options.map(option => option.text())).toContain('知乎')
     expect(options.map(option => option.text())).toContain('微博')
+    expect(options.map(option => option.text())).toContain('微信公众号')
+    for (const removed of ['即刻', 'Notion', 'GitHub', '播客']) {
+      expect(options.map(option => option.text())).not.toContain(removed)
+    }
     expect(wrapper.text()).toContain('Alice on X')
     expect(wrapper.text()).toContain('红果短剧')
-    expect(wrapper.text()).not.toContain('own_site')
+    expect(wrapper.findAll('.platform-mark[data-platform="x"]')).toHaveLength(1)
+    expect(wrapper.findAll('.platform-mark[data-platform="hongguo"]')).toHaveLength(1)
 
     const select = wrapper.find('select')
     await select.setValue('x')

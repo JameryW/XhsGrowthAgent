@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '@/components/AppIcon.vue'
+import PlatformMark from '@/components/PlatformMark.vue'
 import { useToastStore } from '@/stores'
 import {
   adaptCanonicalAsset,
@@ -180,6 +181,7 @@ onMounted(() => {
         <article v-for="run in runs" :key="run.run_id" class="studio-card-soft p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
+              <PlatformMark :platform="run.platform" size="sm" />
               <span class="studio-chip studio-chip-accent" :title="run.platform">{{ platformLabel(run.platform) }}</span>
               <span class="studio-chip">{{ run.draft.format_kind }}</span>
               <span

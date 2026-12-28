@@ -1,6 +1,6 @@
 # Personal Growth OS
 
-**The AI-era personal growth operating system.** Capture what you learn, distill your own thinking, adapt one canonical idea natively across 16 channels — from Xiaohongshu and X to Hongguo Short Drama, Douyin, Bilibili, Zhihu and Weibo — grow trusted reader relationships, and compound what matters with a deterministic kernel, human approval, and portable data sovereignty.
+**The AI-era personal growth operating system.** Capture what you learn, distill your own thinking, adapt one canonical idea natively across 8 mainstream channels — Xiaohongshu, X, Hongguo Short Drama, Douyin, Bilibili, Zhihu, Weibo and WeChat Official Account — grow trusted reader relationships, and compound what matters with a deterministic kernel, human approval, and portable data sovereignty.
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
@@ -34,7 +34,7 @@ The loop only learns when you approve it. External material is never silently pr
 | Plane | What it does | Core building blocks |
 | --- | --- | --- |
 | **1 · Sovereign Personal Core** | Turns inputs into durable personal judgement instead of disposable notes. | `PersonalIdentity`, Capture Inbox, deterministic distillation, knowledge cards, read-only `EvidenceProposal`s, append-only `PersonalModel` revisions, human-approved `proposal_adoption`, capture → `CanonicalAsset` |
-| **2 · Multi-Channel Studio** | Lets one canonical idea become native work on each channel rather than a copy-paste cross-post. | Channel plugin SPI, write-isolated derived artifacts, 16 registered channel plugins: `x`, `xhs`, `hongguo`, `douyin`, `bilibili`, `zhihu`, `weibo`, `own_site`, `newsletter`, `wechat_mp`, `jike`, `podcast`, `video`, `notion`, `obsidian`, `github` |
+| **2 · Multi-Channel Studio** | Lets one canonical idea become native work on each channel rather than a copy-paste cross-post. | Channel plugin SPI, write-isolated derived artifacts, 8 primary mainstream channels (`x`, `xhs`, `hongguo`, `douyin`, `bilibili`, `zhihu`, `weibo`, `wechat_mp`) each with a dedicated platform mark, plus 8 compatibility adapters for advanced local-export/knowledge workflows |
 | **3 · Audience & Digital Twin** | Turns one-off attention into trusted relationships and a grounded public voice. | `RelationshipMemory`, `ActionIntent` with pending human confirmation, grounded Digital Twin answers with evidence citations or honest refusal |
 | **4 · Trusted Execution Kernel** | Makes automation safe to leave running. | LangGraph checkpoints as the single recovery authority, deterministic scheduler (`PUBLISH`, `PERIODIC_REVIEW`, `CAPTURE_DIGEST`, `METRICS_SYNC`), lease expiry and takeover, quota pause/retry, shared `EffectLedger`, approved-only scheduling, automatic `UNKNOWN` reconciliation |
 | **5 · Compounding Learning** | Measures what compounds instead of what merely goes viral. | 4D Growth Scorecard with honest empty states, latest-per-channel synced metrics, periodic reviews, offline 4-gate evaluation, explicit opt-in `GrowthBudgetPolicy` Adaptive Harness variant |
@@ -53,12 +53,9 @@ One read-only `CanonicalAsset` fans out into platform-native drafts through the 
 | **Bilibili** | ≤80-character title, chapters with timestamps, description, script, tags | Local export bundle |
 | **Zhihu** | Question, conclusion-first long-form answer, argument outline, boundaries, topics | Local export bundle |
 | **Weibo** | Microblog with native `#topic#` markers and ≤2000-character sections | Local export bundle |
-| **Own site / Newsletter** | Frontmatter Markdown essay / digest issue | Local export bundle |
-| **WeChat Official Account / Jike** | Native article headers / 500-character insight pack | Format package |
-| **Podcast / Short video** | Episode bundle with chapters / multi-shot storyboard | Local export bundle |
-| **Notion / Obsidian / GitHub** | Knowledge note / vault note / repository archive note | Local export bundle + knowledge import |
+| **WeChat Official Account** | Native article headers and digest layout | Format package |
 
-All 16 adapters are listed by `GET /api/channels/adapters`. X bindings can choose live API v2 publishing or local export; the five newer editorial platforms (Hongguo Short Drama, Douyin, Bilibili, Zhihu, and Weibo) deliberately export local bundles because this repository does not hold public write credentials for them.
+The eight mainstream channels are the focus of the public Showcase, README and primary bind picker, each with its own platform mark. All 16 registered adapters remain available through `GET /api/channels/adapters`: the eight compatibility adapters (`own_site`, `newsletter`, `jike`, `podcast`, `video`, `notion`, `obsidian`, `github`) are kept for existing bindings, local exports and knowledge workflows, but are no longer part of the public channel matrix. X bindings can choose live API v2 publishing or local export; the five newer editorial platforms (Hongguo Short Drama, Douyin, Bilibili, Zhihu, and Weibo) deliberately export local bundles because this repository does not hold public write credentials for them.
 
 ### The 4D Growth Scorecard
 
@@ -81,7 +78,7 @@ A dimension with no backing observations reports `has_data=false` and an empty r
 
 ## Product tour and live surfaces
 
-- **Public Showcase:** [https://pgos.jameryw.dev/](https://pgos.jameryw.dev/) — no login required. Explore the upgraded hero narrative, the **six growth planes**, the **16-channel matrix**, the interactive six-stage workflow theatre, illustrated creation modes, approved public cases, process replays, and **six expandable showcase samples** with native deliverables across X, Hongguo Short Drama, Douyin, Bilibili, Zhihu and Weibo.
+- **Public Showcase:** [https://pgos.jameryw.dev/](https://pgos.jameryw.dev/) — no login required. Explore the upgraded hero narrative, the **six growth planes**, the **8-channel mainstream matrix with platform marks**, the interactive six-stage workflow theatre, illustrated creation modes, approved public cases, process replays, and **six expandable showcase samples** with native deliverables across X, Hongguo Short Drama, Douyin, Bilibili, Zhihu and Weibo.
 - **Sample Workflow Replay:** [https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F](https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F)
 - **Signed-in workspace:** start at `/start` and continue into `/brain`, `/audience`, `/analytics`, `/review`, `/settings`, and `/tui`.
 

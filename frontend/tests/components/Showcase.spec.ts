@@ -166,18 +166,26 @@ describe('Showcase public UX contract', () => {
     wrapper.unmount()
   })
 
-  it('highlights all sixteen multi-channel adapters including X and Hongguo Short Drama', async () => {
+  it('highlights the eight mainstream channels with dedicated platform marks', async () => {
     const wrapper = mountShowcase()
     await flushPromises()
 
     const channels = wrapper.find('#channels')
     expect(channels.exists()).toBe(true)
-    expect(channels.text()).toContain('一个想法，十六个原生渠道')
-    expect(channels.findAll('article')).toHaveLength(16)
+    expect(channels.text()).toContain('一个想法，八个主流渠道')
+    expect(channels.findAll('article')).toHaveLength(8)
     expect(wrapper.find('a[href="#channels"]').exists()).toBe(true)
-    for (const expected of ['X（Twitter）', '红果短剧', '抖音', '哔哩哔哩', '知乎', '微博', '小红书']) {
+    for (const expected of ['X（Twitter）', '小红书', '红果短剧', '抖音', '哔哩哔哩', '知乎', '微博', '微信公众号']) {
       expect(channels.text()).toContain(expected)
     }
+    for (const removed of ['即刻', 'Notion', 'Obsidian', 'GitHub', '播客']) {
+      expect(channels.text()).not.toContain(removed)
+    }
+    const marks = channels.findAll('.platform-mark')
+    expect(marks).toHaveLength(8)
+    expect(marks.map(mark => mark.attributes('data-platform'))).toEqual([
+      'x', 'xhs', 'hongguo', 'douyin', 'bilibili', 'zhihu', 'weibo', 'wechat_mp',
+    ])
     expect(channels.text()).toContain('X API v2')
     wrapper.unmount()
   })
@@ -191,6 +199,7 @@ describe('Showcase public UX contract', () => {
     const cards = samples.findAll('details.sample-case')
     expect(cards).toHaveLength(6)
     expect(cards[0].attributes('open')).toBeDefined()
+    expect(samples.findAll('.platform-mark')).toHaveLength(6)
     expect(samples.text()).toContain('再多六个案例，再看六种原生表达')
     for (const expected of ['X（Twitter）', '红果短剧', '抖音', '哔哩哔哩', '知乎', '微博', '《山路来信》', '演示样例', '不是客户实绩']) {
       expect(samples.text()).toContain(expected)
