@@ -2140,6 +2140,40 @@
         "wechat_mp": { "name": "WeChat Official Account", "format": "Article headers · digest layout", "delivery": "Format package" }
       }
     },
+    "workspace": {
+      "eyebrow": "Inside the workspace · Real operation screens",
+      "title": "From today's pulse to publish decisions — inside the cockpit",
+      "description": "Five live workspace surfaces captured from the current build with deterministic demo data: workflow dashboard, human review, compounding analytics, channel governance and workflow history. No real account data is shown.",
+      "demoBadge": "Demo data",
+      "disclaimer": "Screenshots show the current Atelier workspace with fictional demo data, not customer accounts or performance results. The same interface is used after sign-in.",
+      "items": {
+        "dashboard": {
+          "title": "Workflow dashboard",
+          "description": "See the current phase, the next human decision and the whole pipeline at a glance.",
+          "alt": "Workflow dashboard showing a draft awaiting human review and the six-stage pipeline"
+        },
+        "review": {
+          "title": "Human review",
+          "description": "Inspect copy and visual direction side by side, then approve, revise or request a new draft.",
+          "alt": "Human review workspace with editable copy and a visual plan"
+        },
+        "analytics": {
+          "title": "Compounding analytics",
+          "description": "The 4D growth scorecard, offline evaluation gates and periodic review in one view.",
+          "alt": "Analytics workspace with a 4D scorecard, offline evaluation gates and periodic review"
+        },
+        "governance": {
+          "title": "Channel governance",
+          "description": "Bind the eight mainstream channels with platform marks, quotas and data-sovereignty controls.",
+          "alt": "Channel governance settings showing eight bound mainstream platforms with their platform marks"
+        },
+        "history": {
+          "title": "Workflow history",
+          "description": "Browse account-scoped runs, resume or replay, and choose what becomes public.",
+          "alt": "Workflow history listing runs with status, progress and replay actions"
+        }
+      }
+    },
     "samples": {
       "eyebrow": "Showcase samples · Native deliverables",
       "title": "Six more cases. Six native channels.",

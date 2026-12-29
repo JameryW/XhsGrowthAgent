@@ -337,6 +337,160 @@ const ANALYTICS_DASHBOARD = {
   account_id: 'acc_lumi', data_as_of: '2026-12-26T04:00:00Z', snapshot_id: 'snap_visual_qa', engagement_rate_unit: 'fraction',
 }
 
+const GROWTH_SCORECARD_FIXTURE = {
+  person_id: 'person_lumi',
+  period_days: 7,
+  generated_at: '2026-12-26T04:00:00Z',
+  composite_score: 81.4,
+  observed_dimensions: 4,
+  has_any_data: true,
+  dimensions: {
+    cognitive_compounding: {
+      key: 'cognitive_compounding', weight: 0.3, value: 88, has_data: true, sample_count: 12,
+      metrics: { captured: 18, distilled: 11, adopted: 5 }, empty_reason: null,
+    },
+    cross_channel_reach: {
+      key: 'cross_channel_reach', weight: 0.25, value: 79.2, has_data: true, sample_count: 8,
+      metrics: {
+        metric_snapshots: 4, metrics_with_data: 3, synced_impressions: 128400,
+        synced_engagements: 10652, engagement_rate: 0.0829,
+      },
+      empty_reason: null,
+    },
+    relationship_trust: {
+      key: 'relationship_trust', weight: 0.25, value: 76.5, has_data: true, sample_count: 6,
+      metrics: {}, empty_reason: null,
+    },
+    personal_leverage_roi: {
+      key: 'personal_leverage_roi', weight: 0.2, value: 82, has_data: true, sample_count: 5,
+      metrics: {}, empty_reason: null,
+    },
+  },
+}
+
+const GROWTH_REVIEW_FIXTURE = {
+  review_id: 'rev_lumi_2026w52',
+  snapshot_id: 'snap_lumi_2026w52',
+  person_id: 'person_lumi',
+  owner_user_id: USER.id,
+  period_days: 7,
+  created_at: '2026-12-26T04:00:00Z',
+  scorecard: GROWTH_SCORECARD_FIXTURE,
+  next_cycle_topics: ['冬日居家', '独居女生客厅', '出租屋低成本改造'],
+  model_suggestions: [],
+  markdown_brief: '# Growth Review (7d)\n\n综合分 81.4 · 4/4 维度有数据\n\n- 跨端触达 79.2 · 已同步 3 个渠道的真实指标\n- 认知复利 88.0 · 蒸馏中的知识卡正在成为可复用判断\n- 关系信任 76.5 · 值得安排下一轮读者回访\n- 个人杠杆 ROI 82.0 · 可复用工作流节省了重复劳动\n\n下一周期：延续暖居系列，测试精简 X 线程，并对比长文表现。',
+}
+
+const GROWTH_EVAL_GATE_FIXTURE = {
+  version: 1,
+  gates: {
+    voice_fidelity: { score: 0.92, threshold: 0.85, passed: true, checks_passed: 12, checks_total: 13 },
+    grounding_rate: { score: 0.96, threshold: 0.9, passed: true, checks_passed: 12, checks_total: 12 },
+    native_fit: { score: 0.93, threshold: 0.85, passed: true, checks_passed: 12, checks_total: 13 },
+    compliance_zero_leak: { score: 1, threshold: 1, passed: true, checks_passed: 12, checks_total: 12 },
+  },
+  all_passed: true,
+  adaptive_harness_eligible: true,
+}
+
+const GROWTH_ADAPTIVE_FIXTURE = {
+  version: 1,
+  status: 'awaiting_opt_in',
+  allowed: false,
+  eligible: true,
+  opted_in: false,
+  reason: 'offline four-gate eval passed; explicit opt-in is still required for an A/B variant',
+  gates_passed: { voice_fidelity: true, grounding_rate: true, native_fit: true, compliance_zero_leak: true },
+  failed_gates: [],
+  default_policy_unchanged: true,
+  env_flag: 'XHS_ADAPTIVE_HARNESS',
+}
+
+const PERSONAL_IDENTITY_FIXTURE = {
+  identity: {
+    person_id: 'person_lumi', owner_user_id: USER.id, display_name: '暖屿生活 LUMI',
+    bio: '把居家日常变成可复用的个人增长资产', primary_language: 'zh-CN',
+    created_at: '2026-10-01T09:00:00Z', updated_at: '2026-12-26T04:00:00Z',
+  },
+  channels: [
+    ['ch_xhs', 'xhs', '暖屿生活 LUMI', 'lumi-home', '暖屿生活 LUMI'],
+    ['ch_x', 'x', '暖屿生活 LUMI · X', '@lumi_studio', 'LUMI on X'],
+    ['ch_hongguo', 'hongguo', '暖屿短剧实验室', 'lumi-drama', '暖屿短剧实验室'],
+    ['ch_douyin', 'douyin', '暖屿生活·抖音', 'lumi_douyin', '暖屿生活·抖音'],
+    ['ch_bilibili', 'bilibili', '暖屿生活 B站', 'lumi_bili', '暖屿生活 B站'],
+    ['ch_zhihu', 'zhihu', '暖屿生活·知乎', 'lumi-zhihu', '暖屿生活·知乎'],
+    ['ch_weibo', 'weibo', '暖屿生活·微博', 'lumi-weibo', '暖屿生活·微博'],
+    ['ch_wechat_mp', 'wechat_mp', '暖屿生活公众号', 'lumi-wechat', '暖屿生活公众号'],
+  ].map(([channel_id, platform, display_name, account_ref]) => ({
+    channel_id, person_id: 'person_lumi', owner_user_id: USER.id, platform,
+    account_ref, display_name, scopes: ['channel:read', 'channel:write'],
+    config: platform === 'x' ? { access_token_env: 'X_OAUTH2_ACCESS_TOKEN' } : { export_dir: `/srv/pgos/exports/${platform}` },
+    is_active: true, created_at: '2026-12-01T09:00:00Z', updated_at: '2026-12-26T04:00:00Z',
+  })),
+}
+
+const PERSONAL_CHANNELS_FIXTURE = PERSONAL_IDENTITY_FIXTURE.channels
+
+const CHANNEL_METRIC_FIXTURES = [
+  ['cmet_xhs', 'ch_xhs', 'xhs', true, 128400, 10652, 5980],
+  ['cmet_x', 'ch_x', 'x', true, 38200, 2140, 860],
+  ['cmet_douyin', 'ch_douyin', 'douyin', false, null, null, null],
+].map(([snapshot_id, channel_id, platform, has_data, impressions, engagements, saves_or_shares]) => ({
+  snapshot_id, owner_user_id: USER.id, person_id: 'person_lumi', channel_id, platform, has_data,
+  impressions, engagements, saves_or_shares, conversions: null, cursor: null, raw: {},
+  captured_at: '2026-12-26T04:00:00Z',
+}))
+
+const SCHEDULER_QUOTAS_FIXTURE = {
+  policy: {
+    person_id: 'person_lumi', owner_user_id: USER.id, channel_cooldown_seconds: 3600,
+    daily_publish_limit: 5, daily_outreach_limit: 20, max_concurrent_jobs: 3,
+    daily_llm_budget_usd: 5.0, updated_at: '2026-12-26T04:00:00Z',
+  },
+  usage: {
+    publishes_today: 2, outreach_today: 4, llm_spend_today_usd: 1.8, active_leases: 0,
+    last_channel_publish_at: {},
+  },
+}
+
+const SCHEDULER_JOBS_FIXTURE = [
+  {
+    job_id: 'job_x_thread_001', person_id: 'person_lumi', owner_user_id: USER.id,
+    channel_id: 'ch_x', kind: 'publish', idempotency_key: 'x:ast_lumi_01:20261227',
+    run_at: '2026-12-27T12:00:00Z', estimated_cost_usd: 0.0, outreach_units: 0,
+    status: 'queued', last_error: '', created_at: '2026-12-26T04:00:00Z',
+  },
+  {
+    job_id: 'job_review_001', person_id: 'person_lumi', owner_user_id: USER.id,
+    channel_id: '', kind: 'periodic_review', idempotency_key: 'review:2026-W52',
+    run_at: '2026-12-28T00:00:00Z', estimated_cost_usd: 0.0, outreach_units: 0,
+    status: 'completed', last_error: '', created_at: '2026-12-26T04:00:00Z',
+  },
+]
+
+const MCP_TOOLS_FIXTURE = [
+  { name: 'get_personal_model', description: 'Read the append-only PersonalModel.', access: 'read_only', input_schema: {}, mutates_external_state: false },
+  { name: 'list_captures', description: 'List distilled knowledge cards in the Capture Inbox.', access: 'read_only', input_schema: {}, mutates_external_state: false },
+  { name: 'get_growth_scorecard', description: 'Read the 4D Personal Growth Scorecard.', access: 'read_only', input_schema: {}, mutates_external_state: false },
+  { name: 'submit_capture', description: 'Submit an untrusted capture for human review.', access: 'intent_only', input_schema: {}, mutates_external_state: false },
+]
+
+const MCP_AUDIT_FIXTURE = {
+  server: {
+    tool_count: 9,
+    allowed_tools: ['get_personal_model', 'list_captures', 'get_growth_scorecard', 'submit_capture'],
+    direct_write_tools: [],
+    passed: true,
+  },
+  client: {
+    server_count: 1,
+    servers: [{ server_id: 'lumi-notes', display_name: 'LUMI Notes', allowed_tools: ['search'], timeout_seconds: 10, max_response_bytes: 65536 }],
+    forced_trust_class: 'external_document',
+    forced_verified: false,
+    forced_layer: 'l5_observation',
+  },
+}
+
 function ok(data) {
   return { success: true, data, error: null, timestamp: new Date().toISOString(), request_id: 'visual-qa' }
 }
@@ -370,6 +524,17 @@ function apiFixture(path, method = 'GET') {
   if (p.startsWith('/analytics/learning-recommendations/')) return { recommendations: [], generated_at: null }
   if (p === '/evaluation/list') return { items: [], total: 0, limit: 20, offset: 0 }
   if (p === '/evaluation/trend') return { points: [], period: 'monthly' }
+  if (p === '/growth/scorecard') return GROWTH_SCORECARD_FIXTURE
+  if (p === '/growth/reviews') return [GROWTH_REVIEW_FIXTURE]
+  if (p === '/growth/eval-gate') return GROWTH_EVAL_GATE_FIXTURE
+  if (p === '/growth/adaptive-harness') return GROWTH_ADAPTIVE_FIXTURE
+  if (p === '/personal/identity') return PERSONAL_IDENTITY_FIXTURE
+  if (p === '/personal/channels') return PERSONAL_CHANNELS_FIXTURE
+  if (p === '/scheduler/jobs') return SCHEDULER_JOBS_FIXTURE
+  if (p === '/scheduler/quotas') return SCHEDULER_QUOTAS_FIXTURE
+  if (p === '/channels/metrics/snapshots') return CHANNEL_METRIC_FIXTURES
+  if (p === '/mcp/tools') return MCP_TOOLS_FIXTURE
+  if (p === '/mcp/audit') return MCP_AUDIT_FIXTURE
   if (p.startsWith('/public/showcase/cases/')) {
     const id = decodeURIComponent(p.split('/').pop())
     return PUBLIC_CASES.find(c => c.public_id === id) || PUBLIC_CASES[0]
@@ -442,6 +607,7 @@ const PAGES = {
   evaluation: { route: '/evaluation', auth: true, wait: 1700, full: true },
   review: { route: `/review/${THREAD}`, auth: true, wait: 1700, full: true, activeThread: THREAD },
   settings: { route: '/settings', auth: true, wait: 1500, full: true },
+  channelsGovernance: { route: '/settings?tab=channels-governance', auth: true, wait: 1800, full: false },
   settingsUsers: { route: '/settings?tab=console-users', auth: true, wait: 1300, full: true },
   settingsSystem: { route: '/settings?tab=system-config', auth: true, wait: 1300, full: true },
   settingsTelemetry: { route: '/settings?tab=public-ux-telemetry', auth: true, wait: 1300, full: true },

@@ -2,6 +2,7 @@
 
 Personal Growth OS（个人增长操作系统）的 Vue 3 前端：承载**公开只读产品展示**与**登录后的个人增长驾驶舱**——认知捕获与 `/brain`、多渠道工坊与 `/review`、`/audience` 数字分身、`/analytics` 四维复利计分卡、`/settings` 治理与数据主权，以及 `/start` 与 `/tui` 创作入口。
 公开展示与主绑定入口聚焦 8 个主流渠道：小红书、X（Twitter）、红果短剧、抖音、哔哩哔哩、知乎、微博与微信公众号；每个渠道使用独立的平台图形标识（`PlatformMark`），公开 Showcase 内含 8 渠道矩阵。原有本地导出与知识库适配器继续保留用于兼容和高级工作流。
+公开 Showcase 另含工作台实景展区（`#workspace`）：由 `scripts/visual-qa.mjs` 的确定性 fixture 生成 5 张当前界面的深色截图（仪表盘、审核、复利分析、渠道治理、工作流历史），存放于 `public/showcase/`，并在页面明确标注「演示数据 / 虚构演示数据」。
 界面统一采用 **Atelier · Harbor & Honey（港湾蓝 × 蜂蜜金）** 设计语言：清透海盐白 / 海军蓝表面、港湾蓝主色、海玻璃松石与蜂蜜金辅助色、暖陶土警示色，配细腻墨色文字与衬线展示标题。亮色以瓷白纸面、浅蓝侧栏与柔光主视觉为主；暗色以通透海军蓝、清晰明度阶梯与蜂蜜金行动按钮提升质感。亮色与暗色共享一套 Token 和组件原语，不使用高浓度棕色、紫色或灰蒙叠层。
 
 ![Personal Growth OS Atelier 产品导览](../../docs/assets/readme/product-tour-overview.png)
@@ -45,6 +46,7 @@ npm run preview -- --host 127.0.0.1 --port 4174 --strictPort
 frontend/
   scripts/
     check-i18n.mjs     # i18n key 一致性校验
+    blood-browser.mjs  # 无头 QA 的 Blood Browser 启动器（CDP 客户端仍为 playwright-core）
     visual-qa.mjs      # fixture 驱动的亮暗/移动端视觉验收
     perf-audit.mjs     # 生产构建滚动、悬停、点击、主题切换性能审计
   src/
@@ -154,7 +156,7 @@ frontend/
 - **绘制成本**：卡片悬停阴影用伪元素透明度渐显，按钮扫光用裁剪层平移，聚光使用固定径向渐变精灵 + `translate3d`；不再逐帧重绘大面积阴影或背景。
 - **主题切换**：切换期间 `html.theme-switching` 禁用全局过渡；暗色 Token 统一为暖色，减少亮暗切换的视觉跳变。
 
-生产预览实测（2026-12-26，1440×1000 headless Chromium，fixture 数据）：
+生产预览实测（2026-12-26，1440×1000 headless Chromium，fixture 数据；下表是迁移到 Blood Browser 之前的历史 Chrome 基线，新样本请在 Blood Browser 上重新建立基线）：
 
 | 页面 | 平均滚动 | 悬停最大帧间隔 | 主题切换（浅→深 / 深→浅） | CLS |
 | --- | ---: | ---: | ---: | ---: |
@@ -203,6 +205,14 @@ npm run build
 
 ### 视觉验收（fixture 驱动，不写业务数据）
 
+`visual-qa.mjs` 与 `perf-audit.mjs` 的无头浏览器是 [Blood Browser](https://github.com/context-dot-dev/blood-browser)，`playwright-core` 只作为 CDP 客户端（`chromium.connectOverCDP`），不再启动 Chrome/Chromium。脚本默认自动挑选空闲端口启动 `blood-browser serve --cdp`，结束时停止；已有服务时可用 `BLOOD_BROWSER_CDP_URL=http://127.0.0.1:9222` 直接连接（带 token 时用 `ws://127.0.0.1:9222/?token=...`）。
+
+一次性准备：
+
+- **Linux / macOS**：`npm install` 会安装 `frontend/node_modules/.bin/blood-browser`（也可用官方 `install.sh` 装到 PATH）；需要 Node 20+。
+- **Windows**：Blood Browser 0.1.12 的原生 Windows CLI 暂不支持 `serve --cdp`，脚本会自动改用 WSL 里的 Linux 版。先在 WSL 安装一次：`wsl -- bash -lc 'curl -fsSL https://raw.githubusercontent.com/context-dot-dev/blood-browser/main/install.sh | sh'`。多发行版用 `BLOOD_BROWSER_WSL_DISTRO`，非默认路径用 `BLOOD_BROWSER_WSL_BIN`（Unix 可执行文件路径用 `BLOOD_BROWSER_BIN`）。
+- **中文字体**：Blood Browser 通过 fontconfig 读取系统字体。`fc-list :lang=zh` 必须有输出（如 `sudo apt-get install fonts-noto-cjk`；WSL 中可把 `/mnt/c/Windows/Fonts` 加入 fontconfig 后重建缓存），否则截图中的中文会是方框。
+
 ```bash
 node scripts/visual-qa.mjs --base http://127.0.0.1:4174 \
   --pages showcase,home,dashboard,review,settingsTelemetry,settingsAcceptance \
@@ -220,6 +230,8 @@ node scripts/perf-audit.mjs --base http://127.0.0.1:4174 --tag local \
 ```
 
 记录 CLS、首屏 long tasks、滚动帧率/帧间隔分布、CDP 主线程 task/style/layout 耗时、悬停帧间隔、点击到下一帧与主题切换耗时。动效或页面结构改动后，请在生产预览上运行并与历史样本对照。
+
+> `perf-audit.mjs` 报告中的 `browser` 字段为 `blood-browser`。Blood Browser 使用自研渲染与 JS 引擎，帧率与 CDP 指标不能和 2026-12-26 的 headless Chromium 历史样本直接比较，请以同引擎样本做回归判断。
 
 ## 与后端/部署协作
 

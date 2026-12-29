@@ -212,6 +212,35 @@ describe('Showcase public UX contract', () => {
     wrapper.unmount()
   })
 
+  it('shows five internal workspace operation screenshots with explicit demo labels', async () => {
+    const wrapper = mountShowcase()
+    await flushPromises()
+
+    const workspace = wrapper.find('#workspace')
+    expect(workspace.exists()).toBe(true)
+    expect(workspace.text()).toContain('从今日待办到发布决策，走进个人增长驾驶舱')
+    expect(workspace.text()).toContain('演示数据')
+    expect(workspace.text()).toContain('虚构演示数据')
+    const shots = workspace.findAll('figure.workspace-shot')
+    expect(shots).toHaveLength(5)
+    expect(shots.map(shot => shot.find('img').attributes('src'))).toEqual([
+      '/showcase/workspace-dashboard.png',
+      '/showcase/workspace-review.png',
+      '/showcase/workspace-analytics.png',
+      '/showcase/workspace-governance.png',
+      '/showcase/workspace-history.png',
+    ])
+    for (const shot of shots) {
+      const image = shot.find('img')
+      expect(image.attributes('alt')).toBeTruthy()
+      expect(image.attributes('loading')).toBe('lazy')
+    }
+    for (const expected of ['工作流仪表盘', '内容审核', '复利分析', '渠道与治理', '工作流历史']) {
+      expect(workspace.text()).toContain(expected)
+    }
+    wrapper.unmount()
+  })
+
   it('normalizes URL filters and keeps them synchronized', async () => {
     routeMock.query = { status: 'invalid', mode: 'brief', sort: 'title' }
     const wrapper = mountShowcase()

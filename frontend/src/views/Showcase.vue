@@ -80,6 +80,13 @@ const sampleCases = [
   { key: 'zhihu_answer', platform: 'zhihu', points: ['p1', 'p2', 'p3'] },
   { key: 'weibo_post', platform: 'weibo', points: ['p1', 'p2', 'p3'] },
 ] as const
+const workspaceShots = [
+  { key: 'dashboard', image: '/showcase/workspace-dashboard.png', route: '/dashboard/thread-lumi-winter-20261226' },
+  { key: 'review', image: '/showcase/workspace-review.png', route: '/review/thread-lumi-winter-20261226' },
+  { key: 'analytics', image: '/showcase/workspace-analytics.png', route: '/analytics' },
+  { key: 'governance', image: '/showcase/workspace-governance.png', route: '/settings?tab=channels-governance' },
+  { key: 'history', image: '/showcase/workspace-history.png', route: '/history' },
+] as const
 
 const isAuthenticated = computed(() => authStore.isAuthenticated)
 const featuredCase = computed(() => {
@@ -633,6 +640,53 @@ watch(filteredCases, async () => {
             </div>
           </article>
         </div>
+      </section>
+
+      <!-- Workspace gallery: current internal operation surfaces, deterministic demo data -->
+      <section id="workspace" v-reveal class="showcase-section" aria-labelledby="workspace-heading">
+        <div class="section-heading-row">
+          <div class="min-w-0">
+            <p class="studio-eyebrow">{{ t('showcase.workspace.eyebrow') }}</p>
+            <h2 id="workspace-heading" class="section-title mt-2">{{ t('showcase.workspace.title') }}</h2>
+            <p class="guide-desc">{{ t('showcase.workspace.description') }}</p>
+          </div>
+          <span class="section-index" aria-hidden="true">UI</span>
+        </div>
+        <div class="mt-6 grid gap-4 lg:grid-cols-2">
+          <figure
+            v-for="(shot, index) in workspaceShots"
+            :key="shot.key"
+            class="workspace-shot studio-card-soft"
+            :class="{ 'lg:col-span-2': index === 0 }"
+          >
+            <div class="workspace-shot-bar">
+              <span class="workspace-shot-dots" aria-hidden="true"><i /><i /><i /></span>
+              <span class="workspace-shot-route">{{ shot.route }}</span>
+              <span class="studio-chip studio-chip-gold">{{ t('showcase.workspace.demoBadge') }}</span>
+            </div>
+            <div class="workspace-shot-view" :class="{ 'workspace-shot-view--wide': index === 0 }">
+              <img
+                :src="shot.image"
+                :alt="t(`showcase.workspace.items.${shot.key}.alt`)"
+                width="1440"
+                height="1000"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption class="workspace-shot-caption">
+              <h3 class="text-sm font-semibold text-[var(--studio-ink)]">
+                {{ t(`showcase.workspace.items.${shot.key}.title`) }}
+              </h3>
+              <p class="mt-1 text-xs leading-relaxed text-[var(--studio-muted)]">
+                {{ t(`showcase.workspace.items.${shot.key}.description`) }}
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+        <p class="mt-4 text-xs leading-relaxed text-[var(--studio-muted)]">
+          {{ t('showcase.workspace.disclaimer') }}
+        </p>
       </section>
 
       <!-- Signature feature tour: interactive six-stage pipeline -->
@@ -2774,5 +2828,79 @@ html:not(.dark) .featured-side-foot .studio-btn-stage :deep(svg) {
   border-radius: 0.85rem;
   background: var(--studio-surface);
   border: 1px solid var(--studio-line);
+}
+
+/* Workspace gallery: framed operation screens with explicit demo labels. */
+.workspace-shot {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.workspace-shot-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--studio-line);
+  background: var(--studio-surface);
+}
+
+.workspace-shot-dots {
+  display: inline-flex;
+  gap: 0.32rem;
+}
+
+.workspace-shot-dots i {
+  display: block;
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 999px;
+  background: var(--studio-line-strong);
+}
+
+.workspace-shot-dots i:nth-child(1) {
+  background: #f08f83;
+}
+
+.workspace-shot-dots i:nth-child(2) {
+  background: #f3ca80;
+}
+
+.workspace-shot-dots i:nth-child(3) {
+  background: #83d9cc;
+}
+
+.workspace-shot-route {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  color: var(--studio-muted);
+}
+
+.workspace-shot-view {
+  aspect-ratio: 16 / 10.5;
+  overflow: hidden;
+  background: #0b1220;
+}
+
+.workspace-shot-view--wide {
+  aspect-ratio: 16 / 8.6;
+}
+
+.workspace-shot-view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.workspace-shot-caption {
+  padding: 0.9rem 1rem 1rem;
 }
 </style>

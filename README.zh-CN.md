@@ -78,7 +78,7 @@ Personal Growth OS 的立场相反：**个人是根，渠道是适配器，增�
 
 ## 产品导览与在线入口
 
-- **公开产品介绍页（Showcase）：** [https://pgos.jameryw.dev/](https://pgos.jameryw.dev/) — 无需登录。查看全新首页叙事、**六大增长平面**、带独立平台标识的 **8 大主流渠道矩阵**、可交互的六阶段工作流剧场、插画式创作模式、经授权的公开案例与流程回放，以及 **6 个可展开的多渠道原生交付样例**（X、红果短剧、抖音、哔哩哔哩、知乎、微博）。
+- **公开产品介绍页（Showcase）：** [https://pgos.jameryw.dev/](https://pgos.jameryw.dev/) — 无需登录。查看全新首页叙事、**六大增长平面**、带独立平台标识的 **8 大主流渠道矩阵**、**五屏工作台实景展区**（工作流仪表盘、内容审核、复利分析、渠道治理与工作流历史，均使用虚构演示数据）、可交互的六阶段工作流剧场、插画式创作模式、经授权的公开案例与流程回放，以及 **6 个可展开的多渠道原生交付样例**（X、红果短剧、抖音、哔哩哔哩、知乎、微博）。
 - **示例工作流回放：** [https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F](https://pgos.jameryw.dev/replay/case_c35a6559d23fd17cd832?from=%2F)
 - **登录后工作区：** 从 `/start` 出发，进入 `/brain`、`/audience`、`/analytics`、`/review`、`/settings` 与 `/tui`。
 
