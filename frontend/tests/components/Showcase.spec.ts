@@ -1,6 +1,11 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import Showcase from '@/views/Showcase.vue'
+import workspaceDashboardShot from '@/assets/showcase/workspace-dashboard.png'
+import workspaceReviewShot from '@/assets/showcase/workspace-review.png'
+import workspaceAnalyticsShot from '@/assets/showcase/workspace-analytics.png'
+import workspaceGovernanceShot from '@/assets/showcase/workspace-governance.png'
+import workspaceHistoryShot from '@/assets/showcase/workspace-history.png'
 
 const routerMock = vi.hoisted(() => ({
   replace: vi.fn(() => Promise.resolve()),
@@ -224,11 +229,11 @@ describe('Showcase public UX contract', () => {
     const shots = workspace.findAll('figure.workspace-shot')
     expect(shots).toHaveLength(5)
     expect(shots.map(shot => shot.find('img').attributes('src'))).toEqual([
-      '/showcase/workspace-dashboard.png',
-      '/showcase/workspace-review.png',
-      '/showcase/workspace-analytics.png',
-      '/showcase/workspace-governance.png',
-      '/showcase/workspace-history.png',
+      workspaceDashboardShot,
+      workspaceReviewShot,
+      workspaceAnalyticsShot,
+      workspaceGovernanceShot,
+      workspaceHistoryShot,
     ])
     for (const shot of shots) {
       const image = shot.find('img')

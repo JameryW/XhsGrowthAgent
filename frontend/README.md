@@ -2,7 +2,7 @@
 
 Personal Growth OS（个人增长操作系统）的 Vue 3 前端：承载**公开只读产品展示**与**登录后的个人增长驾驶舱**——认知捕获与 `/brain`、多渠道工坊与 `/review`、`/audience` 数字分身、`/analytics` 四维复利计分卡、`/settings` 治理与数据主权，以及 `/start` 与 `/tui` 创作入口。
 公开展示与主绑定入口聚焦 8 个主流渠道：小红书、X（Twitter）、红果短剧、抖音、哔哩哔哩、知乎、微博与微信公众号；每个渠道使用独立的平台图形标识（`PlatformMark`），公开 Showcase 内含 8 渠道矩阵。原有本地导出与知识库适配器继续保留用于兼容和高级工作流。
-公开 Showcase 另含工作台实景展区（`#workspace`）：由 `scripts/visual-qa.mjs` 的确定性 fixture 生成 5 张当前界面的深色截图（仪表盘、审核、复利分析、渠道治理、工作流历史），存放于 `public/showcase/`，并在页面明确标注「演示数据 / 虚构演示数据」。
+公开 Showcase 另含工作台实景展区（`#workspace`）：由 `scripts/visual-qa.mjs` 的确定性 fixture 生成 5 张当前界面的深色截图（仪表盘、审核、复利分析、渠道治理、工作流历史），存放于 `src/assets/showcase/` 并由 Vite 哈希输出到 `/assets/`，在页面明确标注「演示数据 / 虚构演示数据」。
 界面统一采用 **Atelier · Harbor & Honey（港湾蓝 × 蜂蜜金）** 设计语言：清透海盐白 / 海军蓝表面、港湾蓝主色、海玻璃松石与蜂蜜金辅助色、暖陶土警示色，配细腻墨色文字与衬线展示标题。亮色以瓷白纸面、浅蓝侧栏与柔光主视觉为主；暗色以通透海军蓝、清晰明度阶梯与蜂蜜金行动按钮提升质感。亮色与暗色共享一套 Token 和组件原语，不使用高浓度棕色、紫色或灰蒙叠层。
 
 ![Personal Growth OS Atelier 产品导览](../../docs/assets/readme/product-tour-overview.png)

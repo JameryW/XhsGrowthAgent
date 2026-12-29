@@ -12,6 +12,11 @@ import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import PalettePicker from '@/components/PalettePicker.vue'
 import BrandMark from '@/components/BrandMark.vue'
 import PlatformMark from '@/components/PlatformMark.vue'
+import workspaceDashboardShot from '@/assets/showcase/workspace-dashboard.png'
+import workspaceReviewShot from '@/assets/showcase/workspace-review.png'
+import workspaceAnalyticsShot from '@/assets/showcase/workspace-analytics.png'
+import workspaceGovernanceShot from '@/assets/showcase/workspace-governance.png'
+import workspaceHistoryShot from '@/assets/showcase/workspace-history.png'
 import WorkflowTheatre from '@/components/showcase/WorkflowTheatre.vue'
 import FeatureGallery from '@/components/showcase/FeatureGallery.vue'
 import { vMotionPause } from '@/directives/motionPause'
@@ -81,11 +86,11 @@ const sampleCases = [
   { key: 'weibo_post', platform: 'weibo', points: ['p1', 'p2', 'p3'] },
 ] as const
 const workspaceShots = [
-  { key: 'dashboard', image: '/showcase/workspace-dashboard.png', route: '/dashboard/thread-lumi-winter-20261226' },
-  { key: 'review', image: '/showcase/workspace-review.png', route: '/review/thread-lumi-winter-20261226' },
-  { key: 'analytics', image: '/showcase/workspace-analytics.png', route: '/analytics' },
-  { key: 'governance', image: '/showcase/workspace-governance.png', route: '/settings?tab=channels-governance' },
-  { key: 'history', image: '/showcase/workspace-history.png', route: '/history' },
+  { key: 'dashboard', image: workspaceDashboardShot, route: '/dashboard/thread-lumi-winter-20261226' },
+  { key: 'review', image: workspaceReviewShot, route: '/review/thread-lumi-winter-20261226' },
+  { key: 'analytics', image: workspaceAnalyticsShot, route: '/analytics' },
+  { key: 'governance', image: workspaceGovernanceShot, route: '/settings?tab=channels-governance' },
+  { key: 'history', image: workspaceHistoryShot, route: '/history' },
 ] as const
 
 const isAuthenticated = computed(() => authStore.isAuthenticated)
