@@ -2,19 +2,20 @@
 /**
  * Visual QA harness for the authenticated workspace and public pages.
  *
- * It launches Playwright against a running Vite server and serves deterministic
- * API fixtures in the browser so design changes can be reviewed without a live
- * backend account. Research-only tool: does not mutate application data.
+ * It connects Playwright's CDP client to Blood Browser (see blood-browser.mjs)
+ * against a running Vite server and serves deterministic API fixtures in the
+ * browser so design changes can be reviewed without a live backend account.
+ * Research-only tool: does not mutate application data.
  *
  * Usage:
  *   node scripts/visual-qa.mjs [--base http://127.0.0.1:3000] [--out DIR]
  *                              [--themes light,dark] [--pages showcase,home,...]
  *                              [--viewport desktop|mobile|all] [--tag baseline]
  */
-import { chromium } from 'playwright-core'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { launchBloodBrowser } from './blood-browser.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
@@ -624,7 +625,7 @@ const VIEWPORTS_MAP = {
 
 async function run() {
   await mkdir(OUT, { recursive: true })
-  const browser = await chromium.launch({ channel: 'chrome', headless: true })
+  const { browser, close } = await launchBloodBrowser()
   const report = []
   try {
     for (const [vpName, viewport] of Object.entries(VIEWPORTS_MAP)) {
@@ -698,7 +699,7 @@ async function run() {
       }
     }
   } finally {
-    await browser.close()
+    await close()
   }
   await writeFile(resolve(OUT, `${TAG}-report.json`), JSON.stringify({ base: BASE, unknownPaths: [...unknownPaths], report }, null, 2))
   console.log(`Report: ${resolve(OUT, `${TAG}-report.json`)}`)

@@ -2,16 +2,18 @@
 /**
  * Interaction performance audit for the frontend (research-only).
  *
+ * Connects Playwright's CDP client to Blood Browser (see blood-browser.mjs).
  * Uses the deterministic fixtures from visual-qa.mjs, warms Vite once, then
  * records frame pacing, main-thread task/style/layout time (CDP Performance),
- * long tasks and click-to-next-paint latency for core routes.
+ * long tasks and click-to-next-paint latency for core routes. Numbers are
+ * Blood Browser's own engine and are not comparable with old Chrome baselines.
  *
  * Usage: node scripts/perf-audit.mjs --tag baseline
  */
-import { chromium } from 'playwright-core'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { launchBloodBrowser } from './blood-browser.mjs'
 import { BASE, PAGES, USER, THREAD, apiFixture, ok } from './visual-qa.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -355,8 +357,8 @@ async function auditPage(browser, name) {
 
 async function main() {
   await mkdir(OUT, { recursive: true })
-  const browser = await chromium.launch({ channel: 'chrome', headless: true })
-  const results = { tag: TAG, base: BASE, generatedAt: new Date().toISOString(), browser: await browser.version(), viewport: VIEWPORT, pages: {} }
+  const { browser, close } = await launchBloodBrowser()
+  const results = { tag: TAG, base: BASE, generatedAt: new Date().toISOString(), browser: 'blood-browser', viewport: VIEWPORT, pages: {} }
   try {
     for (const name of PAGES_TO_TEST) {
       if (!PAGES[name]) throw new Error(`Unknown page: ${name}`)
@@ -366,7 +368,7 @@ async function main() {
       console.log(`✓ ${name} (${Date.now() - started}ms) load=${p.navigation.loadMs}ms nodes=${p.navigation.domNodes} scroll=${p.scroll.avgFps}fps clicks=${p.interactions.steps.map(s => s.ms ?? s.error).join('/')} toggle=${p.themeToggle ? `${p.themeToggle.lightToDarkMs}/${p.themeToggle.darkToLightMs}` : '—'}`)
     }
   } finally {
-    await browser.close()
+    await close()
   }
   const outFile = resolve(OUT, `perf-${TAG}.json`)
   await writeFile(outFile, JSON.stringify(results, null, 2))
